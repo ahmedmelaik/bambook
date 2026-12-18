@@ -11,7 +11,12 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -132,6 +137,9 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             }
         }
 
+        // Keeps scrolled content from running under the clock and the status icons.
+        if (showBar) Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Bam.Cream.copy(alpha = 0.94f)))
+
         AnimatedVisibility(
             visible = showBar,
             enter = slideInVertically(spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn(),
@@ -140,7 +148,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
         ) {
             Column {
                 AnimatedVisibility(player.bookId > 0 && route != Routes.HOME, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
-                    Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)) {
+                    Box(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp)) {
                         MiniPlayer(player, onOpen = { nav.navigate(Routes.player(player.bookId)) })
                     }
                 }

@@ -4,13 +4,11 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,8 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,7 +35,19 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
+import android.os.Build
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import com.bambook.app.ui.theme.AppStyle
+import com.bambook.app.ui.theme.paletteFor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
@@ -53,37 +61,103 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.bambook.app.ui.theme.Bam
 
-/** Colours of one raised surface: vertical gradient, a lit top edge and a darker bottom edge. */
-class SoftColors(val top: Color, val bottom: Color, val edgeTop: Color, val edgeBottom: Color, val fg: Color)
+enum class Surface { RAISED, INSET, FLAT, FLOAT }
 
-private val NightSoft = SoftColors(Color(0xFF2E3833), Color(0xFF18201C), Color(0x40FFFFFF), Color(0xFF35413B), Color(0xFFECE6DC))
+/** How one kind of button looks in the current style. */
+class ToneLook(val bg: Color, val fg: Color, val surface: Surface = Surface.FLAT)
 
-/** LIGHT: normal button, INK: main action (inverts in dark mode), DEEP: always dark, NIGHT: button on a dark panel, HOT: solid coral, the rest are status tints. */
+private val Black = Color(0xFF1F2321)
+private val CreamText = Color(0xFFECE6DC)
+
+/**
+ * LIGHT: normal button, CARD: list row, SELECTED: chosen filter, INK: main action, HOT: play, DEEP: dark panel (both modes),
+ * NIGHT: button on a dark panel, FLOAT: button over a book page, the rest are status tints.
+ */
 enum class Tone {
-    LIGHT, INK, DEEP, NIGHT, HOT, CORAL, GREEN, SUN;
+    LIGHT, CARD, SELECTED, INK, HOT, DEEP, NIGHT, FLOAT, CORAL, SUN;
 
-    val colors: SoftColors
-        get() = when (this) {
-            LIGHT -> if (Bam.palette.dark) NightSoft else SoftColors(Color(0xFFFFFEFB), Color(0xFFECE5D9), Color.White, Color(0xFFD3C8B5), Color(0xFF1C2621))
-            INK -> if (Bam.palette.dark) SoftColors(Color(0xFFFFFDF8), Color(0xFFDDD5C7), Color.White, Color(0xFFC9BFAE), Color(0xFF1B1F1C)) else DEEP.colors
-            DEEP -> SoftColors(Color(0xFF353C37), Color(0xFF171B18), Color(0x4DFFFFFF), Color(0xFF0D100E), Color.White)
-            NIGHT -> NightSoft
-            HOT -> SoftColors(Color(0xFFFF8B6D), Color(0xFFE9583A), Color(0x99FFFFFF), Color(0xFFCF4527), Color.White)
-            CORAL -> SoftColors(Color(0xFFFFE6DC), Color(0xFFF9C3B1), Color.White, Color(0xFFE79A82), Color(0xFF93341B))
-            GREEN -> SoftColors(Color(0xFFE6F3EA), Color(0xFFBDDBC7), Color.White, Color(0xFF90B99E), Color(0xFF1D5236))
-            SUN -> SoftColors(Color(0xFFFFF5D9), Color(0xFFF3DC98), Color.White, Color(0xFFD8B85F), Color(0xFF775708))
+    val colors: ToneLook get() = look(Bam.style, Bam.palette.dark)
+
+    fun look(style: AppStyle, dark: Boolean): ToneLook {
+        val p = paletteFor(style, dark)
+        val text = if (dark) CreamText else Color(0xFF2D3832)
+        val strong = if (dark) ToneLook(CreamText, Black) else ToneLook(Black, Color.White)
+        val soft = style == AppStyle.SOFT
+        return when (this) {
+            LIGHT -> if (soft) ToneLook(p.cream, text, Surface.RAISED) else ToneLook(p.creamDeep, text)
+            CARD -> if (soft) ToneLook(p.cream, text, Surface.RAISED) else ToneLook(p.paper, text)
+            SELECTED -> if (soft) ToneLook(p.cream, if (dark) Color(0xFFF2876A) else Color(0xFFC9512F), Surface.INSET) else strong
+            INK -> strong
+            HOT -> if (soft) ToneLook(p.cream, p.coral, Surface.RAISED) else strong
+            DEEP -> ToneLook(if (dark) Color(0xFF2A312E) else Black, Color.White, Surface.FLOAT)
+            NIGHT -> ToneLook(if (dark) Color(0xFF3A433F) else Color(0xFF343A37), CreamText)
+            FLOAT -> ToneLook(if (dark) Color(0xFF2A312E) else Color(0xFFF9F6F1), text, Surface.FLOAT)
+            CORAL -> ToneLook(Color(0xFFF8D3C6), Color(0xFF93341B))
+            SUN -> ToneLook(Color(0xFFF3E3B4), Color(0xFF6E5210))
         }
+    }
 }
 
-/** Raised pill/circle look shared by every button. */
-fun Modifier.soft(tone: Tone, shape: Shape, elevation: Dp = 5.dp): Modifier {
-    val c = tone.colors
-    val shade = if (tone == Tone.HOT) Bam.Coral else Color(0xFF4A3D28)
-    return this
-        .shadow(elevation, shape, ambientColor = shade, spotColor = shade)
-        .clip(shape)
-        .background(Brush.verticalGradient(listOf(c.top, c.bottom)))
-        .border(1.3.dp, Brush.verticalGradient(listOf(c.edgeTop, c.edgeBottom)), shape)
+private fun shadowPaint(fill: Color, shadow: Color, blur: Float, d: Float) = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+    color = fill.toArgb()
+    setShadowLayer(blur, d, d, shadow.toArgb())
+}
+
+private fun Outline.toPath(): Path = when (this) {
+    is Outline.Rounded -> Path().apply { addRoundRect(roundRect) }
+    is Outline.Rectangle -> Path().apply { addRect(rect) }
+    is Outline.Generic -> path
+}
+
+/** Two shadows, light from the top left and dark to the bottom right, around a surface of the page colour. */
+private fun Modifier.raised(shape: Shape, fill: Color, elevation: Dp, dark: Boolean) = drawWithCache {
+    val path = shape.createOutline(size, layoutDirection, this).toPath().asAndroidPath()
+    val d = elevation.toPx()
+    val low = shadowPaint(fill, if (dark) Color(0xFF111512) else Color(0xFFD0C8BB), d * 2.1f, d)
+    val high = shadowPaint(fill, if (dark) Color(0xFF29322D) else Color.White, d * 2f, -d)
+    onDrawBehind {
+        drawIntoCanvas {
+            it.nativeCanvas.drawPath(path, low)
+            it.nativeCanvas.drawPath(path, high)
+        }
+    }
+}
+
+/** Pressed-in look: the same two shadows falling inside the shape. */
+private fun Modifier.inset(shape: Shape, fill: Color, dark: Boolean) = drawWithCache {
+    val hole = shape.createOutline(size, layoutDirection, this).toPath()
+    val m = 40.dp.toPx()
+    val frame = Path().apply {
+        fillType = PathFillType.EvenOdd
+        addRect(Rect(-m, -m, size.width + m, size.height + m))
+        addPath(hole)
+    }.asAndroidPath()
+    val d = 3.dp.toPx()
+    val low = shadowPaint(fill, if (dark) Color(0xFF0F1310) else Color(0xFFCBC2B4), d * 2.2f, d)
+    val high = shadowPaint(fill, if (dark) Color(0xFF2E3833) else Color.White, d * 2.2f, -d)
+    onDrawBehind {
+        clipPath(hole) {
+            drawRect(fill)
+            drawIntoCanvas {
+                it.nativeCanvas.drawPath(frame, low)
+                it.nativeCanvas.drawPath(frame, high)
+            }
+        }
+    }
+}
+
+/** Background of every button, card and panel; follows the chosen [AppStyle]. */
+fun Modifier.soft(tone: Tone, shape: Shape, elevation: Dp = 5.dp, style: AppStyle = Bam.style, dark: Boolean = Bam.palette.dark): Modifier {
+    val c = tone.look(style, dark)
+    // Shadow layers on shapes need Android 9; older phones get the normal system shadow.
+    val layers = Build.VERSION.SDK_INT >= 28
+    return when {
+        c.surface == Surface.RAISED && layers -> raised(shape, c.bg, elevation, dark).clip(shape)
+        c.surface == Surface.INSET && layers -> inset(shape, c.bg, dark).clip(shape)
+        c.surface == Surface.INSET -> clip(shape).background(Bam.CreamDeep)
+        c.surface == Surface.FLAT -> clip(shape).background(c.bg)
+        else -> shadow(elevation, shape, ambientColor = Color(0x804A3D28), spotColor = Color(0x804A3D28)).clip(shape).background(c.bg)
+    }
 }
 
 @Composable
@@ -103,85 +177,60 @@ fun RoundButton(
     ) { Icon(icon, label, tint = if (enabled) tint else tint.copy(alpha = 0.3f), modifier = Modifier.size(size * 0.5f)) }
 }
 
-/** Dark capsule with a white circle at the start and ">>>" at the end. */
+/** Wide main button with a round knob at the start, like a switch. */
 @Composable
 fun SwipeCapsule(text: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val soft = Bam.style == AppStyle.SOFT
+    val tone = if (soft) Tone.LIGHT else Tone.DEEP
     Row(
-        modifier.fillMaxWidth().height(62.dp).soft(Tone.DEEP, RoundedCornerShape(50), 12.dp).clickable(onClick = onClick).padding(7.dp),
+        modifier.fillMaxWidth().height(62.dp).soft(tone, RoundedCornerShape(50), 7.dp).clickable(onClick = onClick).padding(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Color(0xFF1B1F1C), modifier = Modifier.size(22.dp))
+        Box(Modifier.size(50.dp).soft(if (soft) Tone.DEEP else Tone.NIGHT, CircleShape, 2.dp), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(21.dp))
         }
         Text(
-            text, color = Color.White, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
+            text, color = tone.colors.fg, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(horizontal = 15.dp),
         )
-        Chevrons(Color.White)
-        Spacer(Modifier.width(10.dp))
+        Box(Modifier.padding(end = 22.dp).size(22.dp, 3.dp).clip(CircleShape).background(if (soft) Bam.Coral else Color.White.copy(alpha = 0.45f)))
     }
 }
 
-/** ">>>" chevrons that point in the reading direction. */
-@Composable
-fun Chevrons(color: Color) {
-    // Auto-mirrored icon: already points left in Arabic.
-    Row {
-        listOf(0.35f, 0.65f, 1f).forEach { a ->
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = color.copy(alpha = a), modifier = Modifier.size(20.dp))
-        }
-    }
-}
-
-/**
- * Round dial with a lit rim: the arc grows from the bottom and shows [fraction] (0..1).
- * The glow is made of stacked translucent strokes because real blur needs Android 12.
- */
+/** Round dial: a thin ring filled clockwise from the top by [fraction] (0..1). [night] is for dark panels. */
 @Composable
 fun LitDial(
     fraction: Float,
     modifier: Modifier = Modifier,
-    night: Boolean = Bam.palette.dark,
+    night: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable (Dp) -> Unit,
 ) {
     var target by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(fraction) { target = fraction.coerceIn(0f, 1f) }
     val f by animateFloatAsState(target, tween(900), label = "dial")
-    val colors = if (night) NightSoft else Tone.LIGHT.colors
+    val soft = Bam.style == AppStyle.SOFT
+    val track = if (night) Color.White.copy(alpha = 0.14f) else Bam.Stroke
+    val bar = if (soft || night) Bam.Coral else Tone.INK.colors.bg
     BoxWithConstraints(modifier.aspectRatio(1f), contentAlignment = Alignment.Center) {
         val d = maxWidth
+        Box(
+            Modifier.fillMaxSize()
+                .then(if (soft && !night) Modifier.soft(Tone.LIGHT, CircleShape, minOf(d * 0.05f, 9.dp)) else Modifier.clip(CircleShape))
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        )
         Canvas(Modifier.fillMaxSize()) {
-            val s = size.minDimension
-            val r = s * 0.395f
-            val topLeft = Offset(center.x - r, center.y - r)
-            val arc = Size(r * 2, r * 2)
-            val rim = maxOf(3.dp.toPx(), s * 0.02f)
-            drawCircle(Color.White.copy(alpha = if (night) 0.03f else 0.4f), s / 2)
-            drawCircle(Color.White.copy(alpha = if (night) 0.08f else 0.75f), s / 2 - 0.5.dp.toPx(), style = Stroke(1.dp.toPx()))
-            if (f > 0.002f) {
-                val start = 90f - 180f * f
-                for (i in 6 downTo 1) {
-                    drawArc(
-                        Color(0xFFFF9A4D).copy(alpha = 0.075f), start, 360f * f, false, topLeft, arc,
-                        style = Stroke(rim + s * 0.026f * i, cap = StrokeCap.Round),
-                    )
-                }
-            }
-            drawCircle(if (night) Color(0xFF34403A) else Color(0xFFDCD5C9), r, style = Stroke(rim))
+            val r = size.minDimension * 0.4f
+            val w = maxOf(2.5.dp.toPx(), size.minDimension * 0.018f)
+            drawCircle(track, r, style = Stroke(w))
             if (f > 0.002f) {
                 drawArc(
-                    Brush.verticalGradient(listOf(Color(0xFFFFE3C2), Color(0xFFFFB25E), Color(0xFFF58A4B)), topLeft.y, topLeft.y + r * 2),
-                    90f - 180f * f, 360f * f, false, topLeft, arc, style = Stroke(rim * 1.25f, cap = StrokeCap.Round),
+                    bar, -90f, 360f * f.coerceAtLeast(0.012f), false, Offset(center.x - r, center.y - r), Size(r * 2, r * 2),
+                    style = Stroke(w, cap = StrokeCap.Round),
                 )
             }
         }
-        Box(
-            Modifier.size(d * 0.765f).shadow(d * 0.05f, CircleShape, ambientColor = Color(0xFF4A3D28), spotColor = Color(0xFF4A3D28)).clip(CircleShape)
-                .background(Brush.verticalGradient(listOf(colors.top, colors.bottom)))
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-            contentAlignment = Alignment.Center,
-        ) { content(d) }
+        content(d)
     }
 }
 

@@ -84,7 +84,7 @@ fun ComicReader(host: ReaderHost, pages: List<File>) {
             actions = {
                 val cur = pager.currentPage
                 val marked = bookmarks.any { it.position == cur.toString() }
-                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Tone.LIGHT.colors.fg) {
+                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Tone.FLOAT.colors.fg) {
                     if (!marked) host.addBookmark(cur.toString(), s.t("صفحة ${cur + 1}", "Page ${cur + 1}"), if (pages.size <= 1) 1f else cur.toFloat() / (pages.size - 1))
                     else bookmarks.filter { it.position == cur.toString() }.forEach { host.deleteBookmark(it) }
                 }

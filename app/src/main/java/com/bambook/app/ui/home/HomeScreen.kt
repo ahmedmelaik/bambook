@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoStories
@@ -85,14 +84,14 @@ import com.bambook.app.data.Book
 import com.bambook.app.formats.BookFormat
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.ui.Routes
-import com.bambook.app.ui.components.Chevrons
 import com.bambook.app.ui.components.Cover
 import com.bambook.app.ui.components.LitDial
 import com.bambook.app.ui.components.ProgressLine
+import com.bambook.app.ui.components.RoundButton
 import com.bambook.app.ui.components.SectionTitle
+import com.bambook.app.ui.theme.AppStyle
 import com.bambook.app.ui.components.SwipeCapsule
 import com.bambook.app.ui.components.Tone
-import com.bambook.app.ui.components.Waveform
 import com.bambook.app.ui.components.placeholderBrush
 import com.bambook.app.ui.components.soft
 import com.bambook.app.ui.i18n.LocalStrings
@@ -104,7 +103,6 @@ import java.io.File
 import kotlin.math.absoluteValue
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.ui.draw.blur
 
 /** Mime types offered in the system file picker. */
 val BOOK_MIME_TYPES = arrayOf("*/*")
@@ -144,19 +142,15 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
     var menu by remember { mutableStateOf(false) }
     var heroBook by remember { mutableStateOf<Book?>(null) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 150.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 180.dp)) {
         // ================= hero on a calm, fixed backdrop
         Box(Modifier.fillMaxWidth()) {
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Bam.ForestTint, 0.7f to Bam.Cream)))
             Column(Modifier.statusBarsPadding()) {
                 // ---- top bar
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(34.dp).clip(CircleShape).background(TileInk), contentAlignment = Alignment.Center) {
-                        Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = Color.White, modifier = Modifier.size(18.dp))
-                    }
-                    Text("  Bambook", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("Bambook", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     val dark = Bam.palette.dark
-                    RoundIcon(Modifier.padding(end = 10.dp), onClick = { container.settings.setThemeMode(if (dark) "light" else "dark") }) {
+                    RoundIcon(Modifier.padding(end = 14.dp), onClick = { container.settings.setThemeMode(if (dark) "light" else "dark") }) {
                         AnimatedContent(dark, label = "themeIcon") { d ->
                             Icon(if (d) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, s.t("الوضع الليلي", "Dark mode"), tint = if (d) Bam.Coral else Bam.Ink)
                         }
@@ -210,9 +204,9 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             val reading = books.count { it.progress > 0.005f && it.progress < 0.98f }
             val finished = books.count { it.progress >= 0.98f }
             val total = books.size.coerceAtLeast(1)
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 StatDial(reading, reading.toFloat() / total, s.t("بتقراها", "Reading"), Modifier.weight(1f)) { nav.navigate(Routes.library("reading")) }
-                StatDial(books.size, if (books.isEmpty()) 0f else 1f, s.t("كل الكتب", "All books"), Modifier.weight(1.44f)) { nav.navigate(Routes.library()) }
+                StatDial(books.size, if (books.isEmpty()) 0f else 1f, s.t("كل الكتب", "All books"), Modifier.weight(1.35f)) { nav.navigate(Routes.library()) }
                 StatDial(finished, finished.toFloat() / total, s.t("خلصتها", "Finished"), Modifier.weight(1f)) { nav.navigate(Routes.library("done")) }
             }
 
@@ -222,19 +216,19 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             val ebooks = books.count { BookFormat.valueOf(it.format).let { f -> f.isReflowable || f == BookFormat.KFX } }
             val series = books.map { it.series }.filter { it.isNotBlank() }.distinct().size
             val comics = books.count { BookFormat.valueOf(it.format).isComic }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CategoryCard(s.t("كتب إلكترونية", "eBooks"), s.books(ebooks), Icons.Rounded.AutoStories, TileGreen, Modifier.weight(1f).height(150.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                CategoryCard(s.t("كتب إلكترونية", "eBooks"), s.books(ebooks), Icons.Rounded.AutoStories, TileGreen, Modifier.weight(1f).height(112.dp)) {
                     nav.navigate(Routes.library("ebook"))
                 }
-                CategoryCard(s.t("السلاسل", "Series"), s.t("$series سلسلة", "$series series"), Icons.AutoMirrored.Rounded.LibraryBooks, TileCoral, Modifier.weight(1f).height(150.dp)) {
+                CategoryCard(s.t("السلاسل", "Series"), s.t("$series سلسلة", "$series series"), Icons.AutoMirrored.Rounded.LibraryBooks, TileCoral, Modifier.weight(1f).height(112.dp)) {
                     nav.navigate(Routes.library("series"))
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CategoryCard("PDF", s.books(pdf), Icons.Rounded.PictureAsPdf, TileSun, Modifier.weight(1f).height(150.dp)) {
+            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                CategoryCard("PDF", s.books(pdf), Icons.Rounded.PictureAsPdf, TileSun, Modifier.weight(1f).height(112.dp)) {
                     nav.navigate(Routes.library("pdf"))
                 }
-                CategoryCard(s.t("كوميكس", "Comics"), s.books(comics), Icons.Rounded.CollectionsBookmark, TileLilac, Modifier.weight(1f).height(150.dp)) {
+                CategoryCard(s.t("كوميكس", "Comics"), s.books(comics), Icons.Rounded.CollectionsBookmark, TileLilac, Modifier.weight(1f).height(112.dp)) {
                     nav.navigate(Routes.library("comic"))
                 }
             }
@@ -274,19 +268,15 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
 
         // ================= import folder card
         Column(Modifier.padding(horizontal = 20.dp)) {
-            val shape = RoundedCornerShape(26.dp)
             Row(
-                Modifier.fillMaxWidth().padding(top = 20.dp).clip(shape).background(TileInk).clickable { pickFolder.launch(null) }.padding(16.dp),
+                Modifier.fillMaxWidth().padding(top = 22.dp).soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable { pickFolder.launch(null) }.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(46.dp).clip(CircleShape).background(Bam.Coral), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.CreateNewFolder, null, tint = Color.White)
+                Icon(Icons.Rounded.CreateNewFolder, null, tint = Bam.Coral, modifier = Modifier.size(26.dp))
+                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                    Text(s.t("استورد فولدر كامل", "Import a whole folder"), style = MaterialTheme.typography.titleMedium)
+                    Text(s.t("بندوّر على كل الكتب اللي جواه", "We find every book inside it"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted)
                 }
-                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    Text(s.t("استورد فولدر كامل", "Import a whole folder"), style = MaterialTheme.typography.titleMedium, color = Color.White)
-                    Text(s.t("بندوّر على كل الكتب اللي جواه", "We find every book inside it"), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.65f))
-                }
-                Chevrons(Color.White)
             }
         }
     }
@@ -305,8 +295,8 @@ private fun RoundIcon(modifier: Modifier = Modifier, onClick: () -> Unit, conten
 private fun StatDial(value: Int, fraction: Float, label: String, modifier: Modifier, onClick: () -> Unit) {
     LitDial(fraction, modifier, onClick = onClick) { d ->
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            val size = with(LocalDensity.current) { (d * (if (value > 999) 0.2f else 0.27f)).toSp() }
-            Text("$value", fontSize = size, lineHeight = size * 1.1f, fontWeight = FontWeight.Light, color = Bam.Ink, maxLines = 1)
+            val size = with(LocalDensity.current) { (d * (if (value > 999) 0.19f else 0.24f)).toSp() }
+            Text("$value", fontSize = size, lineHeight = size * 1.1f, fontWeight = FontWeight.SemiBold, color = Bam.Ink, maxLines = 1)
             Text(label, style = MaterialTheme.typography.labelSmall, color = Bam.Muted, maxLines = 1, modifier = Modifier.offset(y = -(d * 0.05f)))
         }
     }
@@ -314,26 +304,18 @@ private fun StatDial(value: Int, fraction: Float, label: String, modifier: Modif
 
 @Composable
 private fun CategoryCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(28.dp)
-    Box(modifier.clip(shape).background(color).clickable(onClick = onClick)) {
-        // big faded icon as decoration
-        Icon(
-            icon, null, tint = TileInk.copy(alpha = 0.08f),
-            modifier = Modifier.size(110.dp).align(Alignment.BottomEnd).offset(x = 22.dp, y = 22.dp).graphicsLayer { rotationZ = -12f },
-        )
-        Column(Modifier.fillMaxSize().padding(14.dp)) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(TileInk), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
-            }
+    // Pastel tile in the matte style; in the soft style a raised tile with a tinted icon.
+    val soft = Bam.style == AppStyle.SOFT
+    val shape = RoundedCornerShape(26.dp)
+    val fg = if (soft) Bam.Ink else TileInk
+    Column((if (soft) modifier.soft(Tone.CARD, shape, 6.dp) else modifier.clip(shape).background(color)).clickable(onClick = onClick).padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = fg, modifier = Modifier.size(24.dp))
             Spacer(Modifier.weight(1f))
-            Text(title, color = TileInk, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(subtitle, color = TileInk.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                Box(Modifier.size(28.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = TileInk, modifier = Modifier.size(15.dp))
-                }
-            }
+            Text(subtitle, color = fg.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
         }
+        Spacer(Modifier.weight(1f))
+        Text(title, color = fg, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -400,7 +382,7 @@ fun fmtIndex(f: Float): String = if (f % 1f == 0f) f.toInt().toString() else f.t
 private fun TallBookCard(book: Book, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(30.dp)
     Box(
-        modifier.shadow(24.dp, shape, spotColor = Color.Black).clip(shape)
+        modifier.shadow(12.dp, shape, spotColor = Color.Black).clip(shape)
             .background(placeholderBrush(book.title)).clickable(onClick = onClick),
     ) {
         if (book.coverPath != null) {
@@ -444,26 +426,16 @@ private fun EmptyHero(onAdd: () -> Unit) {
 
 @Composable
 private fun NowPlayingCard(book: AudioBook?, playing: Boolean, progress: Float, modifier: Modifier, onOpen: () -> Unit, onPlay: () -> Unit) {
-    val shape = RoundedCornerShape(28.dp)
-    Box(modifier.fillMaxWidth().shadow(16.dp, shape).clip(shape).background(Bam.Forest).clickable(onClick = onOpen)) {
-        if (book?.coverPath != null) {
-            AsyncImage(File(book.coverPath), null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize().blur(40.dp).graphicsLayer { alpha = 0.55f })
+    Row(
+        modifier.fillMaxWidth().soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable(onClick = onOpen).padding(13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Cover(book?.coverPath, book?.title ?: "Audio", Modifier.size(64.dp), radius = 17.dp)
+        Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
+            Text(if (playing) tr("شغّال دلوقتي", "Now playing") else tr("كتاب صوتي", "Audiobook"), color = Bam.Muted, style = MaterialTheme.typography.labelSmall)
+            Text(book?.title ?: tr("اختر فولدر كتبك الصوتية", "Pick your audiobooks folder"), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ProgressLine(progress, Modifier.fillMaxWidth().padding(top = 8.dp))
         }
-        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Bam.Forest.copy(alpha = 0.9f), Color(0xFF0E1F18).copy(alpha = 0.75f)))))
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Cover(book?.coverPath, book?.title ?: "Audio", Modifier.size(72.dp), radius = 18.dp)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(if (playing) tr("يُشغَّل الآن", "Now playing") else tr("كتاب صوتي", "Audiobook"), color = Bam.OnDark.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
-                Text(book?.title ?: tr("اختر فولدر كتبك الصوتية", "Pick your audiobooks folder"), color = Color.White, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(book?.let { it.author.ifBlank { it.narrator } } ?: "", color = Bam.OnDark.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                Waveform(progress, Modifier.fillMaxWidth().height(22.dp).padding(top = 6.dp), bars = 26)
-            }
-            Box(
-                Modifier.size(52.dp).clip(CircleShape).background(Color.White).clickable(onClick = onPlay),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = TileInk, modifier = Modifier.size(28.dp))
-            }
-        }
+        RoundButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, tr("تشغيل", "Play"), tone = Tone.HOT, size = 48.dp, onClick = onPlay)
     }
 }

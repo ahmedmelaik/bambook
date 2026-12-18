@@ -41,7 +41,13 @@ import com.bambook.app.ui.i18n.AppLang
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.i18n.tr
 import com.bambook.app.ui.library.EditScaffold
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.rounded.PlayArrow
+import com.bambook.app.ui.components.Tone
+import com.bambook.app.ui.components.soft
+import com.bambook.app.ui.theme.AppStyle
 import com.bambook.app.ui.theme.Bam
+import com.bambook.app.ui.theme.paletteFor
 import com.bambook.app.ui.theme.KufiFamily
 import com.bambook.app.ui.theme.UbuntuFamily
 
@@ -66,6 +72,13 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             Chip(s.t("تلقائي حسب الموبايل", "Follow system"), mode == "system") { container.settings.setThemeMode("system") }
             Chip(s.t("فاتح", "Light"), mode == "light") { container.settings.setThemeMode("light") }
             Chip(s.t("ليلي", "Dark"), mode == "dark") { container.settings.setThemeMode("dark") }
+        }
+
+        Text(tr("شكل التطبيق", "App style"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
+        val style by container.settings.style.collectAsStateWithLifecycle()
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            StyleCard(AppStyle.SOFT, s.t("ناعم", "Soft"), style == AppStyle.SOFT, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.SOFT) }
+            StyleCard(AppStyle.MATTE, s.t("مطفي", "Matte"), style == AppStyle.MATTE, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.MATTE) }
         }
 
         Text(tr("خطوط القراءة الخاصة بك", "Your reading fonts"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
@@ -94,7 +107,28 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             ),
             color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
         )
-        Text("Bambook 0.2", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
+        Text("Bambook 0.5", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
+    }
+}
+
+/** Small live sample of one style. */
+@Composable
+private fun StyleCard(style: AppStyle, title: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val dark = Bam.palette.dark
+    val shape = RoundedCornerShape(24.dp)
+    Column(
+        modifier.clip(shape).background(paletteFor(style, dark).cream)
+            .border(if (selected) 2.dp else 1.dp, if (selected) Bam.Coral else Bam.Stroke, shape).clickable(onClick = onClick).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(34.dp).soft(Tone.LIGHT, CircleShape, 3.dp, style, dark))
+            Box(Modifier.size(34.dp).soft(Tone.HOT, CircleShape, 3.dp, style, dark), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.PlayArrow, null, tint = Tone.HOT.look(style, dark).fg, modifier = Modifier.size(18.dp))
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(26.dp).soft(if (style == AppStyle.SOFT) Tone.LIGHT else Tone.DEEP, RoundedCornerShape(50), 3.dp, style, dark))
+        Text(title, style = MaterialTheme.typography.titleSmall, color = if (selected) Bam.Coral else Bam.Ink)
     }
 }
 

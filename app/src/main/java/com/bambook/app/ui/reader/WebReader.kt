@@ -396,7 +396,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
             progress = overall(),
             onBack = host.onBack,
             actions = {
-                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Tone.LIGHT.colors.fg) {
+                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Tone.FLOAT.colors.fg) {
                     val ov = overall(); val pos = position
                     webView.evaluateJavascript("BamR.snippet()") { raw ->
                         val snip = runCatching { JSONObject("{\"v\":$raw}").getString("v") }.getOrDefault("")

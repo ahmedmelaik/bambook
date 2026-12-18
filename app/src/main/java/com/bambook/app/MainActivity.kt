@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val lang by container.settings.lang.collectAsState()
             val mode by container.settings.themeMode.collectAsState()
+            val style by container.settings.style.collectAsState()
             val dark = when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             LaunchedEffect(dark) {
                 val t = android.graphics.Color.TRANSPARENT
@@ -41,7 +42,7 @@ class MainActivity : ComponentActivity() {
                     if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t),
                 )
             }
-            BambookTheme(lang, dark) {
+            BambookTheme(lang, dark, style) {
                 BambookRoot(container, incomingUri, lang)
             }
         }

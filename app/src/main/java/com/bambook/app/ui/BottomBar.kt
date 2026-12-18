@@ -5,7 +5,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -42,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
@@ -51,7 +49,26 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
+import android.os.Build
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
+import com.bambook.app.ui.components.Tone
+import com.bambook.app.ui.components.soft
+import com.bambook.app.ui.theme.AppStyle
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.bambook.app.ui.i18n.tr
@@ -90,10 +107,11 @@ fun NavController.openTab(target: String) {
     }
 }
 
-/** Full-width ink bar that dips under a coral ball; the ball hops to the chosen tab and the bar follows like liquid. */
+private data class Tab(val route: String, val target: String, val label: String, val icon: ImageVector)
+
+/** Floating bar, as wide as the "Continue reading" button. Its selection moves differently in each style. */
 @Composable
 fun BottomBar(route: String, nav: NavHostController) {
-    data class Tab(val route: String, val target: String, val label: String, val icon: ImageVector)
     val tabs = listOf(
         Tab(Routes.HOME, Routes.HOME, tr("الرئيسية", "Home"), Icons.Rounded.Home),
         Tab("library", Routes.library(), tr("المكتبة", "Library"), Icons.Rounded.AutoStories),
@@ -101,13 +119,54 @@ fun BottomBar(route: String, nav: NavHostController) {
     )
     val match = tabs.indexOfFirst { route == it.route || (it.route == "library" && route.startsWith("library")) }
     // While the bar slides away (opening a book) the route is none of the tabs: stay where we are.
-    var to by remember { mutableIntStateOf(match.coerceAtLeast(0)) }
+    var last by remember { mutableIntStateOf(match.coerceAtLeast(0)) }
+    if (match >= 0) last = match
+    val open: (Int) -> Unit = { i -> if (i != match) nav.openTab(tabs[i].target) }
+    val inset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    Box(Modifier.padding(start = 20.dp, end = 20.dp, bottom = inset + 10.dp)) {
+        if (Bam.style == AppStyle.SOFT) BallBar(tabs, last, open) else SlideBar(tabs, last, open)
+    }
+}
+
+/** A dark pill slides inside the bar to the chosen tab, like a switch. */
+@Composable
+private fun SlideBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
+    val x by animateFloatAsState(selected.toFloat(), spring(dampingRatio = 0.78f, stiffness = 320f), label = "slide")
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp).soft(Tone.DEEP, RoundedCornerShape(50), 10.dp).padding(6.dp)) {
+        val cell = constraints.maxWidth / tabs.size.toFloat()
+        Box(
+            Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset(((if (rtl) tabs.size - 1 - x else x) * cell).roundToInt(), 0) }
+                .width(maxWidth / tabs.size).fillMaxHeight().soft(Tone.NIGHT, RoundedCornerShape(50)),
+        )
+        Row(Modifier.fillMaxSize()) {
+            tabs.forEachIndexed { i, t ->
+                val on = i == selected
+                val alpha by animateFloatAsState(if (on) 1f else 0.6f, label = "tab")
+                Row(
+                    Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = t.label) { onOpen(i) },
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(t.icon, t.label, tint = Color.White.copy(alpha = alpha), modifier = Modifier.size(22.dp))
+                    AnimatedVisibility(on, enter = expandHorizontally() + fadeIn(), exit = shrinkHorizontally() + fadeOut()) {
+                        Text(t.label, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The bar dips under a coral ball; the ball hops to the chosen tab and the bar follows like liquid. */
+@Composable
+private fun BallBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
+    var to by remember { mutableIntStateOf(selected) }
     var from by remember { mutableFloatStateOf(to.toFloat()) }
     val anim = remember { Animatable(1f) }
-    LaunchedEffect(match) {
-        if (match >= 0 && match != to) {
+    LaunchedEffect(selected) {
+        if (selected != to) {
             from = Jump.x(from, to.toFloat(), anim.value)
-            to = match
+            to = selected
             anim.snapTo(0f)
         }
         // Also finishes a jump that was cut short by leaving the tabs.
@@ -115,11 +174,10 @@ fun BottomBar(route: String, nav: NavHostController) {
     }
 
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val inset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val dip = 26.dp
-    val side = 10.dp
-    val barColor = if (Bam.palette.dark) Color(0xFF26302B) else Color(0xFF1B1F1C)
-    BoxWithConstraints(Modifier.fillMaxWidth().height(dip + 64.dp + inset)) {
+    val side = 14.dp
+    val barColor = Tone.DEEP.colors.bg
+    BoxWithConstraints(Modifier.fillMaxWidth().height(dip + 64.dp)) {
         val density = LocalDensity.current
         val width = constraints.maxWidth.toFloat()
         fun centre(i: Float): Float = with(density) {
@@ -127,12 +185,15 @@ fun BottomBar(route: String, nav: NavHostController) {
             if (rtl) width - start else start
         }
 
+        val shadow = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
         Canvas(Modifier.fillMaxSize()) {
             val p = anim.value
             val top = dip.toPx()
-            val half = 48.dp.toPx()
-            val deep = 37.dp.toPx()
-            val r = 22.dp.toPx()
+            val r = 32.dp.toPx()
+            // On narrow phones the outer tabs sit close to the round ends, so the dip gets narrower.
+            val edge = side.toPx() + (width - 2 * side.toPx()) / tabs.size / 2
+            val half = (edge - r * 0.85f).coerceIn(36.dp.toPx(), 44.dp.toPx())
+            val deep = 33.dp.toPx()
             val old = centre(from)
             val new = centre(to.toFloat())
             val a = Jump.leaving(p)
@@ -145,14 +206,17 @@ fun BottomBar(route: String, nav: NavHostController) {
             val step = 1.5.dp.toPx()
             val path = Path().apply {
                 moveTo(0f, top + r)
-                quadraticTo(0f, top, r, y(r))
-                var x = r + step
+                arcTo(Rect(0f, top, 2 * r, top + 2 * r), 180f, 90f, false)
+                var x = r
                 while (x < size.width - r) { lineTo(x, y(x)); x += step }
-                lineTo(size.width - r, y(size.width - r))
-                quadraticTo(size.width, top, size.width, top + r)
-                lineTo(size.width, size.height)
-                lineTo(0f, size.height)
+                arcTo(Rect(size.width - 2 * r, top, size.width, top + 2 * r), 270f, 180f, false)
+                arcTo(Rect(0f, top, 2 * r, top + 2 * r), 90f, 90f, false)
                 close()
+            }
+            if (Build.VERSION.SDK_INT >= 28) drawIntoCanvas {
+                shadow.color = barColor.toArgb()
+                shadow.setShadowLayer(12.dp.toPx(), 0f, 6.dp.toPx(), 0x38000000)
+                it.nativeCanvas.drawPath(path.asAndroidPath(), shadow)
             }
             drawPath(path, barColor)
         }
@@ -161,10 +225,8 @@ fun BottomBar(route: String, nav: NavHostController) {
             tabs.forEachIndexed { i, t ->
                 Column(
                     Modifier.weight(1f).fillMaxHeight()
-                        .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = t.label) {
-                            if (i != match) nav.openTab(t.target)
-                        }
-                        .padding(top = 10.dp)
+                        .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = t.label) { onOpen(i) }
+                        .padding(top = 11.dp)
                         .graphicsLayer {
                             val p = anim.value
                             val under = (if (i == to) Jump.landing(p) else 0f) + (if (abs(i - from) < 0.5f) Jump.leaving(p) else 0f)
@@ -178,14 +240,14 @@ fun BottomBar(route: String, nav: NavHostController) {
             }
         }
 
-        val ball = 50.dp
+        val ball = 46.dp
         Box(
             Modifier.align(AbsoluteAlignment.TopLeft)
                 .absoluteOffset {
                     val p = anim.value
                     IntOffset(
                         (centre(Jump.x(from, to.toFloat(), p)) - ball.toPx() / 2).roundToInt(),
-                        (2.dp.toPx() - 24.dp.toPx() * Jump.lift(p)).roundToInt(),
+                        (5.dp.toPx() - 24.dp.toPx() * Jump.lift(p)).roundToInt(),
                     )
                 }
                 .graphicsLayer {
@@ -193,14 +255,12 @@ fun BottomBar(route: String, nav: NavHostController) {
                     scaleX = 1f - 0.07f * h
                     scaleY = 1f + 0.09f * h
                 }
-                .size(ball).shadow(8.dp, CircleShape, spotColor = Bam.Coral).clip(CircleShape)
-                .background(Brush.verticalGradient(listOf(Color(0xFFFF9D82), Color(0xFFF06A4A), Color(0xFFDD4F30))))
-                .border(1.2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.6f), Color.Transparent)), CircleShape),
+                .size(ball).clip(CircleShape).background(Bam.Coral),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 tabs[to].icon, null, tint = Color.White,
-                modifier = Modifier.size(24.dp).graphicsLayer { alpha = if (anim.value >= 1f) 1f else part(anim.value, 0.62f, 0.9f) },
+                modifier = Modifier.size(22.dp).graphicsLayer { alpha = if (anim.value >= 1f) 1f else part(anim.value, 0.62f, 0.9f) },
             )
         }
     }

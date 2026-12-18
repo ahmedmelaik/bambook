@@ -114,7 +114,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
         }
         item {
             Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
-                LitDial(overall, Modifier.size(310.dp)) { d -> Cover(b.coverPath, b.title, Modifier.size(d * 0.71f), radius = d / 2) }
+                LitDial(overall, Modifier.size(292.dp)) { d -> Cover(b.coverPath, b.title, Modifier.size(d * 0.71f), radius = d / 2) }
             }
         }
         item {
@@ -175,7 +175,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                         val rem = st.sleepRemainingMs
                         PillChip(
                             Icons.Rounded.Bedtime, if (rem > 0) tr("باقي ", "Left ") + formatDuration(rem) else tr("مؤقت النوم", "Sleep timer"),
-                            if (rem > 0) Tone.SUN else Tone.LIGHT,
+                            if (rem > 0) Tone.SELECTED else Tone.LIGHT,
                         ) { sleepMenu = true }
                         DropdownMenu(sleepMenu, { sleepMenu = false }) {
                             SLEEP.forEach { (m, ar, en) ->

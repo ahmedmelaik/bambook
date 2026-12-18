@@ -23,21 +23,41 @@ data class Palette(
     val coral: Color, val coralSoft: Color, val ink: Color, val muted: Color, val stroke: Color, val glass: Color, val dark: Boolean,
 )
 
+/** The two looks the user can switch between in Settings. */
+enum class AppStyle {
+    /** Same colour as the page, lifted by two soft shadows; coral accents; the ball hops along the bottom bar. */
+    SOFT,
+
+    /** Flat matte surfaces with black accents; a pill slides inside the bottom bar. */
+    MATTE,
+}
+
 val LightPalette = Palette(
-    cream = Color(0xFFF4EFE7), creamDeep = Color(0xFFEAE2D5), paper = Color(0xFFFBF8F3), forest = Color(0xFF17352A),
-    forestSoft = Color(0xFF24503F), forestTint = Color(0xFFDCE7DF), coral = Color(0xFFF06A4A), coralSoft = Color(0xFFFCE1D8),
-    ink = Color(0xFF1C2621), muted = Color(0xFF8A8E86), stroke = Color(0xFFE6DDCF), glass = Color(0xCCFFFFFF), dark = false,
+    cream = Color(0xFFF1EDE6), creamDeep = Color(0xFFE6E0D5), paper = Color(0xFFF1EDE6), forest = Color(0xFF1F2321),
+    forestSoft = Color(0xFF3A423D), forestTint = Color(0xFFE6E0D5), coral = Color(0xFFE8714F), coralSoft = Color(0xFFF8DDD2),
+    ink = Color(0xFF232B27), muted = Color(0xFF7C827A), stroke = Color(0xFFE0D9CC), glass = Color(0xFFF1EDE6), dark = false,
 )
 
 val DarkPalette = Palette(
-    cream = Color(0xFF0F1512), creamDeep = Color(0xFF222B26), paper = Color(0xFF19211D), forest = Color(0xFF1F4536),
-    forestSoft = Color(0xFF2C5E4A), forestTint = Color(0xFF16261F), coral = Color(0xFFF2775A), coralSoft = Color(0xFF3B241D),
-    ink = Color(0xFFECE6DC), muted = Color(0xFF8F988F), stroke = Color(0xFF2B3530), glass = Color(0xE61B2420), dark = true,
+    cream = Color(0xFF1D2320), creamDeep = Color(0xFF2A322E), paper = Color(0xFF1D2320), forest = Color(0xFF2E3733),
+    forestSoft = Color(0xFF46524C), forestTint = Color(0xFF2A322E), coral = Color(0xFFF07F5F), coralSoft = Color(0xFF43302A),
+    ink = Color(0xFFECE6DC), muted = Color(0xFF98A198), stroke = Color(0xFF333C37), glass = Color(0xFF1D2320), dark = true,
 )
+
+private val MatteLight = LightPalette.copy(paper = Color(0xFFF9F6F1), glass = Color(0xFFF9F6F1))
+private val MatteDark = DarkPalette.copy(
+    cream = Color(0xFF121513), creamDeep = Color(0xFF262C29), paper = Color(0xFF1B201D), glass = Color(0xFF1B201D), forestTint = Color(0xFF262C29),
+)
+
+fun paletteFor(style: AppStyle, dark: Boolean): Palette = when (style) {
+    AppStyle.SOFT -> if (dark) DarkPalette else LightPalette
+    AppStyle.MATTE -> if (dark) MatteDark else MatteLight
+}
 
 /** Palette taken from the reference design: warm cream, deep forest green, coral accents. Switches for dark mode. */
 object Bam {
     var palette by mutableStateOf(LightPalette)
+    var style by mutableStateOf(AppStyle.SOFT)
     val Cream get() = palette.cream
     val CreamDeep get() = palette.creamDeep
     val Paper get() = palette.paper
@@ -96,14 +116,15 @@ private fun typography(f: FontFamily, ar: Boolean): Typography {
 }
 
 @Composable
-fun BambookTheme(lang: AppLang = AppLang.AR, dark: Boolean = false, content: @Composable () -> Unit) {
-    Bam.palette = if (dark) DarkPalette else LightPalette
+fun BambookTheme(lang: AppLang = AppLang.AR, dark: Boolean = false, style: AppStyle = AppStyle.SOFT, content: @Composable () -> Unit) {
+    Bam.palette = paletteFor(style, dark)
+    Bam.style = style
     val family = if (lang == AppLang.AR) KufiFamily else UbuntuFamily
     SerifDisplay = family
     MaterialTheme(
         colorScheme = (if (dark) androidx.compose.material3.darkColorScheme() else lightColorScheme()).copy(
-            primary = Bam.Forest,
-            onPrimary = Bam.OnDark,
+            primary = if (dark) Bam.OnDark else Bam.Forest,
+            onPrimary = if (dark) Bam.Forest else Bam.OnDark,
             primaryContainer = Bam.ForestTint,
             onPrimaryContainer = Bam.Forest,
             secondary = Bam.Coral,

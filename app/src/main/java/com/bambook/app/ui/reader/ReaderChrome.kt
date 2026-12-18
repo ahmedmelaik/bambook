@@ -62,11 +62,11 @@ fun BoxScope.ReaderChrome(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع", "Back"), size = 44.dp, onClick = onBack)
+            RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع", "Back"), tone = Tone.FLOAT, size = 44.dp, onClick = onBack)
             Box(
-                Modifier.weight(1f).height(44.dp).soft(Tone.LIGHT, RoundedCornerShape(50)).padding(horizontal = 16.dp),
+                Modifier.weight(1f).height(44.dp).soft(Tone.FLOAT, RoundedCornerShape(50)).padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(title, color = Tone.LIGHT.colors.fg, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            ) { Text(title, color = Tone.FLOAT.colors.fg, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             actions()
         }
     }
@@ -95,8 +95,8 @@ fun BoxScope.ReaderChrome(
 }
 
 @Composable
-fun ChromeIcon(icon: ImageVector, label: String, tint: Color = Tone.LIGHT.colors.fg, onClick: () -> Unit) {
-    RoundButton(icon, label, size = 44.dp, tint = tint, onClick = onClick)
+fun ChromeIcon(icon: ImageVector, label: String, tint: Color = Tone.FLOAT.colors.fg, onClick: () -> Unit) {
+    RoundButton(icon, label, tone = Tone.FLOAT, size = 44.dp, tint = tint, onClick = onClick)
 }
 
 @Composable

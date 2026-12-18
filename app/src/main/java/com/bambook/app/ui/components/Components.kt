@@ -2,7 +2,6 @@ package com.bambook.app.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,11 +9,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -53,23 +49,11 @@ import java.io.File
 import kotlin.math.abs
 import kotlin.math.sin
 
-/** Soft white "glass" card with a hairline border, like the list tiles in the reference. */
+/** Rounded card in the current style. */
 @Composable
-fun GlassCard(
-    modifier: Modifier = Modifier,
-    radius: Dp = 22.dp,
-    color: Color = Bam.Glass,
-    onClick: (() -> Unit)? = null,
-    content: @Composable () -> Unit,
-) {
-    val shape = RoundedCornerShape(radius)
+fun GlassCard(modifier: Modifier = Modifier, radius: Dp = 22.dp, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     Box(
-        modifier
-            .shadow(10.dp, shape, ambientColor = Color(0x22000000), spotColor = Color(0x22000000))
-            .clip(shape)
-            .background(color)
-            .border(1.dp, if (Bam.palette.dark) Bam.Stroke else Color.White.copy(alpha = 0.8f), shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        modifier.soft(Tone.CARD, RoundedCornerShape(radius)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) { content() }
 }
 
@@ -95,28 +79,19 @@ fun PillButton(
     }
 }
 
-/** Raised filter pill; [count] is shown as a small badge on the corner. */
+/** Filter pill; [count] follows the label in a lighter, smaller text. */
 @Composable
 fun Chip(text: String, selected: Boolean, count: Int? = null, icon: ImageVector? = null, tone: Tone? = null, onClick: () -> Unit) {
-    val t = tone ?: if (selected) Tone.INK else Tone.LIGHT
-    Box {
-        Row(
-            Modifier.soft(t, RoundedCornerShape(50), 4.dp).clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
-        ) {
-            if (icon != null) Icon(icon, null, tint = t.colors.fg, modifier = Modifier.size(17.dp))
-            Text(text, color = t.colors.fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-        }
-        if (count != null) {
-            val badge = RoundedCornerShape(50)
-            Box(
-                Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-8).dp).defaultMinSize(minWidth = 22.dp, minHeight = 22.dp).clip(badge)
-                    .background(if (selected) Bam.Coral else Bam.Cream)
-                    .border(1.5.dp, if (selected) Tone.DEEP.colors.bottom else Bam.Muted.copy(alpha = 0.45f), badge).padding(horizontal = 5.dp),
-                contentAlignment = Alignment.Center,
-            ) { Text("$count", color = if (selected) Color.White else Bam.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
-        }
+    val t = tone ?: if (selected) Tone.SELECTED else Tone.LIGHT
+    val fg = t.colors.fg
+    Row(
+        Modifier.soft(t, RoundedCornerShape(50), 4.dp).clickable(onClick = onClick).padding(horizontal = 17.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(17.dp))
+        Text(text, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        if (count != null) Text("$count", color = fg.copy(alpha = 0.6f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }
 
@@ -157,8 +132,8 @@ fun Cover(path: String?, title: String, modifier: Modifier = Modifier, radius: D
 }
 
 private val placeholderPalette = listOf(
-    Bam.Forest to Bam.ForestSoft,
-    Color(0xFF8C3B2A) to Bam.Coral,
+    Color(0xFF17352A) to Color(0xFF24503F),
+    Color(0xFF8C3B2A) to Color(0xFFF06A4A),
     Color(0xFF3C4A3E) to Color(0xFF6E7F68),
     Color(0xFF2C3E50) to Color(0xFF52707E),
     Color(0xFF6B4E3D) to Color(0xFFB08968),
@@ -171,8 +146,8 @@ fun placeholderBrush(seed: String): Brush {
 
 @Composable
 fun ProgressLine(progress: Float, modifier: Modifier = Modifier, track: Color = Bam.Stroke, bar: Color = Bam.Coral) {
-    Box(modifier.height(4.dp).clip(RoundedCornerShape(50)).background(track)) {
-        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(4.dp).clip(RoundedCornerShape(50)).background(bar))
+    Box(modifier.height(3.dp).clip(RoundedCornerShape(50)).background(track)) {
+        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(3.dp).clip(RoundedCornerShape(50)).background(bar))
     }
 }
 

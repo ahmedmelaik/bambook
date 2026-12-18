@@ -1,7 +1,6 @@
 package com.bambook.app.ui.audio
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -51,6 +49,7 @@ import com.bambook.app.ui.components.RoundButton
 import com.bambook.app.ui.components.SwipeCapsule
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.components.formatHours
+import com.bambook.app.ui.components.soft
 import com.bambook.app.ui.home.fmtIndex
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.library.SeriesDialog
@@ -77,7 +76,7 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
     LazyColumn(
         Modifier.fillMaxSize().background(Bam.Cream).statusBarsPadding(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 60.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -115,7 +114,7 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
             val shape = RoundedCornerShape(24.dp)
             val sub = if (active) Bam.OnDark.copy(alpha = 0.7f) else Bam.Muted
             Row(
-                Modifier.fillMaxWidth().clip(shape).background(if (active) Bam.Forest else Bam.Paper).border(1.dp, Bam.Stroke, shape)
+                Modifier.fillMaxWidth().soft(if (active) Tone.DEEP else Tone.CARD, shape)
                     .clickable { nav.navigate(Routes.player(b.id)) }.padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -140,7 +139,7 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
                 if (b.finished && !active) Icon(Icons.Rounded.CheckCircle, s.t("خلصته", "Finished"), tint = Color(0xFF3F8A60), modifier = Modifier.padding(8.dp).size(26.dp))
                 else RoundButton(
                     if (active && player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, s.t("تشغيل", "Play"),
-                    tone = if (active) Tone.HOT else Tone.LIGHT,
+                    tone = if (active) Tone.NIGHT else Tone.LIGHT,
                 ) { playOrPause(b) }
             }
         }

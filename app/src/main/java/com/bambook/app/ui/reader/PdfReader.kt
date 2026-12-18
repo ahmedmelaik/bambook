@@ -178,7 +178,7 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
             onBack = host.onBack,
             actions = {
                 val marked = bookmarks.any { it.position == current.toString() }
-                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Tone.LIGHT.colors.fg) {
+                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Tone.FLOAT.colors.fg) {
                     if (!marked) host.addBookmark(current.toString(), s.t("صفحة ${current + 1}", "Page ${current + 1}"), if (count <= 1) 1f else current.toFloat() / (count - 1))
                     else bookmarks.filter { it.position == current.toString() }.forEach { host.deleteBookmark(it) }
                 }

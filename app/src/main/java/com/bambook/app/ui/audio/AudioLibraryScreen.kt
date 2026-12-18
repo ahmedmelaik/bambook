@@ -68,8 +68,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -145,7 +143,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize().statusBarsPadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 80.dp else 12.dp, bottom = 240.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 80.dp else 12.dp, bottom = 260.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "head") {
@@ -155,7 +153,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                         s.books(books.size) + if (groups.isNotEmpty()) " • " + s.t("السلاسل: ${groups.size}", "Series: ${groups.size}") else "",
                     ) {
                         RoundButton(Icons.Rounded.Refresh, s.t("تحديث", "Refresh")) { container.appScope.launch { container.audio.rescanAll() } }
-                        RoundButton(Icons.Rounded.CreateNewFolder, s.t("اختيار فولدر", "Pick folder"), tone = Tone.HOT) { pickFolder.launch(null) }
+                        RoundButton(Icons.Rounded.CreateNewFolder, s.t("اختيار فولدر", "Pick folder")) { pickFolder.launch(null) }
                     }
                     if (scanning) {
                         Text(s.t("جارٍ البحث عن الكتب الصوتية…", "Looking for audiobooks…"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, modifier = Modifier.padding(top = 10.dp))
@@ -265,7 +263,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
 
 @Composable
 private fun AudioSeriesCard(name: String, list: List<AudioBook>, s: Strings, playing: Boolean, onOpen: () -> Unit, onPlay: () -> Unit) {
-    GlassCard(Modifier.fillMaxWidth(), radius = 26.dp, color = Bam.Paper, onClick = onOpen) {
+    GlassCard(Modifier.fillMaxWidth(), radius = 26.dp, onClick = onOpen) {
         Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
             CoverFan(list.take(3).map { it.coverPath to it.title }, 1f, Modifier.padding(top = 6.dp).size(106.dp))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -296,9 +294,8 @@ private fun AudioBookCard(
     val active = player.bookId == b.id
     val shape = RoundedCornerShape(26.dp)
     Row(
-        Modifier.fillMaxWidth().shadow(6.dp, shape, ambientColor = Color(0x334A3D28), spotColor = Color(0x334A3D28)).clip(shape)
-            .background(if (active) Bam.Forest else Bam.Paper)
-            .border(if (selected) 2.5.dp else 1.dp, if (selected) Bam.Coral else Bam.Stroke, shape)
+        Modifier.fillMaxWidth().soft(if (active) Tone.DEEP else Tone.CARD, shape)
+            .then(if (selected) Modifier.border(2.dp, Bam.Coral, shape) else Modifier)
             .combinedClickable(onClick = onOpen, onLongClick = onLongClick).padding(11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -320,7 +317,7 @@ private fun AudioBookCard(
         } else {
             RoundButton(
                 if (active && player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, s.t("تشغيل", "Play"),
-                tone = if (active) Tone.HOT else Tone.LIGHT, onClick = onPlay,
+                tone = if (active) Tone.NIGHT else Tone.LIGHT, onClick = onPlay,
             )
         }
     }
@@ -329,10 +326,9 @@ private fun AudioBookCard(
 /** Compact player shown above the bottom bar. */
 @Composable
 fun MiniPlayer(state: PlayerState, onOpen: () -> Unit) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(24.dp)
     Row(
-        Modifier.fillMaxWidth().shadow(12.dp, shape).clip(shape)
-            .background(Brush.horizontalGradient(listOf(Bam.Forest, Color(0xFF10271F))))
+        Modifier.fillMaxWidth().soft(Tone.DEEP, shape, 10.dp)
             .clickable(onClick = onOpen).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -344,7 +340,7 @@ fun MiniPlayer(state: PlayerState, onOpen: () -> Unit) {
         Waveform(if (state.durationMs > 0) state.positionMs.toFloat() / state.durationMs else 0f, Modifier.size(width = 60.dp, height = 22.dp), bars = 14)
         RoundButton(
             if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, tr("تشغيل", "Play"),
-            Modifier.padding(start = 8.dp), tone = Tone.HOT,
+            Modifier.padding(start = 8.dp), tone = Tone.NIGHT,
         ) { PlayerConnection.toggle() }
     }
 }

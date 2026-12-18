@@ -3,6 +3,7 @@ package com.bambook.app.data
 import android.content.Context
 import android.net.Uri
 import com.bambook.app.ui.i18n.AppLang
+import com.bambook.app.ui.theme.AppStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
@@ -26,6 +27,16 @@ class AppSettings(private val context: Context) {
     fun setThemeMode(m: String) {
         prefs.edit().putString("themeMode", m).apply()
         _theme.value = m
+    }
+
+    /** Soft or matte look. */
+    private val _style = MutableStateFlow(
+        prefs.getString("style", null)?.let { runCatching { AppStyle.valueOf(it) }.getOrNull() } ?: AppStyle.SOFT,
+    )
+    val style: StateFlow<AppStyle> = _style
+    fun setStyle(st: AppStyle) {
+        prefs.edit().putString("style", st.name).apply()
+        _style.value = st
     }
 
     // ---- user fonts for the reader

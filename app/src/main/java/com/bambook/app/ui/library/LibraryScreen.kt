@@ -74,7 +74,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -95,6 +94,7 @@ import com.bambook.app.ui.components.ScreenHeader
 import com.bambook.app.ui.components.SectionTitle
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.components.bleed
+import com.bambook.app.ui.components.soft
 import com.bambook.app.ui.components.ProgressLine
 import com.bambook.app.ui.home.BOOK_MIME_TYPES
 import com.bambook.app.ui.home.fmtIndex
@@ -188,7 +188,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
         LazyVerticalGrid(
             columns = GridCells.Adaptive(104.dp),
             modifier = Modifier.fillMaxSize().statusBarsPadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 80.dp else 12.dp, bottom = 170.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 80.dp else 12.dp, bottom = 190.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
@@ -210,7 +210,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                             if (!searching) query = ""
                         }
                         Box {
-                            RoundButton(Icons.Rounded.Add, s.t("إضافة كتب", "Add books"), tone = Tone.HOT) { addMenu = true }
+                            RoundButton(Icons.Rounded.Add, s.t("إضافة كتب", "Add books")) { addMenu = true }
                             DropdownMenu(addMenu, onDismissRequest = { addMenu = false }) {
                                 DropdownMenuItem(
                                     text = { Text(s.t("إضافة ملفات كتب", "Add book files")) }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
@@ -330,8 +330,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
             Row(
-                Modifier.statusBarsPadding().padding(12.dp).fillMaxWidth().shadow(12.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
-                    .background(Bam.Forest).padding(horizontal = 4.dp, vertical = 2.dp),
+                Modifier.statusBarsPadding().padding(12.dp).fillMaxWidth().soft(Tone.DEEP, RoundedCornerShape(50), 10.dp).padding(horizontal = 4.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton({ selected = emptySet() }) { Icon(Icons.Rounded.Close, null, tint = Bam.OnDark) }
