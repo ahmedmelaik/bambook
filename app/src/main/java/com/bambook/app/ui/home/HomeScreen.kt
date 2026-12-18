@@ -37,6 +37,10 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import com.bambook.app.data.StatsMath
+import com.bambook.app.ui.stats.minutes
+import com.bambook.app.ui.stats.perDay
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
@@ -227,6 +231,13 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 StatDial(finished, finished.toFloat() / total, s.t("المكتملة", "Finished"), Modifier.weight(1f)) { nav.navigate(Routes.library("done")) }
             }
 
+            // ================= today's goal
+            val times by container.stats.observe().collectAsStateWithLifecycle(emptyList())
+            val goal by container.settings.goalMin.collectAsStateWithLifecycle()
+            val perDay = remember(times) { times.perDay() }
+            val today = java.time.LocalDate.now().toEpochDay()
+            GoalCard(minutes(perDay[today] ?: 0), goal, StatsMath.streak(perDay, goal * 60_000L, today), Modifier.padding(top = 22.dp)) { nav.navigate(Routes.STATS) }
+
             // ================= colourful category cards
             SectionTitle(s.t("الأقسام", "Collections"), Modifier.padding(top = 24.dp, bottom = 10.dp))
             val pdf = books.count { it.format == "PDF" }
@@ -321,6 +332,19 @@ private fun StatDial(value: Int, fraction: Float, label: String, modifier: Modif
             Text("$value", fontSize = size, lineHeight = size * 1.1f, fontWeight = FontWeight.SemiBold, color = Bam.Ink, maxLines = 1)
             Text(label, style = MaterialTheme.typography.labelSmall, color = Bam.Muted, maxLines = 1, modifier = Modifier.offset(y = -(d * 0.05f)))
         }
+    }
+}
+
+@Composable
+private fun GoalCard(done: Int, goal: Int, streak: Int, modifier: Modifier, onClick: () -> Unit) {
+    Row(modifier.fillMaxWidth().soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable(onClick = onClick).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        LitDial((done.toFloat() / goal).coerceIn(0f, 1f), Modifier.size(78.dp)) { Text("$done", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(if (done >= goal) tr("أكملت هدف اليوم", "Today's goal is done") else tr("هدف اليوم", "Today's goal"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(tr("$done من $goal دقيقة", "$done of $goal min"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted)
+        }
+        Icon(Icons.Rounded.LocalFireDepartment, tr("أيام متتالية", "Day streak"), tint = if (streak > 0) Bam.Coral else Bam.Muted, modifier = Modifier.size(24.dp))
+        Text("$streak", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, end = 6.dp))
     }
 }
 

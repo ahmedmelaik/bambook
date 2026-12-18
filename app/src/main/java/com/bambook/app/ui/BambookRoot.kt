@@ -59,6 +59,7 @@ import com.bambook.app.ui.library.LibraryScreen
 import com.bambook.app.ui.library.QuotesScreen
 import com.bambook.app.ui.reader.ReaderScreen
 import com.bambook.app.ui.settings.SettingsScreen
+import com.bambook.app.ui.stats.StatsScreen
 import com.bambook.app.ui.theme.Bam
 import com.bambook.app.ui.welcome.WelcomeScreen
 import kotlinx.coroutines.launch
@@ -77,6 +78,7 @@ object Routes {
 
     fun library(filter: String = "") = "library?filter=$filter"
     const val QUOTES = "quotes"
+    const val STATS = "stats"
     fun reader(id: Long, mark: Long = 0) = "reader/$id?mark=$mark"
     fun bookEdit(id: Long) = "book/$id/edit"
     fun player(id: Long) = "player/$id"
@@ -85,7 +87,7 @@ object Routes {
 }
 
 @Composable
-fun BambookRoot(container: AppContainer, incomingUri: MutableState<List<Uri>>, lang: AppLang) {
+fun BambookRoot(container: AppContainer, incomingUri: MutableState<List<Uri>>, incomingTarget: MutableState<String>, lang: AppLang) {
     val strings = remember(lang) { Strings(lang) }
     CompositionLocalProvider(
         LocalStrings provides strings,
@@ -93,14 +95,14 @@ fun BambookRoot(container: AppContainer, incomingUri: MutableState<List<Uri>>, l
     ) {
         val welcomed by container.settings.welcomed.collectAsStateWithLifecycle()
         Crossfade(welcomed, label = "welcome") { done ->
-            if (done) RootContent(container, incomingUri)
+            if (done) RootContent(container, incomingUri, incomingTarget)
             else Surface(Modifier.fillMaxSize(), color = Bam.Cream, contentColor = Bam.Ink) { WelcomeScreen(container) }
         }
     }
 }
 
 @Composable
-private fun RootContent(container: AppContainer, incomingUri: MutableState<List<Uri>>) {
+private fun RootContent(container: AppContainer, incomingUri: MutableState<List<Uri>>, incomingTarget: MutableState<String>) {
     val nav = rememberNavController()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -132,6 +134,23 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
         }
     }
 
+    // The home screen widget.
+    val target = incomingTarget.value
+    LaunchedEffect(target) {
+        if (target.isEmpty()) return@LaunchedEffect
+        incomingTarget.value = ""
+        val part = target.split(':')
+        val id = part.getOrNull(1)?.toLongOrNull() ?: return@LaunchedEffect
+        // Runs on its own: clearing the target ends this effect.
+        scope.launch {
+            if (part[0] == "book") container.books.get(id)?.let { nav.navigate(Routes.reader(id)) { launchSingleTop = true } }
+            else container.audio.getBook(id)?.let { b ->
+                nav.navigate(Routes.player(id)) { launchSingleTop = true }
+                if (part.getOrNull(2) == "play" && !(PlayerConnection.state.value.bookId == id && PlayerConnection.state.value.isPlaying)) PlayerConnection.play(context, b, container.audio.getTracks(id))
+            }
+        }
+    }
+
     val showBar = route == Routes.HOME || route.startsWith("library") || route == Routes.AUDIO
     Surface(Modifier.fillMaxSize(), color = Bam.Cream, contentColor = Bam.Ink) { Box(Modifier.fillMaxSize()) {
         NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.fillMaxSize()) {
@@ -142,9 +161,10 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             composable(Routes.ENRICH) { EnrichScreen(container) { nav.popBackStack() } }
             composable(Routes.AUDIO) { AudioLibraryScreen(container, nav) }
             composable(Routes.SETTINGS) { SettingsScreen(container, onBack = { nav.popBackStack() }) }
+            composable(Routes.STATS) { StatsScreen(container, nav) }
             composable(Routes.QUOTES) { QuotesScreen(container, nav) }
             composable(Routes.READER, arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("mark") { type = NavType.LongType; defaultValue = 0L })) {
-                ReaderScreen(container, it.arguments!!.getLong("id"), it.arguments!!.getLong("mark"), onBack = { nav.popBackStack() })
+                ReaderScreen(container, it.arguments!!.getLong("id"), it.arguments!!.getLong("mark"), onAudio = { id -> nav.navigate(Routes.player(id)) { popUpTo(Routes.READER) { inclusive = true } } }, onBack = { nav.popBackStack() })
             }
             composable(Routes.BOOK_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                 BookEditScreen(container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() })

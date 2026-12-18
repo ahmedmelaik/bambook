@@ -162,6 +162,24 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
         else saveProgress(id, ((chapter + part) / chapters).coerceIn(0f, 1f), "$chapter:$part")
     }
 
+    // ---- the same book as an audiobook
+    fun observeLinked(audioId: Long) = dao.observeLinked(audioId)
+    suspend fun setAudio(id: Long, audioId: Long) {
+        if (audioId > 0) dao.relink(audioId, 0)
+        dao.setAudio(id, audioId)
+    }
+    suspend fun relink(old: Long, new: Long) = dao.relink(old, new)
+
+    /** Chapters of a book ready to be matched with the chapters of [tracks]. */
+    suspend fun linkTo(book: Book, tracks: List<AudioTrack>): BookLink = withContext(Dispatchers.IO) {
+        val sound = tracks.map { it.title to it.durationMs }
+        when (val p = prepare(book)) {
+            is PreparedBook.Reflow -> BookLink(p.book.toc.filter { it.depth == 0 || BookLink.number(it.title) != null }.map { it.title to it.chapterIndex }, p.book.chapters.map { it.file.length() }, sound)
+            is PreparedBook.Pdf -> BookLink(emptyList(), List(android.graphics.pdf.PdfRenderer(p.file.open()).use { it.pageCount }) { 1L }, sound)
+            is PreparedBook.Comic -> BookLink(emptyList(), p.pages.map { 1L }, sound)
+        }
+    }
+
     // ---- highlights and notes
     fun observeHighlights(bookId: Long) = notes.observeHighlights(bookId)
     fun observeAllHighlights() = notes.observeAllHighlights()

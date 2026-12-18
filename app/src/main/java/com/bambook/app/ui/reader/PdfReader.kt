@@ -63,6 +63,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
@@ -243,7 +244,9 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                     icon = if (night) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, tone = Tone.NIGHT,
                 ) { night = !night }
             },
-            more = if (!PdfText.available) null else ({
+            more = if (!PdfText.available && host.audio == null) null else ({
+                if (host.audio != null) Chip(s.t("استماع", "Listen"), false, icon = Icons.Rounded.Headphones, tone = Tone.NIGHT) { host.listen(context, current, 0f) }
+                if (PdfText.available) {
                 Chip(s.t("بحث", "Search"), false, icon = Icons.Rounded.Search, tone = Tone.NIGHT) { searching = true }
                 Chip(
                     if (speaking) s.t("إيقاف القراءة", "Stop reading") else s.t("اقرأ لي", "Read to me"), false, icon = Icons.AutoMirrored.Rounded.VolumeUp, tone = Tone.NIGHT,
@@ -251,6 +254,7 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                     chrome = false
                     if (speaking) Speech.stop(context)
                     else Speech.start(context, SpeechBook(book.id, book.title, count) { i -> ChapterText.sentences(PdfText.of(pdf, i).replace(Regex("\\s*\\R\\s*"), " ")) }, current, 0)
+                }
                 }
             }),
         )

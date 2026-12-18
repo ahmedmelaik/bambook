@@ -77,6 +77,7 @@ import android.view.Menu
 import android.view.MenuItem
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Remove
@@ -623,6 +624,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                 Chip(
                     if (speaking) s.t("إيقاف القراءة", "Stop reading") else s.t("اقرأ لي", "Read to me"), false, icon = Icons.AutoMirrored.Rounded.VolumeUp, tone = Tone.NIGHT,
                 ) { if (speaking) { chrome = false; Speech.stop(context) } else readAloud() }
+                if (host.audio != null) Chip(s.t("استماع", "Listen"), false, icon = Icons.Rounded.Headphones, tone = Tone.NIGHT) { host.listen(context, chapter, if (paged) (if (pages > 1) page.toFloat() / (pages - 1) else 0f) else fraction) }
             },
         )
     }

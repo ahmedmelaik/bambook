@@ -46,6 +46,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelectAll
@@ -461,6 +462,9 @@ private fun BookTile(b: Book, s: Strings, selected: Boolean, selecting: Boolean,
                         .background(Bam.Coral).padding(horizontal = 6.dp, vertical = 1.dp),
                 )
             }
+            if (b.audioId > 0 && !selecting) Box(
+                Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp).clip(CircleShape).background(Bam.Coral), contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Rounded.Headphones, s.t("له نسخة صوتية", "Has an audiobook"), tint = Color.White, modifier = Modifier.size(16.dp)) }
             if (b.favorite) Icon(Icons.Rounded.Favorite, null, tint = Bam.Coral, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(18.dp))
         }
         Text(b.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))

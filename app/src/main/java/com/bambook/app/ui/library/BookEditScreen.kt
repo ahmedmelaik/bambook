@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.ImageSearch
 import androidx.compose.material.icons.rounded.Refresh
@@ -69,6 +70,8 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
         if (uri != null && b != null) container.appScope.launch { container.books.setCover(b, uri) }
     }
     var searching by remember { mutableStateOf(false) }
+    var linking by remember { mutableStateOf(false) }
+    val audio by container.audio.observeBooks().collectAsStateWithLifecycle(emptyList())
     val b = book ?: return
     if (searching) {
         CoverSearchScreen(title, author, square = false, onDismiss = { searching = false }) { pic ->
@@ -103,6 +106,15 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
             Column(Modifier.weight(0.6f)) { BamField(tr("السنة", "Year"), year) { year = it } }
         }
         BamField(tr("الوصف", "Description"), description, singleLine = false) { description = it }
+        val mate = audio.firstOrNull { it.id == b.audioId }
+        PillButton(
+            if (mate == null) tr("ربط بنسخة صوتية", "Link an audiobook") else tr("النسخة الصوتية: ", "Audiobook: ") + mate.title,
+            Icons.Rounded.Headphones, Modifier.fillMaxWidth(), dark = false,
+        ) { linking = true }
+        if (linking) LinkDialog(b, audio, onDismiss = { linking = false }) { id ->
+            linking = false
+            container.appScope.launch { container.books.setAudio(b.id, id) }
+        }
         Text(tr("الملف: ", "File: ") + b.fileName, color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
         PillButton(tr("حفظ", "Save"), Icons.Rounded.Save, Modifier.fillMaxWidth()) {
             container.appScope.launch {

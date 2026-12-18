@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Bambook</string>
+    <string name="widget_name">متابعة القراءة</string>
+    <string name="widget_about">آخر كتاب قرأته أو استمعت إليه، مع زر للمتابعة</string>
 </resources>

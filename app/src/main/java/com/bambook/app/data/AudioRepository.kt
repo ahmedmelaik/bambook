@@ -37,6 +37,9 @@ class AudioRepository(private val context: Context, private val dao: AudioDao, p
     /** Called after a folder was scanned, so a restored backup can fill the new books. */
     var onAdded: suspend () -> Unit = {}
 
+    /** An entry was replaced by another one, or removed (0). */
+    var onReplaced: suspend (Long, Long) -> Unit = { _, _ -> }
+
 
     private val _scanning = MutableStateFlow(false)
     val scanning: StateFlow<Boolean> = _scanning
@@ -115,6 +118,7 @@ class AudioRepository(private val context: Context, private val dao: AudioDao, p
                 freshTracks.entries.firstOrNull { it.value.indexOfTime(m.uri, m.atMs) >= 0 }?.let { marks.saveAudio(m.copy(bookId = it.key)) }
             }
             for (b in old.sortedBy { it.lastPlayedAt }) {
+                fresh.firstOrNull()?.let { onReplaced(b.id, it) }
                 val t = dao.getTracks(b.id).getOrNull(b.currentTrack)
                 if (t != null && b.progress > 0f) {
                     val at = t.startMs + b.positionMs
@@ -418,6 +422,7 @@ class AudioRepository(private val context: Context, private val dao: AudioDao, p
     suspend fun delete(book: AudioBook) = withContext(Dispatchers.IO) {
         dao.deleteTracks(book.id)
         marks.deleteAudioOf(book.id)
+        onReplaced(book.id, 0)
         dao.deleteBook(book)
         book.coverPath?.let { File(it).delete() }
     }

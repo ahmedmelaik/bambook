@@ -45,6 +45,14 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
   - `components/Soft.kt`: shared look: `Tone` + `Modifier.soft` (every button, card and panel; reads `Bam.style`), `RoundButton`, `LitDial` (thin progress ring), `CoverFan`, `SwipeCapsule`, `ScreenHeader`.
   - Screens: `home/`, `library/` (series, multi-select, edit), `audio/`, `settings/`, `reader/`.
   - Authors tab in the library and the audio screen: `data/Authors.kt` groups books and joins different spellings of one name; books with no author come last.
+  - Text positions: `formats/ChapterText.kt` gives the same text as the WebView's `textContent`, so highlights, search and reading aloud count characters alike in Kotlin and in the ENGINE (`BamR.show/find/speak/paint`). Keep the folding rules in both in step.
+  - Highlights and notes: table `highlights`; `reader/Marks.kt` (selection bar, sheet), `library/QuotesScreen.kt`. PDF pages carry only a note (no quote). PDF search and reading aloud need Android 15 (`PdfText`).
+  - `speech/SpeechService.kt`: reading aloud with the phone's voice in a foreground service; `Speech` is the screens' side.
+  - Backup: `data/Backup.kt`, one zip. Books whose files are missing wait in `files/restore` and are filled by `applyWaiting()` after any import or scan. New columns must be added there too.
+  - `AudioFx` (skip silence, loudness), `AudioMark` (saved moments; they point into the file, not the chapter).
+  - `daily_time` holds reading and listening time per day; `StatsMath` (pure) and `ui/stats/StatsScreen.kt`.
+  - `Book.audioId` links an ebook with its audiobook; `data/BookLink.kt` (pure) maps places by chapter number, else by share of the whole.
+  - `widget/ContinueWidget.kt`: home screen widget, redrawn on app stop and on audio pause.
   - `library/BulkEditDialog.kt`: one form for several selected books (library, audio screen, audio series). Writes only changed fields through `setShared` in both repositories.
   - `welcome/WelcomeScreen.kt`: four pages on the first start of a new install (`AppSettings.welcomed`, false only when no database exists yet). The name is also editable in settings and feeds `Strings.greeting`.
   - `Strings.kt`: every string is inline and bilingual, written `tr("عربي","English")` or `LocalStrings.current.t(...)`. Layout direction follows the language.

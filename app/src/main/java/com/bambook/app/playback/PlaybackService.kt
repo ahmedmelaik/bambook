@@ -14,6 +14,7 @@ import androidx.media3.session.MediaSessionService
 import com.bambook.app.BambookApp
 import com.bambook.app.MainActivity
 import com.bambook.app.data.ReadingStats
+import com.bambook.app.widget.ContinueWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -48,7 +49,11 @@ class PlaybackService : MediaSessionService() {
 
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) = savePosition()
-            override fun onIsPlayingChanged(isPlaying: Boolean) { if (!isPlaying) savePosition() }
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) return
+                savePosition()
+                scope.launch { delay(1500); ContinueWidget.refresh(this@PlaybackService) }
+            }
         })
         AudioFx.load(this)
         scope.launch { AudioFx.skipSilence.collect { player.skipSilenceEnabled = it } }

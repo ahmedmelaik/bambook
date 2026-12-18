@@ -29,6 +29,16 @@ interface BookDao {
     @Query("SELECT * FROM books WHERE uri = :uri")
     suspend fun getByUri(uri: String): Book?
 
+    /** The book whose audiobook this is. */
+    @Query("SELECT * FROM books WHERE audioId = :audioId LIMIT 1")
+    fun observeLinked(audioId: Long): Flow<Book?>
+
+    @Query("UPDATE books SET audioId = :audioId WHERE id = :id")
+    suspend fun setAudio(id: Long, audioId: Long)
+
+    @Query("UPDATE books SET audioId = :new WHERE audioId = :old")
+    suspend fun relink(old: Long, new: Long)
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(book: Book): Long
 

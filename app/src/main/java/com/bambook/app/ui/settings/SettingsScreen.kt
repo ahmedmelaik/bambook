@@ -2,6 +2,10 @@ package com.bambook.app.ui.settings
 
 import android.provider.OpenableColumns
 import android.widget.Toast
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import androidx.compose.material.icons.rounded.Widgets
+import com.bambook.app.widget.ContinueWidget
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -112,6 +116,15 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
 
         BackupSection(container)
 
+        Text(tr("ويدجت الشاشة الرئيسية", "Home screen widget"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
+        Text(tr("غلاف آخر كتاب وتقدّمك فيه، مع زر للمتابعة.", "The cover of your last book, your progress, and a button to go on."), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+        PillButton(tr("إضافة إلى الشاشة الرئيسية", "Add to home screen"), Icons.Rounded.Widgets, dark = false) {
+            val m = AppWidgetManager.getInstance(context)
+            if (!(m.isRequestPinAppWidgetSupported && m.requestPinAppWidget(ComponentName(context, ContinueWidget::class.java), null, null))) Toast.makeText(
+                context, s.t("اضغط مطولًا على الشاشة الرئيسية، ثم اختر الأدوات وBambook", "Long-press your home screen, then choose Widgets and Bambook"), Toast.LENGTH_LONG,
+            ).show()
+        }
+
         Text(tr("السلاسل", "Series"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         Text(
             tr(
@@ -120,7 +133,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             ),
             color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
         )
-        Text("Bambook 0.14", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
+        Text("Bambook 0.15", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
     }
 }
 

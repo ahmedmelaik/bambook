@@ -61,6 +61,8 @@ import com.bambook.app.playback.AudioFx
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.ui.Routes
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -111,6 +113,9 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
     var newMark by remember { mutableStateOf<Pair<Int, Long>?>(null) }
     var editMark by remember { mutableStateOf<AudioMark?>(null) }
     var sound by remember { mutableStateOf(false) }
+    val linked by remember(bookId) { container.books.observeLinked(bookId) }.collectAsStateWithLifecycle(null)
+    var opening by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     newMark?.let { (t, ms) ->
         MarkDialog(formatDuration(ms), "", { newMark = null }, null) { note ->
             newMark = null
@@ -225,6 +230,22 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                 Box(Modifier.weight(1f)) {
                     val on = skipSilence || b.boostDb > 0
                     PillChip(Icons.Rounded.GraphicEq, tr("الصوت", "Sound"), if (on) Tone.SELECTED else Tone.LIGHT) { sound = true }
+                }
+            }
+        }
+        linked?.let { e ->
+            item {
+                Box(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 14.dp)) {
+                    PillChip(Icons.AutoMirrored.Rounded.MenuBook, if (opening) tr("جارٍ فتح الكتاب…", "Opening the book…") else tr("متابعة القراءة من هنا", "Read on from here"), Tone.LIGHT) {
+                        if (opening) return@PillChip
+                        opening = true
+                        scope.launch {
+                            runCatching { container.books.linkTo(e, tracks).let { l -> l.toText(trackIdx, pos).let { (part, share) -> container.books.saveSpoken(e.id, part, l.size, share) } } }
+                            if (loaded && st.isPlaying) PlayerConnection.toggle()
+                            opening = false
+                            nav.navigate(Routes.reader(e.id)) { popUpTo(Routes.PLAYER) { inclusive = true } }
+                        }
+                    }
                 }
             }
         }

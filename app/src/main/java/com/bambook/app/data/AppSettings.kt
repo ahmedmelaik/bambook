@@ -59,12 +59,21 @@ class AppSettings(private val context: Context) {
         _style.value = st
     }
 
+    /** Minutes of reading and listening to reach every day. */
+    private val _goal = MutableStateFlow(prefs.getInt("goalMin", 20))
+    val goalMin: StateFlow<Int> = _goal
+    fun setGoal(minutes: Int) {
+        _goal.value = minutes.coerceIn(5, 240)
+        prefs.edit().putInt("goalMin", _goal.value).apply()
+    }
+
     /** Read everything again after a backup was restored. */
     fun reload() {
         _lang.value = prefs.getString("lang", null)?.let { runCatching { AppLang.valueOf(it) }.getOrNull() } ?: _lang.value
         _userName.value = prefs.getString("userName", "")!!
         _theme.value = prefs.getString("themeMode", "system")!!
         _style.value = prefs.getString("style", null)?.let { runCatching { AppStyle.valueOf(it) }.getOrNull() } ?: _style.value
+        _goal.value = prefs.getInt("goalMin", 20)
         _fonts.value = listUserFonts()
     }
 

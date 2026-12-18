@@ -24,7 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.bambook.app.AppContainer
+import com.bambook.app.data.AudioBook
 import com.bambook.app.data.Book
+import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.data.Bookmark
 import com.bambook.app.data.Highlight
 import com.bambook.app.data.ReadingStats
@@ -49,12 +51,24 @@ private const val IDLE_MS = 5 * 60_000L
 
 private sealed interface ReaderState {
     data object Loading : ReaderState
-    data class Ready(val book: Book, val prepared: PreparedBook, val openAt: Highlight?) : ReaderState
+    data class Ready(val book: Book, val prepared: PreparedBook, val openAt: Highlight?, val audio: AudioBook?) : ReaderState
     data class Error(val ar: String, val en: String) : ReaderState
 }
 
 /** What every reader needs from the outside world. */
-class ReaderHost(val book: Book, private val container: AppContainer, val openAt: Highlight?, val onBack: () -> Unit) {
+class ReaderHost(val book: Book, private val container: AppContainer, val openAt: Highlight?, val audio: AudioBook?, private val onAudio: (Long) -> Unit, val onBack: () -> Unit) {
+    /** Go on listening from this part of the book. */
+    fun listen(context: Context, part: Int, share: Float) {
+        val a = audio ?: return
+        container.appScope.launch {
+            val tracks = container.audio.getTracks(a.id)
+            val place = runCatching { container.books.linkTo(book, tracks).toAudio(part, share) }.getOrNull()
+            Speech.stop(context)
+            onAudio(a.id)
+            container.audio.getBook(a.id)?.let { PlayerConnection.play(context, it, tracks, place?.first, place?.second ?: 0) }
+        }
+    }
+
     val highlights = container.books.observeHighlights(book.id)
     fun saveHighlight(h: Highlight) { container.appScope.launch { container.books.saveHighlight(h) } }
     fun deleteHighlight(h: Highlight) { container.appScope.launch { container.books.deleteHighlight(h) } }
@@ -90,14 +104,14 @@ class ReaderHost(val book: Book, private val container: AppContainer, val openAt
 }
 
 @Composable
-fun ReaderScreen(container: AppContainer, bookId: Long, markId: Long, onBack: () -> Unit) {
+fun ReaderScreen(container: AppContainer, bookId: Long, markId: Long, onAudio: (Long) -> Unit, onBack: () -> Unit) {
     val s = LocalStrings.current
     var state by remember { mutableStateOf<ReaderState>(ReaderState.Loading) }
     BackHandler(onBack = onBack)
     LaunchedEffect(bookId) {
         val book = container.books.get(bookId)
         state = if (book == null) ReaderState.Error("الكتاب غير موجود", "Book not found") else try {
-            ReaderState.Ready(book, container.books.prepare(book), if (markId > 0) container.books.observeHighlights(bookId).first().firstOrNull { it.id == markId } else null)
+            ReaderState.Ready(book, container.books.prepare(book), if (markId > 0) container.books.observeHighlights(bookId).first().firstOrNull { it.id == markId } else null, if (book.audioId > 0) container.audio.getBook(book.audioId) else null)
         } catch (e: UnsupportedBookException) {
             ReaderState.Error(e.message ?: "صيغة غير مدعومة", e.english)
         } catch (e: Throwable) {
@@ -118,7 +132,7 @@ fun ReaderScreen(container: AppContainer, bookId: Long, markId: Long, onBack: ()
             }
         }
         is ReaderState.Ready -> {
-            val host = remember(st.book.id) { ReaderHost(st.book, container, st.openAt, onBack) }
+            val host = remember(st.book.id) { ReaderHost(st.book, container, st.openAt, st.audio, onAudio, onBack) }
             val lifecycle = LocalLifecycleOwner.current
             LaunchedEffect(host) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { host.countTime() } }
             when (val p = st.prepared) {

@@ -17,10 +17,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import com.bambook.app.ui.BambookRoot
 import com.bambook.app.ui.theme.BambookTheme
+import com.bambook.app.widget.ContinueWidget
 
 class MainActivity : ComponentActivity() {
     /** A book handed to us by another app ("Open with Bambook"). */
     val incomingUri = mutableStateOf<List<Uri>>(emptyList())
+
+    /** "book:5", "audio:3" or "audio:3:play", from the home screen widget. */
+    val incomingTarget = mutableStateOf("")
 
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -47,7 +51,7 @@ class MainActivity : ComponentActivity() {
                 )
             }
             BambookTheme(lang, dark, style) {
-                BambookRoot(container, incomingUri, lang)
+                BambookRoot(container, incomingUri, incomingTarget, lang)
             }
         }
     }
@@ -57,8 +61,18 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
     }
 
+    override fun onStop() {
+        super.onStop()
+        ContinueWidget.refresh(this)
+    }
+
     private fun handleIntent(intent: Intent?) {
         when (intent?.action) {
+            ContinueWidget.ACTION -> {
+                incomingTarget.value = intent.getStringExtra(ContinueWidget.TARGET).orEmpty() + if (intent.getBooleanExtra(ContinueWidget.PLAY, false)) ":play" else ""
+                // Turning the screen must not open the book a second time.
+                intent.action = Intent.ACTION_MAIN
+            }
             Intent.ACTION_VIEW -> intent.data?.let { incomingUri.value = listOf(it) }
             Intent.ACTION_SEND -> intentStream(intent)?.let { incomingUri.value = listOf(it) }
             Intent.ACTION_SEND_MULTIPLE -> {

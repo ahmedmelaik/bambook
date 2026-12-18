@@ -32,6 +32,7 @@ class AppContainer(app: Application) {
     val backup = Backup(app, database, audio, settings).also { b ->
         books.onAdded = { b.applyWaiting() }
         audio.onAdded = { b.applyWaiting() }
+        audio.onReplaced = { old, new -> books.relink(old, new) }
     }
     /** Work that must survive leaving a screen (imports, scans). */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)

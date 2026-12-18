@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Continue reading</string>
+    <string name="widget_about">The last book you read or heard, with a button to go on</string>
+</resources>
