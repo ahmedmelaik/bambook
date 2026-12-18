@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -14,9 +12,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import com.bambook.app.data.SharedField
 import com.bambook.app.ui.components.Chip
@@ -41,14 +43,14 @@ fun BulkEditDialog(
     val typed = remember { mutableStateMapOf<SharedField, String>().apply { common.forEach { (f, v) -> put(f, v.orEmpty()) } } }
     val changed = typed.filter { (f, v) -> v.trim() != common[f].orEmpty() }.mapValues { it.value.trim() }
 
+    var typing by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Bam.Paper,
         title = { Text(s.t("تعديل بيانات الكتب ($count)", "Edit details ($count books)")) },
         text = {
-            // Short enough to keep the buttons above the keyboard.
-            val room = if (WindowInsets.isImeVisible) Modifier.heightIn(max = 250.dp) else Modifier
-            Column(room.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Short enough while typing to keep the buttons above the keyboard. A dialog does not report the keyboard reliably.
+            Column(Modifier.onFocusChanged { typing = it.hasFocus }.then(if (typing) Modifier.heightIn(max = 250.dp) else Modifier).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     s.t("تُحفظ الخانات التي تغيّرها فقط، وتبقى البقية كما هي في كل كتاب.", "Only the fields you change are saved. The rest stay as they are in each book."),
                     color = Bam.Muted, style = MaterialTheme.typography.bodySmall,
