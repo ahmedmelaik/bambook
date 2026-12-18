@@ -97,7 +97,7 @@ fun minutes(ms: Long): Int = (ms / 60_000).toInt()
 /** "45 دقيقة" or "3 س 20 د". */
 fun spell(ms: Long, s: Strings): String {
     val m = minutes(ms)
-    return if (m < 60) s.t("$m دقيقة", "$m min") else s.t("${m / 60} س ${m % 60} د", "${m / 60} h ${m % 60} min")
+    return if (m < 60) s.t("$m دقيقة", "$m min") else if (m % 60 == 0) s.t("${m / 60} س", "${m / 60} h") else s.t("${m / 60} س ${m % 60} د", "${m / 60} h ${m % 60} min")
 }
 
 fun Iterable<DailyTime>.perDay(): Map<Long, Long> = groupBy { it.day }.mapValues { (_, v) -> v.sumOf { it.ms } }

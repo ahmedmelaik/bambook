@@ -463,7 +463,7 @@ private fun BookTile(b: Book, s: Strings, selected: Boolean, selecting: Boolean,
                 )
             }
             if (b.audioId > 0 && !selecting) Box(
-                Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp).clip(CircleShape).background(Bam.Coral), contentAlignment = Alignment.Center,
+                Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = 36.dp).size(26.dp).clip(CircleShape).background(Bam.Coral), contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.Headphones, s.t("له نسخة صوتية", "Has an audiobook"), tint = Color.White, modifier = Modifier.size(16.dp)) }
             if (b.favorite) Icon(Icons.Rounded.Favorite, null, tint = Bam.Coral, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(18.dp))
         }

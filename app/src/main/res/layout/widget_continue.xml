@@ -16,7 +16,7 @@
         android:contentDescription="@null"
         android:maxWidth="76dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_launcher_foreground" />
+        android:src="@mipmap/ic_launcher" />
 
     <LinearLayout
         android:layout_width="0dp"
