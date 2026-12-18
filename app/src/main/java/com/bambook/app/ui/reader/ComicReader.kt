@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
@@ -68,6 +69,10 @@ fun ComicReader(host: ReaderHost, pages: List<File>) {
         }
     }
 
+    var comfort by remember { mutableStateOf(false) }
+    if (comfort) ComfortSheet { comfort = false }
+    VolumeTurns { next -> scope.launch { pager.animateScrollToPage((pager.currentPage + if (next) 1 else -1).coerceIn(0, pages.size - 1)) } }
+
     Box(Modifier.fillMaxSize().background(Color(0xFF101412))) {
         CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
             HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1, key = { it }) { i ->
@@ -103,6 +108,7 @@ fun ComicReader(host: ReaderHost, pages: List<File>) {
             },
             tools = {
                 Chip(s.t("العلامات", "Bookmarks"), false, icon = Icons.AutoMirrored.Rounded.List, tone = Tone.NIGHT) { navSheet = true }
+                Chip(s.t("الإضاءة", "Light"), false, icon = androidx.compose.material.icons.Icons.Rounded.BrightnessMedium, tone = Tone.NIGHT) { comfort = true }
                 Chip(if (rtl) s.t("من اليمين", "Right to left") else s.t("من اليسار", "Left to right"), false, icon = Icons.Rounded.SwapHoriz, tone = Tone.NIGHT) { rtl = !rtl; prefs.comicRtl = rtl }
             },
         )

@@ -28,7 +28,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bambook.app.AppContainer
+import com.bambook.app.data.Words
 import com.bambook.app.playback.AudioFx
+import com.bambook.app.speech.Sayings
+import com.bambook.app.speech.Voices
 import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.theme.Bam
@@ -114,6 +117,9 @@ fun rememberRestore(container: AppContainer, onBusy: (Boolean) -> Unit = {}, onD
                         onBusy(true)
                         val r = runCatching { container.backup.restore(uri) }.getOrNull()
                         AudioFx.load(context)
+                        Words.load(context)
+                        Sayings.load(context)
+                        Voices.load(context)
                         onBusy(false)
                         Toast.makeText(
                             context,

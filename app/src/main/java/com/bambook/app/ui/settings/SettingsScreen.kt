@@ -57,6 +57,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.rounded.PlayArrow
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.components.soft
+import com.bambook.app.speech.Voice
 import com.bambook.app.ui.theme.AppStyle
 import com.bambook.app.ui.theme.Bam
 import com.bambook.app.ui.theme.paletteFor
@@ -129,7 +130,8 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
         }
 
         Text(tr("صوت «اقرأ لي»", "Voice of \"Read to me\""), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
-        Text(tr("أصوات طبيعية تعمل بلا إنترنت بعد تنزيلها، وأساليب قراءة: سرد ومحادثة وشخصيات.", "Natural voices that work offline once downloaded, and reading styles: story, chat and characters."), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+        if (Voice.entries.isEmpty()) Text(tr("أساليب قراءة: سرد ومحادثة وشخصيات، وتصحيح نطق الكلمات.", "Reading styles: story, chat and characters, and how words are said."), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+        else Text(tr("أصوات طبيعية تعمل بلا إنترنت بعد تنزيلها، وأساليب قراءة: سرد ومحادثة وشخصيات.", "Natural voices that work offline once downloaded, and reading styles: story, chat and characters."), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
         var voices by remember { mutableStateOf(false) }
         PillButton(tr("اختيار الصوت", "Choose the voice"), Icons.Rounded.RecordVoiceOver, dark = false) { voices = true }
         if (voices) VoiceSheet { voices = false }

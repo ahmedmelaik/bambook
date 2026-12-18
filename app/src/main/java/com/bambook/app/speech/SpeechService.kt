@@ -59,6 +59,8 @@ class SpeechService : Service() {
 
     /** Who says what in [lines]. */
     private var cast: List<List<Part>> = emptyList()
+    private var roles = Cast()
+    private var sleep: Job? = null
 
     /** The parts of a sentence that are said differently; only one unless the characters have voices. */
     private fun partsOf(i: Int) = if (Voices.style.value == Style.CHARACTERS) cast[i] else listOf(Part(lines[i].text, Who.NARRATOR))
@@ -108,6 +110,7 @@ class SpeechService : Service() {
         wake = (getSystemService(POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bambook:speech")
         ContextCompat.registerReceiver(this, unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
         Voices.load(this)
+        Sayings.load(this)
         tts = TextToSpeech(this) { status ->
             scope.launch {
                 if (status != TextToSpeech.SUCCESS) {
@@ -147,7 +150,7 @@ class SpeechService : Service() {
 
         override fun onDone(id: String?) = with(id) { i ->
             if (id?.endsWith(":1") != true) return@with
-            if (i >= lines.size - 1) openChapter(state.chapter + 1, 0)
+            if (i >= lines.size - 1) chapterDone()
             else if (natural(lines[i + 1]) != null) { index = i + 1; speak() }
         }
 
@@ -165,6 +168,8 @@ class SpeechService : Service() {
             NEXT -> jump(1)
             PREVIOUS -> jump(-1)
             RATE -> speak()
+            CAST -> recast()
+            SLEEP -> armSleep()
             else -> quit()
         }
         return START_NOT_STICKY
@@ -185,15 +190,53 @@ class SpeechService : Service() {
                 if (found.isNotEmpty()) break
                 c++
             }
-            val who = withContext(Dispatchers.Default) { runCatching { Dialogue.parts(found) }.getOrElse { found.map { listOf(Part(it.text, Who.NARRATOR)) } } }
+            val who = castOf(book, c, found)
             lines = found
-            cast = who
+            cast = who.second
+            roles = who.first
             arabic = HtmlUtil.looksRtl(found.joinToString(" ") { it.text })
             index = if (last) found.size - 1 else if (c == chapter) found.indexOfFirst { it.end > at }.coerceAtLeast(0) else 0
             set { copy(bookId = book.id, title = book.title, chapter = c, sentence = found[index]) }
             if (state.playing) speak()
             notice()
         }
+    }
+
+    private suspend fun castOf(book: SpeechBook, chapter: Int, found: List<Sentence>) = withContext(Dispatchers.Default) {
+        val c = Cast.load(this@SpeechService, book.file)
+        c to runCatching { c.fix(chapter, found, Dialogue.parts(found, c.known)) }.getOrElse { found.map { listOf(Part(it.text, Who.NARRATOR)) } }
+    }
+
+    /** The reader changed who speaks: say the current sentence again. */
+    private fun recast() {
+        val book = Speech.book ?: return
+        val now = lines
+        scope.launch {
+            val who = castOf(book, state.chapter, now)
+            if (now !== lines) return@launch
+            cast = who.second
+            roles = who.first
+            if (state.playing) speak()
+        }
+    }
+
+    private fun armSleep() {
+        sleep?.cancel()
+        val at = state.sleepAt
+        if (at > 0) sleep = scope.launch { delay((at - SystemClock.elapsedRealtime()).coerceAtLeast(0)); rest() }
+    }
+
+    /** The sleep timer ran out. */
+    private fun rest() {
+        pause()
+        set { copy(sleepAt = 0) }
+    }
+
+    /** After the last sentence of a chapter. */
+    private fun chapterDone() {
+        val stop = state.sleepAt == CHAPTER_END
+        if (stop) rest()
+        openChapter(state.chapter + 1, 0)
     }
 
     private fun jump(by: Int) {
@@ -248,12 +291,13 @@ class SpeechService : Service() {
         val first = index
         val style = Voices.style.value
         val parts = (first until until).map { partsOf(it) }
+        val voices = roles.roles
         val languages = (first until until).map { Voices.isArabic(lines[it].text, arabic) }
         speaker.speak(
-            index, until, style, state.rate, { i -> parts.getOrNull(i - first)?.let { Casting.lines(it, languages[i - first], style) } },
+            index, until, style, state.rate, { i -> parts.getOrNull(i - first)?.let { Casting.lines(it, languages[i - first], style, voices) } },
             onStart = { if (r == round && state.playing) begin(it) },
             onEnd = {
-                if (r == round && state.playing) { if (until >= lines.size) openChapter(state.chapter + 1, 0) else { index = until; speak() } }
+                if (r == round && state.playing) { if (until >= lines.size) chapterDone() else { index = until; speak() } }
             },
             onError = {
                 // Go on with the phone's own voice.
@@ -281,7 +325,7 @@ class SpeechService : Service() {
             engine.setPitch(Casting.phonePitch(style, p.who))
             engine.setSpeechRate(state.rate * Casting.speed(style, p.who))
             // round : sentence : part : whether it is the last part
-            engine.speak(p.text, if (k == 0) mode else TextToSpeech.QUEUE_ADD, null, "$round:$i:$k:${if (k == parts.size - 1) 1 else 0}")
+            engine.speak(Sayings.apply(p.text), if (k == 0) mode else TextToSpeech.QUEUE_ADD, null, "$round:$i:$k:${if (k == parts.size - 1) 1 else 0}")
         }
         if (style == Style.STORY || style == Style.CHARACTERS) engine.playSilentUtterance((style.gap * 600).toLong(), TextToSpeech.QUEUE_ADD, null)
     }
@@ -378,6 +422,8 @@ class SpeechService : Service() {
         const val NEXT = "next"
         const val PREVIOUS = "previous"
         const val RATE = "rate"
+        const val CAST = "cast"
+        const val SLEEP = "sleep"
         const val STOP = "stop"
         private const val CHANNEL = "speech"
         private const val NOTICE = 77

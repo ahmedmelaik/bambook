@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.automirrored.rounded.List
@@ -50,6 +51,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.bambook.app.formats.PreparedBook
 import com.bambook.app.ui.components.Chip
+import com.bambook.app.ui.components.RoundButton
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.theme.Bam
 import kotlinx.coroutines.Dispatchers
@@ -145,6 +147,10 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
             host.save(if (count <= 1) 1f else i.toFloat() / (count - 1), i.toString())
         }
     }
+
+    var comfort by remember { mutableStateOf(false) }
+    if (comfort) ComfortSheet { comfort = false }
+    VolumeTurns { next -> scope.launch { list.animateScrollToItem((list.firstVisibleItemIndex + if (next) 1 else -1).coerceIn(0, (count - 1).coerceAtLeast(0))) } }
 
     LaunchedEffect(speaking, speech.chapter) { if (speaking && speech.sentence != null && list.firstVisibleItemIndex != speech.chapter) list.scrollToItem(speech.chapter) }
 
@@ -243,6 +249,7 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                     if (night) s.t("نهاري", "Light") else s.t("ليلي", "Night"), false,
                     icon = if (night) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, tone = Tone.NIGHT,
                 ) { night = !night }
+                RoundButton(Icons.Rounded.BrightnessMedium, s.t("راحة القراءة", "Reading comfort"), tone = Tone.NIGHT) { comfort = true }
             },
             more = if (!PdfText.available && host.audio == null) null else ({
                 if (host.audio != null) Chip(s.t("استماع", "Listen"), false, icon = Icons.Rounded.Headphones, tone = Tone.NIGHT) { host.listen(context, current, 0f) }
@@ -253,7 +260,7 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                 ) {
                     chrome = false
                     if (speaking) Speech.stop(context)
-                    else Speech.start(context, SpeechBook(book.id, book.title, count) { i -> ChapterText.sentences(PdfText.of(pdf, i).replace(Regex("\\s*\\R\\s*"), " ")) }, current, 0)
+                    else Speech.start(context, SpeechBook(book.id, book.title, count, book.fileName, book.coverPath, { s.t("صفحة ${it + 1}", "Page ${it + 1}") }) { i -> ChapterText.sentences(PdfText.of(pdf, i).replace(Regex("\\s*\\R\\s*"), " ")) }, current, 0)
                 }
                 }
             }),
@@ -269,7 +276,7 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
     }
     openMark?.let { h ->
         HighlightSheet(
-            h, book.title, onSave = { openMark = null; if (it.note.isNotBlank()) host.saveHighlight(it) else if (h.id != 0L) host.deleteHighlight(h) },
+            h, book.title, book.author, book.coverPath, onSave = { openMark = null; if (it.note.isNotBlank()) host.saveHighlight(it) else if (h.id != 0L) host.deleteHighlight(h) },
             onDelete = if (h.id == 0L) null else ({ openMark = null; host.deleteHighlight(h) }), onDismiss = { openMark = null },
         )
     }

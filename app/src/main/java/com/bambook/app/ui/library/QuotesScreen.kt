@@ -123,7 +123,7 @@ fun QuotesScreen(container: AppContainer, nav: NavController) {
     }
     open?.let { h ->
         HighlightSheet(
-            h, byId[h.bookId]?.title.orEmpty(), onSave = { open = null; container.appScope.launch { container.books.saveHighlight(it) } },
+            h, byId[h.bookId]?.title.orEmpty(), byId[h.bookId]?.author.orEmpty(), byId[h.bookId]?.coverPath, onSave = { open = null; container.appScope.launch { container.books.saveHighlight(it) } },
             onDelete = { open = null; container.appScope.launch { container.books.deleteHighlight(h) } }, onDismiss = { open = null },
         )
     }

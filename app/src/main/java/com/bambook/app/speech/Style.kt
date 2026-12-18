@@ -14,30 +14,38 @@ enum class Style(val speed: Float, val noise: Float, val noiseW: Float, val gap:
     CHARACTERS(0.92f, 0.7f, 0.85f, 0.4f),
 }
 
-/** One thing to say: with which voice, how fast and how high, and the silence after it in seconds. */
-class Line(val text: String, val voice: Voice, val speed: Float, val pitch: Float, val gap: Float)
+/** One thing to say: with which voice, how fast and how high, and the silence after it in seconds. [exact] text is said as it is written. */
+class Line(val text: String, val voice: Voice, val speed: Float, val pitch: Float, val gap: Float, val exact: Boolean = false)
 
 /** Gives every part of a sentence its voice. */
 object Casting {
     private const val LOW = 0.9f
     private const val HIGH = 1.1f
+    private const val DEEPER = 0.86f
+    private const val HIGHER = 1.14f
 
     /** How high the one voice of the phone speaks for each character. */
     fun phonePitch(style: Style, who: Who) = if (style != Style.CHARACTERS) 1f else when (who) { Who.MAN -> 0.82f; Who.WOMAN -> 1.25f; else -> 1f }
     fun speed(style: Style, who: Who) = if (style == Style.CHARACTERS && who != Who.NARRATOR) 1f else style.speed
 
     /** What to say for a sentence, or null when the phone's voice must read it. */
-    fun lines(parts: List<Part>, arabic: Boolean, style: Style): List<Line>? {
+    fun lines(parts: List<Part>, arabic: Boolean, style: Style, roles: Map<String, Role> = emptyMap()): List<Line>? {
         val narrator = Voices.pick(arabic) ?: return null
         return parts.mapIndexed { k, p ->
+            // The voice the reader gave this character, while it is on the phone.
+            val role = if (style == Style.CHARACTERS) roles[p.name] else null
+            val own = role?.voice?.takeIf { it.arabic == arabic && Voices.states.value[it] == VoiceState.Ready }
             val v = when {
                 style != Style.CHARACTERS -> narrator
+                own != null -> own
                 p.who == Who.WOMAN -> if (narrator.female) narrator else Voices.ready(arabic, true) ?: narrator
                 p.who == Who.MAN -> if (!narrator.female) narrator else Voices.ready(arabic, false) ?: narrator
                 else -> narrator
             }
             // A character read by the narrator's own voice sounds a little lower or higher.
             val pitch = when {
+                role != null && role.tone != 0 && v.shift -> if (role.tone < 0) DEEPER else HIGHER
+                own != null -> 1f
                 style != Style.CHARACTERS || v != narrator || !v.shift -> 1f
                 p.who == Who.MAN -> LOW
                 p.who == Who.WOMAN -> HIGH

@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.compose.material.icons.rounded.Spellcheck
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import com.bambook.app.data.StatsMath
 import com.bambook.app.ui.stats.minutes
@@ -88,6 +89,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.bambook.app.AppContainer
 import com.bambook.app.data.AudioBook
+import com.bambook.app.data.Words
 import com.bambook.app.data.Book
 import com.bambook.app.formats.BookFormat
 import com.bambook.app.playback.PlayerConnection
@@ -264,6 +266,12 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             val quotes by container.books.observeAllHighlights().collectAsStateWithLifecycle(emptyList())
             WideCard(s.t("اقتباساتي", "My quotes"), s.t("التظليل والملاحظات: ${quotes.size}", "Highlights and notes: ${quotes.size}"), Icons.Rounded.FormatQuote, Modifier.padding(top = 14.dp)) {
                 nav.navigate(Routes.QUOTES)
+            }
+            val words by Words.all.collectAsStateWithLifecycle()
+            LaunchedEffect(Unit) { Words.load(context) }
+            val due = words.count { it.due <= System.currentTimeMillis() }
+            WideCard(s.t("كلماتي", "My words"), if (due > 0) s.t("للمراجعة: $due", "To practise: $due") else s.t("الكلمات: ${words.size}", "Words: ${words.size}"), Icons.Rounded.Spellcheck, Modifier.padding(top = 14.dp)) {
+                nav.navigate(Routes.WORDS)
             }
 
             // ================= now playing

@@ -57,6 +57,7 @@ import com.bambook.app.ui.i18n.Strings
 import com.bambook.app.ui.library.BookEditScreen
 import com.bambook.app.ui.library.LibraryScreen
 import com.bambook.app.ui.library.QuotesScreen
+import com.bambook.app.ui.library.WordsScreen
 import com.bambook.app.ui.reader.ReaderScreen
 import com.bambook.app.ui.settings.SettingsScreen
 import com.bambook.app.ui.stats.StatsScreen
@@ -79,6 +80,7 @@ object Routes {
     fun library(filter: String = "") = "library?filter=$filter"
     const val QUOTES = "quotes"
     const val STATS = "stats"
+    const val WORDS = "words"
     fun reader(id: Long, mark: Long = 0) = "reader/$id?mark=$mark"
     fun bookEdit(id: Long) = "book/$id/edit"
     fun player(id: Long) = "player/$id"
@@ -162,6 +164,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             composable(Routes.AUDIO) { AudioLibraryScreen(container, nav) }
             composable(Routes.SETTINGS) { SettingsScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.STATS) { StatsScreen(container, nav) }
+            composable(Routes.WORDS) { WordsScreen(nav) }
             composable(Routes.QUOTES) { QuotesScreen(container, nav) }
             composable(Routes.READER, arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("mark") { type = NavType.LongType; defaultValue = 0L })) {
                 ReaderScreen(container, it.arguments!!.getLong("id"), it.arguments!!.getLong("mark"), onAudio = { id -> nav.navigate(Routes.player(id)) { popUpTo(Routes.READER) { inclusive = true } } }, onBack = { nav.popBackStack() })

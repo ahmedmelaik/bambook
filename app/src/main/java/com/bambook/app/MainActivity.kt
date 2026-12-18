@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
@@ -17,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import com.bambook.app.ui.BambookRoot
 import com.bambook.app.ui.theme.BambookTheme
+import com.bambook.app.ui.reader.PageKeys
 import com.bambook.app.widget.ContinueWidget
 
 class MainActivity : ComponentActivity() {
@@ -54,6 +56,18 @@ class MainActivity : ComponentActivity() {
                 BambookRoot(container, incomingUri, incomingTarget, lang)
             }
         }
+    }
+
+    private var turned = false
+
+    /** Volume keys turn the page of an open book. */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val next = when (event.keyCode) { KeyEvent.KEYCODE_VOLUME_DOWN -> true; KeyEvent.KEYCODE_VOLUME_UP -> false; else -> return super.dispatchKeyEvent(event) }
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            if (event.repeatCount == 0) turned = PageKeys.wanted(this)
+            if (turned && event.repeatCount == 0) PageKeys.turn?.invoke(next)
+        }
+        return turned || super.dispatchKeyEvent(event)
     }
 
     override fun onNewIntent(intent: Intent) {

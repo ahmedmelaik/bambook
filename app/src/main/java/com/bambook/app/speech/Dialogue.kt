@@ -2,58 +2,88 @@ package com.bambook.app.speech
 
 import com.bambook.app.formats.ChapterText
 import com.bambook.app.formats.Sentence
+import com.bambook.app.formats.Wording
 
 /** Who says a piece of text. [SOMEONE] is speech whose speaker is not known. */
 enum class Who { NARRATOR, MAN, WOMAN, SOMEONE }
 
-data class Part(val text: String, val who: Who)
+/** [name] is the speaker's name as a key (see [Dialogue.key]), when the text tells it. */
+data class Part(val text: String, val who: Who, val name: String? = null)
+
+/** Somebody who speaks in a book. */
+data class Person(val key: String, val label: String, val who: Who, val count: Int)
 
 /**
  * Finds the speech in a chapter, by quotation marks or a dash at the start of a paragraph, and guesses from words like
  * "قالت" or "he said" whether a man or a woman speaks. When in doubt it does not guess. Pure Kotlin, so it can be tested without Android.
  */
 object Dialogue {
-    private class Span(val from: Int, val to: Int, var who: Who = Who.SOMEONE)
+    internal data class Speaker(val who: Who, val name: String? = null, val label: String = "")
+    private class Span(val from: Int, val to: Int, var by: Speaker = Speaker(Who.SOMEONE))
+
+    /** Names are compared without vowel marks and letter shapes. */
+    fun key(name: String) = ChapterText.fold(name.trim()).first
 
     private val PAIRS = mapOf('«' to '»', '“' to '”', '„' to '“', '"' to '"')
     private const val LONGEST = 900
     private const val ENDS = ".!?؟…\n"
 
-    /** For every sentence its parts, in order. A sentence without speech is one part. */
-    fun parts(lines: List<Sentence>): List<List<Part>> {
-        val sb = StringBuilder()
-        val at = IntArray(lines.size)
-        lines.forEachIndexed { i, l ->
-            if (i > 0) sb.append(if (l.opens) '\n' else ' ')
-            at[i] = sb.length
-            sb.append(l.text)
-        }
-        val text = sb.toString()
+    /** Speech and its speakers. Names next to a verb are learned first, then they are found in other places too. */
+    private fun speech(text: String, known: Map<String, Who>): List<Span> {
         val spans = (quotes(text) + dashes(text)).sortedBy { it.from }.fold(ArrayList<Span>()) { all, s -> if (all.isEmpty() || s.from >= all.last().to) all += s; all }
-        name(text, spans)
+        name(text, spans, known)
+        val heard = spans.mapNotNull { s -> s.by.name?.let { it to s.by.who } }.toMap()
+        // "قال لسالم" is not a person called "لسالم".
+        val learned = heard.filterKeys { !(it[0] == 'ل' && (it.drop(1) in heard || it.drop(1) in known)) } + known
+        if (heard.isNotEmpty()) name(text, spans, learned)
+        return spans
+    }
+
+    /** Everybody with a name who speaks in these sentences. */
+    fun people(lines: List<Sentence>, known: Map<String, Who> = emptyMap()): List<Person> =
+        speech(join(lines, IntArray(lines.size)), known).filter { it.by.name != null }.groupBy { it.by.name!! }.map { (k, all) ->
+            Person(k, all.firstOrNull { it.by.label.isNotEmpty() }?.by?.label ?: k, all.groupingBy { it.by.who }.eachCount().maxBy { it.value }.key, all.size)
+        }
+
+    /** For every sentence its parts, in order. A sentence without speech is one part. [known] are names the reader gave. */
+    fun parts(lines: List<Sentence>, known: Map<String, Who> = emptyMap()): List<List<Part>> {
+        val at = IntArray(lines.size)
+        val text = join(lines, at)
+        val spans = speech(text, known)
         var next = 0
         return lines.indices.map { i ->
             val from = at[i]
             val to = from + lines[i].text.length
             while (next < spans.size && spans[next].to <= from) next++
             val out = ArrayList<Part>()
-            fun add(a: Int, b: Int, who: Who) {
+            fun add(a: Int, b: Int, by: Speaker?) {
                 val t = text.substring(a, b).trim()
                 if (t.none { it.isLetterOrDigit() }) return
                 // Two neighbours of the same speaker sound better in one breath.
-                if (out.isNotEmpty() && out.last().who == who) out[out.size - 1] = Part(out.last().text + " " + t, who) else out += Part(t, who)
+                val part = Part(t, by?.who ?: Who.NARRATOR, by?.name)
+                if (out.isNotEmpty() && out.last().who == part.who && out.last().name == part.name) out[out.size - 1] = part.copy(text = out.last().text + " " + t) else out += part
             }
             var p = from
             var k = next
             while (k < spans.size && spans[k].from < to) {
                 val s = spans[k++]
-                if (s.from > p) add(p, s.from, Who.NARRATOR)
-                add(maxOf(s.from, from), minOf(s.to, to), s.who)
+                if (s.from > p) add(p, s.from, null)
+                add(maxOf(s.from, from), minOf(s.to, to), s.by)
                 p = minOf(s.to, to)
             }
-            if (p < to) add(p, to, Who.NARRATOR)
+            if (p < to) add(p, to, null)
             out.ifEmpty { listOf(Part(lines[i].text, Who.NARRATOR)) }
         }
+    }
+
+    private fun join(lines: List<Sentence>, at: IntArray): String {
+        val sb = StringBuilder()
+        lines.forEachIndexed { i, l ->
+            if (i > 0) sb.append(if (l.opens) '\n' else ' ')
+            at[i] = sb.length
+            sb.append(l.text)
+        }
+        return sb.toString()
     }
 
     private fun opens(t: String, i: Int) = (i == 0 || !t[i - 1].isLetterOrDigit() && t[i - 1] !in ".!?؟،,") && t.getOrNull(i + 1)?.isWhitespace() == false
@@ -99,7 +129,7 @@ object Dialogue {
         return out
     }
 
-    private fun name(t: String, spans: List<Span>) {
+    private fun name(t: String, spans: List<Span>, known: Map<String, Who>) {
         spans.forEachIndexed { i, s ->
             val last = spans.getOrNull(i - 1)
             val floor = last?.to ?: 0
@@ -112,10 +142,10 @@ object Dialogue {
             // «…» ثم قالت: «…» belongs to the next speech.
             val after = if (tail.startsWith('\n') || end >= 0 && tail[end] == ':') "" else if (end >= 0) tail.substring(0, end) else tail
             val leads = before.endsWith(':') || before.endsWith(',') || before.endsWith('،')
-            val found = if (leads) speaker(before, true) ?: speaker(after) else speaker(after) ?: speaker(before, true)
-            s.who = found
+            val found = if (leads) speaker(before, known, true) ?: speaker(after, known) else speaker(after, known) ?: speaker(before, known, true)
+            s.by = found
                 // The same paragraph goes on: «…» قالت ليلى. «…»
-                ?: if (last != null && '\n' !in t.substring(last.to, s.from) && s.from - last.to < 120) last.who else Who.SOMEONE
+                ?: if (last != null && '\n' !in t.substring(last.to, s.from) && s.from - last.to < 120) last.by else Speaker(Who.SOMEONE)
         }
     }
 
@@ -132,25 +162,51 @@ object Dialogue {
             "repeated insisted demanded explained began agreed remarked observed returned"
         ).split(' ').toSet()
     private val MALE_EN = (
-        "he man boy father brother uncle son king prince husband mr sir lord grandfather gentleman james john robert michael william david richard joseph thomas charles " +
+        "man boy father brother uncle son king prince husband mr sir lord grandfather gentleman james john robert michael william david richard joseph thomas charles " +
             "daniel matthew mark paul george edward henry peter jack tom harry sam ben adam alex andrew arthur frank fred jake joe luke max nick oliver oscar simon steve tim victor walter ahmed mohamed ali omar hassan"
         ).split(' ').toSet()
     private val FEMALE_EN = (
-        "she woman girl mother sister aunt daughter queen princess wife mrs miss ms madam lady grandmother mary elizabeth anna anne emma alice jane sarah laura linda susan margaret " +
+        "woman girl mother sister aunt daughter queen princess wife mrs miss ms madam lady grandmother mary elizabeth anna anne emma alice jane sarah laura linda susan margaret " +
             "kate katherine catherine lucy julia helen grace sophie sophia rose ruth rachel rebecca emily ellen diana clara charlotte claire amy amelia eva eve lily nancy olivia victoria layla laila fatima mona nora"
         ).split(' ').toSet()
-    private val WORD = Regex("[\\p{L}']+")
 
-    /** The speaker named in a clause around speech, or null. [last] takes the verb nearest to the end. */
-    internal fun speaker(clause: String, last: Boolean = false): Who? {
-        val words = WORD.findAll(ChapterText.fold(clause).first).map { it.value }.toList().let { if (last) it.takeLast(16) else it.take(8) }
+    /** Words that follow "قال" without being a name. */
+    private val NOT_NAMES = (
+        "هو هي وهو وهي ثم في من علي الي عن ان انه انها قد لقد بعد قبل عند حين عندما لما ما ماذا لا لم لن نعم بلا دون بدون كان كانت هذا هذه ذلك تلك كل بعض اخيرا فجاه مره فورا " +
+            "بصوت بهدوء بغضب بسرعه بحزن بفرح بدهشه بحده بلهجه بنبره باسما مبتسما مبتسمه ضاحكا ضاحكه ساخرا ساخره متسايلا غاضبا غاضبه باكيا باكيه هامسا هامسه نفسه نفسها الاثنان الجميع احدهم احداهن"
+        ).split(' ').toSet()
+    private val NOT_NAMES_EN = "he she they we it you i the a an and but then when as while that this his her my our their no yes so at in on to for with suddenly finally".split(' ').toSet()
+    private val TO_AR = setOf("له", "لها", "لي", "لهم", "لنا", "لك")
+
+    /** The speaker told by a clause around speech, or null. [last] takes the verb nearest to the end. */
+    internal fun speaker(clause: String, known: Map<String, Who> = emptyMap(), last: Boolean = false): Speaker? {
+        val raw = NAME.findAll(clause).map { it.value }.toList().let { if (last) it.takeLast(16) else it.take(8) }
+        val words = raw.map { ChapterText.fold(it).first }
         val order = if (last) words.indices.reversed() else words.indices
         for (i in order) {
-            arabic(words[i])?.let { return it }
-            if (words[i] in SAY_EN) english(words, i)?.let { return it }
+            arabic(words[i])?.let { who -> return arabicName(raw, words, i, who, known) }
+            if (words[i] in SAY_EN) english(raw, words, i, known)?.let { return it }
         }
         return null
     }
+
+    private val NAME = Regex("[\\p{L}\\p{M}\\u0640']+")
+
+    private fun arabicName(raw: List<String>, words: List<String>, v: Int, who: Who, known: Map<String, Who>): Speaker {
+        if (who == Who.SOMEONE) return Speaker(who)
+        fun fits(k: String) = known[k]?.let { it == who || it == Who.SOMEONE } == true
+        // "قال سالم", "قالت له ليلى"
+        val n = if (words.getOrNull(v + 1) in TO_AR) v + 2 else v + 1
+        val w = words.getOrNull(n)
+        if (w != null && (fits(w) || isName(w, known))) return Speaker(who, w, Wording.strip(raw[n]))
+        // "دخلت ليلى مسرعة وقالت": a name known from elsewhere
+        val k = (v - 1 downTo 0).firstOrNull { fits(words[it]) } ?: return Speaker(who)
+        return Speaker(who, words[k], Wording.strip(raw[k]))
+    }
+
+    private fun isName(w: String, known: Map<String, Who>) = w.length >= 3 && w !in NOT_NAMES && arabic(w) == null && !(w.endsWith('ا') && w.length > 4) &&
+        // "قال لسالم" names the one who listens.
+        !(w[0] == 'ل' && w.drop(1) in known) && !w.startsWith("لل")
 
     private fun arabic(word: String): Who? {
         for (w in listOfNotNull(word, word.drop(1).takeIf { word.length > 2 && word[0] in "وف" })) {
@@ -166,17 +222,27 @@ object Dialogue {
         return null
     }
 
+    private fun gender(word: String?, known: Map<String, Who>): Who? = when (word) {
+        null -> null
+        in MALE_EN -> Who.MAN
+        in FEMALE_EN -> Who.WOMAN
+        else -> known[word]
+    }
+
     /** The nearest "he", "Laura"… to the verb at [v]; the word before it wins over the one after. */
-    private fun english(words: List<String>, v: Int): Who? {
+    private fun english(raw: List<String>, words: List<String>, v: Int, known: Map<String, Who>): Speaker? {
         for (d in 1..4) {
             for (k in listOf(v - d, v + d)) {
                 // "asked her brother" names the one who listens.
                 if (k > v && d > 2) continue
-                when (words.getOrNull(k)) {
-                    "i" -> return Who.SOMEONE
-                    in MALE_EN -> return Who.MAN
-                    in FEMALE_EN -> return Who.WOMAN
-                }
+                val w = words.getOrNull(k) ?: continue
+                if (w == "i") return Speaker(Who.SOMEONE)
+                val named = raw[k][0].isUpperCase() && w !in NOT_NAMES_EN && w.length > 1
+                val g = gender(w, known)
+                if (named && (g != null || d == 1)) return Speaker(g ?: Who.SOMEONE, w, raw[k])
+                if (g != null) return Speaker(g)
+                if (w == "he") return Speaker(Who.MAN)
+                if (w == "she") return Speaker(Who.WOMAN)
             }
         }
         return null

@@ -13,8 +13,8 @@ android {
         applicationId = "com.bambook.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 19
-        versionName = "0.17.0"
+        versionCode = 20
+        versionName = "0.18.0"
         // Phones; the emulator used for tests needs -PemulatorAbi.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") + if (project.hasProperty("emulatorAbi")) listOf("x86_64") else emptyList() }
     }
@@ -29,7 +29,7 @@ android {
         }
     }
 
-    // "full" is the owner's own app. "store" may carry ads, so it holds only voices that allow commercial use (see Voice.kt in src/full and src/store).
+    // "full" is the owner's own app. "store" may carry ads, so it has no natural voices and nothing under the GPL (see src/full and src/store).
     flavorDimensions += "edition"
     productFlavors {
         create("full") { dimension = "edition" }
@@ -121,8 +121,9 @@ dependencies {
     implementation(libs.xz)
 
     // Natural voices. Both use libonnxruntime.so, so their onnxruntime versions must stay the same (1.17.1).
-    implementation("k2fsa:sherpa-onnx:1.12.26@aar")
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.17.1")
+    // Only in the owner's edition: sherpa-onnx contains espeak-ng (GPL-3).
+    "fullImplementation"("k2fsa:sherpa-onnx:1.12.26@aar")
+    "fullImplementation"("com.microsoft.onnxruntime:onnxruntime-android:1.17.1")
 
     testImplementation(libs.junit)
 }

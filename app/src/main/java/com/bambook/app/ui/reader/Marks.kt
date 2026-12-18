@@ -12,6 +12,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bambook.app.data.Highlight
 import com.bambook.app.formats.HtmlUtil
+import com.bambook.app.formats.Wording
 import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.components.RoundButton
 import com.bambook.app.ui.components.Tone
@@ -92,8 +96,9 @@ fun openTranslate(context: Context, text: String) {
 }
 
 /** Floating bar for selected text: marker colours on top, what to do with the words below. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SelectionBar(text: String, onColor: (Int) -> Unit, onNote: () -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
+fun SelectionBar(text: String, onColor: (Int) -> Unit, onNote: () -> Unit, onDone: () -> Unit, onLookUp: () -> Unit, onSay: () -> Unit, onShare: () -> Unit, modifier: Modifier = Modifier) {
     val s = LocalStrings.current
     val context = androidx.compose.ui.platform.LocalContext.current
     Column(
@@ -107,12 +112,13 @@ fun SelectionBar(text: String, onColor: (Int) -> Unit, onNote: () -> Unit, onDon
                 )
             }
         }
-        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally)) {
             BarItem(Icons.Rounded.EditNote, s.t("ملاحظة", "Note"), onNote)
-            BarItem(Icons.AutoMirrored.Rounded.MenuBook, s.t("معنى", "Define")) { openDictionary(context, text); onDone() }
-            BarItem(Icons.Rounded.Translate, s.t("ترجمة", "Translate")) { openTranslate(context, text); onDone() }
+            BarItem(Icons.AutoMirrored.Rounded.MenuBook, s.t("معنى", "Define")) { onLookUp(); openDictionary(context, text); onDone() }
+            BarItem(Icons.Rounded.Translate, s.t("ترجمة", "Translate")) { onLookUp(); openTranslate(context, text); onDone() }
+            if (Wording.count(text) in 1..4) BarItem(Icons.Rounded.RecordVoiceOver, s.t("نطق", "Say"), onSay)
             BarItem(Icons.Rounded.ContentCopy, s.t("نسخ", "Copy")) { copyText(context, text); onDone() }
-            BarItem(Icons.Rounded.Share, s.t("مشاركة", "Share")) { shareText(context, text); onDone() }
+            BarItem(Icons.Rounded.Share, s.t("مشاركة", "Share"), onShare)
         }
     }
 }
@@ -130,11 +136,13 @@ private fun BarItem(icon: ImageVector, label: String, onClick: () -> Unit) {
 /** A highlight opened for its colour and note. Notes on PDF pages have no quote and no colour. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HighlightSheet(h: Highlight, bookTitle: String, onSave: (Highlight) -> Unit, onDelete: (() -> Unit)?, onDismiss: () -> Unit) {
+fun HighlightSheet(h: Highlight, bookTitle: String, author: String, cover: String?, onSave: (Highlight) -> Unit, onDelete: (() -> Unit)?, onDismiss: () -> Unit) {
     val s = LocalStrings.current
     val context = androidx.compose.ui.platform.LocalContext.current
     var note by remember(h.id) { mutableStateOf(h.note) }
     var color by remember(h.id) { mutableIntStateOf(h.color) }
+    var picture by remember { mutableStateOf(false) }
+    if (picture) { QuoteImageSheet(Quote(h.quote, bookTitle, author, cover), onText = { shareText(context, h.asText(bookTitle, note)) }) { picture = false }; return }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Bam.Paper, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp),
@@ -156,7 +164,7 @@ fun HighlightSheet(h: Highlight, bookTitle: String, onSave: (Highlight) -> Unit,
                 PillButton(s.t("حفظ", "Save"), Icons.Rounded.Check, Modifier.weight(1f)) { onSave(h.copy(note = note.trim(), color = color)) }
                 if (h.quote.isNotBlank()) {
                     RoundButton(Icons.Rounded.ContentCopy, s.t("نسخ", "Copy"), size = 48.dp) { copyText(context, h.quote) }
-                    RoundButton(Icons.Rounded.Share, s.t("مشاركة", "Share"), size = 48.dp) { shareText(context, h.asText(bookTitle, note)) }
+                    RoundButton(Icons.Rounded.Share, s.t("مشاركة", "Share"), size = 48.dp) { picture = true }
                 }
                 if (onDelete != null) RoundButton(Icons.Rounded.Delete, s.t("حذف", "Delete"), size = 48.dp, tint = Bam.Coral) { onDelete() }
             }

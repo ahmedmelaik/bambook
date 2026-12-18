@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bambook.app.BambookApp
+import com.bambook.app.speech.ExportSection
 import com.bambook.app.speech.Line
 import com.bambook.app.speech.NaturalSpeaker
 import com.bambook.app.speech.Speech
@@ -49,6 +51,7 @@ import com.bambook.app.speech.Voice
 import com.bambook.app.speech.VoiceState
 import com.bambook.app.speech.Voices
 import com.bambook.app.ui.components.Chip
+import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.components.RoundButton
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.components.soft
@@ -75,6 +78,10 @@ fun VoiceSheet(onDismiss: () -> Unit) {
     val slow by Voices.slow.collectAsStateWithLifecycle()
     val speaker = remember { NaturalSpeaker(context.applicationContext, scope) }
     var trying by remember { mutableStateOf<Voice?>(null) }
+    /** False in the store edition, which reads with the phone's voice only. */
+    val own = Voice.entries.isNotEmpty()
+    var casting by remember { mutableStateOf(false) }
+    if (casting) Speech.book?.let { b -> CastSheet(b) { casting = false } }
     LaunchedEffect(Unit) { Voices.load(context) }
     DisposableEffect(Unit) {
         onDispose {
@@ -101,17 +108,19 @@ fun VoiceSheet(onDismiss: () -> Unit) {
                     Style.STORY -> s.t("أهدأ وأبطأ، مع وقفات أطول بين الجمل.", "Calmer and slower, with longer pauses.")
                     Style.CHAT -> s.t("أسرع وأكثر حيوية، مع وقفات قصيرة.", "Faster and livelier, with short pauses.")
                     Style.CHARACTERS -> s.t(
-                        "يُقرأ الحوار بأصوات مختلفة. يعرف Bambook الحوار من علامات التنصيص أو الشرطة، والمتحدث من كلمات مثل «قال» و«قالت»، وقد يخطئ. نزّل صوتًا رجاليًا وآخر نسائيًا لأفضل نتيجة.",
-                        "Dialogue is read in different voices. Bambook finds it by quotation marks or dashes, and the speaker by words like \"he said\", so it can be wrong. Download a man's and a woman's voice for the best result.",
+                        "يُقرأ الحوار بأصوات مختلفة. يعرف Bambook الحوار من علامات التنصيص أو الشرطة، والمتحدث من كلمات مثل «قال» و«قالت»، وقد يخطئ." + if (own) " نزّل صوتًا رجاليًا وآخر نسائيًا لأفضل نتيجة." else "",
+                        "Dialogue is read in different voices. Bambook finds it by quotation marks or dashes, and the speaker by words like \"he said\", so it can be wrong." + if (own) " Download a man's and a woman's voice for the best result." else "",
                     )
                 },
                 color = Bam.Muted, style = MaterialTheme.typography.bodySmall,
             )
-            Option(
+            val book = Speech.book
+            if (own && style == Style.CHARACTERS && book != null) PillButton(s.t("شخصيات الكتاب", "Characters of the book"), Icons.Rounded.Groups, dark = false) { casting = true }
+            SayingList()
+            if (own) Option(
                 s.t("أصوات Bambook الطبيعية", "Bambook's natural voices"),
                 s.t("تعمل على هاتفك بلا إنترنت بعد التنزيل. عند إيقافها يُستخدم صوت الهاتف.", "They run on your phone, offline once downloaded. When off, the phone's voice is used."), on,
             ) { Voices.setOn(context, it) }
-            if (Voice.entries.none { it.arabic }) Text(s.t("تُقرأ الكتب العربية بصوت هاتفك.", "Arabic books are read by your phone's voice."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
             Voice.entries.forEach { v ->
                 // [chosen] and [states] are read above, so this follows them.
                 val narrator = (chosen[v.arabic]?.takeIf { states[it] == VoiceState.Ready } ?: Voice.entries.firstOrNull { it.arabic == v.arabic && states[it] == VoiceState.Ready }) == v
@@ -139,7 +148,8 @@ fun VoiceSheet(onDismiss: () -> Unit) {
                 s.t("التشكيل الآلي", "Automatic vowel marks"),
                 s.t("يضيف التشكيل قبل النطق ليكون أوضح، وقد يخطئ أحيانًا. لا يغيّر نص الكتاب.", "Adds Arabic vowel marks before speaking. It can make mistakes, and never changes the book's text."), tashkeel,
             ) { Voices.setTashkeel(context, it) }
-            Text(
+            ExportSection()
+            if (own) Text(
                 s.t("مصادر الأصوات: ", "Voice sources: ") + Voice.entries.mapNotNull { v -> v.credit.ifEmpty { null } }.joinToString(" • "),
                 color = Bam.Muted, style = MaterialTheme.typography.labelSmall,
             )

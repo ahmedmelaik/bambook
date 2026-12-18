@@ -68,6 +68,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bambook.app.BambookApp
 import com.bambook.app.data.Highlight
+import com.bambook.app.data.Words
 import com.bambook.app.formats.ChapterText
 import com.bambook.app.formats.ReflowBook
 import com.bambook.app.speech.Speech
@@ -92,6 +93,10 @@ import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.settings.rememberFontPicker
 import com.bambook.app.ui.theme.Bam
+import android.widget.Toast
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import kotlin.math.abs
@@ -545,17 +550,40 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         host.touched()
         goTo(speech.chapter, "BamR.speak(${line.start},${line.end},${JSONObject.quote(line.text)})")
     }
+    val titles = remember { List(n) { i -> reflow.toc.lastOrNull { it.chapterIndex <= i }?.title?.ifBlank { null } ?: reflow.chapters[i].title.ifBlank { s.part(i + 1) } } }
     fun readAloud() {
         chrome = false
         webView.evaluateJavascript("BamR.first()") { at ->
             val files = reflow.chapters.map { it.file }
             Speech.start(
-                context, SpeechBook(book.id, book.title, n) { i -> ChapterText.withBreaks(files[i].readText()).let { (text, breaks) -> ChapterText.sentences(text, breaks) } },
+                context, SpeechBook(book.id, book.title, n, book.fileName, book.coverPath, { titles[it] }) { i -> ChapterText.withBreaks(files[i].readText()).let { (text, breaks) -> ChapterText.sentences(text, breaks) } },
                 chapter, at?.toIntOrNull()?.coerceAtLeast(0) ?: 0,
             )
         }
     }
-    val titles = remember { List(n) { i -> reflow.toc.lastOrNull { it.chapterIndex <= i }?.title?.ifBlank { null } ?: reflow.chapters[i].title.ifBlank { s.part(i + 1) } } }
+    var saying by remember { mutableStateOf<String?>(null) }
+    var quote by remember { mutableStateOf<Quote?>(null) }
+    saying?.let { w -> SayingSheet(w) { saying = null } }
+    quote?.let { q -> QuoteImageSheet(q, onText = { shareText(context, "«${q.text}»\n— ${q.title}") }) { quote = null } }
+    /** A word that was looked up goes to "My words" with its sentence. */
+    fun learn(sel: Selected) {
+        val file = reflow.chapters[chapter].file
+        container.appScope.launch {
+            val line = withContext(Dispatchers.Default) {
+                runCatching { ChapterText.withBreaks(file.readText()).let { (text, breaks) -> ChapterText.sentences(text, breaks) }.firstOrNull { it.end > sel.start }?.text }.getOrNull()
+            }
+            Words.load(context)
+            if (Words.add(context, sel.text, book.title, line.orEmpty().take(300))) Toast.makeText(context, s.t("حُفظت في «كلماتي»", "Saved to My words"), Toast.LENGTH_SHORT).show()
+        }
+    }
+    VolumeTurns { next ->
+        when {
+            paged -> if (next) nextPage() else prevPage()
+            next && fraction > 0.995f -> nextPage()
+            !next && fraction < 0.005f -> prevPage()
+            else -> runJs("window.scrollBy({top:${if (next) "" else "-"}window.innerHeight*0.85,behavior:'smooth'})")
+        }
+    }
     val search = remember { BookSearch(n, { i -> ChapterText.of(reflow.chapters[i].file.readText()) }, { titles[it] }) }
 
     val tocIdx = reflow.toc.indexOfLast { it.chapterIndex <= chapter }.coerceAtLeast(0)
@@ -585,6 +613,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
             fun done() { selected = null; runJs("BamR.clear()") }
             SelectionBar(
                 sel.text, onColor = { c -> lastColor = c; host.saveHighlight(mark(c)); done() }, onNote = { openMark = mark(lastColor); done() }, onDone = { done() },
+                onLookUp = { learn(sel) }, onSay = { saying = sel.text.trim(); done() }, onShare = { quote = Quote(sel.text.replace(Regex("\\s+"), " "), book.title, book.author, book.coverPath); done() },
                 modifier = Modifier.align(if (sel.middle < 0.5f) Alignment.BottomCenter else Alignment.TopCenter).navigationBarsPadding().statusBarsPadding(),
             )
         }
@@ -647,7 +676,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     }
     openMark?.let { h ->
         HighlightSheet(
-            h, book.title, onSave = { openMark = null; host.saveHighlight(it) },
+            h, book.title, book.author, book.coverPath, onSave = { openMark = null; host.saveHighlight(it) },
             onDelete = if (h.id == 0L) null else ({ openMark = null; host.deleteHighlight(h) }), onDismiss = { openMark = null },
         )
     }
@@ -677,6 +706,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                     PillButton(s.t("تقليب صفحات", "Page turn"), Icons.Rounded.AutoStories, Modifier.weight(1f), dark = paged) { paged = true }
                     PillButton(s.t("تمرير", "Scroll"), Icons.Rounded.SwapVert, Modifier.weight(1f), dark = !paged) { paged = false }
                 }
+                ComfortOptions()
                 Text(s.t("نصيحة: كبّر الخط أو صغّره بإصبعين على الصفحة.", "Tip: pinch the page with two fingers to resize text."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(s.t("تباعد الأسطر", "Line spacing"), modifier = Modifier.weight(1f))

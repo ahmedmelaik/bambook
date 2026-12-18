@@ -2,6 +2,7 @@ package com.bambook.app.speech
 
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.bambook.app.formats.Sentence
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,10 +19,16 @@ data class SpeechState(
     val playing: Boolean = false,
     val rate: Float = 1f,
     val error: SpeechError? = null,
+    /** When reading stops by itself, in [android.os.SystemClock.elapsedRealtime] time. 0 for never, [CHAPTER_END] for the end of this chapter. */
+    val sleepAt: Long = 0,
 )
 
-/** A book that can be read aloud, one chapter at a time. */
-class SpeechBook(val id: Long, val title: String, val chapters: Int, val sentences: suspend (Int) -> List<Sentence>)
+const val CHAPTER_END = -1L
+
+/** A book that can be read aloud, one chapter at a time. [file] names it in the settings, [part] is the title of a chapter. */
+class SpeechBook(
+    val id: Long, val title: String, val chapters: Int, val file: String, val cover: String?, val part: (Int) -> String, val sentences: suspend (Int) -> List<Sentence>,
+)
 
 /** The screens' side of reading aloud; the work is done by [SpeechService], which goes on with the screen off. */
 object Speech {
@@ -54,6 +61,15 @@ object Speech {
 
     /** A voice setting changed: say the current sentence again with it. */
     fun refresh(context: Context) { if (mutable.value.playing) send(context, SpeechService.RATE) }
+
+    /** The characters of the book changed. */
+    fun recast(context: Context) = send(context, SpeechService.CAST)
+
+    /** Stop after [minutes]; 0 for never, below 0 at the end of the chapter. */
+    fun setSleep(context: Context, minutes: Int) {
+        mutable.value = mutable.value.copy(sleepAt = if (minutes < 0) CHAPTER_END else if (minutes == 0) 0 else SystemClock.elapsedRealtime() + minutes * 60_000L)
+        send(context, SpeechService.SLEEP)
+    }
 
     fun setRate(context: Context, rate: Float) {
         prefs(context).edit().putFloat("speechRate", rate).apply()

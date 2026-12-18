@@ -42,5 +42,9 @@ class ReaderPrefs(context: Context) {
     var font: String get() = p.getString("fontId", "book")!!; set(v) = p.edit().putString("fontId", v).apply()
     var paged: Boolean get() = p.getBoolean("paged", true); set(v) = p.edit().putBoolean("paged", v).apply()
     var justify: Boolean get() = p.getBoolean("justify", true); set(v) = p.edit().putBoolean("justify", v).apply()
+    /** From 0 to 1; below 0 for the phone's own. */
+    var brightness: Float get() = p.getFloat("brightness", -1f); set(v) = p.edit().putFloat("brightness", v).apply()
+    var keepOn: Boolean get() = p.getBoolean("keepOn", true); set(v) = p.edit().putBoolean("keepOn", v).apply()
+    var volumeKeys: Boolean get() = p.getBoolean("volumeKeys", true); set(v) = p.edit().putBoolean("volumeKeys", v).apply()
     var comicRtl: Boolean get() = p.getBoolean("comicRtl", false); set(v) = p.edit().putBoolean("comicRtl", v).apply()
 }

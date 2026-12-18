@@ -135,6 +135,7 @@ fun ReaderScreen(container: AppContainer, bookId: Long, markId: Long, onAudio: (
             val host = remember(st.book.id) { ReaderHost(st.book, container, st.openAt, st.audio, onAudio, onBack) }
             val lifecycle = LocalLifecycleOwner.current
             LaunchedEffect(host) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { host.countTime() } }
+            ReadingLight(host)
             when (val p = st.prepared) {
                 is PreparedBook.Pdf -> PdfReader(host, p)
                 is PreparedBook.Reflow -> WebReader(host, p.book)
