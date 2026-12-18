@@ -1,9 +1,13 @@
 package com.bambook.app.ui
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
@@ -18,18 +22,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories
@@ -51,7 +51,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -175,7 +174,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
     } }
 }
 
-/** Floating pill bar; a coral indicator springs between tabs and the active label grows in. */
+/** Floating dark capsule; the active tab grows into a light pill with its label, the others are round buttons. */
 @Composable
 private fun BottomBar(route: String, nav: NavHostController) {
     data class Tab(val route: String, val target: String, val label: String, val icon: ImageVector)
@@ -186,48 +185,41 @@ private fun BottomBar(route: String, nav: NavHostController) {
     )
     val selectedIndex = tabs.indexOfFirst { route.startsWith(it.route) }.coerceAtLeast(0)
     val shape = RoundedCornerShape(50)
-    BoxWithConstraints(
-        Modifier.fillMaxWidth().padding(top = 8.dp).height(62.dp)
-            .shadow(18.dp, shape, spotColor = Bam.Forest)
-            .clip(shape)
-            .background(Brush.horizontalGradient(listOf(Bam.Forest, Color(0xFF10271F))))
-            .border(1.dp, Bam.Coral.copy(alpha = 0.45f), shape)
-            .padding(6.dp),
-    ) {
-        val tabWidth = maxWidth / tabs.size
-        val indicatorOffset by animateDpAsState(
-            tabWidth * selectedIndex,
-            spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
-            label = "indicator",
-        )
-        Box(
-            Modifier.offset(x = indicatorOffset).width(tabWidth).fillMaxHeight()
-                .shadow(10.dp, shape, spotColor = Bam.Coral).clip(shape)
-                .background(Brush.linearGradient(listOf(Color(0xFFF58A6E), Bam.Coral))),
-        )
-        Row(Modifier.fillMaxSize()) {
+    val capsule = Color(0xFF1B1F1C)
+    Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.shadow(20.dp, shape, spotColor = Color.Black).clip(shape).background(capsule)
+                .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+                .padding(7.dp)
+                .animateContentSize(spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             tabs.forEachIndexed { i, t ->
                 val selected = i == selectedIndex
+                val bg by animateColorAsState(if (selected) Bam.OnDark else Color.White.copy(alpha = 0.1f), tween(320), label = "tabBg")
+                val fg by animateColorAsState(if (selected) capsule else Color.White, tween(320), label = "tabFg")
                 val iconScale by animateFloatAsState(
-                    if (selected) 1.15f else 1f,
+                    if (selected) 1.12f else 1f,
                     spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
                     label = "icon",
                 )
                 Row(
-                    Modifier.weight(1f).fillMaxHeight().clip(shape)
+                    Modifier.height(50.dp).defaultMinSize(minWidth = 50.dp).clip(shape).background(bg)
                         .clickable(remember { MutableInteractionSource() }, indication = null) {
                             if (!selected) nav.navigate(t.target) {
                                 popUpTo(Routes.HOME) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
                             }
-                        },
+                        }
+                        .padding(horizontal = if (selected) 18.dp else 0.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(t.icon, t.label, tint = if (selected) Color.White else Bam.OnDark.copy(alpha = 0.75f), modifier = Modifier.size(21.dp).scale(iconScale))
+                    Icon(t.icon, t.label, tint = fg, modifier = Modifier.size(22.dp).scale(iconScale))
                     AnimatedVisibility(selected, enter = expandHorizontally() + fadeIn(), exit = shrinkHorizontally() + fadeOut()) {
-                        Text("  " + t.label, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        Text("  " + t.label, color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
                 }
             }

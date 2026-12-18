@@ -87,14 +87,14 @@ fun PillButton(
         modifier
             .shadow(if (dark) 8.dp else 4.dp, shape)
             .clip(shape)
-            .background(if (dark) Bam.Forest else Bam.Paper)
+            .background(if (dark) Bam.Accent else Bam.Paper)
             .border(1.dp, if (dark) Color.Transparent else Bam.Stroke, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        val fg = if (dark) Bam.OnDark else Bam.Ink
+        val fg = if (dark) Bam.OnAccent else Bam.Ink
         if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
         Text(text, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         if (trailing != null) Icon(trailing, null, tint = fg.copy(alpha = 0.8f), modifier = Modifier.size(18.dp))
@@ -143,13 +143,15 @@ fun MenuTile(
 @Composable
 fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) Bam.Accent else Bam.Paper, label = "chipBg")
+    val fg by androidx.compose.animation.animateColorAsState(if (selected) Bam.OnAccent else Bam.Ink, label = "chipFg")
     Box(
         Modifier.clip(shape)
-            .background(if (selected) Bam.Forest else Bam.Paper)
-            .border(1.dp, if (selected) Bam.Forest else Bam.Stroke, shape)
+            .background(bg)
+            .border(1.dp, if (selected) Color.Transparent else Bam.Stroke, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-    ) { Text(text, color = if (selected) Bam.OnDark else Bam.Ink, style = MaterialTheme.typography.labelMedium) }
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+    ) { Text(text, color = fg, style = MaterialTheme.typography.labelLarge) }
 }
 
 @Composable
@@ -170,7 +172,7 @@ fun SmallBadge(text: String, modifier: Modifier = Modifier, dark: Boolean = fals
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         if (action != null && onAction != null) {
             Text(action, color = Bam.Coral, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = onAction).padding(6.dp))
         }

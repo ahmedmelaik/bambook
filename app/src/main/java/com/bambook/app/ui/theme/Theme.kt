@@ -52,6 +52,9 @@ object Bam {
     val Glass get() = palette.glass
     /** Text/icons drawn on the dark green surfaces, same in both modes. */
     val OnDark = Color(0xFFF4EFE7)
+    /** Strong "ink capsule" accent from the new design: near-black in light mode, cream in dark mode. */
+    val Accent get() = if (palette.dark) OnDark else Color(0xFF1B1F1C)
+    val OnAccent get() = if (palette.dark) Color(0xFF1B1F1C) else Color.White
 }
 
 @OptIn(ExperimentalTextApi::class)
