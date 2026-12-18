@@ -86,6 +86,11 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// Both editions write the same Room schema file, so never at the same time.
+listOf("Debug", "Release").forEach { type ->
+    tasks.matching { it.name == "kspStore${type}Kotlin" }.configureEach { mustRunAfter(tasks.matching { it.name == "kspFull${type}Kotlin" }) }
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
