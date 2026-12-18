@@ -118,7 +118,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             ),
             color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
         )
-        Text("Bambook 0.10", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
+        Text("Bambook 0.11", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
     }
 }
 

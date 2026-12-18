@@ -83,6 +83,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.bambook.app.AppContainer
 import com.bambook.app.data.Book
+import com.bambook.app.data.SharedField
+import com.bambook.app.data.mostUsed
+import com.bambook.app.data.shared
 import com.bambook.app.formats.BookFormat
 import com.bambook.app.formats.ComicExtractor
 import com.bambook.app.ui.Routes
@@ -151,6 +154,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     var seriesDialog by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val selecting = selected.isNotEmpty()
+    var bulkEdit by remember { mutableStateOf(false) }
 
     BackHandler(selecting) { selected = emptySet() }
     BackHandler(!selecting && openSeries != null) { openSeries = null }
@@ -354,10 +358,11 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                             shareBook(context, b, s.t("مشاركة الكتاب", "Share book"), s.t("تعذر تجهيز الملف للمشاركة", "Could not prepare the file"))
                         }
                     }) { Icon(Icons.Rounded.Share, s.t("مشاركة", "Share"), tint = Bam.OnDark) }
-                    IconButton({ val id = selected.first(); selected = emptySet(); nav.navigate(Routes.bookEdit(id)) }) {
-                        Icon(Icons.Rounded.Edit, s.t("تعديل", "Edit"), tint = Bam.OnDark)
-                    }
                 }
+                IconButton({
+                    if (selected.size > 1) bulkEdit = true
+                    else selected.firstOrNull()?.let { id -> selected = emptySet(); nav.navigate(Routes.bookEdit(id)) }
+                }) { Icon(Icons.Rounded.Edit, s.t("تعديل", "Edit"), tint = Bam.OnDark) }
                 IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.Delete, s.t("حذف", "Delete"), tint = Bam.OnDark) }
             }
         }
@@ -374,6 +379,18 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                 seriesDialog = false; selected = emptySet()
             },
         )
+    }
+
+    if (bulkEdit) {
+        val chosen = books.filter { it.id in selected }
+        BulkEditDialog(
+            s, chosen.size, listOf(SharedField.AUTHOR, SharedField.GENRE, SharedField.YEAR).associateWith { f -> chosen.map { it.shared(f) } },
+            authors = books.map { it.author }.mostUsed(), onDismiss = { bulkEdit = false },
+        ) { values ->
+            val ids = selected
+            container.appScope.launch { container.books.setShared(ids, values) }
+            bulkEdit = false; selected = emptySet()
+        }
     }
 
     if (confirmDelete) {

@@ -169,6 +169,16 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
         )
     }
 
+    /** Writes the same details into several books; fields that are not in [values] stay as they are. */
+    suspend fun setShared(ids: Collection<Long>, values: Map<SharedField, String>) = withContext(Dispatchers.IO) {
+        ids.forEach { id ->
+            val b = dao.get(id) ?: return@forEach
+            dao.update(
+                b.copy(author = values[SharedField.AUTHOR] ?: b.author, genre = values[SharedField.GENRE] ?: b.genre, year = values[SharedField.YEAR] ?: b.year),
+            )
+        }
+    }
+
     suspend fun setCover(book: Book, image: Uri) = withContext(Dispatchers.IO) {
         val f = File(context.filesDir, "covers/book_${book.id}_${System.currentTimeMillis()}.jpg")
         f.parentFile?.mkdirs()

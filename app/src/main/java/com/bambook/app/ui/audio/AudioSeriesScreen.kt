@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import android.net.Uri
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.runtime.LaunchedEffect
 import com.bambook.app.data.FolderKind
@@ -44,6 +45,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.bambook.app.AppContainer
 import com.bambook.app.data.AudioBook
+import com.bambook.app.data.SharedField
+import com.bambook.app.data.mostUsed
+import com.bambook.app.data.shared
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.ui.Routes
 import com.bambook.app.ui.components.Cover
@@ -56,6 +60,7 @@ import com.bambook.app.ui.components.formatHours
 import com.bambook.app.ui.components.soft
 import com.bambook.app.ui.home.fmtIndex
 import com.bambook.app.ui.i18n.LocalStrings
+import com.bambook.app.ui.library.BulkEditDialog
 import com.bambook.app.ui.library.SeriesDialog
 import com.bambook.app.ui.theme.Bam
 import kotlinx.coroutines.launch
@@ -68,6 +73,7 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
     val all by container.audio.observeBooks().collectAsStateWithLifecycle(emptyList())
     val player by PlayerConnection.state.collectAsStateWithLifecycle()
     var renaming by remember { mutableStateOf(false) }
+    var bulkEdit by remember { mutableStateOf(false) }
     val books = remember(all, name) { all.filter { it.series.trim() == name.trim() }.sortedWith(audioSeriesOrder) }
     // Series made by the folder choice can be turned back from here.
     var folder by remember { mutableStateOf<Uri?>(null) }
@@ -95,6 +101,7 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
                 if (folder != null) {
                     RoundButton(Icons.Rounded.Folder, s.t("نوع المجلد", "Folder type"), Modifier.padding(end = 10.dp)) { choosing = true }
                 }
+                RoundButton(Icons.Rounded.EditNote, s.t("تعديل بيانات كتب السلسلة", "Edit details of all books"), Modifier.padding(end = 10.dp)) { bulkEdit = true }
                 RoundButton(Icons.Rounded.Edit, s.t("تعديل اسم السلسلة", "Rename series")) { renaming = true }
             }
         }
@@ -163,6 +170,17 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
             choosing = false
             container.appScope.launch { PlayerConnection.release(container.audio.setFolderKind(f, kind)) }
             if (kind != FolderKind.SERIES) nav.popBackStack()
+        }
+    }
+    if (bulkEdit) {
+        val chosen = books
+        BulkEditDialog(
+            s, chosen.size, SharedField.entries.associateWith { f -> chosen.map { it.shared(f) } },
+            authors = all.map { it.author }.mostUsed(), onDismiss = { bulkEdit = false },
+        ) { values ->
+            val ids = chosen.map { it.id }
+            container.appScope.launch { container.audio.setShared(ids, values) }
+            bulkEdit = false
         }
     }
     if (renaming) {

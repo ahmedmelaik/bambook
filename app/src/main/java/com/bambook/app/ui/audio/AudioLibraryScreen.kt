@@ -40,6 +40,7 @@ import com.bambook.app.ui.i18n.LocalStrings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.bambook.app.ui.i18n.Strings
+import com.bambook.app.ui.library.BulkEditDialog
 import com.bambook.app.ui.library.SeriesDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -86,6 +87,9 @@ import androidx.navigation.NavController
 import android.net.Uri
 import com.bambook.app.AppContainer
 import com.bambook.app.data.AudioBook
+import com.bambook.app.data.SharedField
+import com.bambook.app.data.mostUsed
+import com.bambook.app.data.shared
 import com.bambook.app.data.SafTree
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.playback.PlayerState
@@ -123,6 +127,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
     val context = LocalContext.current
     var filter by rememberSaveable { mutableStateOf("") }
     var selected by remember { mutableStateOf(setOf<Long>()) }
+    var bulkEdit by remember { mutableStateOf(false) }
     var seriesDialog by remember { mutableStateOf(false) }
     val selecting = selected.isNotEmpty()
     BackHandler(selecting) { selected = emptySet() }
@@ -271,8 +276,9 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
             ) {
                 RoundButton(Icons.Rounded.Close, s.t("إلغاء", "Cancel"), tone = Tone.NIGHT) { selected = emptySet() }
                 Text("${selected.size}", color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.weight(1f))
-                if (selected.size == 1) {
-                    RoundButton(Icons.Rounded.Edit, s.t("تعديل", "Edit"), tone = Tone.NIGHT) { val id = selected.first(); selected = emptySet(); nav.navigate(Routes.audioEdit(id)) }
+                RoundButton(Icons.Rounded.Edit, s.t("تعديل", "Edit"), tone = Tone.NIGHT) {
+                    if (selected.size > 1) bulkEdit = true
+                    else selected.firstOrNull()?.let { id -> selected = emptySet(); nav.navigate(Routes.audioEdit(id)) }
                 }
                 if (selected.size == 1) {
                     RoundButton(Icons.Rounded.Folder, s.t("نوع المجلد", "Folder type"), tone = Tone.NIGHT) {
@@ -310,6 +316,18 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
             confirmButton = { TextButton({ removing = null; container.appScope.launch { container.audio.removeRoot(root) } }) { Text(s.t("إزالة", "Remove"), color = Bam.Coral) } },
             dismissButton = { TextButton({ removing = null }) { Text(s.t("إلغاء", "Cancel")) } },
         )
+    }
+
+    if (bulkEdit) {
+        val chosen = books.filter { it.id in selected }
+        BulkEditDialog(
+            s, chosen.size, SharedField.entries.associateWith { f -> chosen.map { it.shared(f) } },
+            authors = books.map { it.author }.mostUsed(), onDismiss = { bulkEdit = false },
+        ) { values ->
+            val ids = selected
+            container.appScope.launch { container.audio.setShared(ids, values) }
+            bulkEdit = false; selected = emptySet()
+        }
     }
 
     if (seriesDialog) {

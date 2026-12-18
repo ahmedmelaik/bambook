@@ -368,6 +368,19 @@ class AudioRepository(private val context: Context, private val dao: AudioDao) {
         )
     }
 
+    /** Writes the same details into several books; fields that are not in [values] stay as they are. */
+    suspend fun setShared(ids: Collection<Long>, values: Map<SharedField, String>) = withContext(Dispatchers.IO) {
+        ids.forEach { id ->
+            val b = dao.getBook(id) ?: return@forEach
+            dao.updateBook(
+                b.copy(
+                    author = values[SharedField.AUTHOR] ?: b.author, narrator = values[SharedField.NARRATOR] ?: b.narrator,
+                    genre = values[SharedField.GENRE] ?: b.genre, year = values[SharedField.YEAR] ?: b.year,
+                ),
+            )
+        }
+    }
+
     suspend fun setCover(book: AudioBook, image: Uri) = withContext(Dispatchers.IO) {
         val f = File(context.filesDir, "covers/audio_${book.id}_${System.currentTimeMillis()}.jpg")
         f.parentFile?.mkdirs()
