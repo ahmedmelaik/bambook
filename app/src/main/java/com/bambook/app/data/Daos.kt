@@ -55,6 +55,9 @@ interface AudioDao {
     @Query("SELECT * FROM audiobooks WHERE folderUri = :uri")
     suspend fun getByFolder(uri: String): AudioBook?
 
+    @Query("UPDATE audiobooks SET series = :series, seriesIndex = :index WHERE id = :id")
+    suspend fun setSeries(id: Long, series: String, index: Float?)
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertBook(book: AudioBook): Long
 

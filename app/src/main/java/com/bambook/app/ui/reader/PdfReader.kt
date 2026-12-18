@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,10 +29,6 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +49,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.bambook.app.formats.PreparedBook
+import com.bambook.app.ui.components.Chip
+import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.theme.Bam
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -175,34 +172,36 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
         ReaderChrome(
             visible = chrome,
             title = book.title,
-            subtitle = s.t("صفحة ${current + 1} من $count", "Page ${current + 1} of $count"),
+            heading = s.t("صفحة ${(sliderValue?.let { (it * (count - 1)).toInt() } ?: current) + 1} من $count", "Page ${(sliderValue?.let { (it * (count - 1)).toInt() } ?: current) + 1} of $count"),
+            subtitle = s.t("اسحب للانتقال لصفحة", "Drag to jump to a page"),
+            progress = if (count <= 1) 1f else current.toFloat() / (count - 1),
             onBack = host.onBack,
             actions = {
                 val marked = bookmarks.any { it.position == current.toString() }
-                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Bam.Ink) {
+                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Tone.LIGHT.colors.fg) {
                     if (!marked) host.addBookmark(current.toString(), s.t("صفحة ${current + 1}", "Page ${current + 1}"), if (count <= 1) 1f else current.toFloat() / (count - 1))
                     else bookmarks.filter { it.position == current.toString() }.forEach { host.deleteBookmark(it) }
                 }
-                ChromeIcon(Icons.AutoMirrored.Rounded.List, s.t("العلامات", "Bookmarks")) { navSheet = true }
-                ChromeIcon(if (night) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, s.t("ليلي", "Night")) { night = !night }
                 ChromeIcon(Icons.Rounded.Share, s.t("مشاركة", "Share")) { host.share(context, s) }
             },
-            bottom = {
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Text("${((sliderValue ?: 0f) * (count - 1)).toInt().takeIf { sliderValue != null }?.plus(1) ?: (current + 1)}",
-                        color = Bam.OnDark, style = MaterialTheme.typography.labelMedium)
-                    ReaderSlider(
-                        sliderValue ?: (if (count <= 1) 0f else current.toFloat() / (count - 1)), 0,
-                        onChange = { sliderValue = it },
-                        onDone = {
-                            val target = ((sliderValue ?: 0f) * (count - 1)).toInt()
-                            sliderValue = null
-                            scope.launch { list.scrollToItem(target) }
-                        },
-                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                    )
-                    Text("$count", color = Bam.OnDark, style = MaterialTheme.typography.labelMedium)
-                }
+            detail = {
+                ReaderSlider(
+                    sliderValue ?: (if (count <= 1) 0f else current.toFloat() / (count - 1)), 0,
+                    onChange = { sliderValue = it },
+                    onDone = {
+                        val target = ((sliderValue ?: 0f) * (count - 1)).toInt()
+                        sliderValue = null
+                        scope.launch { list.scrollToItem(target) }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            tools = {
+                Chip(s.t("العلامات", "Bookmarks"), false, icon = Icons.AutoMirrored.Rounded.List, tone = Tone.NIGHT) { navSheet = true }
+                Chip(
+                    if (night) s.t("نهاري", "Light") else s.t("ليلي", "Night"), false,
+                    icon = if (night) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, tone = Tone.NIGHT,
+                ) { night = !night }
             },
         )
     }

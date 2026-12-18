@@ -2,7 +2,7 @@
 
 Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Arabic-first (RTL) with an English (LTR) option.
 
-## Status (v0.3.0, Dec 2026)
+## Status (v0.4.0, Dec 2026)
 - Download: https://github.com/ahmedmelaik/bambook/releases/download/latest/Bambook.apk
 - Every push to `main` builds a **release** APK (R8 + resource shrinking) in GitHub Actions and replaces the asset on the `latest` prerelease.
 - Signed with the committed key `keystore/bambook-debug.jks` (password/alias `bambook`), so every build installs over the previous one. Keep the same key and keep raising `versionCode`.
@@ -23,7 +23,7 @@ Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Ar
   - `MainActivity.kt` handles open-with and share intents (`incomingUri`), the theme mode and the language.
 - **`data/`:**
   - Entities `Book`, `AudioBook`, `AudioTrack`, `AudioRoot` and `Bookmark`.
-  - Room DB at version 2, with `MIGRATION_1_2`.
+  - Room DB at version 3, with `MIGRATION_1_2` and `MIGRATION_2_3` (audiobook series).
   - `AppSettings` holds the language, the theme mode and imported fonts.
   - Repositories: `BookRepository` (import, series, bookmarks, cover) and `AudioRepository` (SAF folder scan, where each folder with audio is one book).
 - **`formats/`:** our own parsers. A sketch of the shared flow follows this list.
@@ -41,7 +41,8 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 ```
 - **`playback/`:** a Media3 `PlaybackService` (with the sleep timer) and the `PlayerConnection` singleton.
 - **`ui/`:**
-  - `BambookRoot` holds the NavHost and the floating ink-capsule bottom bar.
+  - `BambookRoot` holds the NavHost. `BottomBar.kt` is the full-width ink bar with the coral ball that hops between tabs (path drawn on a Canvas, timing in `Jump`).
+  - `components/Soft.kt`: shared look: `Tone` + `Modifier.soft` (raised buttons), `RoundButton`, `LitDial` (glowing progress ring), `CoverFan`, `SwipeCapsule`, `ScreenHeader`.
   - Screens: `home/`, `library/` (series, multi-select, edit), `audio/`, `settings/`, `reader/`.
   - `Strings.kt`: every string is inline and bilingual, written `tr("عربي","English")` or `LocalStrings.current.t(...)`. Layout direction follows the language.
   - `Theme.kt`: the `Bam.*` palette is state-backed, with light and dark versions.
@@ -65,14 +66,17 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 - Original reference: cream background, deep forest green, coral, glass cards.
 - Dec 2026 redesign: the owner picked the "mix" direction. Mockups are in project files `bambook-design/`. It has:
   - a big bold headline;
-  - a blurred backdrop taken from the current cover;
+  - a calm fixed backdrop (the owner rejected colours that change with the cover);
   - a tall-card carousel;
   - an ink "‹‹‹" capsule button;
   - pastel collection cards;
-  - a floating dark capsule nav.
+  - three lit dials for the stats (reading / all / finished; the arc is the real share);
+  - raised soft buttons, with count badges on filter chips;
+  - full-width liquid bottom nav;
+  - library as shelves followed by the full grid, audio as wide cards.
 
 ## Known gaps / ideas
-- Series only apply to books; audiobooks have none.
+- Audiobook series are made by hand (long-press, or the edit screen). They could be suggested from the parent folder.
 - `PlayerConnection.connect` runs at app start. It could be deferred until audio is first used.
-- The Room migration 1→2 and the R8 build have not been checked on a device. If the app crashes on start, suspect them first.
-- The library, audio and reader screens have only partly moved to the new design (they got the chips and buttons only).
+- The Room migration 2→3 has not been checked on a device. If the app crashes on start, suspect them first.
+- The settings and edit screens only got the new buttons and chips.

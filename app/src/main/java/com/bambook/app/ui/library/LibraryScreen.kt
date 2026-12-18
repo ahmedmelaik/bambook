@@ -23,10 +23,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -54,6 +55,8 @@ import com.bambook.app.ui.shareBook
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -71,7 +74,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -87,7 +89,12 @@ import com.bambook.app.ui.Routes
 import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.Cover
 import com.bambook.app.ui.components.EmptyState
-import com.bambook.app.ui.components.PillButton
+import com.bambook.app.ui.components.CoverFan
+import com.bambook.app.ui.components.RoundButton
+import com.bambook.app.ui.components.ScreenHeader
+import com.bambook.app.ui.components.SectionTitle
+import com.bambook.app.ui.components.Tone
+import com.bambook.app.ui.components.bleed
 import com.bambook.app.ui.components.ProgressLine
 import com.bambook.app.ui.home.BOOK_MIME_TYPES
 import com.bambook.app.ui.home.fmtIndex
@@ -99,11 +106,12 @@ import kotlinx.coroutines.launch
 private fun filters(s: Strings) = listOf(
     "" to s.t("الكل", "All"),
     "series" to s.t("السلاسل", "Series"),
-    "reading" to s.t("أقرأها الآن", "Reading"),
+    "reading" to s.t("بتقراها", "Reading"),
     "ebook" to s.t("كتب إلكترونية", "eBooks"),
     "pdf" to "PDF",
     "comic" to s.t("كوميكس", "Comics"),
     "fav" to s.t("المفضلة", "Favorites"),
+    "done" to s.t("خلصتها", "Finished"),
 )
 
 private fun Book.matches(filter: String): Boolean {
@@ -112,7 +120,8 @@ private fun Book.matches(filter: String): Boolean {
         "pdf" -> f == BookFormat.PDF
         "ebook" -> f.isReflowable || f == BookFormat.KFX
         "comic" -> f.isComic
-        "reading" -> progress > 0f && progress < 0.99f
+        "reading" -> progress > 0.005f && progress < 0.98f
+        "done" -> progress >= 0.98f
         "fav" -> favorite
         else -> true
     }
@@ -134,6 +143,8 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     val importing by container.books.importing.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf(initialFilter) }
     var openSeries by rememberSaveable { mutableStateOf<String?>(null) }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var addMenu by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var selected by remember { mutableStateOf(setOf<Long>()) }
     var seriesDialog by remember { mutableStateOf(false) }
@@ -142,6 +153,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
 
     BackHandler(selecting) { selected = emptySet() }
     BackHandler(!selecting && openSeries != null) { openSeries = null }
+    BackHandler(!selecting && openSeries == null && searching) { searching = false; query = "" }
 
     val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) container.appScope.launch { container.books.importUris(uris) }
@@ -159,11 +171,15 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
         .map { (k, v) -> k to v.sortedWith(seriesOrder) }
         .sortedBy { it.first.lowercase() }
 
+    val seriesCount = books.map { it.series.trim() }.filter { it.isNotEmpty() }.distinct().size
+
     val shown: List<Book> = when {
         openSeries != null -> books.filter { it.series.trim() == openSeries }.sortedWith(seriesOrder)
         filter == "series" -> emptyList()
         else -> books.filter { it.matches(filter) && it.matchesQuery() }
     }
+    // "All" without a search shows shelves first, then every book.
+    val shelves = openSeries == null && filter.isEmpty() && q.isEmpty() && books.isNotEmpty()
     val showSeriesGrid = openSeries == null && filter == "series"
 
     fun toggle(b: Book) { selected = if (b.id in selected) selected - b.id else selected + b.id }
@@ -172,7 +188,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
         LazyVerticalGrid(
             columns = GridCells.Adaptive(104.dp),
             modifier = Modifier.fillMaxSize().statusBarsPadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 76.dp else 12.dp, bottom = 130.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 80.dp else 12.dp, bottom = 170.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
@@ -188,31 +204,52 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                         }
                         return@Column
                     }
-                    Text(s.t("المكتبة", "Library"), style = MaterialTheme.typography.displaySmall)
-                    Text(s.books(books.size), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
-                    Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PillButton(s.t("إضافة ملفات", "Add files"), Icons.Rounded.Add, Modifier.weight(1f)) { pickFiles.launch(BOOK_MIME_TYPES) }
-                        PillButton(s.t("فولدر", "Folder"), Icons.Rounded.CreateNewFolder, Modifier.weight(0.8f), dark = false) { pickFolder.launch(null) }
+                    ScreenHeader(s.t("المكتبة", "Library"), s.books(books.size)) {
+                        RoundButton(if (searching) Icons.Rounded.Close else Icons.Rounded.Search, s.t("بحث", "Search")) {
+                            searching = !searching
+                            if (!searching) query = ""
+                        }
+                        Box {
+                            RoundButton(Icons.Rounded.Add, s.t("إضافة كتب", "Add books"), tone = Tone.HOT) { addMenu = true }
+                            DropdownMenu(addMenu, onDismissRequest = { addMenu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(s.t("إضافة ملفات كتب", "Add book files")) }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
+                                    onClick = { addMenu = false; pickFiles.launch(BOOK_MIME_TYPES) },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(s.t("استيراد فولدر كتب", "Import a books folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
+                                    onClick = { addMenu = false; pickFolder.launch(null) },
+                                )
+                            }
+                        }
                     }
                     if (importing != null) {
                         Text(s.t("جارٍ استيراد: $importing", "Importing: $importing"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, modifier = Modifier.padding(top = 10.dp))
                         LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp), color = Bam.Coral, trackColor = Bam.Stroke)
                     }
-                    OutlinedTextField(
-                        query, { query = it },
-                        modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-                        placeholder = { Text(s.t("ابحث بالعنوان أو المؤلف أو السلسلة", "Search title, author or series")) },
-                        leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                        trailingIcon = { if (query.isNotEmpty()) IconButton({ query = "" }) { Icon(Icons.Rounded.Close, null) } },
-                        singleLine = true,
-                        shape = RoundedCornerShape(50),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Bam.Paper, unfocusedContainerColor = Bam.Paper,
-                            focusedBorderColor = Bam.Forest, unfocusedBorderColor = Bam.Stroke,
-                        ),
-                    )
-                    LazyRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(filters(s)) { (key, label) -> Chip(label, filter == key) { filter = key } }
+                    AnimatedVisibility(searching) {
+                        OutlinedTextField(
+                            query, { query = it },
+                            modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+                            placeholder = { Text(s.t("ابحث بالعنوان أو المؤلف أو السلسلة", "Search title, author or series")) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                            trailingIcon = { if (query.isNotEmpty()) IconButton({ query = "" }) { Icon(Icons.Rounded.Close, null) } },
+                            singleLine = true,
+                            shape = RoundedCornerShape(50),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = Bam.Paper, unfocusedContainerColor = Bam.Paper,
+                                focusedBorderColor = Bam.Forest, unfocusedBorderColor = Bam.Stroke,
+                            ),
+                        )
+                    }
+                    LazyRow(
+                        Modifier.bleed(20.dp).padding(top = 8.dp), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(filters(s)) { (key, label) ->
+                            val n = if (key == "series") seriesCount else books.count { it.matches(key) }
+                            Chip(label, filter == key, count = n) { filter = key }
+                        }
                     }
                     if (!selecting && books.isNotEmpty()) {
                         Text(
@@ -223,6 +260,37 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                 }
             }
 
+            if (shelves) {
+                val reading = books.filter { it.matches("reading") }
+                if (reading.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                    Shelf(s.t("كمّل قراءة", "Continue reading"), s.books(reading.size), onAction = { filter = "reading" }) {
+                        items(reading.take(12), key = { it.id }) { b ->
+                            BookTile(
+                                b, s, selected = b.id in selected, selecting = selecting, showIndex = false, modifier = Modifier.width(132.dp),
+                                onClick = { if (selecting) toggle(b) else nav.navigate(Routes.reader(b.id)) }, onLongClick = { toggle(b) },
+                            )
+                        }
+                    }
+                }
+                if (seriesGroups.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                    Shelf(s.t("السلاسل", "Series"), s.t("الكل", "All"), onAction = { filter = "series" }) {
+                        items(seriesGroups.take(12), key = { it.first }) { (name, list) ->
+                            SeriesTile(name, list, s, Modifier.width(128.dp)) { openSeries = name }
+                        }
+                    }
+                }
+                if (books.size > 6) item(span = { GridItemSpan(maxLineSpan) }) {
+                    Shelf(s.t("أحدث الكتب", "Recently added"), null, onAction = {}) {
+                        items(books.sortedByDescending { it.addedAt }.take(12), key = { it.id }) { b ->
+                            BookTile(
+                                b, s, selected = b.id in selected, selecting = selecting, showIndex = false, modifier = Modifier.width(110.dp),
+                                onClick = { if (selecting) toggle(b) else nav.navigate(Routes.reader(b.id)) }, onLongClick = { toggle(b) },
+                            )
+                        }
+                    }
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(s.t("كل الكتب", "All books")) }
+            }
             if (showSeriesGrid) {
                 if (seriesGroups.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
                     EmptyState(
@@ -323,8 +391,8 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BookTile(b: Book, s: Strings, selected: Boolean, selecting: Boolean, showIndex: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
-    Column(Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
+private fun BookTile(b: Book, s: Strings, selected: Boolean, selecting: Boolean, showIndex: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit, onLongClick: () -> Unit) {
+    Column(modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
         Box {
             Cover(
                 b.coverPath, b.title,
@@ -355,39 +423,34 @@ private fun BookTile(b: Book, s: Strings, selected: Boolean, selecting: Boolean,
     }
 }
 
+/** Horizontal row of tiles that runs to the screen edges, with a title above it. */
+@Composable
+private fun Shelf(title: String, action: String?, onAction: () -> Unit, content: LazyListScope.() -> Unit) {
+    Column {
+        SectionTitle(title, action = action, onAction = onAction)
+        LazyRow(
+            Modifier.bleed(20.dp).padding(top = 8.dp), contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp), content = content,
+        )
+    }
+}
+
 /** Fanned stack of the first covers in a series. */
 @Composable
-private fun SeriesTile(name: String, books: List<Book>, s: Strings, onClick: () -> Unit) {
-    Column(Modifier.clickable(onClick = onClick)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(0.68f), contentAlignment = Alignment.Center) {
-            val top = books.take(3)
-            top.reversed().forEachIndexed { i, b ->
-                val depth = top.size - 1 - i
-                Cover(
-                    b.coverPath, b.title,
-                    Modifier.fillMaxWidth(0.82f).aspectRatio(0.68f)
-                        .offset(x = (depth * 7).dp, y = (-depth * 5).dp)
-                        .rotate(depth * 5f)
-                        .shadow(6.dp, RoundedCornerShape(14.dp)),
-                    radius = 14.dp,
-                )
-            }
-            Text(
-                "${books.size}", color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(CircleShape).background(Bam.Forest).padding(horizontal = 9.dp, vertical = 3.dp),
-            )
-        }
+private fun SeriesTile(name: String, books: List<Book>, s: Strings, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.clickable(onClick = onClick)) {
+        CoverFan(books.take(3).map { it.coverPath to it.title }, 0.68f, Modifier.fillMaxWidth(), badge = s.books(books.size))
         Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-        val read = books.count { it.progress >= 0.99f }
+        val read = books.count { it.progress >= 0.98f }
         Text(s.t("قرأت $read من ${books.size}", "Read $read of ${books.size}"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted)
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SeriesDialog(s: Strings, existing: List<String>, initial: String, onDismiss: () -> Unit, onConfirm: (String, Boolean) -> Unit) {
+internal fun SeriesDialog(s: Strings, existing: List<String>, initial: String, autoDefault: Boolean = true, onDismiss: () -> Unit, onConfirm: (String, Boolean) -> Unit) {
     var name by remember { mutableStateOf(initial) }
-    var auto by remember { mutableStateOf(true) }
+    var auto by remember { mutableStateOf(autoDefault) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Bam.Paper,

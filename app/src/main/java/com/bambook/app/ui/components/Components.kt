@@ -1,6 +1,5 @@
 package com.bambook.app.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,20 +10,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,6 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.bambook.app.ui.i18n.Strings
 import com.bambook.app.ui.theme.Bam
 import com.bambook.app.ui.theme.SerifDisplay
 import java.io.File
@@ -68,7 +68,7 @@ fun GlassCard(
             .shadow(10.dp, shape, ambientColor = Color(0x22000000), spotColor = Color(0x22000000))
             .clip(shape)
             .background(color)
-            .border(1.dp, Color.White.copy(alpha = 0.8f), shape)
+            .border(1.dp, if (Bam.palette.dark) Bam.Stroke else Color.White.copy(alpha = 0.8f), shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) { content() }
 }
@@ -82,89 +82,40 @@ fun PillButton(
     trailing: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(50)
+    val tone = if (dark) Tone.INK else Tone.LIGHT
+    val fg = tone.colors.fg
     Row(
-        modifier
-            .shadow(if (dark) 8.dp else 4.dp, shape)
-            .clip(shape)
-            .background(if (dark) Bam.Accent else Bam.Paper)
-            .border(1.dp, if (dark) Color.Transparent else Bam.Stroke, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 13.dp),
+        modifier.soft(tone, RoundedCornerShape(50)).clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
     ) {
-        val fg = if (dark) Bam.OnAccent else Bam.Ink
         if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
         Text(text, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         if (trailing != null) Icon(trailing, null, tint = fg.copy(alpha = 0.8f), modifier = Modifier.size(18.dp))
     }
 }
 
+/** Raised filter pill; [count] is shown as a small badge on the corner. */
 @Composable
-fun CoralCircleButton(icon: ImageVector, size: Dp = 46.dp, contentDescription: String? = null, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .size(size)
-            .shadow(8.dp, CircleShape, spotColor = Bam.Coral)
-            .clip(CircleShape)
-            .background(Bam.Coral)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { Icon(icon, contentDescription, tint = Color.White, modifier = Modifier.size(size * 0.48f)) }
-}
-
-/** Rounded list tile: icon chip + title + subtitle + chevron. */
-@Composable
-fun MenuTile(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    modifier: Modifier = Modifier,
-    highlighted: Boolean = false,
-    onClick: () -> Unit,
-) {
-    GlassCard(modifier, radius = 18.dp, onClick = onClick) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
-                    .background(if (highlighted) Bam.Forest else Bam.CoralSoft.copy(alpha = 0.6f)),
-                contentAlignment = Alignment.Center,
-            ) { Icon(icon, null, tint = if (highlighted) Bam.OnDark else Bam.Coral, modifier = Modifier.size(20.dp)) }
-            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Bam.Ink.copy(alpha = 0.6f))
+fun Chip(text: String, selected: Boolean, count: Int? = null, icon: ImageVector? = null, tone: Tone? = null, onClick: () -> Unit) {
+    val t = tone ?: if (selected) Tone.INK else Tone.LIGHT
+    Box {
+        Row(
+            Modifier.soft(t, RoundedCornerShape(50), 4.dp).clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            if (icon != null) Icon(icon, null, tint = t.colors.fg, modifier = Modifier.size(17.dp))
+            Text(text, color = t.colors.fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
-    }
-}
-
-@Composable
-fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(50)
-    val bg by androidx.compose.animation.animateColorAsState(if (selected) Bam.Accent else Bam.Paper, label = "chipBg")
-    val fg by androidx.compose.animation.animateColorAsState(if (selected) Bam.OnAccent else Bam.Ink, label = "chipFg")
-    Box(
-        Modifier.clip(shape)
-            .background(bg)
-            .border(1.dp, if (selected) Color.Transparent else Bam.Stroke, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-    ) { Text(text, color = fg, style = MaterialTheme.typography.labelLarge) }
-}
-
-@Composable
-fun SmallBadge(text: String, modifier: Modifier = Modifier, dark: Boolean = false) {
-    Surface(
-        modifier,
-        shape = RoundedCornerShape(50),
-        color = if (dark) Bam.Forest.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.9f),
-        border = if (dark) null else BorderStroke(1.dp, Bam.Stroke),
-    ) {
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("✦ ", color = Bam.Coral, fontSize = 11.sp)
-            Text(text, style = MaterialTheme.typography.labelSmall, color = if (dark) Bam.OnDark else Bam.Ink)
+        if (count != null) {
+            val badge = RoundedCornerShape(50)
+            Box(
+                Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-8).dp).defaultMinSize(minWidth = 22.dp, minHeight = 22.dp).clip(badge)
+                    .background(if (selected) Bam.Coral else Bam.Cream)
+                    .border(1.5.dp, if (selected) Tone.DEEP.colors.bottom else Bam.Muted.copy(alpha = 0.45f), badge).padding(horizontal = 5.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text("$count", color = if (selected) Color.White else Bam.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
         }
     }
 }
@@ -265,4 +216,16 @@ fun formatDuration(ms: Long): String {
     val s = ms / 1000
     val h = s / 3600; val m = (s % 3600) / 60; val sec = s % 60
     return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+}
+
+/** Rough length for lists: "41 hours" or "6 h 20 min". */
+fun formatHours(ms: Long, s: Strings): String {
+    val min = (ms / 60_000).toInt()
+    val h = min / 60
+    val m = min % 60
+    return when {
+        h >= 10 -> s.t("$h ساعة", "$h hours")
+        h > 0 -> s.t("$h س" + (if (m > 0) " $m د" else ""), "$h h" + (if (m > 0) " $m min" else ""))
+        else -> s.t("$m دقيقة", "$m min")
+    }
 }

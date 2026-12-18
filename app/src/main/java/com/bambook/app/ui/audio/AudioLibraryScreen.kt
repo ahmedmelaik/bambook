@@ -2,6 +2,36 @@ package com.bambook.app.ui.audio
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.SelectAll
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.bambook.app.formats.ComicExtractor
+import com.bambook.app.ui.components.Chip
+import com.bambook.app.ui.components.CoverFan
+import com.bambook.app.ui.components.RoundButton
+import com.bambook.app.ui.components.ScreenHeader
+import com.bambook.app.ui.components.SectionTitle
+import com.bambook.app.ui.components.Tone
+import com.bambook.app.ui.components.bleed
+import com.bambook.app.ui.components.formatHours
+import com.bambook.app.ui.components.soft
+import com.bambook.app.ui.i18n.LocalStrings
+import com.bambook.app.ui.i18n.Strings
+import com.bambook.app.ui.library.SeriesDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,107 +86,242 @@ import com.bambook.app.ui.Routes
 import com.bambook.app.ui.components.Cover
 import com.bambook.app.ui.components.EmptyState
 import com.bambook.app.ui.components.GlassCard
-import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.components.ProgressLine
 import com.bambook.app.ui.components.Waveform
-import com.bambook.app.ui.components.formatDuration
 import com.bambook.app.ui.theme.Bam
 import com.bambook.app.ui.i18n.tr
 import kotlinx.coroutines.launch
 
+internal val AudioBook.finished get() = progress >= 0.98f
+internal val AudioBook.started get() = progress > 0.005f && !finished
+
+/** Books inside a series: by number, then natural title order. */
+internal val audioSeriesOrder = Comparator<AudioBook> { a, b ->
+    val ia = a.seriesIndex ?: Float.MAX_VALUE
+    val ib = b.seriesIndex ?: Float.MAX_VALUE
+    if (ia != ib) ia.compareTo(ib) else ComicExtractor.naturalCompare(a.title, b.title)
+}
+
+/** The book to carry on with: the last one left half-way, else the first one not heard yet, else the first. */
+internal fun List<AudioBook>.resumeTarget(): AudioBook? =
+    filter { it.started }.maxByOrNull { it.lastPlayedAt } ?: firstOrNull { !it.finished } ?: firstOrNull()
+
 @Composable
 fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
+    val s = LocalStrings.current
     val books by container.audio.observeBooks().collectAsStateWithLifecycle(emptyList())
     val roots by container.audio.observeRoots().collectAsStateWithLifecycle(emptyList())
     val scanning by container.audio.scanning.collectAsStateWithLifecycle()
     val player by PlayerConnection.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var filter by rememberSaveable { mutableStateOf("") }
+    var selected by remember { mutableStateOf(setOf<Long>()) }
+    var seriesDialog by remember { mutableStateOf(false) }
+    val selecting = selected.isNotEmpty()
+    BackHandler(selecting) { selected = emptySet() }
 
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) container.appScope.launch { container.audio.addRoot(uri) }
     }
+    val groups = remember(books) {
+        books.filter { it.series.isNotBlank() }.groupBy { it.series.trim() }
+            .map { (name, list) -> name to list.sortedWith(audioSeriesOrder) }
+            .sortedByDescending { (_, list) -> list.maxOf { it.lastPlayedAt } }
+    }
+    val shownGroups = if (filter.isEmpty() || filter == "series") groups else emptyList()
+    val singles = when (filter) {
+        "" -> books.filter { it.series.isBlank() }
+        "reading" -> books.filter { it.started }
+        "done" -> books.filter { it.finished }
+        else -> emptyList()
+    }
 
-    LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 190.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        item {
-            Column {
-                Text(tr("الكتب الصوتية", "Audiobooks"), style = MaterialTheme.typography.displaySmall)
-                Text(tr("اختر فولدر من الموبايل؛ كل فولدر فيه ملفات صوت يصبح كتاباً", "Pick a folder on your phone; every folder with audio files becomes a book"), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
-                Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PillButton(tr("اختيار فولدر", "Pick folder"), Icons.Rounded.CreateNewFolder, Modifier.weight(1.2f)) { pickFolder.launch(null) }
-                    PillButton(tr("تحديث", "Refresh"), Icons.Rounded.Refresh, Modifier.weight(0.8f), dark = false) {
-                        container.appScope.launch { container.audio.rescanAll() }
+    fun toggleSelected(b: AudioBook) { selected = if (b.id in selected) selected - b.id else selected + b.id }
+    fun playOrPause(b: AudioBook) {
+        if (player.bookId == b.id) PlayerConnection.toggle()
+        else container.appScope.launch { PlayerConnection.play(context, b, container.audio.getTracks(b.id), if (b.finished) 0 else null) }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize().statusBarsPadding(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 80.dp else 12.dp, bottom = 240.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item(key = "head") {
+                Column {
+                    ScreenHeader(
+                        s.t("الكتب الصوتية", "Audiobooks"),
+                        s.books(books.size) + if (groups.isNotEmpty()) " • " + s.t("السلاسل: ${groups.size}", "Series: ${groups.size}") else "",
+                    ) {
+                        RoundButton(Icons.Rounded.Refresh, s.t("تحديث", "Refresh")) { container.appScope.launch { container.audio.rescanAll() } }
+                        RoundButton(Icons.Rounded.CreateNewFolder, s.t("اختيار فولدر", "Pick folder"), tone = Tone.HOT) { pickFolder.launch(null) }
                     }
-                }
-                if (scanning) {
-                    Text(tr("جارٍ البحث عن الكتب الصوتية…", "Looking for audiobooks…"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, modifier = Modifier.padding(top = 10.dp))
-                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp), color = Bam.Coral, trackColor = Bam.Stroke)
-                }
-                if (roots.isNotEmpty()) {
-                    LazyRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(roots) { r ->
-                            Row(
-                                Modifier.clip(RoundedCornerShape(50)).background(Bam.Paper).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(Icons.Rounded.Folder, null, tint = Bam.Forest, modifier = Modifier.size(16.dp))
-                                Text(" " + SafTree.displayName(context, Uri.parse(r.treeUri)), style = MaterialTheme.typography.labelMedium)
-                                Box(Modifier.size(28.dp).clip(CircleShape).clickable { container.appScope.launch { container.audio.removeRoot(r) } }, contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Rounded.Close, tr("إزالة", "Remove"), modifier = Modifier.size(14.dp), tint = Bam.Muted)
+                    if (scanning) {
+                        Text(s.t("جارٍ البحث عن الكتب الصوتية…", "Looking for audiobooks…"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, modifier = Modifier.padding(top = 10.dp))
+                        LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp), color = Bam.Coral, trackColor = Bam.Stroke)
+                    }
+                    if (books.isNotEmpty()) {
+                        val chips = listOf(
+                            Triple("", s.t("الكل", "All"), books.size),
+                            Triple("series", s.t("السلاسل", "Series"), groups.size),
+                            Triple("reading", s.t("بتسمعها", "Listening"), books.count { it.started }),
+                            Triple("done", s.t("خلصتها", "Finished"), books.count { it.finished }),
+                        )
+                        LazyRow(
+                            Modifier.bleed(20.dp).padding(top = 8.dp), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            items(chips) { (key, label, n) -> Chip(label, filter == key, count = n) { filter = key } }
+                        }
+                    }
+                    if (roots.isNotEmpty()) {
+                        LazyRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(roots) { r ->
+                                Row(
+                                    Modifier.clip(RoundedCornerShape(50)).background(Bam.Paper).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(Icons.Rounded.Folder, null, tint = Bam.Muted, modifier = Modifier.size(16.dp))
+                                    Text(" " + SafTree.displayName(context, Uri.parse(r.treeUri)), style = MaterialTheme.typography.labelMedium)
+                                    Box(Modifier.size(28.dp).clip(CircleShape).clickable { container.appScope.launch { container.audio.removeRoot(r) } }, contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Rounded.Close, s.t("إزالة", "Remove"), modifier = Modifier.size(14.dp), tint = Bam.Muted)
+                                    }
                                 }
                             }
                         }
                     }
+                    if (!selecting && books.size > 1 && groups.isEmpty()) {
+                        Text(
+                            s.t("اضغط ضغطة طويلة على كتاب لتحديد أكتر من كتاب وعمل سلسلة", "Long-press a book to select several and make a series"),
+                            color = Bam.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp),
+                        )
+                    }
                 }
             }
-        }
-        if (books.isEmpty() && !scanning) {
-            item {
-                EmptyState(Icons.Rounded.Headphones, tr("لا توجد كتب صوتية بعد", "No audiobooks yet"), tr("اضغط \"اختيار فولدر\" وحدد فولدر الكتب الصوتية على الموبايل. تقدر بعدها تغيّر الصورة والبيانات لكل كتاب.", "Tap \"Pick folder\" and choose your audiobooks folder. You can then change the cover and details of each book."))
+            if (books.isEmpty() && !scanning) {
+                item {
+                    EmptyState(Icons.Rounded.Headphones, s.t("لا توجد كتب صوتية بعد", "No audiobooks yet"), s.t("اضغط زرار الفولدر فوق وحدد فولدر الكتب الصوتية على الموبايل. كل فولدر فيه ملفات صوت بيبقى كتاب، وتقدر تغيّر صورته وبياناته.", "Tap the folder button above and choose your audiobooks folder. Every folder with audio files becomes a book, and you can change its cover and details."))
+                }
+            } else if (shownGroups.isEmpty() && singles.isEmpty() && !scanning) {
+                item {
+                    if (filter == "series") EmptyState(Icons.AutoMirrored.Rounded.LibraryBooks, s.t("لا توجد سلاسل بعد", "No series yet"), s.t("ارجع للكل، حدد الكتب بالضغط الطويل، واختار \"إضافة لسلسلة\".", "Go to All, long-press the books, then choose \"Add to series\"."))
+                    else EmptyState(Icons.Rounded.Headphones, s.t("مفيش كتب هنا", "Nothing here yet"), s.t("جرّب فلتر تاني", "Try another filter"))
+                }
+            }
+            if (shownGroups.isNotEmpty()) {
+                if (filter.isEmpty()) item(key = "t1") { SectionTitle(s.t("السلاسل", "Series")) }
+                items(shownGroups, key = { "s:" + it.first }) { (name, list) ->
+                    val target = list.firstOrNull { it.id == player.bookId } ?: list.resumeTarget()
+                    AudioSeriesCard(
+                        name, list, s, playing = player.isPlaying && target?.id == player.bookId,
+                        onOpen = { nav.navigate(Routes.audioSeries(name)) }, onPlay = { target?.let { playOrPause(it) } },
+                    )
+                }
+                if (filter.isEmpty() && singles.isNotEmpty()) item(key = "t2") { SectionTitle(s.t("كتب منفردة", "Single books"), Modifier.padding(top = 8.dp)) }
+            }
+            items(singles, key = { it.id }) { b ->
+                AudioBookCard(
+                    b, player, s, selected = b.id in selected, selecting = selecting,
+                    onOpen = { if (selecting) toggleSelected(b) else nav.navigate(Routes.player(b.id)) },
+                    onLongClick = { toggleSelected(b) },
+                    onPlay = { if (selecting) toggleSelected(b) else playOrPause(b) },
+                )
             }
         }
-        items(books, key = { it.id }) { b ->
-            AudioBookCard(
-                b, player,
-                onOpen = { nav.navigate(Routes.player(b.id)) },
-                onEdit = { nav.navigate(Routes.audioEdit(b.id)) },
-                onPlay = {
-                    if (player.bookId == b.id) PlayerConnection.toggle()
-                    else container.appScope.launch { PlayerConnection.play(context, b, container.audio.getTracks(b.id)) }
-                },
-            )
+
+        // ---- selection action bar
+        AnimatedVisibility(
+            selecting, enter = slideInVertically { -it } + fadeIn(), exit = slideOutVertically { -it } + fadeOut(),
+            modifier = Modifier.align(Alignment.TopCenter),
+        ) {
+            Row(
+                Modifier.statusBarsPadding().padding(12.dp).fillMaxWidth().soft(Tone.DEEP, RoundedCornerShape(50), 12.dp).padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RoundButton(Icons.Rounded.Close, s.t("إلغاء", "Cancel"), tone = Tone.NIGHT) { selected = emptySet() }
+                Text(s.t("${selected.size} محدد", "${selected.size} selected"), color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                if (selected.size == 1) {
+                    RoundButton(Icons.Rounded.Edit, s.t("تعديل", "Edit"), tone = Tone.NIGHT) { val id = selected.first(); selected = emptySet(); nav.navigate(Routes.audioEdit(id)) }
+                }
+                RoundButton(Icons.Rounded.SelectAll, s.t("تحديد الكل", "Select all"), tone = Tone.NIGHT) { selected = singles.map { it.id }.toSet() }
+                Chip(s.t("إضافة لسلسلة", "Add to series"), false, tone = Tone.CORAL) { seriesDialog = true }
+            }
         }
+    }
+
+    if (seriesDialog) {
+        SeriesDialog(
+            s, existing = groups.map { it.first }, initial = books.firstOrNull { it.id in selected && it.series.isNotBlank() }?.series.orEmpty(),
+            onDismiss = { seriesDialog = false },
+            onConfirm = { name, auto ->
+                val ids = selected
+                container.appScope.launch { container.audio.setSeries(ids, name, auto) }
+                seriesDialog = false; selected = emptySet()
+            },
+        )
     }
 }
 
 @Composable
-private fun AudioBookCard(b: AudioBook, player: PlayerState, onOpen: () -> Unit, onEdit: () -> Unit, onPlay: () -> Unit) {
-    val active = player.bookId == b.id
-    GlassCard(Modifier.fillMaxWidth(), radius = 22.dp, color = if (active) Bam.Forest else Bam.Glass, onClick = onOpen) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Cover(b.coverPath, b.title, Modifier.size(78.dp), radius = 16.dp)
+private fun AudioSeriesCard(name: String, list: List<AudioBook>, s: Strings, playing: Boolean, onOpen: () -> Unit, onPlay: () -> Unit) {
+    GlassCard(Modifier.fillMaxWidth(), radius = 26.dp, color = Bam.Paper, onClick = onOpen) {
+        Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+            CoverFan(list.take(3).map { it.coverPath to it.title }, 1f, Modifier.padding(top = 6.dp).size(106.dp))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                val fg = if (active) Color.White else Bam.Ink
-                val sub = if (active) Bam.OnDark.copy(alpha = 0.7f) else Bam.Muted
-                Text(b.title, style = MaterialTheme.typography.titleLarge, color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val who = listOf(b.author, b.narrator.takeIf { it.isNotBlank() }?.let { tr("بصوت $it", "Read by $it") }).filterNot { it.isNullOrBlank() }.joinToString(" • ")
-                if (who.isNotBlank()) Text(who, style = MaterialTheme.typography.bodySmall, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(formatDuration(b.totalDurationMs), style = MaterialTheme.typography.labelSmall, color = sub, modifier = Modifier.padding(top = 2.dp))
-                if (active) Waveform(if (player.durationMs > 0) player.positionMs.toFloat() / player.durationMs else 0f, Modifier.fillMaxWidth().padding(top = 6.dp).height(18.dp))
-                else if (b.lastPlayedAt > 0) ProgressLine(b.progress, Modifier.fillMaxWidth().padding(top = 6.dp))
+                Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(s.books(list.size) + " • " + formatHours(list.sumOf { it.totalDurationMs }, s), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1)
+                val done = list.count { it.finished }
+                Text(s.t("سمعت $done من ${list.size}", "Heard $done of ${list.size}"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted)
+                ProgressLine(seriesProgress(list), Modifier.fillMaxWidth().padding(top = 6.dp))
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier.size(44.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(Bam.Coral).clickable(onClick = onPlay),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(if (active && player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = Color.White) }
-                Box(Modifier.padding(top = 6.dp).size(34.dp).clip(CircleShape).clickable(onClick = onEdit), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Edit, tr("تعديل", "Edit"), tint = if (active) Bam.OnDark else Bam.Muted, modifier = Modifier.size(18.dp))
-                }
-            }
+            RoundButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, s.t("تشغيل", "Play"), tone = Tone.HOT, onClick = onPlay)
+        }
+    }
+}
+
+/** Share of the whole series already heard, weighted by length. */
+internal fun seriesProgress(list: List<AudioBook>): Float {
+    val total = list.sumOf { it.totalDurationMs }
+    if (total <= 0) return if (list.isEmpty()) 0f else list.map { it.progress }.average().toFloat()
+    return (list.sumOf { it.totalDurationMs * it.progress.toDouble() } / total).toFloat()
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun AudioBookCard(
+    b: AudioBook, player: PlayerState, s: Strings, selected: Boolean, selecting: Boolean,
+    onOpen: () -> Unit, onLongClick: () -> Unit, onPlay: () -> Unit,
+) {
+    val active = player.bookId == b.id
+    val shape = RoundedCornerShape(26.dp)
+    Row(
+        Modifier.fillMaxWidth().shadow(6.dp, shape, ambientColor = Color(0x334A3D28), spotColor = Color(0x334A3D28)).clip(shape)
+            .background(if (active) Bam.Forest else Bam.Paper)
+            .border(if (selected) 2.5.dp else 1.dp, if (selected) Bam.Coral else Bam.Stroke, shape)
+            .combinedClickable(onClick = onOpen, onLongClick = onLongClick).padding(11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Cover(b.coverPath, b.title, Modifier.size(70.dp), radius = 16.dp)
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            val sub = if (active) Bam.OnDark.copy(alpha = 0.7f) else Bam.Muted
+            Text(b.title, style = MaterialTheme.typography.titleMedium, color = if (active) Color.White else Bam.Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val who = listOf(b.author, b.narrator.takeIf { it.isNotBlank() }?.let { s.t("بصوت $it", "Read by $it") }).filterNot { it.isNullOrBlank() }.joinToString(" • ")
+            if (who.isNotBlank()) Text(who, style = MaterialTheme.typography.bodySmall, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(formatHours(b.totalDurationMs, s), style = MaterialTheme.typography.labelSmall, color = sub, modifier = Modifier.padding(top = 2.dp))
+            if (active) Waveform(if (player.durationMs > 0) player.positionMs.toFloat() / player.durationMs else 0f, Modifier.fillMaxWidth().padding(top = 6.dp).height(18.dp))
+            else if (b.progress > 0.005f) ProgressLine(b.progress, Modifier.fillMaxWidth().padding(top = 6.dp))
+        }
+        if (selecting) {
+            Icon(
+                if (selected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
+                tint = if (selected) Bam.Coral else Bam.Muted, modifier = Modifier.padding(8.dp).size(26.dp),
+            )
+        } else {
+            RoundButton(
+                if (active && player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, s.t("تشغيل", "Play"),
+                tone = if (active) Tone.HOT else Tone.LIGHT, onClick = onPlay,
+            )
         }
     }
 }
@@ -177,9 +342,9 @@ fun MiniPlayer(state: PlayerState, onOpen: () -> Unit) {
             Text(state.title, color = Bam.OnDark.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Waveform(if (state.durationMs > 0) state.positionMs.toFloat() / state.durationMs else 0f, Modifier.size(width = 60.dp, height = 22.dp), bars = 14)
-        Box(
-            Modifier.padding(start = 8.dp).size(40.dp).clip(CircleShape).background(Bam.Coral).clickable { PlayerConnection.toggle() },
-            contentAlignment = Alignment.Center,
-        ) { Icon(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = Color.White) }
+        RoundButton(
+            if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, tr("تشغيل", "Play"),
+            Modifier.padding(start = 8.dp), tone = Tone.HOT,
+        ) { PlayerConnection.toggle() }
     }
 }

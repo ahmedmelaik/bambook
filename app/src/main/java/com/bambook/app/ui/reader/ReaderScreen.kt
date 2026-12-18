@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,8 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bambook.app.AppContainer
 import com.bambook.app.data.Book
@@ -98,13 +94,5 @@ fun ReaderScreen(container: AppContainer, bookId: Long, onBack: () -> Unit) {
                 is PreparedBook.Comic -> ComicReader(host, p.pages)
             }
         }
-    }
-}
-
-@Composable
-internal fun ReaderTitle(text: String, sub: String, color: Color = Bam.Ink) {
-    Column {
-        Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1, color = color)
-        Text(sub, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, textAlign = TextAlign.Start, maxLines = 1, modifier = Modifier.padding(top = 1.dp))
     }
 }

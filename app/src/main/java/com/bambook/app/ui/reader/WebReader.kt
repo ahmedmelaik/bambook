@@ -42,7 +42,6 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
@@ -64,13 +63,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bambook.app.BambookApp
 import com.bambook.app.formats.ReflowBook
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.bambook.app.ui.components.Chip
+import com.bambook.app.ui.components.LitDial
+import com.bambook.app.ui.components.PillButton
+import com.bambook.app.ui.components.ProgressLine
+import com.bambook.app.ui.components.RoundButton
+import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.settings.rememberFontPicker
 import com.bambook.app.ui.theme.Bam
@@ -383,33 +390,32 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         ReaderChrome(
             visible = chrome,
             title = book.title,
-            subtitle = "$chTitle • ${(overall() * 100).toInt()}%",
+            heading = chTitle,
+            subtitle = if (paged) s.t("صفحة ${page + 1} من $pages • فصل ${chapter + 1} من $n", "Page ${page + 1} of $pages • chapter ${chapter + 1} of $n")
+            else s.t("فصل ${chapter + 1} من $n", "Chapter ${chapter + 1} of $n"),
+            progress = overall(),
             onBack = host.onBack,
             actions = {
-                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Bam.Ink) {
+                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Tone.LIGHT.colors.fg) {
                     val ov = overall(); val pos = position
                     webView.evaluateJavascript("BamR.snippet()") { raw ->
                         val snip = runCatching { JSONObject("{\"v\":$raw}").getString("v") }.getOrDefault("")
                         host.addBookmark(pos, snip.ifBlank { chTitle }, ov)
                     }
                 }
-                ChromeIcon(Icons.AutoMirrored.Rounded.List, s.t("الفصول", "Chapters")) { navSheet = false }
-                ChromeIcon(Icons.Rounded.TextFields, s.t("الخط", "Text")) { showSettings = true }
                 ChromeIcon(Icons.Rounded.Share, s.t("مشاركة", "Share")) { host.share(context, s) }
             },
-            bottom = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton({ if (chapter > 0) goChapter(chapter - 1, 0f) }, enabled = chapter > 0) {
-                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, s.t("السابق", "Previous"), tint = Bam.OnDark)
-                    }
-                    Column(Modifier.weight(1f).clickable { navSheet = false }, horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(chTitle, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, textAlign = TextAlign.Center)
-                        Text(s.t("فصل ${chapter + 1} من $n", "Chapter ${chapter + 1} of $n"), color = Bam.OnDark.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
-                    }
-                    IconButton({ if (chapter < n - 1) goChapter(chapter + 1, 0f) }, enabled = chapter < n - 1) {
-                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, s.t("التالي", "Next"), tint = Bam.OnDark)
-                    }
-                }
+            detail = {
+                ProgressLine(
+                    if (paged) (page + 1f) / pages.coerceAtLeast(1) else fraction,
+                    Modifier.fillMaxWidth().padding(top = 8.dp), track = Color.White.copy(alpha = 0.18f),
+                )
+            },
+            tools = {
+                RoundButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, s.t("الفصل السابق", "Previous chapter"), tone = Tone.NIGHT, enabled = chapter > 0) { goChapter(chapter - 1, 0f) }
+                Chip(s.t("الفصول", "Chapters"), false, icon = Icons.AutoMirrored.Rounded.List, tone = Tone.NIGHT) { navSheet = false }
+                Chip(s.t("الخط", "Text"), false, icon = Icons.Rounded.TextFields, tone = Tone.NIGHT) { showSettings = true }
+                RoundButton(Icons.AutoMirrored.Rounded.KeyboardArrowRight, s.t("الفصل التالي", "Next chapter"), tone = Tone.NIGHT, enabled = chapter < n - 1) { goChapter(chapter + 1, 0f) }
             },
         )
     }
@@ -435,22 +441,26 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(s.t("إعدادات القراءة", "Reading settings"), style = MaterialTheme.typography.headlineSmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(s.t("تقليب صفحات", "Page turn"), paged) { paged = true }
-                    Chip(s.t("تمرير", "Scroll"), !paged) { paged = false }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    StepButton(Icons.Rounded.Remove, s.t("تصغير الخط", "Smaller text")) { fontSize = (fontSize - 10).coerceAtLeast(60) }
+                    LitDial((fontSize - 60) / 240f, Modifier.padding(horizontal = 18.dp).size(160.dp)) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("$fontSize", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Light)
+                            Text(s.t("حجم الخط %", "Font size %"), color = Bam.Muted, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    StepButton(Icons.Rounded.Add, s.t("تكبير الخط", "Larger text")) { fontSize = (fontSize + 10).coerceAtMost(300) }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(s.t("حجم الخط", "Font size"), modifier = Modifier.weight(1f))
-                    StepButton("A-") { fontSize = (fontSize - 10).coerceAtLeast(60) }
-                    Text("$fontSize%", modifier = Modifier.padding(horizontal = 12.dp))
-                    StepButton("A+") { fontSize = (fontSize + 10).coerceAtMost(300) }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PillButton(s.t("تقليب صفحات", "Page turn"), Icons.Rounded.AutoStories, Modifier.weight(1f), dark = paged) { paged = true }
+                    PillButton(s.t("تمرير", "Scroll"), Icons.Rounded.SwapVert, Modifier.weight(1f), dark = !paged) { paged = false }
                 }
                 Text(s.t("نصيحة: كبّر وصغّر الخط بصباعين على الصفحة.", "Tip: pinch the page with two fingers to resize text."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(s.t("تباعد الأسطر", "Line spacing"), modifier = Modifier.weight(1f))
-                    StepButton("−") { lineHeight = (Math.round((lineHeight - 0.1f) * 10) / 10f).coerceAtLeast(1f) }
+                    StepButton(Icons.Rounded.Remove, s.t("أقل", "Less")) { lineHeight = (Math.round((lineHeight - 0.1f) * 10) / 10f).coerceAtLeast(1f) }
                     Text("%.1f".format(lineHeight), modifier = Modifier.padding(horizontal = 12.dp))
-                    StepButton("+") { lineHeight = (Math.round((lineHeight + 0.1f) * 10) / 10f).coerceAtMost(2.6f) }
+                    StepButton(Icons.Rounded.Add, s.t("أكتر", "More")) { lineHeight = (Math.round((lineHeight + 0.1f) * 10) / 10f).coerceAtMost(2.6f) }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(s.t("محاذاة النص للطرفين", "Justify text"), modifier = Modifier.weight(1f))
@@ -490,9 +500,4 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
 }
 
 @Composable
-private fun StepButton(label: String, onClick: () -> Unit) {
-    Box(
-        Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Bam.CreamDeep).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { Text(label, fontWeight = FontWeight.SemiBold) }
-}
+private fun StepButton(icon: ImageVector, label: String, onClick: () -> Unit) = RoundButton(icon, label, size = 44.dp, onClick = onClick)

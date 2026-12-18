@@ -1,44 +1,19 @@
 package com.bambook.app.ui
 
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.animateColorAsState
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -48,17 +23,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -70,12 +39,12 @@ import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.ui.audio.AudioEditScreen
 import com.bambook.app.ui.audio.AudioLibraryScreen
 import com.bambook.app.ui.audio.AudioPlayerScreen
+import com.bambook.app.ui.audio.AudioSeriesScreen
 import com.bambook.app.ui.audio.MiniPlayer
 import com.bambook.app.ui.home.HomeScreen
 import com.bambook.app.ui.i18n.AppLang
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.i18n.Strings
-import com.bambook.app.ui.i18n.tr
 import com.bambook.app.ui.library.BookEditScreen
 import com.bambook.app.ui.library.LibraryScreen
 import com.bambook.app.ui.reader.ReaderScreen
@@ -92,11 +61,13 @@ object Routes {
     const val BOOK_EDIT = "book/{id}/edit"
     const val PLAYER = "player/{id}"
     const val AUDIO_EDIT = "audio/{id}/edit"
+    const val AUDIO_SERIES = "audioseries/{name}"
 
     fun library(filter: String = "") = "library?filter=$filter"
     fun reader(id: Long) = "reader/$id"
     fun bookEdit(id: Long) = "book/$id/edit"
     fun player(id: Long) = "player/$id"
+    fun audioSeries(name: String) = "audioseries/${Uri.encode(name)}"
     fun audioEdit(id: Long) = "audio/$id/edit"
 }
 
@@ -153,6 +124,9 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             composable(Routes.PLAYER, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                 AudioPlayerScreen(container, it.arguments!!.getLong("id"), nav)
             }
+            composable(Routes.AUDIO_SERIES, arguments = listOf(navArgument("name") { type = NavType.StringType })) {
+                AudioSeriesScreen(container, it.arguments?.getString("name").orEmpty(), nav)
+            }
             composable(Routes.AUDIO_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                 AudioEditScreen(container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() })
             }
@@ -164,65 +138,14 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             exit = slideOutVertically { it } + fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
-            Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Column {
                 AnimatedVisibility(player.bookId > 0 && route != Routes.HOME, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
-                    MiniPlayer(player, onOpen = { nav.navigate(Routes.player(player.bookId)) })
+                    Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)) {
+                        MiniPlayer(player, onOpen = { nav.navigate(Routes.player(player.bookId)) })
+                    }
                 }
                 BottomBar(route, nav)
             }
         }
     } }
-}
-
-/** Floating dark capsule; the active tab grows into a light pill with its label, the others are round buttons. */
-@Composable
-private fun BottomBar(route: String, nav: NavHostController) {
-    data class Tab(val route: String, val target: String, val label: String, val icon: ImageVector)
-    val tabs = listOf(
-        Tab(Routes.HOME, Routes.HOME, tr("الرئيسية", "Home"), Icons.Rounded.Home),
-        Tab("library", Routes.library(), tr("المكتبة", "Library"), Icons.Rounded.AutoStories),
-        Tab(Routes.AUDIO, Routes.AUDIO, tr("صوتيات", "Audio"), Icons.Rounded.Headphones),
-    )
-    val selectedIndex = tabs.indexOfFirst { route.startsWith(it.route) }.coerceAtLeast(0)
-    val shape = RoundedCornerShape(50)
-    val capsule = Color(0xFF1B1F1C)
-    Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
-        Row(
-            Modifier.shadow(20.dp, shape, spotColor = Color.Black).clip(shape).background(capsule)
-                .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
-                .padding(7.dp)
-                .animateContentSize(spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            tabs.forEachIndexed { i, t ->
-                val selected = i == selectedIndex
-                val bg by animateColorAsState(if (selected) Bam.OnDark else Color.White.copy(alpha = 0.1f), tween(320), label = "tabBg")
-                val fg by animateColorAsState(if (selected) capsule else Color.White, tween(320), label = "tabFg")
-                val iconScale by animateFloatAsState(
-                    if (selected) 1.12f else 1f,
-                    spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-                    label = "icon",
-                )
-                Row(
-                    Modifier.height(50.dp).defaultMinSize(minWidth = 50.dp).clip(shape).background(bg)
-                        .clickable(remember { MutableInteractionSource() }, indication = null) {
-                            if (!selected) nav.navigate(t.target) {
-                                popUpTo(Routes.HOME) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        }
-                        .padding(horizontal = if (selected) 18.dp else 0.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(t.icon, t.label, tint = fg, modifier = Modifier.size(22.dp).scale(iconScale))
-                    AnimatedVisibility(selected, enter = expandHorizontally() + fadeIn(), exit = shrinkHorizontally() + fadeOut()) {
-                        Text("  " + t.label, color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    }
-                }
-            }
-        }
-    }
 }

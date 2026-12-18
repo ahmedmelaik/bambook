@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class BookRepository(private val context: Context, private val dao: BookDao, private val marks: BookmarkDao) {
-    private companion object {
+    internal companion object {
         val NUMBER = Regex("\\d+(\\.\\d+)?")
         /** Arabic-Indic digits → ASCII so "٦٣" sorts as 63. */
         fun ascii(s: String) = buildString {

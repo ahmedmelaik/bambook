@@ -8,9 +8,7 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -20,10 +18,6 @@ import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -44,8 +38,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import androidx.compose.foundation.layout.fillMaxWidth
+import com.bambook.app.ui.components.Chip
+import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.theme.Bam
 import kotlinx.coroutines.launch
 import java.io.File
@@ -81,33 +77,33 @@ fun ComicReader(host: ReaderHost, pages: List<File>) {
         ReaderChrome(
             visible = chrome,
             title = book.title,
-            subtitle = s.t("صفحة ${pager.currentPage + 1} من ${pages.size}", "Page ${pager.currentPage + 1} of ${pages.size}"),
+            heading = s.t("صفحة ${(slider?.let { (it * (pages.size - 1)).toInt() } ?: pager.currentPage) + 1} من ${pages.size}", "Page ${(slider?.let { (it * (pages.size - 1)).toInt() } ?: pager.currentPage) + 1} of ${pages.size}"),
+            subtitle = s.t("اسحب للانتقال لصفحة", "Drag to jump to a page"),
+            progress = if (pages.size <= 1) 1f else pager.currentPage.toFloat() / (pages.size - 1),
             onBack = host.onBack,
             actions = {
                 val cur = pager.currentPage
                 val marked = bookmarks.any { it.position == cur.toString() }
-                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Bam.Ink) {
+                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Tone.LIGHT.colors.fg) {
                     if (!marked) host.addBookmark(cur.toString(), s.t("صفحة ${cur + 1}", "Page ${cur + 1}"), if (pages.size <= 1) 1f else cur.toFloat() / (pages.size - 1))
                     else bookmarks.filter { it.position == cur.toString() }.forEach { host.deleteBookmark(it) }
                 }
-                ChromeIcon(Icons.AutoMirrored.Rounded.List, s.t("العلامات", "Bookmarks")) { navSheet = true }
-                ChromeIcon(Icons.Rounded.SwapHoriz, s.t("اتجاه القراءة", "Reading direction")) { rtl = !rtl; prefs.comicRtl = rtl }
                 ChromeIcon(Icons.Rounded.Share, s.t("مشاركة", "Share")) { host.share(context, s) }
             },
-            bottom = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (rtl) "←" else "→", color = Bam.OnDark, style = MaterialTheme.typography.labelLarge)
-                    ReaderSlider(
-                        slider ?: (if (pages.size <= 1) 0f else pager.currentPage.toFloat() / (pages.size - 1)), 0,
-                        onChange = { slider = it },
-                        onDone = {
-                            val t = ((slider ?: 0f) * (pages.size - 1)).toInt(); slider = null
-                            scope.launch { pager.scrollToPage(t) }
-                        },
-                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                    )
-                    Text("${pages.size}", color = Bam.OnDark, style = MaterialTheme.typography.labelMedium)
-                }
+            detail = {
+                ReaderSlider(
+                    slider ?: (if (pages.size <= 1) 0f else pager.currentPage.toFloat() / (pages.size - 1)), 0,
+                    onChange = { slider = it },
+                    onDone = {
+                        val t = ((slider ?: 0f) * (pages.size - 1)).toInt(); slider = null
+                        scope.launch { pager.scrollToPage(t) }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            tools = {
+                Chip(s.t("العلامات", "Bookmarks"), false, icon = Icons.AutoMirrored.Rounded.List, tone = Tone.NIGHT) { navSheet = true }
+                Chip(if (rtl) s.t("من اليمين", "Right to left") else s.t("من الشمال", "Left to right"), false, icon = Icons.Rounded.SwapHoriz, tone = Tone.NIGHT) { rtl = !rtl; prefs.comicRtl = rtl }
             },
         )
     }

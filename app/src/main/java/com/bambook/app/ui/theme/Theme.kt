@@ -64,7 +64,7 @@ private fun kufi(w: Int) = Font(
 )
 
 /** User's favourite fonts: Noto Kufi Arabic for Arabic, Ubuntu for English. */
-val KufiFamily = FontFamily(kufi(400), kufi(500), kufi(600), kufi(700))
+val KufiFamily = FontFamily(kufi(300), kufi(400), kufi(500), kufi(600), kufi(700))
 val UbuntuFamily = FontFamily(
     Font(R.font.ubuntu_regular, FontWeight.Normal),
     Font(R.font.ubuntu_medium, FontWeight.Medium),

@@ -48,6 +48,9 @@ data class AudioBook(
     val playbackSpeed: Float = 1f,
     /** 0f..1f overall listening progress. */
     val progress: Float = 0f,
+    /** Series name, empty when the audiobook is standalone. */
+    @ColumnInfo(defaultValue = "") val series: String = "",
+    val seriesIndex: Float? = null,
 )
 
 @Entity(tableName = "audio_tracks", indices = [Index("bookId")])

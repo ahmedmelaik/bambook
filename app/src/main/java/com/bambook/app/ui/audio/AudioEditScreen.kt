@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bambook.app.AppContainer
 import com.bambook.app.ui.components.Cover
 import com.bambook.app.ui.components.PillButton
+import com.bambook.app.ui.home.fmtIndex
 import com.bambook.app.ui.library.BamField
 import com.bambook.app.ui.library.EditScaffold
 import kotlinx.coroutines.launch
@@ -43,12 +44,15 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
     var genre by remember { mutableStateOf("") }
     var year by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    var series by remember { mutableStateOf("") }
+    var seriesIndex by remember { mutableStateOf("") }
     var loaded by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     LaunchedEffect(book) {
         val b = book
         if (b != null && !loaded) {
             title = b.title; author = b.author; narrator = b.narrator; genre = b.genre; year = b.year; description = b.description
+            series = b.series; seriesIndex = b.seriesIndex?.let { fmtIndex(it) }.orEmpty()
             loaded = true
         }
     }
@@ -70,6 +74,10 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
         BamField(tr("المؤلف", "Author"), author) { author = it }
         BamField(tr("الراوي / القارئ", "Narrator"), narrator) { narrator = it }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f)) { BamField(tr("السلسلة", "Series"), series) { series = it } }
+            Column(Modifier.weight(0.45f)) { BamField(tr("رقم", "No."), seriesIndex) { seriesIndex = it } }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f)) { BamField(tr("التصنيف", "Genre"), genre) { genre = it } }
             Column(Modifier.weight(0.6f)) { BamField(tr("السنة", "Year"), year) { year = it } }
         }
@@ -80,6 +88,7 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
                     b.copy(
                         title = title.trim().ifBlank { b.title }, author = author.trim(), narrator = narrator.trim(),
                         genre = genre.trim(), year = year.trim(), description = description.trim(),
+                        series = series.trim(), seriesIndex = if (series.isBlank()) null else seriesIndex.trim().replace(',', '.').toFloatOrNull(),
                     ),
                 )
             }

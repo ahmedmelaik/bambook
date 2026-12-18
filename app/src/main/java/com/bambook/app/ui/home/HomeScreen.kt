@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,11 +83,16 @@ import com.bambook.app.data.Book
 import com.bambook.app.formats.BookFormat
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.ui.Routes
+import com.bambook.app.ui.components.Chevrons
 import com.bambook.app.ui.components.Cover
+import com.bambook.app.ui.components.LitDial
 import com.bambook.app.ui.components.ProgressLine
 import com.bambook.app.ui.components.SectionTitle
+import com.bambook.app.ui.components.SwipeCapsule
+import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.components.Waveform
 import com.bambook.app.ui.components.placeholderBrush
+import com.bambook.app.ui.components.soft
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.i18n.tr
 import com.bambook.app.ui.theme.Bam
@@ -94,14 +100,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.math.absoluteValue
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.draw.blur
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 
 /** Mime types offered in the system file picker. */
 val BOOK_MIME_TYPES = arrayOf("*/*")
@@ -142,9 +143,9 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
     var heroBook by remember { mutableStateOf<Book?>(null) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 150.dp)) {
-        // ================= immersive hero: background takes the colours of the centred cover
+        // ================= hero on a calm, fixed backdrop
         Box(Modifier.fillMaxWidth()) {
-            HeroBackdrop(heroBook ?: carousel.firstOrNull(), Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Bam.ForestTint, 0.7f to Bam.Cream)))
             Column(Modifier.statusBarsPadding()) {
                 // ---- top bar
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -206,10 +207,11 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             // ================= reading stats
             val reading = books.count { it.progress > 0.005f && it.progress < 0.98f }
             val finished = books.count { it.progress >= 0.98f }
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatCard(reading.toString(), s.t("بتقراها", "Reading"), Icons.Rounded.Bolt, Modifier.weight(1f))
-                StatCard(finished.toString(), s.t("خلصتها", "Finished"), Icons.Rounded.CheckCircle, Modifier.weight(1f))
-                StatCard(books.size.toString(), s.t("كل الكتب", "All books"), Icons.Rounded.AutoStories, Modifier.weight(1f))
+            val total = books.size.coerceAtLeast(1)
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                StatDial(reading, reading.toFloat() / total, s.t("بتقراها", "Reading"), Modifier.weight(1f)) { nav.navigate(Routes.library("reading")) }
+                StatDial(books.size, if (books.isEmpty()) 0f else 1f, s.t("كل الكتب", "All books"), Modifier.weight(1.44f)) { nav.navigate(Routes.library()) }
+                StatDial(finished, finished.toFloat() / total, s.t("خلصتها", "Finished"), Modifier.weight(1f)) { nav.navigate(Routes.library("done")) }
             }
 
             // ================= colourful category cards
@@ -288,82 +290,23 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
     }
 }
 
-/** Blurred, tinted copy of the current cover that fades into the page background. */
-@Composable
-private fun HeroBackdrop(book: Book?, modifier: Modifier) {
-    Box(modifier) {
-        Crossfade(book, animationSpec = tween(700), label = "backdrop", modifier = Modifier.fillMaxSize()) { b ->
-            Box(Modifier.fillMaxSize().background(placeholderBrush(b?.title ?: "Bambook"))) {
-                if (b?.coverPath != null) {
-                    AsyncImage(
-                        File(b.coverPath), null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 1.3f; scaleY = 1.3f }.blur(70.dp),
-                    )
-                }
-            }
-        }
-        // soften and fade into the page colour
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0f to Bam.Cream.copy(alpha = 0.55f),
-                    0.55f to Bam.Cream.copy(alpha = 0.7f),
-                    1f to Bam.Cream,
-                ),
-            ),
-        )
-    }
-}
-
 @Composable
 private fun RoundIcon(modifier: Modifier = Modifier, onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
-        modifier.size(42.dp).clip(CircleShape).background(Bam.Paper.copy(alpha = 0.85f))
-            .border(1.dp, Bam.Stroke.copy(alpha = 0.6f), CircleShape).clickable(onClick = onClick),
+        modifier.size(42.dp).soft(Tone.LIGHT, CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { content() }
 }
 
-/** ">>>" chevrons that point in the reading direction. */
+/** Number inside a lit dial; the glowing arc is its share of the whole library. */
 @Composable
-private fun Chevrons(color: Color) {
-    // Auto-mirrored icon: already points left in Arabic.
-    Row {
-        listOf(0.35f, 0.65f, 1f).forEach { a ->
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = color.copy(alpha = a), modifier = Modifier.size(20.dp).offset(x = (-8).dp))
+private fun StatDial(value: Int, fraction: Float, label: String, modifier: Modifier, onClick: () -> Unit) {
+    LitDial(fraction, modifier, onClick = onClick) { d ->
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            val size = with(LocalDensity.current) { (d * (if (value > 999) 0.2f else 0.27f)).toSp() }
+            Text("$value", fontSize = size, lineHeight = size * 1.25f, fontWeight = FontWeight.Light, color = Bam.Ink, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = Bam.Muted, maxLines = 1)
         }
-    }
-}
-
-/** Dark capsule with a white circle at the start and ">>>" at the end. */
-@Composable
-private fun SwipeCapsule(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Row(
-        modifier.fillMaxWidth().height(62.dp).shadow(14.dp, RoundedCornerShape(50), spotColor = TileInk).clip(RoundedCornerShape(50))
-            .background(TileInk).clickable(onClick = onClick).padding(7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = TileInk, modifier = Modifier.size(22.dp))
-        }
-        Text(text, color = Color.White, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).padding(horizontal = 16.dp))
-        Chevrons(Color.White)
-        Spacer(Modifier.width(10.dp))
-    }
-}
-
-@Composable
-private fun StatCard(value: String, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
-    val shape = RoundedCornerShape(22.dp)
-    Column(
-        modifier.clip(shape).background(Bam.Paper).border(1.dp, Bam.Stroke, shape).padding(vertical = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.size(34.dp).clip(CircleShape).background(Bam.ForestTint), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Bam.Forest, modifier = Modifier.size(18.dp))
-        }
-        Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
-        Text(label, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1)
     }
 }
 

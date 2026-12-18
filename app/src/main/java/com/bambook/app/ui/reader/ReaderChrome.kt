@@ -3,7 +3,6 @@ package com.bambook.app.ui.reader
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -16,52 +15,88 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.bambook.app.ui.components.LitDial
+import com.bambook.app.ui.components.RoundButton
+import com.bambook.app.ui.components.Tone
+import com.bambook.app.ui.components.soft
+import com.bambook.app.ui.i18n.tr
 import com.bambook.app.ui.theme.Bam
 
-/** Floating top & bottom bars shared by all readers. */
+/**
+ * Floating controls shared by all readers: round buttons and the title on top, a dark panel below with the
+ * progress dial, [detail] (progress line or page slider) and a row of [tools].
+ */
 @Composable
 fun BoxScope.ReaderChrome(
     visible: Boolean,
     title: String,
+    heading: String,
     subtitle: String,
+    progress: Float,
     onBack: () -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
-    bottom: @Composable () -> Unit = {},
+    detail: @Composable () -> Unit = {},
+    tools: @Composable RowScope.() -> Unit = {},
 ) {
-    AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
+    AnimatedVisibility(visible, enter = fadeIn() + slideInVertically { -it / 2 }, exit = fadeOut() + slideOutVertically { -it / 2 }, modifier = Modifier.align(Alignment.TopCenter)) {
         Row(
-            Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp)
-                .shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
-                .background(Bam.Paper).padding(horizontal = 4.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, null) }
-            Box(Modifier.weight(1f)) { ReaderTitle(title, subtitle) }
+            RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع", "Back"), size = 44.dp, onClick = onBack)
+            Box(
+                Modifier.weight(1f).height(44.dp).soft(Tone.LIGHT, RoundedCornerShape(50)).padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(title, color = Tone.LIGHT.colors.fg, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             actions()
         }
     }
-    AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomCenter)) {
+    AnimatedVisibility(visible, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }, modifier = Modifier.align(Alignment.BottomCenter)) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp)
-                .shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
-                .background(Bam.Forest).padding(horizontal = 12.dp, vertical = 6.dp),
-        ) { bottom() }
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(14.dp).soft(Tone.DEEP, RoundedCornerShape(34.dp), 14.dp)
+                // Taps between the buttons must not turn the page underneath.
+                .pointerInput(Unit) { detectTapGestures { } }.padding(14.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LitDial(progress, Modifier.size(84.dp), night = true) {
+                    Text("${(progress * 100).toInt()}%", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Normal)
+                }
+                Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                    Text(heading, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(subtitle, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    detail()
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
+            ) { tools() }
+        }
     }
 }
 
 @Composable
-fun ChromeIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tint: androidx.compose.ui.graphics.Color = Bam.Ink, onClick: () -> Unit) {
-    IconButton(onClick) { Icon(icon, label, tint = tint) }
+fun ChromeIcon(icon: ImageVector, label: String, tint: Color = Tone.LIGHT.colors.fg, onClick: () -> Unit) {
+    RoundButton(icon, label, size = 44.dp, tint = tint, onClick = onClick)
 }
 
 @Composable

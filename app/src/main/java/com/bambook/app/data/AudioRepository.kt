@@ -131,6 +131,23 @@ class AudioRepository(private val context: Context, private val dao: AudioDao) {
 
     suspend fun updateBook(book: AudioBook) = dao.updateBook(book)
 
+    /** Put audiobooks in a series (blank name removes them). Numbers come from the title, else from the natural title order. */
+    suspend fun setSeries(ids: Collection<Long>, series: String, autoNumber: Boolean) = withContext(Dispatchers.IO) {
+        val name = series.trim()
+        val books = ids.mapNotNull { dao.getBook(it) }
+        if (!autoNumber) {
+            books.forEach { dao.setSeries(it.id, name, if (name.isEmpty()) null else it.seriesIndex) }
+            return@withContext
+        }
+        val numbered = books.map { it to BookRepository.NUMBER.find(BookRepository.ascii(it.title))?.value?.toFloatOrNull() }
+        if (numbered.all { it.second != null } && numbered.map { it.second }.distinct().size == numbered.size) {
+            numbered.forEach { (b, n) -> dao.setSeries(b.id, name, n) }
+        } else {
+            books.sortedWith { a, b -> ComicExtractor.naturalCompare(a.title, b.title) }
+                .forEachIndexed { i, b -> dao.setSeries(b.id, name, (i + 1).toFloat()) }
+        }
+    }
+
     suspend fun savePosition(id: Long, track: Int, posMs: Long) {
         val tracks = dao.getTracks(id)
         val total = tracks.sumOf { it.durationMs }

@@ -1,6 +1,5 @@
 package com.bambook.app.ui.audio
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,7 +33,6 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -48,10 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -63,8 +56,18 @@ import androidx.navigation.NavController
 import com.bambook.app.AppContainer
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.ui.Routes
+import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.Cover
-import com.bambook.app.ui.components.Waveform
+import com.bambook.app.ui.components.LitDial
+import com.bambook.app.ui.components.RoundButton
+import com.bambook.app.ui.components.Tone
+import com.bambook.app.ui.components.soft
+import com.bambook.app.ui.home.fmtIndex
 import com.bambook.app.ui.components.formatDuration
 import com.bambook.app.ui.theme.Bam
 import com.bambook.app.ui.i18n.tr
@@ -89,37 +92,29 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
     val pos = if (loaded) st.positionMs else b.positionMs
     val dur = if (loaded) st.durationMs else tracks.getOrNull(b.currentTrack)?.durationMs ?: 0
 
+    // Whole-book progress for the ring; the slider below works on the current chapter.
+    val total = tracks.sumOf { it.durationMs }
+    val overall = if (total > 0) (tracks.take(trackIdx).sumOf { it.durationMs } + pos).toFloat() / total else b.progress
+
     fun playFrom(track: Int?) = container.appScope.launch { PlayerConnection.play(context, b, container.audio.getTracks(b.id), track) }
 
     LazyColumn(
         Modifier.fillMaxSize().background(Bam.Cream).statusBarsPadding(),
-        contentPadding = PaddingValues(bottom = 40.dp),
+        contentPadding = PaddingValues(top = 10.dp, bottom = 40.dp),
     ) {
         item {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton({ nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع", "Back")) }
-                Text(tr("يُشغَّل الآن", "Now playing"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                IconButton({ nav.navigate(Routes.audioEdit(b.id)) }) { Icon(Icons.Rounded.Edit, tr("تعديل", "Edit")) }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع", "Back")) { nav.popBackStack() }
+                Text(
+                    if (loaded && st.isPlaying) tr("شغّال دلوقتي", "Now playing") else tr("كتاب صوتي", "Audiobook"),
+                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
+                )
+                RoundButton(Icons.Rounded.Edit, tr("تعديل", "Edit")) { nav.navigate(Routes.audioEdit(b.id)) }
             }
         }
         item {
-            // Artwork in a glossy frame with orbs, like the hero of the reference design.
-            Box(Modifier.fillMaxWidth().height(330.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize()) {
-                    drawCircle(Brush.radialGradient(listOf(Bam.ForestTint, Color.Transparent)), radius = size.minDimension * 0.6f)
-                    fun orb(c: Offset, r: Float, col: Color) = drawCircle(
-                        Brush.radialGradient(listOf(Color.White, col), center = c + Offset(-r * 0.4f, -r * 0.4f), radius = r * 1.6f), r, c,
-                    )
-                    orb(Offset(size.width * 0.82f, size.height * 0.2f), 9.dp.toPx(), Bam.Coral)
-                    orb(Offset(size.width * 0.16f, size.height * 0.7f), 12.dp.toPx(), Bam.Forest)
-                    orb(Offset(size.width * 0.86f, size.height * 0.82f), 6.dp.toPx(), Bam.Coral)
-                }
-                Box(
-                    Modifier.size(250.dp).rotate(-4f).shadow(28.dp, RoundedCornerShape(56.dp, 30.dp, 60.dp, 34.dp), spotColor = Bam.Forest)
-                        .clip(RoundedCornerShape(56.dp, 30.dp, 60.dp, 34.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF2F7A57), Bam.Coral.copy(alpha = 0.85f))))
-                        .padding(6.dp),
-                ) { Cover(b.coverPath, b.title, Modifier.fillMaxSize(), radius = 50.dp) }
+            Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+                LitDial(overall, Modifier.size(310.dp)) { d -> Cover(b.coverPath, b.title, Modifier.size(d * 0.71f), radius = d / 2) }
             }
         }
         item {
@@ -128,47 +123,49 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                 val who = listOf(b.author, b.narrator.takeIf { it.isNotBlank() }?.let { tr("بصوت $it", "Read by $it") }).filterNot { it.isNullOrBlank() }.joinToString(" • ")
                 if (who.isNotBlank()) Text(who, color = Bam.Muted, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                 Text(tracks.getOrNull(trackIdx)?.title ?: "", style = MaterialTheme.typography.labelLarge, color = Bam.Coral, modifier = Modifier.padding(top = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (b.series.isNotBlank()) {
+                    Box(Modifier.padding(top = 10.dp)) {
+                        Chip(b.series + (b.seriesIndex?.let { " • #" + fmtIndex(it) } ?: ""), false, icon = Icons.AutoMirrored.Rounded.LibraryBooks) {
+                            nav.navigate(Routes.audioSeries(b.series.trim())) { launchSingleTop = true }
+                        }
+                    }
+                }
             }
         }
         item {
-            // Dark control card
-            val shape = RoundedCornerShape(28.dp)
-            Column(
-                Modifier.fillMaxWidth().padding(20.dp).shadow(16.dp, shape).clip(shape)
-                    .background(Brush.verticalGradient(listOf(Bam.Forest, Color(0xFF10271F)))).padding(18.dp),
-            ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp)) {
                 val progress = seek ?: if (dur > 0) pos.toFloat() / dur else 0f
-                Waveform(progress, Modifier.fillMaxWidth().height(36.dp), bars = 42)
                 Slider(
                     value = progress.coerceIn(0f, 1f),
                     onValueChange = { seek = it },
                     onValueChangeFinished = { seek?.let { if (loaded) PlayerConnection.seekTo((it * dur).toLong()) }; seek = null },
-                    colors = SliderDefaults.colors(thumbColor = Bam.Coral, activeTrackColor = Bam.Coral, inactiveTrackColor = Color.White.copy(alpha = 0.2f)),
+                    colors = SliderDefaults.colors(thumbColor = Bam.Coral, activeTrackColor = Bam.Coral, inactiveTrackColor = Bam.Muted.copy(alpha = 0.3f)),
                 )
                 Row {
-                    Text(formatDuration(((seek ?: -1f).takeIf { it >= 0 }?.let { (it * dur).toLong() }) ?: pos), color = Bam.OnDark.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
-                    Text("${trackIdx + 1} / ${tracks.size}", color = Bam.OnDark.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
-                    Text(formatDuration(dur), color = Bam.OnDark.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                    Text(formatDuration(seek?.let { (it * dur).toLong() } ?: pos), color = Bam.Muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+                    Text(tr("الفصل ${trackIdx + 1} من ${tracks.size}", "Chapter ${trackIdx + 1} of ${tracks.size}"), color = Bam.Muted, style = MaterialTheme.typography.labelMedium)
+                    Text(formatDuration(dur), color = Bam.Muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    CtlButton(Icons.Rounded.SkipPrevious) { if (loaded) PlayerConnection.previous() }
-                    CtlButton(Icons.Rounded.Replay10) { if (loaded) PlayerConnection.skip(-15_000) }
-                    Box(
-                        Modifier.size(70.dp).shadow(12.dp, CircleShape, spotColor = Bam.Coral).clip(CircleShape).background(Bam.Coral)
-                            .clickable { if (loaded) PlayerConnection.toggle() else playFrom(null) },
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(if (loaded && st.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(36.dp)) }
-                    CtlButton(Icons.Rounded.Forward30) { if (loaded) PlayerConnection.skip(30_000) }
-                    CtlButton(Icons.Rounded.SkipNext) { if (loaded) PlayerConnection.next() }
+                // Transport controls keep the same order in Arabic and English.
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        RoundButton(Icons.Rounded.SkipPrevious, tr("الفصل السابق", "Previous chapter"), size = 48.dp) { if (loaded) PlayerConnection.previous() }
+                        RoundButton(Icons.Rounded.Replay10, tr("رجوع 10 ثواني", "Back 10 seconds"), size = 48.dp) { if (loaded) PlayerConnection.skip(-10_000) }
+                        RoundButton(
+                            if (loaded && st.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, tr("تشغيل", "Play"), tone = Tone.HOT, size = 76.dp,
+                        ) { if (loaded) PlayerConnection.toggle() else playFrom(null) }
+                        RoundButton(Icons.Rounded.Forward30, tr("تقديم 30 ثانية", "Forward 30 seconds"), size = 48.dp) { if (loaded) PlayerConnection.skip(30_000) }
+                        RoundButton(Icons.Rounded.SkipNext, tr("الفصل التالي", "Next chapter"), size = 48.dp) { if (loaded) PlayerConnection.next() }
+                    }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.weight(1f)) {
-                        PillChip(Icons.Rounded.Speed, "${if (loaded) st.speed else b.playbackSpeed}x") { speedMenu = true }
+                        PillChip(Icons.Rounded.Speed, "${if (loaded) st.speed else b.playbackSpeed}x", Tone.LIGHT) { speedMenu = true }
                         DropdownMenu(speedMenu, { speedMenu = false }) {
                             SPEEDS.forEach { s ->
                                 DropdownMenuItem(text = { Text("${s}x") }, onClick = {
                                     speedMenu = false
-                                    PlayerConnection.setSpeed(s)
+                                    if (loaded) PlayerConnection.setSpeed(s)
                                     container.appScope.launch { container.audio.saveSpeed(b.id, s) }
                                 })
                             }
@@ -176,7 +173,10 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                     }
                     Box(Modifier.weight(1f)) {
                         val rem = st.sleepRemainingMs
-                        PillChip(Icons.Rounded.Bedtime, if (rem > 0) formatDuration(rem) else tr("مؤقت النوم", "Sleep timer")) { sleepMenu = true }
+                        PillChip(
+                            Icons.Rounded.Bedtime, if (rem > 0) tr("باقي ", "Left ") + formatDuration(rem) else tr("مؤقت النوم", "Sleep timer"),
+                            if (rem > 0) Tone.SUN else Tone.LIGHT,
+                        ) { sleepMenu = true }
                         DropdownMenu(sleepMenu, { sleepMenu = false }) {
                             SLEEP.forEach { (m, ar, en) ->
                                 DropdownMenuItem(text = { Text(tr(ar, en)) }, onClick = { sleepMenu = false; PlayerConnection.setSleep(m) })
@@ -217,20 +217,12 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
 }
 
 @Composable
-private fun CtlButton(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Box(Modifier.size(46.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.08f)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp))
-    }
-}
-
-@Composable
-private fun PillChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, onClick: () -> Unit) {
+private fun PillChip(icon: ImageVector, text: String, tone: Tone, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f)).clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().soft(tone, RoundedCornerShape(50)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = Bam.Coral, modifier = Modifier.size(18.dp))
-        Text("  $text", color = Color.White, style = MaterialTheme.typography.labelLarge)
+        Icon(icon, null, tint = tone.colors.fg, modifier = Modifier.size(18.dp))
+        Text("  $text", color = tone.colors.fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
