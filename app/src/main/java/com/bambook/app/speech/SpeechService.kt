@@ -87,7 +87,7 @@ class SpeechService : Service() {
     override fun onCreate() {
         super.onCreate()
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, text("القراءة بصوت الهاتف", "Reading aloud"), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, text("القراءة بصوت مسموع", "Reading aloud"), NotificationManager.IMPORTANCE_LOW),
         )
         session = MediaSession(this, "BambookSpeech").apply {
             setCallback(object : MediaSession.Callback() {
@@ -218,13 +218,16 @@ class SpeechService : Service() {
             notice()
             return
         }
-        if (phone && !ready) return
+        if (phone) {
+            // Before the phone's voice is ready too, so a button pressed early is not lost.
+            NaturalSpeaker.claimButtons()
+            if (!ready) return
+        }
         if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { pause(); return }
         wake?.acquire(4 * 3600_000L)
         round++
         speaker.stop()
         if (phone) {
-            NaturalSpeaker.claimButtons()
             tts?.setSpeechRate(state.rate)
             queue(index, TextToSpeech.QUEUE_FLUSH)
             return
@@ -333,10 +336,10 @@ class SpeechService : Service() {
         )
         session?.setMetadata(
             android.media.MediaMetadata.Builder().putString(android.media.MediaMetadata.METADATA_KEY_TITLE, state.title)
-                .putString(android.media.MediaMetadata.METADATA_KEY_ARTIST, text("القراءة بصوت الهاتف", "Reading aloud")).build(),
+                .putString(android.media.MediaMetadata.METADATA_KEY_ARTIST, text("القراءة بصوت مسموع", "Reading aloud")).build(),
         )
         val n = Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_speech).setContentTitle(state.title)
-            .setContentText(text("القراءة بصوت الهاتف", "Reading aloud")).setContentIntent(open).setOngoing(playing).setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentText(text("القراءة بصوت مسموع", "Reading aloud")).setContentIntent(open).setOngoing(playing).setVisibility(Notification.VISIBILITY_PUBLIC)
             .addAction(action(android.R.drawable.ic_media_previous, text("الجملة السابقة", "Previous sentence"), PREVIOUS))
             .addAction(
                 if (playing) action(android.R.drawable.ic_media_pause, text("إيقاف مؤقت", "Pause"), TOGGLE) else action(android.R.drawable.ic_media_play, text("متابعة", "Play"), TOGGLE),
