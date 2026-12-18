@@ -153,7 +153,8 @@ class NaturalSpeaker(private val context: Context, private val scope: CoroutineS
     private fun newTrack(rate: Int) = AudioTrack.Builder()
         .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
         .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-        .setBufferSizeInBytes(maxOf(rate, AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)))
+        // A quarter of a second; the size must be a whole number of 4-byte samples.
+        .setBufferSizeInBytes(maxOf(rate / 4 * 4, AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)))
         .build().apply { play() }
 
     /** In small steps, so a pause is heard at once. */
@@ -177,6 +178,27 @@ class NaturalSpeaker(private val context: Context, private val scope: CoroutineS
     }
 
     companion object {
+        /**
+         * Android sends headset buttons to the app that last made a sound, and the phone's voice belongs to another app.
+         * A moment of silence from this one keeps the buttons here.
+         */
+        fun claimButtons() {
+            runCatching {
+                val rate = 22_050
+                val t = AudioTrack.Builder()
+                    .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                    .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(rate).build()
+                t.write(ShortArray(rate / 2), 0, rate / 2)
+                t.setNotificationMarkerPosition(rate / 2 - 1)
+                t.setPlaybackPositionUpdateListener(object : AudioTrack.OnPlaybackPositionUpdateListener {
+                    override fun onMarkerReached(track: AudioTrack) = track.release()
+                    override fun onPeriodicNotification(track: AudioTrack) = Unit
+                })
+                t.play()
+            }
+        }
+
         /** Cuts a long sentence at its commas, so the voice starts sooner and breathes there. */
         internal fun pieces(text: String): List<String> {
             if (text.length < 110) return listOf(text)

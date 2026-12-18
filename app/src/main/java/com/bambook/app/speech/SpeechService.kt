@@ -224,6 +224,7 @@ class SpeechService : Service() {
         round++
         speaker.stop()
         if (phone) {
+            NaturalSpeaker.claimButtons()
             tts?.setSpeechRate(state.rate)
             queue(index, TextToSpeech.QUEUE_FLUSH)
             return

@@ -1,5 +1,6 @@
 package com.bambook.app.ui.reader
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -93,7 +94,11 @@ fun VoiceSheet(onDismiss: () -> Unit) {
                             if (Speech.state.value.playing) Speech.toggle(context)
                             trying = v
                             val text = if (v.arabic) SAMPLE_AR else SAMPLE_EN
-                            speaker.speak(listOf(Sentence(0, text.length, text)), 0, 1, { v }, Speech.state.value.rate, {}, { trying = null }, { trying = null; Voices.broken = true })
+                            speaker.speak(listOf(Sentence(0, text.length, text)), 0, 1, { v }, Speech.state.value.rate, {}, { trying = null }, {
+                                trying = null
+                                Voices.broken = true
+                                Toast.makeText(context, s.t("تعذّر تشغيل هذا الصوت على هاتفك، سيُستخدم صوت الهاتف", "This voice cannot run on your phone; the phone's voice is used"), Toast.LENGTH_LONG).show()
+                            })
                         }
                     },
                     onDelete = { speaker.stop(); trying = null; app.launch { Voices.delete(context.applicationContext, v) } },
