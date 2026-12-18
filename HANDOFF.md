@@ -1,0 +1,78 @@
+# Bambook — Handoff
+
+Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Arabic-first (RTL) with an English (LTR) option.
+
+## Status (v0.3.0, Dec 2026)
+- Download: https://github.com/ahmedmelaik/bambook/releases/download/latest/Bambook.apk
+- Every push to `main` builds a **release** APK (R8 + resource shrinking) in GitHub Actions and replaces the asset on the `latest` prerelease.
+- Signed with the committed key `keystore/bambook-debug.jks` (password/alias `bambook`), so every build installs over the previous one. Keep the same key and keep raising `versionCode`.
+- Nothing has been tested on a real device by the developer. The owner tests each APK and reports back with screenshots.
+
+## Build
+- Kotlin 2.0.21, AGP 8.7.3, Gradle 8.11.1, compile/target SDK 35, min SDK 26, JVM 17.
+- Libraries: Compose BOM 2024.12.01 (Material3, icons-extended), Room 2.6.1 (KSP), Media3 1.5.1, Coil 2.7, junrar, commons-compress + xz, navigation-compose.
+- The Claude cloud container cannot reach `dl.google.com`, so the app **cannot be compiled locally there**. Instead:
+  1. Run ktlint (`ktlint "app/src/**/*.kt"`) and fix any "Not a valid Kotlin file" errors.
+  2. Push to `main`, then watch `gh api repos/ahmedmelaik/bambook/actions/runs?per_page=1`.
+  3. On failure, read the job log and fix.
+- R8 rules are in `app/proguard-rules.pro`. Keep the `@JavascriptInterface` rule, because the reader bridge depends on it.
+
+## Architecture (`app/src/main/java/com/bambook/app/`)
+- **App setup:**
+  - `BambookApp.kt` holds `AppContainer`, a manual DI container with `database`, `settings`, `books`, `audio` and `appScope`.
+  - `MainActivity.kt` handles open-with and share intents (`incomingUri`), the theme mode and the language.
+- **`data/`:**
+  - Entities `Book`, `AudioBook`, `AudioTrack`, `AudioRoot` and `Bookmark`.
+  - Room DB at version 2, with `MIGRATION_1_2`.
+  - `AppSettings` holds the language, the theme mode and imported fonts.
+  - Repositories: `BookRepository` (import, series, bookmarks, cover) and `AudioRepository` (SAF folder scan, where each folder with audio is one book).
+- **`formats/`:** our own parsers. A sketch of the shared flow follows this list.
+  - EPUB: OPF, nav/NCX, series.
+  - MOBI/AZW3: PalmDoc, HUFF/CDIC, KF8 split.
+  - FB2, TXT and HTML.
+  - Comics: CBZ, CBR (RAR4), CB7, CBT.
+  - `BookPreparer` turns a book into `ReflowBook` chapters (HTML files in `cacheDir/books/<id>`) and keeps an index cache. Bump its index version when the stored fields change.
+  - KFX/KFLX and DRM files cannot be read; the app shows a "convert with Calibre" message.
+
+```kotlin
+// Sketch of the shared flow; function names are illustrative, not the real API.
+val chapters = BookPreparer.prepare(book)   // parse once, write chapter HTML to cacheDir/books/<id>
+webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE after the page loads
+```
+- **`playback/`:** a Media3 `PlaybackService` (with the sleep timer) and the `PlayerConnection` singleton.
+- **`ui/`:**
+  - `BambookRoot` holds the NavHost and the floating ink-capsule bottom bar.
+  - Screens: `home/`, `library/` (series, multi-select, edit), `audio/`, `settings/`, `reader/`.
+  - `Strings.kt`: every string is inline and bilingual, written `tr("عربي","English")` or `LocalStrings.current.t(...)`. Layout direction follows the language.
+  - `Theme.kt`: the `Bam.*` palette is state-backed, with light and dark versions.
+    - `Bam.OnDark` is for text on green.
+    - `Bam.Accent` and `Bam.OnAccent` are the ink capsule colours.
+    - Fonts: Noto Kufi Arabic for Arabic and Ubuntu for English. These are the owner's favourites.
+
+## Reader notes (`ui/reader/WebReader.kt`)
+- Reflowable books render in a WebView. After each page load we inject the JS `ENGINE` (`BamR`), which handles themes, pagination, tap zones and restoring the reading position.
+- **Paged mode:**
+  - It uses CSS columns on `body`, with `column-count:1`, `column-fill:auto` and an explicit page height **in px**. The height is the WebView size from `onSizeChanged`, converted to dp.
+  - The WebView must keep `MATCH_PARENT` layout params, `useWideViewPort=false` and the viewport meta tag.
+  - Breaking any of these makes pages show one line each, or makes every tap turn the page. This regression has happened twice.
+- **Gestures:**
+  - Swipe and tap direction follow the book's language (RTL or LTR).
+  - Pinch changes the font size.
+  - A tap in the middle 40% toggles the reader controls.
+- **To test the engine without a device:** build an `.html` page from the `ENGINE` string plus long Arabic text, then open it in headless Chrome with puppeteer-core, using mobile emulation at 412×780.
+
+## Design
+- Original reference: cream background, deep forest green, coral, glass cards.
+- Dec 2026 redesign: the owner picked the "mix" direction. Mockups are in project files `bambook-design/`. It has:
+  - a big bold headline;
+  - a blurred backdrop taken from the current cover;
+  - a tall-card carousel;
+  - an ink "‹‹‹" capsule button;
+  - pastel collection cards;
+  - a floating dark capsule nav.
+
+## Known gaps / ideas
+- Series only apply to books; audiobooks have none.
+- `PlayerConnection.connect` runs at app start. It could be deferred until audio is first used.
+- The Room migration 1→2 and the R8 build have not been checked on a device. If the app crashes on start, suspect them first.
+- The library, audio and reader screens have only partly moved to the new design (they got the chips and buttons only).
