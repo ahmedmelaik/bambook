@@ -79,8 +79,13 @@ import kotlin.math.roundToInt
 private const val ENGINE = """
 (function(){
 if(window.BamR) return;
+(function(){
+  var m=document.querySelector('meta[name=viewport]');
+  if(!m){m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);}
+  m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+})();
 var R=window.BamR={paged:false,page:0,pages:1,rtl:false};
-function W(){return window.innerWidth;}
+function W(){return document.documentElement.clientWidth||window.innerWidth;}
 R.count=function(){return Math.max(1,Math.round(document.documentElement.scrollWidth/W()));};
 R.goTo=function(k,smooth){
   R.pages=R.count();
@@ -111,7 +116,9 @@ R.apply=function(css,paged,rtlHint,nextLabel){
   return keep;
 };
 R.restore=function(frac,anchor){
+  R.want=frac;
   var go=function(){
+    R.want=null;
     if(anchor){var e=document.getElementById(anchor)||document.getElementsByName(anchor)[0];if(e){e.scrollIntoView();}}
     if(R.paged){
       R.pages=R.count();
@@ -122,7 +129,8 @@ R.restore=function(frac,anchor){
       BamApp.onScroll(R.frac());
     }
   };
-  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){setTimeout(go,30);});}else{setTimeout(go,80);}
+  var later=function(){requestAnimationFrame(function(){requestAnimationFrame(go);});};
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(later);}else{setTimeout(later,60);}
 };
 R.snippet=function(){
   var el=document.elementFromPoint(W()/2,Math.min(140,window.innerHeight/3));
@@ -135,7 +143,7 @@ document.addEventListener('click',function(e){
   var a=e.target.closest?e.target.closest('a[href],button'):null;if(a)return;
   BamApp.tap(e.clientX/W());
 });
-window.addEventListener('resize',function(){if(R.paged){var f=R.frac();setTimeout(function(){R.restore(f,null);},50);}});
+window.addEventListener('resize',function(){if(R.paged){var f=(R.want!=null)?R.want:R.frac();R.restore(f,null);}});
 })();
 """
 
@@ -228,6 +236,10 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
             settings.allowFileAccessFromFileURLs = true
             settings.builtInZoomControls = false
             settings.setSupportZoom(false)
+            // Lay pages out at the real screen width (a wide 980px viewport broke pagination and tap zones).
+            settings.useWideViewPort = false
+            settings.loadWithOverviewMode = false
+            settings.textZoom = 100
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
             overScrollMode = WebView.OVER_SCROLL_NEVER
@@ -298,9 +310,9 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         host.save(overall(), "$chapter:$f")
     }
     bridge.tap = { x ->
-        if (!paged || x in 0.28f..0.72f) chrome = !chrome
+        if (!paged || x !in 0f..1f || x in 0.3f..0.7f) chrome = !chrome
         else if (chrome) chrome = false
-        else if ((x < 0.28f) == pageRtl) nextPage() else prevPage()
+        else if ((x < 0.3f) == pageRtl) nextPage() else prevPage()
     }
     bridge.swipe = { dx -> if ((dx > 0) == pageRtl) nextPage() else prevPage() }
     bridge.next = { goChapter(chapter + 1, 0f) }

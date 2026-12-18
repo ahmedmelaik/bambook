@@ -35,6 +35,30 @@ object EpubParser {
         }
     }
 
+    /** Reads only the OPF inside the zip to get the series, without extracting the book. */
+    fun readSeries(input: InputStream): Pair<String, Float?>? {
+        ZipInputStream(input.buffered()).use { zis ->
+            while (true) {
+                val e = zis.nextEntry ?: break
+                if (e.isDirectory || !e.name.endsWith(".opf", true)) continue
+                val opf = runCatching { Xml.parse(zis.readBytes().inputStream()).documentElement }.getOrNull() ?: return null
+                val metas = opf.first("metadata")?.descendants("meta").orEmpty()
+                var series = metas.firstOrNull { it.attr("name") == "calibre:series" }?.attr("content")?.trim().orEmpty()
+                var index = metas.firstOrNull { it.attr("name") == "calibre:series_index" }?.attr("content")?.trim()?.toFloatOrNull()
+                if (series.isEmpty()) {
+                    metas.firstOrNull { it.attr("property") == "belongs-to-collection" }?.let { c ->
+                        series = c.textContent.trim()
+                        val id = c.attr("id")
+                        if (id != null) index = metas.firstOrNull { it.attr("refines") == "#$id" && it.attr("property") == "group-position" }
+                            ?.textContent?.trim()?.toFloatOrNull()
+                    }
+                }
+                return if (series.isNotEmpty()) series to index else null
+            }
+        }
+        return null
+    }
+
     fun parse(dir: File): ReflowBook {
         if (File(dir, "META-INF/encryption.xml").exists() && isDrm(File(dir, "META-INF/encryption.xml"))) {
             throw UnsupportedBookException("هذا الكتاب محمي بـ DRM ولا يمكن فتحه", "This book is DRM protected and cannot be opened")

@@ -124,11 +124,19 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
     /** One-time pass that reads series info from books imported before series existed. */
     suspend fun detectSeries() = withContext(Dispatchers.IO) {
         val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
-        if (prefs.getBoolean("seriesScanned", false)) return@withContext
-        dao.getAll().filter { it.series.isBlank() && it.format in setOf("EPUB", "FB2") }.forEach {
-            runCatching { refreshMetadata(it.id, seriesOnly = true) }
+        if (!prefs.getBoolean("cacheCleaned3", false)) {
+            // v0.2 unpacked every EPUB while looking for series; free that space once.
+            File(context.cacheDir, "books").deleteRecursively()
+            prefs.edit().putBoolean("cacheCleaned3", true).apply()
         }
-        prefs.edit().putBoolean("seriesScanned", true).apply()
+        if (prefs.getBoolean("seriesScanned2", false)) return@withContext
+        // Light pass: only reads the small OPF file inside each EPUB (no extraction).
+        dao.getAll().filter { it.series.isBlank() && it.format == "EPUB" }.forEach { b ->
+            runCatching {
+                context.contentResolver.openInputStream(Uri.parse(b.uri))?.use { com.bambook.app.formats.epub.EpubParser.readSeries(it) }
+            }.getOrNull()?.let { (name, idx) -> dao.setSeries(b.id, name, idx) }
+        }
+        prefs.edit().putBoolean("seriesScanned2", true).apply()
     }
 
     suspend fun setSeries(ids: Collection<Long>, series: String, autoNumber: Boolean) = withContext(Dispatchers.IO) {
