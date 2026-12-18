@@ -42,6 +42,7 @@ import androidx.navigation.navArgument
 import com.bambook.app.AppContainer
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.ui.audio.AudioEditScreen
+import com.bambook.app.ui.library.EnrichScreen
 import com.bambook.app.ui.audio.AudioLibraryScreen
 import com.bambook.app.ui.audio.AudioPlayerScreen
 import com.bambook.app.ui.audio.AudioSeriesScreen
@@ -64,6 +65,7 @@ object Routes {
     const val LIBRARY = "library?filter={filter}"
     const val AUDIO = "audio"
     const val SETTINGS = "settings"
+    const val ENRICH = "enrich"
     const val READER = "reader/{id}"
     const val BOOK_EDIT = "book/{id}/edit"
     const val PLAYER = "player/{id}"
@@ -127,6 +129,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             composable(Routes.LIBRARY, arguments = listOf(navArgument("filter") { type = NavType.StringType; defaultValue = "" })) {
                 LibraryScreen(container, nav, it.arguments?.getString("filter").orEmpty())
             }
+            composable(Routes.ENRICH) { EnrichScreen(container) { nav.popBackStack() } }
             composable(Routes.AUDIO) { AudioLibraryScreen(container, nav) }
             composable(Routes.SETTINGS) { SettingsScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.READER, arguments = listOf(navArgument("id") { type = NavType.LongType })) {

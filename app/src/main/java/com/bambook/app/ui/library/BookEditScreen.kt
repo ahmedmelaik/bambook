@@ -53,11 +53,14 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
     var author by remember { mutableStateOf("") }
     var series by remember { mutableStateOf("") }
     var seriesIndex by remember { mutableStateOf("") }
+    var genre by remember { mutableStateOf("") }
+    var year by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
     var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(book) {
         val b = book
         if (b != null && !loaded) {
-            title = b.title; author = b.author; series = b.series
+            title = b.title; author = b.author; series = b.series; genre = b.genre; year = b.year; description = b.description
             seriesIndex = b.seriesIndex?.let { com.bambook.app.ui.home.fmtIndex(it) }.orEmpty(); loaded = true
         }
     }
@@ -95,12 +98,18 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
             Column(Modifier.weight(1f)) { BamField(tr("السلسلة", "Series"), series) { series = it } }
             Column(Modifier.weight(0.45f)) { BamField(tr("رقم", "No."), seriesIndex) { seriesIndex = it } }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f)) { BamField(tr("التصنيف", "Genre"), genre) { genre = it } }
+            Column(Modifier.weight(0.6f)) { BamField(tr("السنة", "Year"), year) { year = it } }
+        }
+        BamField(tr("الوصف", "Description"), description, singleLine = false) { description = it }
         Text(tr("الملف: ", "File: ") + b.fileName, color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
         PillButton(tr("حفظ", "Save"), Icons.Rounded.Save, Modifier.fillMaxWidth()) {
             container.appScope.launch {
                 container.books.update(
                     b.copy(
                         title = title.trim().ifBlank { b.title }, author = author.trim(), series = series.trim(),
+                        genre = genre.trim(), year = year.trim(), description = description.trim(),
                         seriesIndex = seriesIndex.trim().replace(',', '.').toFloatOrNull(),
                     ),
                 )

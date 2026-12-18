@@ -2,7 +2,7 @@
 
 Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Arabic-first (RTL) with an English (LTR) option.
 
-## Status (v0.8.0, Dec 2026)
+## Status (v0.9.0, Dec 2026)
 - Download: https://github.com/ahmedmelaik/bambook/releases/download/latest/Bambook.apk
 - Every push to `main` builds a **release** APK (R8 + resource shrinking) in GitHub Actions and replaces the asset on the `latest` prerelease.
 - Signed with the committed key `keystore/bambook-debug.jks` (password/alias `bambook`), so every build installs over the previous one. Keep the same key and keep raising `versionCode`.
@@ -23,7 +23,7 @@ Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Ar
   - `MainActivity.kt` handles open-with and share intents (`incomingUri`), the theme mode and the language.
 - **`data/`:**
   - Entities `Book`, `AudioBook`, `AudioTrack`, `AudioRoot` and `Bookmark`.
-  - Room DB at version 4, with `MIGRATION_1_2`, `MIGRATION_2_3` (audiobook series) and `MIGRATION_3_4` (chapters inside a file: `AudioTrack.startMs/endMs`, played as clipped media items).
+  - Room DB at version 5 (`MIGRATION_4_5`: description, genre, year for ebooks), with `MIGRATION_1_2`, `MIGRATION_2_3` (audiobook series) and `MIGRATION_3_4` (chapters inside a file: `AudioTrack.startMs/endMs`, played as clipped media items).
   - `AppSettings` holds the language, the theme mode and imported fonts.
   - Repositories: `BookRepository` (import, series, bookmarks, cover) and `AudioRepository` (SAF folder scan, where each folder with audio is one book).
 - **`formats/`:** our own parsers. A sketch of the shared flow follows this list.
@@ -83,3 +83,4 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 - `formats/Mp4Chapters.kt` reads M4B/M4A chapters (QuickTime text track or Nero `chpl`). It has no Android imports, so it can be tested with plain `kotlinc` and ffmpeg-made files.
 - Folder kinds (`FolderKind`: ONE, MANY, SERIES) are the user's answer to "what is in this folder?", kept in the `audio` preferences by document id and honoured on every rescan. Without an answer a folder of audio files is one book. `setFolderKind` rebuilds the folder's books and carries the listening position over.
 - `CoverSearch` (Apple, Open Library, and Google Books, whose free daily quota is usually used up; no keys) and `CoverSearchScreen` (also Google Images in a WebView, long-press to pick) are the only code that uses the internet. The reader WebView keeps `blockNetworkLoads = true`.
+- `EnrichSession` + `EnrichScreen`: bulk search for covers and details, reviewed before saving. Matching rules live in `MetaMatch` (pure Kotlin, testable with `kotlinc`). Owner's rule: details go into empty fields only, and a series that is already set is never changed. Apple allows about 20 requests a minute, hence the spacing.

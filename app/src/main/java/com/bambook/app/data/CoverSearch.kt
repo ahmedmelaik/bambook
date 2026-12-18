@@ -4,6 +4,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.text.Html
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import android.util.Base64
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -19,8 +23,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-/** One cover found online: [thumb] for the grid, [full] to keep. */
-data class CoverHit(val title: String, val author: String, val thumb: String, val full: String)
+/** One book found online: [thumb] for lists, [full] to keep; both are empty when the source has no picture. */
+data class CoverHit(
+    val title: String, val author: String, val thumb: String, val full: String,
+    val description: String = "", val genre: String = "", val year: String = "", val series: String = "", val seriesIndex: Float? = null,
+)
 
 /**
  * Looks for book covers on Google Books, Apple Books and Open Library. None of them needs a key.
@@ -53,10 +60,52 @@ object CoverSearch {
         if (results.all { it.isFailure }) throw IOException("no source reachable", results[0].exceptionOrNull())
         // Take turns between the sources, then put titles that share the most words with the query first.
         val lists = results.map { it.getOrDefault(emptyList()) }
-        val mixed = (0 until (lists.maxOfOrNull { it.size } ?: 0)).flatMap { i -> lists.mapNotNull { it.getOrNull(i) } }
-        val words = words(query)
-        mixed.distinctBy { it.full }.sortedByDescending { hit -> words.count { it in words(hit.title + " " + hit.author) } }
+        val mixed = (0 until (lists.maxOfOrNull { it.size } ?: 0)).flatMap { i -> lists.mapNotNull { it.getOrNull(i) } }.filter { it.full.isNotEmpty() }
+        val words = MetaMatch.words(query)
+        mixed.distinctBy { it.full }.sortedByDescending { hit -> words.count { it in MetaMatch.words(hit.title + " " + hit.author) } }
     }
+
+    private val appleGate = Mutex()
+    private var appleNext = 0L
+    private var googleOffUntil = 0L
+
+    /** Candidates for one library book, for the bulk search. Calls to Apple are spaced out because it allows about 20 a minute. */
+    suspend fun lookup(title: String, author: String, audio: Boolean): List<CoverHit> = withContext(Dispatchers.IO) {
+        val clean = MetaMatch.cleanTitle(title)
+        val out = ArrayList<CoverHit>()
+        var reached = false
+        suspend fun ask(call: suspend () -> List<CoverHit>) {
+            try { out += call(); reached = true } catch (e: CancellationException) { throw e } catch (e: HttpStatus) { reached = true } catch (_: Exception) { }
+        }
+        fun good() = out.any { it.full.isNotEmpty() && MetaMatch.score(title, author, it.title, it.author) >= MetaMatch.STRONG }
+        for (q in listOf("$clean $author".trim(), clean).distinct()) {
+            val e = URLEncoder.encode(q, "UTF-8")
+            if (System.currentTimeMillis() > googleOffUntil) ask {
+                try { google(e) } catch (x: HttpStatus) { googleOffUntil = System.currentTimeMillis() + 600_000; throw x }
+            }
+            ask { openLibrary(e) }
+            ask { spacedApple(e, if (audio) "audiobook" else "ebook") }
+            if (audio && !good()) ask { spacedApple(e, "ebook") }
+            if (good()) break
+        }
+        if (!reached) throw IOException("no source reachable")
+        out
+    }
+
+    private suspend fun spacedApple(q: String, entity: String): List<CoverHit> = appleGate.withLock {
+        repeat(2) {
+            delay((appleNext - System.currentTimeMillis()).coerceAtLeast(0))
+            appleNext = System.currentTimeMillis() + 3_100
+            try { return apple(q, entity) } catch (e: HttpStatus) {
+                // 403 or 429: asked too often, so give it time.
+                if (e.code != 403 && e.code != 429) throw e
+                appleNext = System.currentTimeMillis() + 25_000
+            }
+        }
+        emptyList()
+    }
+
+    private class HttpStatus(val code: Int) : IOException("HTTP $code")
 
     /** Download (or decode a data: link), check it is a real picture, and store it as a JPEG in the cache. Null if it is not usable. */
     suspend fun fetch(context: Context, hit: CoverHit): Uri? = fetch(context, hit.full) ?: hit.thumb.takeIf { it != hit.full }?.let { fetch(context, it) }
@@ -83,7 +132,7 @@ object CoverSearch {
             c.connectTimeout = 10_000
             c.readTimeout = 15_000
             c.setRequestProperty("User-Agent", AGENT)
-            if (c.responseCode !in 200..299) throw IOException("HTTP ${c.responseCode}")
+            if (c.responseCode !in 200..299) throw HttpStatus(c.responseCode)
             val out = java.io.ByteArrayOutputStream()
             val buf = ByteArray(16_384)
             c.inputStream.use { input ->
@@ -108,29 +157,42 @@ object CoverSearch {
     private fun JSONArray?.objects(): List<JSONObject> = this?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }.orEmpty()
     private fun JSONArray?.joined(): String = this?.let { a -> (0 until a.length()).joinToString(", ") { a.optString(it) } }.orEmpty()
 
+    private fun year(s: String) = Regex("\\d{4}").find(s)?.value.orEmpty()
+    private fun plain(html: String) = Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT).toString().trim().take(4000)
+
     private fun google(q: String) = json("https://www.googleapis.com/books/v1/volumes?q=$q&maxResults=20&printType=books").optJSONArray("items").objects().mapNotNull {
         val v = it.optJSONObject("volumeInfo") ?: return@mapNotNull null
-        val img = v.optJSONObject("imageLinks")?.optString("thumbnail").orEmpty().ifEmpty { return@mapNotNull null }
+        val img = v.optJSONObject("imageLinks")?.optString("thumbnail").orEmpty()
         val clean = secure(img).replace("&edge=curl", "")
-        CoverHit(v.optString("title"), v.optJSONArray("authors").joined(), clean, "$clean&fife=w800-h1200")
-    }
-
-    private fun apple(q: String, entity: String) = json("https://itunes.apple.com/search?term=$q&entity=$entity&limit=15").optJSONArray("results").objects().mapNotNull {
-        val art = it.optString("artworkUrl100").ifEmpty { return@mapNotNull null }
+        val title = v.optString("title")
+        val series = MetaMatch.seriesIn(title + v.optString("subtitle").let { if (it.isEmpty()) "" else ": $it" })
         CoverHit(
-            it.optString("trackName").ifEmpty { it.optString("collectionName") }, it.optString("artistName"),
-            art.replace("100x100bb", "300x300bb"), art.replace("100x100bb", "1200x1200bb"),
+            title, v.optJSONArray("authors").joined(), clean, if (clean.isEmpty()) "" else "$clean&fife=w800-h1200",
+            plain(v.optString("description")), v.optJSONArray("categories").joined(), year(v.optString("publishedDate")), series?.first.orEmpty(), series?.second,
         )
     }
 
-    private fun openLibrary(q: String) = json("https://openlibrary.org/search.json?q=$q&fields=title,author_name,cover_i&limit=15").optJSONArray("docs").objects().mapNotNull {
-        val id = it.optLong("cover_i")
-        if (id <= 0) return@mapNotNull null
-        CoverHit(it.optString("title"), it.optJSONArray("author_name").joined(), "https://covers.openlibrary.org/b/id/$id-M.jpg", "https://covers.openlibrary.org/b/id/$id-L.jpg")
+    private fun apple(q: String, entity: String) = json("https://itunes.apple.com/search?term=$q&entity=$entity&limit=15").optJSONArray("results").objects().mapNotNull {
+        val art = it.optString("artworkUrl100")
+        val title = it.optString("trackName").ifEmpty { it.optString("collectionName") }.ifEmpty { return@mapNotNull null }
+        val series = MetaMatch.seriesIn(title)
+        // The genre list ends with the shop's own section name ("Books").
+        val genre = it.optString("primaryGenreName").ifEmpty { it.optJSONArray("genres")?.optString(0).orEmpty() }
+        CoverHit(
+            title, it.optString("artistName"), art.replace("100x100bb", "300x300bb"), art.replace("100x100bb", "1200x1200bb"),
+            plain(it.optString("description")), genre, year(it.optString("releaseDate")), series?.first.orEmpty(), series?.second,
+        )
     }
 
-    /** Words for comparing titles; Arabic letters that people write in several ways are made equal. */
-    private fun words(s: String): Set<String> = s.lowercase()
-        .replace(Regex("[\\u064B-\\u0652\\u0640]"), "").replace(Regex("[أإآ]"), "ا").replace('ة', 'ه').replace('ى', 'ي')
-        .split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 1 }.toSet()
+    private fun openLibrary(q: String) = json("https://openlibrary.org/search.json?q=$q&fields=title,author_name,cover_i,first_publish_year,series_name,series_position&limit=15").optJSONArray("docs").objects().mapNotNull {
+        val id = it.optLong("cover_i")
+        val title = it.optString("title")
+        val named = it.optJSONArray("series_name")?.optString(0).orEmpty()
+        val series = if (named.isNotEmpty()) named to it.optJSONArray("series_position")?.optString(0)?.toFloatOrNull() else MetaMatch.seriesIn(title)
+        val art = if (id > 0) "https://covers.openlibrary.org/b/id/$id" else ""
+        CoverHit(
+            title, it.optJSONArray("author_name").joined(), if (id > 0) "$art-M.jpg" else "", if (id > 0) "$art-L.jpg" else "",
+            year = it.optInt("first_publish_year").let { y -> if (y > 0) "$y" else "" }, series = series?.first.orEmpty(), seriesIndex = series?.second,
+        )
+    }
 }

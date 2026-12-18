@@ -26,6 +26,9 @@ data class Book(
     @ColumnInfo(defaultValue = "") val series: String = "",
     /** Position inside the series (1, 2, 2.5 …). */
     val seriesIndex: Float? = null,
+    @ColumnInfo(defaultValue = "") val description: String = "",
+    @ColumnInfo(defaultValue = "") val genre: String = "",
+    @ColumnInfo(defaultValue = "") val year: String = "",
 )
 
 @Entity(tableName = "audiobooks", indices = [Index(value = ["folderUri"], unique = true)])

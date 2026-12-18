@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ImageSearch
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.runtime.mutableStateOf
@@ -195,6 +196,15 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                     }
                     if (roots.isNotEmpty()) {
                         LazyRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            item {
+                                Row(
+                                    Modifier.clip(RoundedCornerShape(50)).background(Bam.CreamDeep).clickable { nav.navigate(Routes.ENRICH) }.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(Icons.Rounded.ImageSearch, null, tint = Bam.Coral, modifier = Modifier.size(16.dp))
+                                    Text(" " + s.t("أغلفة وبيانات", "Covers, details"), style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
                             items(roots) { r ->
                                 val folder = SafTree.rootUri(Uri.parse(r.treeUri))
                                 val kind = remember(books, r) { container.audio.kindOf(folder) }

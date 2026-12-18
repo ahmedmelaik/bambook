@@ -356,6 +356,18 @@ class AudioRepository(private val context: Context, private val dao: AudioDao) {
         dao.getBook(id)?.let { dao.updateBook(it.copy(playbackSpeed = speed)) }
     }
 
+    /** Put online details into empty fields only; a series that is already set is never touched. */
+    suspend fun fillMeta(id: Long, hit: CoverHit) = withContext(Dispatchers.IO) {
+        val b = dao.getBook(id) ?: return@withContext
+        val noSeries = b.series.isBlank() && hit.series.isNotBlank()
+        dao.updateBook(
+            b.copy(
+                author = b.author.ifBlank { hit.author }, description = b.description.ifBlank { hit.description }, genre = b.genre.ifBlank { hit.genre }, year = b.year.ifBlank { hit.year },
+                series = if (noSeries) hit.series else b.series, seriesIndex = if (noSeries) hit.seriesIndex else b.seriesIndex,
+            ),
+        )
+    }
+
     suspend fun setCover(book: AudioBook, image: Uri) = withContext(Dispatchers.IO) {
         val f = File(context.filesDir, "covers/audio_${book.id}_${System.currentTimeMillis()}.jpg")
         f.parentFile?.mkdirs()

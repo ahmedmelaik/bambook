@@ -5,6 +5,7 @@ import com.bambook.app.data.AppDatabase
 import com.bambook.app.data.AppSettings
 import com.bambook.app.data.AudioRepository
 import com.bambook.app.data.BookRepository
+import com.bambook.app.data.EnrichSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,4 +28,5 @@ class AppContainer(app: Application) {
     val audio = AudioRepository(app, database.audioDao())
     /** Work that must survive leaving a screen (imports, scans). */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    val enrich = EnrichSession(app, books, audio, appScope)
 }

@@ -53,6 +53,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.ui.platform.LocalContext
 import com.bambook.app.ui.shareBook
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.ImageSearch
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
@@ -219,6 +220,10 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                                 DropdownMenuItem(
                                     text = { Text(s.t("استيراد فولدر كتب", "Import a books folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
                                     onClick = { addMenu = false; pickFolder.launch(null) },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(s.t("أغلفة وبيانات أونلاين", "Covers and details online")) }, leadingIcon = { Icon(Icons.Rounded.ImageSearch, null) },
+                                    onClick = { addMenu = false; nav.navigate(Routes.ENRICH) },
                                 )
                             }
                         }

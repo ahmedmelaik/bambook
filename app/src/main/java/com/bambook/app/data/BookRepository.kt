@@ -157,6 +157,18 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
     suspend fun addBookmark(b: Bookmark) = marks.insert(b)
     suspend fun deleteBookmark(b: Bookmark) = marks.delete(b)
 
+    /** Put online details into empty fields only; a series that is already set is never touched. */
+    suspend fun fillMeta(id: Long, hit: CoverHit) = withContext(Dispatchers.IO) {
+        val b = dao.get(id) ?: return@withContext
+        val noSeries = b.series.isBlank() && hit.series.isNotBlank()
+        dao.update(
+            b.copy(
+                author = b.author.ifBlank { hit.author }, description = b.description.ifBlank { hit.description }, genre = b.genre.ifBlank { hit.genre }, year = b.year.ifBlank { hit.year },
+                series = if (noSeries) hit.series else b.series, seriesIndex = if (noSeries) hit.seriesIndex else b.seriesIndex,
+            ),
+        )
+    }
+
     suspend fun setCover(book: Book, image: Uri) = withContext(Dispatchers.IO) {
         val f = File(context.filesDir, "covers/book_${book.id}_${System.currentTimeMillis()}.jpg")
         f.parentFile?.mkdirs()
