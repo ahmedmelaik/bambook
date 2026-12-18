@@ -160,7 +160,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                         DropdownMenu(menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text(s.t("إضافة ملفات كتب", "Add book files")) }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
                                 onClick = { menu = false; pickFiles.launch(BOOK_MIME_TYPES) })
-                            DropdownMenuItem(text = { Text(s.t("استيراد فولدر كتب", "Import a books folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
+                            DropdownMenuItem(text = { Text(s.t("استيراد مجلد كتب", "Import a books folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
                                 onClick = { menu = false; pickFolder.launch(null) })
                             DropdownMenuItem(text = { Text(s.t("الإعدادات واللغة", "Settings & language")) }, leadingIcon = { Icon(Icons.Rounded.Settings, null) },
                                 onClick = { menu = false; nav.navigate(Routes.SETTINGS) })
@@ -170,7 +170,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
 
                 // ---- big bold headline
                 Text(
-                    s.t("هتقرا إيه\nالنهارده؟", "What will you\nread today?"),
+                    s.t("ماذا ستقرأ\nاليوم؟", "What will you\nread today?"),
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = MaterialTheme.typography.displaySmall.fontSize * 1.25f, lineHeight = MaterialTheme.typography.displaySmall.lineHeight * 1.15f),
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp),
@@ -192,7 +192,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 // ---- "continue reading >>>" capsule
                 val current = heroBook ?: carousel.firstOrNull()
                 SwipeCapsule(
-                    text = if (current != null) s.t("تابع القراءة", "Continue reading") else s.t("أضف أول كتاب", "Add your first book"),
+                    text = if (current != null) s.t("تابع القراءة", "Continue reading") else s.t("أضف كتابك الأول", "Add your first book"),
                     icon = if (current != null) Icons.AutoMirrored.Rounded.MenuBook else Icons.Rounded.Add,
                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp),
                 ) { current?.let { nav.navigate(Routes.reader(it.id)) } ?: pickFiles.launch(BOOK_MIME_TYPES) }
@@ -205,9 +205,9 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             val finished = books.count { it.progress >= 0.98f }
             val total = books.size.coerceAtLeast(1)
             Row(Modifier.fillMaxWidth().padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                StatDial(reading, reading.toFloat() / total, s.t("بتقراها", "Reading"), Modifier.weight(1f)) { nav.navigate(Routes.library("reading")) }
+                StatDial(reading, reading.toFloat() / total, s.t("قيد القراءة", "Reading"), Modifier.weight(1f)) { nav.navigate(Routes.library("reading")) }
                 StatDial(books.size, if (books.isEmpty()) 0f else 1f, s.t("كل الكتب", "All books"), Modifier.weight(1.35f)) { nav.navigate(Routes.library()) }
-                StatDial(finished, finished.toFloat() / total, s.t("خلصتها", "Finished"), Modifier.weight(1f)) { nav.navigate(Routes.library("done")) }
+                StatDial(finished, finished.toFloat() / total, s.t("المكتملة", "Finished"), Modifier.weight(1f)) { nav.navigate(Routes.library("done")) }
             }
 
             // ================= colourful category cards
@@ -274,8 +274,8 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             ) {
                 Icon(Icons.Rounded.CreateNewFolder, null, tint = Bam.Coral, modifier = Modifier.size(26.dp))
                 Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                    Text(s.t("استورد فولدر كامل", "Import a whole folder"), style = MaterialTheme.typography.titleMedium)
-                    Text(s.t("بندوّر على كل الكتب اللي جواه", "We find every book inside it"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted)
+                    Text(s.t("استورد مجلدًا كاملًا", "Import a whole folder"), style = MaterialTheme.typography.titleMedium)
+                    Text(s.t("نبحث عن جميع الكتب بداخله", "We find every book inside it"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted)
                 }
             }
         }
@@ -418,7 +418,7 @@ private fun EmptyHero(onAdd: () -> Unit) {
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Rounded.Add, null, tint = Color.White, modifier = Modifier.size(52.dp))
-                Text(tr("أضف كتب", "Add books"), color = Color.White, style = MaterialTheme.typography.titleMedium)
+                Text(tr("أضف كتبًا", "Add books"), color = Color.White, style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -432,8 +432,8 @@ private fun NowPlayingCard(book: AudioBook?, playing: Boolean, progress: Float, 
     ) {
         Cover(book?.coverPath, book?.title ?: "Audio", Modifier.size(64.dp), radius = 17.dp)
         Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
-            Text(if (playing) tr("شغّال دلوقتي", "Now playing") else tr("كتاب صوتي", "Audiobook"), color = Bam.Muted, style = MaterialTheme.typography.labelSmall)
-            Text(book?.title ?: tr("اختر فولدر كتبك الصوتية", "Pick your audiobooks folder"), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (playing) tr("قيد التشغيل", "Now playing") else tr("كتاب صوتي", "Audiobook"), color = Bam.Muted, style = MaterialTheme.typography.labelSmall)
+            Text(book?.title ?: tr("اختر مجلد كتبك الصوتية", "Pick your audiobooks folder"), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             ProgressLine(progress, Modifier.fillMaxWidth().padding(top = 8.dp))
         }
         RoundButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, tr("تشغيل", "Play"), tone = Tone.HOT, size = 48.dp, onClick = onPlay)

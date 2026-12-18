@@ -98,7 +98,7 @@ fun EnrichScreen(container: AppContainer, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Bam.Cream).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, s.t("رجوع", "Back"), onClick = onBack)
-            Text(s.t("أغلفة وبيانات أونلاين", "Covers and details online"), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            Text(s.t("أغلفة وبيانات عبر الإنترنت", "Covers and details online"), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             if (st.items.isEmpty()) Box(Modifier.size(42.dp))
             else if (st.running) RoundButton(Icons.Rounded.Stop, s.t("إيقاف", "Stop")) { session.stop() }
             else RoundButton(Icons.Rounded.Refresh, s.t("بحث جديد", "New search")) { session.reset() }
@@ -110,33 +110,33 @@ fun EnrichScreen(container: AppContainer, onBack: () -> Unit) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
             ProgressLine(st.done.toFloat() / st.items.size, Modifier.fillMaxWidth())
             Text(
-                s.t("دوّرت على ${st.done} من ${st.items.size}", "Checked ${st.done} of ${st.items.size}") + (if (st.saved > 0) s.t(" • اتحفظ ${st.saved}", " • saved ${st.saved}") else ""),
+                s.t("تم البحث عن ${st.done} من ${st.items.size}", "Checked ${st.done} of ${st.items.size}") + (if (st.saved > 0) s.t(" • حُفظ ${st.saved}", " • saved ${st.saved}") else ""),
                 color = Bam.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp),
             )
-            if (st.offline) Text(s.t("النت قطع، دوس التحديث وجرّب تاني", "The connection dropped, refresh to try again"), color = Bam.Coral, style = MaterialTheme.typography.bodySmall)
+            if (st.offline) Text(s.t("انقطع الاتصال، اضغط على التحديث وحاول مرة أخرى", "The connection dropped, refresh to try again"), color = Bam.Coral, style = MaterialTheme.typography.bodySmall)
         }
         LazyColumn(
             Modifier.weight(1f), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (found.isEmpty() && !st.running) item {
-                if (st.saved > 0) EmptyState(Icons.Rounded.Check, s.t("كله تمام", "All done"), s.t("الأغلفة والبيانات اتحفظت", "Covers and details are saved"))
-                else EmptyState(Icons.Rounded.ImageSearch, s.t("مالقيتش حاجة", "Nothing found"), s.t("جرّب تدوّر على كل كتاب لوحده في صور Google", "Try each book on its own in Google Images"))
+                if (st.saved > 0) EmptyState(Icons.Rounded.Check, s.t("اكتمل الحفظ", "All done"), s.t("حُفظت الأغلفة والبيانات", "Covers and details are saved"))
+                else EmptyState(Icons.Rounded.ImageSearch, s.t("لم نجد نتائج", "Nothing found"), s.t("جرّب البحث عن كل كتاب على حدة في صور Google", "Try each book on its own in Google Images"))
             }
             items(found, key = { it.key }) { SuggestionCard(it, s, session) { manual = it } }
             if (none.isNotEmpty()) {
-                item(key = "none") { SectionTitle(s.t("مالقيتلهمش حاجة", "Nothing found for")) }
+                item(key = "none") { SectionTitle(s.t("كتب بلا نتائج", "Nothing found for")) }
                 items(none, key = { it.key }) { item ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Cover(item.coverPath, item.title, Modifier.size(44.dp, if (item.audio) 44.dp else 62.dp), radius = 10.dp)
                         Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
-                        RoundButton(Icons.Rounded.Search, s.t("دوّر بنفسك", "Search yourself")) { manual = item }
+                        RoundButton(Icons.Rounded.Search, s.t("البحث يدويًا", "Search yourself")) { manual = item }
                     }
                 }
             }
         }
         if (found.isNotEmpty()) {
             PillButton(
-                if (st.saving) s.t("بيحفظ…", "Saving…") else s.t("احفظ المختار ($chosen)", "Save selected ($chosen)"), Icons.Rounded.Check,
+                if (st.saving) s.t("جارٍ الحفظ…", "Saving…") else s.t("حفظ المحدد ($chosen)", "Save selected ($chosen)"), Icons.Rounded.Check,
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), dark = chosen > 0 && !st.saving,
             ) { if (chosen > 0) session.save() }
         }
@@ -147,24 +147,24 @@ fun EnrichScreen(container: AppContainer, onBack: () -> Unit) {
 @Composable
 private fun Intro(s: Strings, which: EnrichScope, counts: Map<EnrichScope, Int>, onWhich: (EnrichScope) -> Unit, onStart: () -> Unit) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Text(s.t("هدوّر على الغلاف والمؤلف والوصف والتصنيف والسنة، وانت تراجع قبل الحفظ.", "Looks for the cover, author, description, genre and year. You review before saving."), style = MaterialTheme.typography.bodyLarge)
+        Text(s.t("سنبحث عن الغلاف والمؤلف والوصف والتصنيف والسنة، وستراجع النتائج قبل الحفظ.", "Looks for the cover, author, description, genre and year. You review before saving."), style = MaterialTheme.typography.bodyLarge)
         Text(
-            s.t("البيانات بتتكتب في الخانات الفاضية بس. والسلسلة اللي انت عاملها مش هتتغيّر.", "Details only go into empty fields. A series you made never changes."),
+            s.t("تُضاف البيانات إلى الخانات الفارغة فقط، ولن تتغير السلاسل التي أنشأتها.", "Details only go into empty fields. A series you made never changes."),
             color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Chip(s.t("من غير غلاف", "No cover"), which == EnrichScope.NO_COVER, count = counts[EnrichScope.NO_COVER]) { onWhich(EnrichScope.NO_COVER) }
-            Chip(s.t("من غير مؤلف", "No author"), which == EnrichScope.NO_AUTHOR, count = counts[EnrichScope.NO_AUTHOR]) { onWhich(EnrichScope.NO_AUTHOR) }
+            Chip(s.t("بلا غلاف", "No cover"), which == EnrichScope.NO_COVER, count = counts[EnrichScope.NO_COVER]) { onWhich(EnrichScope.NO_COVER) }
+            Chip(s.t("بلا مؤلف", "No author"), which == EnrichScope.NO_AUTHOR, count = counts[EnrichScope.NO_AUTHOR]) { onWhich(EnrichScope.NO_AUTHOR) }
             Chip(s.t("كل الكتب", "All books"), which == EnrichScope.ALL, count = counts[EnrichScope.ALL]) { onWhich(EnrichScope.ALL) }
         }
         val n = counts[which] ?: 0
         if (n > 0) {
             PillButton(s.t("ابدأ البحث", "Start"), Icons.Rounded.Search, Modifier.fillMaxWidth(), dark = true, onClick = onStart)
             Text(
-                s.t("كل كتاب بياخد حوالي 4 ثواني. تقدر تخرج من الشاشة دي والبحث هيكمّل طول ما التطبيق مفتوح.", "About 4 seconds per book. You can leave this screen; the search goes on while the app is open."),
+                s.t("يستغرق كل كتاب نحو 4 ثوانٍ. يمكنك مغادرة هذه الشاشة، وسيستمر البحث ما دام التطبيق مفتوحًا.", "About 4 seconds per book. You can leave this screen; the search goes on while the app is open."),
                 color = Bam.Muted, style = MaterialTheme.typography.bodySmall,
             )
-        } else if (counts.isNotEmpty()) Text(s.t("مفيش كتب كده، كله تمام", "No such books, all good"), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+        } else if (counts.isNotEmpty()) Text(s.t("لا توجد كتب مطابقة لهذا الاختيار", "No such books, all good"), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -182,7 +182,7 @@ private fun SuggestionCard(item: EnrichItem, s: Strings, session: EnrichSession,
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
                     Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
-                        if (item.sure) s.t("مطابق", "Match") else s.t("مش متأكد، راجعه", "Not sure, check it"),
+                        if (item.sure) s.t("مطابق", "Match") else s.t("غير مؤكد، يُرجى المراجعة", "Not sure, check it"),
                         color = if (item.sure) Bam.Muted else Bam.Coral, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(vertical = 3.dp),
                     )
                     Text(
@@ -191,11 +191,11 @@ private fun SuggestionCard(item: EnrichItem, s: Strings, session: EnrichSession,
                     )
                     if (item.fills.isNotEmpty()) {
                         Text(
-                            s.t("هيتضاف: ", "Adds: ") + item.fills.joinToString(s.t("، ", ", ")) { if (it == MetaField.SERIES) it.label(s) + " (" + hit.series + ")" else it.label(s) },
+                            s.t("سيُضاف: ", "Adds: ") + item.fills.joinToString(s.t("، ", ", ")) { if (it == MetaField.SERIES) it.label(s) + " (" + hit.series + ")" else it.label(s) },
                             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 3.dp),
                         )
                     }
-                    if (item.keepsSeries.isNotBlank()) Text(s.t("سلسلتك زي ما هي: ", "Your series stays: ") + item.keepsSeries, color = Bam.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (item.keepsSeries.isNotBlank()) Text(s.t("سلسلتك دون تغيير: ", "Your series stays: ") + item.keepsSeries, color = Bam.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -205,7 +205,7 @@ private fun SuggestionCard(item: EnrichItem, s: Strings, session: EnrichSession,
                 if (item.fills.isNotEmpty()) {
                     Chip(s.t("البيانات", "Details"), item.useMeta, icon = if (item.useMeta) Icons.Rounded.Check else null) { session.edit(item.key) { it.copy(useMeta = !it.useMeta) } }
                 }
-                Chip(s.t("غلاف تاني", "Other cover"), false, icon = Icons.Rounded.Search, onClick = onManual)
+                Chip(s.t("غلاف آخر", "Other cover"), false, icon = Icons.Rounded.Search, onClick = onManual)
             }
         }
     }

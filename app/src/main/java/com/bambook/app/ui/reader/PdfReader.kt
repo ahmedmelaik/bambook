@@ -173,7 +173,7 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
             visible = chrome,
             title = book.title,
             heading = s.t("صفحة ${(sliderValue?.let { (it * (count - 1)).toInt() } ?: current) + 1} من $count", "Page ${(sliderValue?.let { (it * (count - 1)).toInt() } ?: current) + 1} of $count"),
-            subtitle = s.t("اسحب للانتقال لصفحة", "Drag to jump to a page"),
+            subtitle = s.t("اسحب للانتقال إلى صفحة", "Drag to jump to a page"),
             progress = if (count <= 1) 1f else current.toFloat() / (count - 1),
             onBack = host.onBack,
             actions = {

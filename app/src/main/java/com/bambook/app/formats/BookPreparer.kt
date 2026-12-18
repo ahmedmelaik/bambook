@@ -110,7 +110,7 @@ class BookPreparer(private val context: Context) {
     }
 
     private fun open(uri: Uri) = context.contentResolver.openInputStream(uri)
-        ?: throw UnsupportedBookException("تعذر فتح الملف. ربما تم نقله أو حذفه.", "Could not open the file. It may have been moved or deleted.")
+        ?: throw UnsupportedBookException("تعذر فتح الملف. ربما نُقل أو حُذف.", "Could not open the file. It may have been moved or deleted.")
 
     private fun localCopy(bookId: Long, uri: Uri): File {
         val f = File(workDir(bookId), "local.bin")
@@ -135,7 +135,7 @@ class BookPreparer(private val context: Context) {
     }
 
     companion object {
-        const val KFX_MESSAGE = "صيغة KFX/KFLX صيغة مغلقة خاصة بأمازون ولا توجد مكتبة مفتوحة تستطيع قراءتها على الموبايل. " +
+        const val KFX_MESSAGE = "صيغة KFX/KFLX صيغة مغلقة خاصة بأمازون ولا توجد مكتبة مفتوحة تستطيع قراءتها على الهاتف. " +
             "حوّل الكتاب إلى EPUB أو AZW3 باستخدام برنامج Calibre مع إضافة KFX Input ثم افتحه هنا."
         const val KFX_MESSAGE_EN = "KFX/KFLX is Amazon's closed format and no open library can read it on a phone. " +
             "Convert the book to EPUB or AZW3 with Calibre and the KFX Input plugin, then open it here."

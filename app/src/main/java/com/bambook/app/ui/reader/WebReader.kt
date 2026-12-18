@@ -457,12 +457,12 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                     PillButton(s.t("تقليب صفحات", "Page turn"), Icons.Rounded.AutoStories, Modifier.weight(1f), dark = paged) { paged = true }
                     PillButton(s.t("تمرير", "Scroll"), Icons.Rounded.SwapVert, Modifier.weight(1f), dark = !paged) { paged = false }
                 }
-                Text(s.t("نصيحة: كبّر وصغّر الخط بصباعين على الصفحة.", "Tip: pinch the page with two fingers to resize text."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+                Text(s.t("نصيحة: كبّر الخط أو صغّره بإصبعين على الصفحة.", "Tip: pinch the page with two fingers to resize text."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(s.t("تباعد الأسطر", "Line spacing"), modifier = Modifier.weight(1f))
                     StepButton(Icons.Rounded.Remove, s.t("أقل", "Less")) { lineHeight = (Math.round((lineHeight - 0.1f) * 10) / 10f).coerceAtLeast(1f) }
                     Text("%.1f".format(lineHeight), modifier = Modifier.padding(horizontal = 12.dp))
-                    StepButton(Icons.Rounded.Add, s.t("أكتر", "More")) { lineHeight = (Math.round((lineHeight + 0.1f) * 10) / 10f).coerceAtMost(2.6f) }
+                    StepButton(Icons.Rounded.Add, s.t("أكثر", "More")) { lineHeight = (Math.round((lineHeight + 0.1f) * 10) / 10f).coerceAtMost(2.6f) }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(s.t("محاذاة النص للطرفين", "Justify text"), modifier = Modifier.weight(1f))

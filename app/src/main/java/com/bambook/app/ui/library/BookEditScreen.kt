@@ -80,8 +80,8 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Cover(b.coverPath, b.title, Modifier.size(110.dp, 156.dp), radius = 18.dp)
             Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton(tr("بحث أونلاين", "Search online"), Icons.Rounded.ImageSearch, dark = true) { searching = true }
-                PillButton(tr("من الموبايل", "From phone"), Icons.Rounded.Image, dark = false) {
+                PillButton(tr("بحث عبر الإنترنت", "Search online"), Icons.Rounded.ImageSearch, dark = true) { searching = true }
+                PillButton(tr("من الهاتف", "From phone"), Icons.Rounded.Image, dark = false) {
                     pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
                 PillButton(tr("من الملف", "From file"), Icons.Rounded.Refresh, dark = false) {

@@ -78,7 +78,7 @@ fun ComicReader(host: ReaderHost, pages: List<File>) {
             visible = chrome,
             title = book.title,
             heading = s.t("صفحة ${(slider?.let { (it * (pages.size - 1)).toInt() } ?: pager.currentPage) + 1} من ${pages.size}", "Page ${(slider?.let { (it * (pages.size - 1)).toInt() } ?: pager.currentPage) + 1} of ${pages.size}"),
-            subtitle = s.t("اسحب للانتقال لصفحة", "Drag to jump to a page"),
+            subtitle = s.t("اسحب للانتقال إلى صفحة", "Drag to jump to a page"),
             progress = if (pages.size <= 1) 1f else pager.currentPage.toFloat() / (pages.size - 1),
             onBack = host.onBack,
             actions = {
@@ -103,7 +103,7 @@ fun ComicReader(host: ReaderHost, pages: List<File>) {
             },
             tools = {
                 Chip(s.t("العلامات", "Bookmarks"), false, icon = Icons.AutoMirrored.Rounded.List, tone = Tone.NIGHT) { navSheet = true }
-                Chip(if (rtl) s.t("من اليمين", "Right to left") else s.t("من الشمال", "Left to right"), false, icon = Icons.Rounded.SwapHoriz, tone = Tone.NIGHT) { rtl = !rtl; prefs.comicRtl = rtl }
+                Chip(if (rtl) s.t("من اليمين", "Right to left") else s.t("من اليسار", "Left to right"), false, icon = Icons.Rounded.SwapHoriz, tone = Tone.NIGHT) { rtl = !rtl; prefs.comicRtl = rtl }
             },
         )
     }

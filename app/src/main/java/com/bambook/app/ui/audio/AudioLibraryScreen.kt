@@ -173,7 +173,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                         s.books(books.size) + if (groups.isNotEmpty()) " • " + s.t("السلاسل: ${groups.size}", "Series: ${groups.size}") else "",
                     ) {
                         RoundButton(Icons.Rounded.Refresh, s.t("تحديث", "Refresh")) { container.appScope.launch { container.audio.rescanAll() } }
-                        RoundButton(Icons.Rounded.CreateNewFolder, s.t("اختيار فولدر", "Pick folder")) { pickFolder.launch(null) }
+                        RoundButton(Icons.Rounded.CreateNewFolder, s.t("اختيار مجلد", "Pick folder")) { pickFolder.launch(null) }
                     }
                     if (scanning) {
                         Text(s.t("جارٍ البحث عن الكتب الصوتية…", "Looking for audiobooks…"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, modifier = Modifier.padding(top = 10.dp))
@@ -184,8 +184,8 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                         val chips = listOf(
                             Triple("", s.t("الكل", "All"), books.size),
                             Triple("series", s.t("السلاسل", "Series"), groups.size),
-                            Triple("reading", s.t("بتسمعها", "Listening"), books.count { it.started }),
-                            Triple("done", s.t("خلصتها", "Finished"), books.count { it.finished }),
+                            Triple("reading", s.t("قيد الاستماع", "Listening"), books.count { it.started }),
+                            Triple("done", s.t("المكتملة", "Finished"), books.count { it.finished }),
                         )
                         LazyRow(
                             Modifier.bleed(20.dp).padding(top = 8.dp), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 6.dp),
@@ -223,7 +223,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                     }
                     if (!selecting && books.isNotEmpty() && groups.isEmpty()) {
                         Text(
-                            s.t("دوس على اسم الفولدر تحدد هو رواية واحدة ولا أكتر. وضغطة طويلة على كتاب تعمل منه سلسلة.", "Tap the folder's name to say if it is one novel or more. Long-press a book to make a series."),
+                            s.t("اضغط على اسم المجلد لتحديد ما إذا كان رواية واحدة أم أكثر، واضغط مطولًا على كتاب لإضافته إلى سلسلة.", "Tap the folder's name to say if it is one novel or more. Long-press a book to make a series."),
                             color = Bam.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp),
                         )
                     }
@@ -231,12 +231,12 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
             }
             if (books.isEmpty() && !scanning) {
                 item {
-                    EmptyState(Icons.Rounded.Headphones, s.t("لا توجد كتب صوتية بعد", "No audiobooks yet"), s.t("اضغط زرار الفولدر فوق وحدد فولدر الكتب الصوتية على الموبايل. هنسألك الفولدر رواية واحدة ولا أكتر، وتقدر تغيّر صورة كل كتاب وبياناته.", "Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details."))
+                    EmptyState(Icons.Rounded.Headphones, s.t("لا توجد كتب صوتية بعد", "No audiobooks yet"), s.t("اضغط على زر المجلد في الأعلى واختر مجلد الكتب الصوتية على هاتفك. سنسألك إن كان رواية واحدة أم أكثر، ويمكنك تغيير غلاف كل كتاب وبياناته.", "Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details."))
                 }
             } else if (shownGroups.isEmpty() && singles.isEmpty() && !scanning) {
                 item {
-                    if (filter == "series") EmptyState(Icons.AutoMirrored.Rounded.LibraryBooks, s.t("لا توجد سلاسل بعد", "No series yet"), s.t("ارجع للكل، حدد الكتب بالضغط الطويل، واختار \"إضافة لسلسلة\".", "Go to All, long-press the books, then choose \"Add to series\"."))
-                    else EmptyState(Icons.Rounded.Headphones, s.t("مفيش كتب هنا", "Nothing here yet"), s.t("جرّب فلتر تاني", "Try another filter"))
+                    if (filter == "series") EmptyState(Icons.AutoMirrored.Rounded.LibraryBooks, s.t("لا توجد سلاسل بعد", "No series yet"), s.t("ارجع إلى الكل، وحدد الكتب بالضغط المطول، ثم اختر \"إضافة إلى سلسلة\".", "Go to All, long-press the books, then choose \"Add to series\"."))
+                    else EmptyState(Icons.Rounded.Headphones, s.t("لا توجد كتب هنا", "Nothing here yet"), s.t("جرّب تصفية أخرى", "Try another filter"))
                 }
             }
             if (shownGroups.isNotEmpty()) {
@@ -275,14 +275,14 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                     RoundButton(Icons.Rounded.Edit, s.t("تعديل", "Edit"), tone = Tone.NIGHT) { val id = selected.first(); selected = emptySet(); nav.navigate(Routes.audioEdit(id)) }
                 }
                 if (selected.size == 1) {
-                    RoundButton(Icons.Rounded.Folder, s.t("نوع الفولدر", "Folder type"), tone = Tone.NIGHT) {
+                    RoundButton(Icons.Rounded.Folder, s.t("نوع المجلد", "Folder type"), tone = Tone.NIGHT) {
                         val b = books.firstOrNull { it.id == selected.first() }
                         selected = emptySet()
                         if (b != null) scope.launch { kindFor = container.audio.folderOf(b) }
                     }
                 }
                 RoundButton(Icons.Rounded.SelectAll, s.t("تحديد الكل", "Select all"), tone = Tone.NIGHT) { selected = singles.map { it.id }.toSet() }
-                Chip(s.t("إضافة لسلسلة", "Add to series"), false, tone = Tone.CORAL) { seriesDialog = true }
+                Chip(s.t("إضافة إلى سلسلة", "Add to series"), false, tone = Tone.CORAL) { seriesDialog = true }
             }
         }
     }
@@ -303,11 +303,11 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
     removing?.let { (root, n) ->
         AlertDialog(
             onDismissRequest = { removing = null }, containerColor = Bam.Paper,
-            title = { Text(s.t("شيل الفولدر ده؟", "Remove this folder?")) },
+            title = { Text(s.t("إزالة هذا المجلد؟", "Remove this folder?")) },
             text = {
-                Text(s.t("كتبه (${s.books(n)}) هتتشال من التطبيق ومعاها مكانك فيها. الملفات على الموبايل مش هتتمسح.", "Its books (${s.books(n)}) and your positions in them leave the app. The files stay on the phone."))
+                Text(s.t("ستُزال كتبه (${s.books(n)}) من التطبيق مع موضع توقفك فيها. لن تُحذف الملفات من الهاتف.", "Its books (${s.books(n)}) and your positions in them leave the app. The files stay on the phone."))
             },
-            confirmButton = { TextButton({ removing = null; container.appScope.launch { container.audio.removeRoot(root) } }) { Text(s.t("شيل", "Remove"), color = Bam.Coral) } },
+            confirmButton = { TextButton({ removing = null; container.appScope.launch { container.audio.removeRoot(root) } }) { Text(s.t("إزالة", "Remove"), color = Bam.Coral) } },
             dismissButton = { TextButton({ removing = null }) { Text(s.t("إلغاء", "Cancel")) } },
         )
     }
@@ -334,7 +334,7 @@ private fun AudioSeriesCard(name: String, list: List<AudioBook>, s: Strings, pla
                 Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(s.books(list.size) + " • " + formatHours(list.sumOf { it.totalDurationMs }, s), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1)
                 val done = list.count { it.finished }
-                Text(s.t("سمعت $done من ${list.size}", "Heard $done of ${list.size}"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted)
+                Text(s.t("استمعت إلى $done من ${list.size}", "Heard $done of ${list.size}"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted)
                 ProgressLine(seriesProgress(list), Modifier.fillMaxWidth().padding(top = 6.dp))
             }
             RoundButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, s.t("تشغيل", "Play"), tone = Tone.HOT, onClick = onPlay)

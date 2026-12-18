@@ -22,8 +22,8 @@ import com.bambook.app.ui.i18n.Strings
 import kotlinx.coroutines.launch
 
 internal fun PlayError.message(s: Strings) = when (this) {
-    PlayError.ACCESS -> s.t("مش قادر أفتح ملف الصوت: الإذن ضاع أو الملف اتنقل", "Can't open the audio file: access was lost or it was moved")
-    PlayError.FORMAT -> s.t("الموبايل مش قادر يشغّل صيغة الملف ده", "This phone can't play this file's format")
+    PlayError.ACCESS -> s.t("تعذّر فتح الملف الصوتي: فُقد إذن الوصول أو نُقل الملف", "Can't open the audio file: access was lost or it was moved")
+    PlayError.FORMAT -> s.t("هاتفك لا يدعم تشغيل صيغة هذا الملف", "This phone can't play this file's format")
 }
 
 /** Says why nothing plays; for lost access it also offers to pick the folder again, which keeps positions and covers. */
@@ -36,10 +36,10 @@ internal fun PlayErrorCard(container: AppContainer, s: Strings, error: PlayError
         Text(error.message(s), color = Tone.CORAL.colors.fg, style = MaterialTheme.typography.titleSmall)
         if (error == PlayError.ACCESS) {
             Text(
-                s.t("اختار فولدر الصوتيات تاني. مكانك في الكتب والأغلفة هيفضلوا زي ما هم.", "Pick the audiobooks folder again. Your positions and covers stay."),
+                s.t("اختر مجلد الصوتيات مرة أخرى. سيبقى موضع توقفك في الكتب والأغلفة كما هما.", "Pick the audiobooks folder again. Your positions and covers stay."),
                 color = Tone.CORAL.colors.fg, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
             )
-            PillButton(s.t("اختيار الفولدر", "Pick folder"), Icons.Rounded.CreateNewFolder, dark = true) { pick.launch(null) }
+            PillButton(s.t("اختيار المجلد", "Pick folder"), Icons.Rounded.CreateNewFolder, dark = true) { pick.launch(null) }
         }
     }
 }

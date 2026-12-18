@@ -44,9 +44,9 @@ internal fun FolderKind.label(s: Strings) = when (this) {
 }
 
 private fun FolderKind.hint(s: Strings) = when (this) {
-    FolderKind.ONE -> s.t("كل الملفات اللي جواه فصول في رواية واحدة", "All the files inside are chapters of one novel")
-    FolderKind.MANY -> s.t("كل ملف رواية لوحده، وكل فولدر جواه رواية", "Each file is a novel, and so is each folder inside")
-    FolderKind.SERIES -> s.t("زي عدة روايات، ومتجمعين بالترتيب في سلسلة باسم الفولدر", "Like several novels, grouped in order under the folder's name")
+    FolderKind.ONE -> s.t("جميع الملفات داخله فصول من رواية واحدة", "All the files inside are chapters of one novel")
+    FolderKind.MANY -> s.t("كل ملف رواية مستقلة، وكل مجلد داخله رواية", "Each file is a novel, and so is each folder inside")
+    FolderKind.SERIES -> s.t("مثل عدة روايات، لكنها مجمّعة بالترتيب في سلسلة باسم المجلد", "Like several novels, grouped in order under the folder's name")
 }
 
 /** "What is in this folder?": one novel, several, or a series. */
@@ -57,12 +57,12 @@ internal fun FolderKindDialog(container: AppContainer, s: Strings, folder: Uri, 
     LaunchedEffect(folder) { info = runCatching { container.audio.folderInfo(folder) }.getOrNull()?.also { kind = it.kind } }
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = Bam.Paper,
-        title = { Text(s.t("الفولدر ده فيه إيه؟", "What is in this folder?")) },
+        title = { Text(s.t("ماذا يحتوي هذا المجلد؟", "What is in this folder?")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 info?.let {
                     Text(
-                        it.name + " • " + s.t("ملفات صوت: ${it.files} • فولدرات: ${it.folders}", "Audio files: ${it.files} • Folders: ${it.folders}"),
+                        it.name + " • " + s.t("الملفات الصوتية: ${it.files} • المجلدات: ${it.folders}", "Audio files: ${it.files} • Folders: ${it.folders}"),
                         color = Bam.Muted, style = MaterialTheme.typography.bodySmall,
                     )
                 }

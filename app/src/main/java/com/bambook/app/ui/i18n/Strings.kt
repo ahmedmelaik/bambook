@@ -14,7 +14,7 @@ class Strings(val lang: AppLang) {
     fun books(n: Int) = t(
         when {
             n == 1 -> "كتاب واحد"
-            n == 2 -> "كتابين"
+            n == 2 -> "كتابان"
             n % 100 in 3..10 -> "$n كتب"
             else -> "$n كتاب"
         },

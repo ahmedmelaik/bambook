@@ -138,11 +138,11 @@ fun CoverSearchScreen(title: String, author: String, square: Boolean, onDismiss:
                     Chip(s.t("صور Google", "Google Images"), web, icon = Icons.Rounded.ImageSearch) { web = true }
                 }
                 if (failed) {
-                    Text(s.t("مقدرتش أنزّل الصورة دي، جرّب واحدة تانية", "Couldn't download this picture, try another"), color = Bam.Coral, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp))
+                    Text(s.t("تعذّر تنزيل هذه الصورة، جرّب صورة أخرى", "Couldn't download this picture, try another"), color = Bam.Coral, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp))
                 }
                 if (web) {
                     Text(
-                        s.t("اضغط ضغطة طويلة على الصورة اللي تعجبك. لجودة أعلى افتحها الأول.", "Long-press the picture you like. Open it first for better quality."),
+                        s.t("اضغط مطولًا على الصورة التي تعجبك. لجودة أعلى، افتحها أولًا.", "Long-press the picture you like. Open it first for better quality."),
                         color = Bam.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 10.dp),
                     )
                     ImageWeb("https://www.google.com/search?udm=2&q=" + Uri.encode("$query " + s.t("غلاف كتاب", "book cover")), Modifier.weight(1f).fillMaxWidth()) { link -> take { CoverSearch.fetch(context, link) } }
@@ -150,12 +150,12 @@ fun CoverSearchScreen(title: String, author: String, square: Boolean, onDismiss:
                     when (val f = found) {
                         Found.Loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Bam.Coral) }
                         Found.Offline -> Column(Modifier.weight(1f).fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            EmptyState(Icons.Rounded.WifiOff, s.t("مفيش اتصال", "No connection"), s.t("اتأكد من النت وجرّب تاني", "Check the internet and try again"))
-                            PillButton(s.t("جرّب تاني", "Try again"), Icons.Rounded.Search, Modifier.padding(top = 14.dp)) { attempt++ }
+                            EmptyState(Icons.Rounded.WifiOff, s.t("لا يوجد اتصال", "No connection"), s.t("تحقق من اتصالك بالإنترنت وحاول مرة أخرى", "Check the internet and try again"))
+                            PillButton(s.t("إعادة المحاولة", "Try again"), Icons.Rounded.Search, Modifier.padding(top = 14.dp)) { attempt++ }
                         }
                         is Found.Hits -> if (f.list.isEmpty()) {
                             Column(Modifier.weight(1f).fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                EmptyState(Icons.Rounded.ImageSearch, s.t("مالقيتش غلاف", "No cover found"), s.t("جرّب اسم أقصر، أو دوّر في صور Google", "Try a shorter name, or Google Images"))
+                                EmptyState(Icons.Rounded.ImageSearch, s.t("لم نجد غلافًا", "No cover found"), s.t("جرّب اسمًا أقصر، أو ابحث في صور Google", "Try a shorter name, or Google Images"))
                                 PillButton(s.t("صور Google", "Google Images"), Icons.Rounded.ImageSearch, Modifier.padding(top = 14.dp)) { web = true }
                             }
                         } else {
@@ -186,8 +186,8 @@ fun CoverSearchScreen(title: String, author: String, square: Boolean, onDismiss:
                 ) {
                     AsyncImage(pic, s.t("الغلاف", "Cover"), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(if (square) 1f else 0.75f).heightIn(max = 480.dp).clip(RoundedCornerShape(24.dp)))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        PillButton(s.t("صورة تانية", "Another"), Icons.Rounded.Close, Modifier.weight(1f), dark = false) { picture = null }
-                        PillButton(s.t("استخدم دي", "Use this"), Icons.Rounded.Check, Modifier.weight(1f), dark = true) { onPick(pic); onDismiss() }
+                        PillButton(s.t("صورة أخرى", "Another"), Icons.Rounded.Close, Modifier.weight(1f), dark = false) { picture = null }
+                        PillButton(s.t("استخدام هذه", "Use this"), Icons.Rounded.Check, Modifier.weight(1f), dark = true) { onPick(pic); onDismiss() }
                     }
                 }
             }

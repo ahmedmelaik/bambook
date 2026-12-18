@@ -62,14 +62,14 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
     EditScaffold(tr("الإعدادات", "Settings"), onBack) {
         Text(tr("لغة التطبيق", "App language"), style = MaterialTheme.typography.titleLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LangCard("العربية", "من اليمين لليسار", lang == AppLang.AR, Modifier.weight(1f), isAr = true) { container.settings.setLang(AppLang.AR) }
+            LangCard("العربية", "من اليمين إلى اليسار", lang == AppLang.AR, Modifier.weight(1f), isAr = true) { container.settings.setLang(AppLang.AR) }
             LangCard("English", "Left to right", lang == AppLang.EN, Modifier.weight(1f), isAr = false) { container.settings.setLang(AppLang.EN) }
         }
 
         Text(tr("المظهر", "Appearance"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         val mode by container.settings.themeMode.collectAsStateWithLifecycle()
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(s.t("تلقائي حسب الموبايل", "Follow system"), mode == "system") { container.settings.setThemeMode("system") }
+            Chip(s.t("تلقائي حسب الهاتف", "Follow system"), mode == "system") { container.settings.setThemeMode("system") }
             Chip(s.t("فاتح", "Light"), mode == "light") { container.settings.setThemeMode("light") }
             Chip(s.t("ليلي", "Dark"), mode == "dark") { container.settings.setThemeMode("dark") }
         }
@@ -78,7 +78,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
         val style by container.settings.style.collectAsStateWithLifecycle()
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             StyleCard(AppStyle.SOFT, s.t("ناعم", "Soft"), style == AppStyle.SOFT, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.SOFT) }
-            StyleCard(AppStyle.MATTE, s.t("مطفي", "Matte"), style == AppStyle.MATTE, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.MATTE) }
+            StyleCard(AppStyle.MATTE, s.t("مسطّح", "Matte"), style == AppStyle.MATTE, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.MATTE) }
         }
 
         Text(tr("خطوط القراءة الخاصة بك", "Your reading fonts"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
@@ -102,12 +102,12 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
         Text(tr("السلاسل", "Series"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         Text(
             tr(
-                "بيانات السلسلة بتتقري تلقائياً من ملفات EPUB و FB2. وتقدر تجمع أي كتب في سلسلة: اضغط ضغطة طويلة على كتاب في المكتبة، حدد الباقي، واختار \"إضافة لسلسلة\".",
+                "تُقرأ بيانات السلسلة تلقائيًا من ملفات EPUB وFB2. ويمكنك جمع أي كتب في سلسلة: اضغط مطولًا على كتاب في المكتبة، وحدد بقية الكتب، ثم اختر \"إضافة إلى سلسلة\".",
                 "Series info is read from EPUB and FB2 files. To group any books, long-press a book in the library, select the others and choose \"Add to series\".",
             ),
             color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
         )
-        Text("Bambook 0.9", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
+        Text("Bambook 0.9.1", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
     }
 }
 
@@ -166,7 +166,7 @@ fun rememberFontPicker(container: AppContainer): () -> Unit {
             val ok = runCatching { container.settings.importFont(uri, name) }.getOrDefault(false)
             Toast.makeText(
                 context,
-                if (ok) s.t("تمت إضافة الخط", "Font added") else s.t("الملف ليس خطاً (TTF/OTF)", "Not a font file (TTF/OTF)"),
+                if (ok) s.t("تمت إضافة الخط", "Font added") else s.t("الملف ليس خطًا (TTF/OTF)", "Not a font file (TTF/OTF)"),
                 Toast.LENGTH_SHORT,
             ).show()
         }

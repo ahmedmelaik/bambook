@@ -107,7 +107,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع", "Back")) { nav.popBackStack() }
                 Text(
-                    if (loaded && st.isPlaying) tr("شغّال دلوقتي", "Now playing") else tr("كتاب صوتي", "Audiobook"),
+                    if (loaded && st.isPlaying) tr("قيد التشغيل", "Now playing") else tr("كتاب صوتي", "Audiobook"),
                     style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
                 )
                 RoundButton(Icons.Rounded.Edit, tr("تعديل", "Edit")) { nav.navigate(Routes.audioEdit(b.id)) }
@@ -151,7 +151,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         RoundButton(Icons.Rounded.SkipPrevious, tr("الفصل السابق", "Previous chapter"), size = 48.dp) { if (loaded) PlayerConnection.previous() }
-                        RoundButton(Icons.Rounded.Replay10, tr("رجوع 10 ثواني", "Back 10 seconds"), size = 48.dp) { if (loaded) PlayerConnection.skip(-10_000) }
+                        RoundButton(Icons.Rounded.Replay10, tr("رجوع 10 ثوانٍ", "Back 10 seconds"), size = 48.dp) { if (loaded) PlayerConnection.skip(-10_000) }
                         RoundButton(
                             if (loaded && st.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, tr("تشغيل", "Play"), tone = Tone.HOT, size = 76.dp,
                         ) { if (loaded && st.error == null) PlayerConnection.toggle() else playFrom(null) }
@@ -175,7 +175,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                     Box(Modifier.weight(1f)) {
                         val rem = st.sleepRemainingMs
                         PillChip(
-                            Icons.Rounded.Bedtime, if (rem > 0) tr("باقي ", "Left ") + formatDuration(rem) else tr("مؤقت النوم", "Sleep timer"),
+                            Icons.Rounded.Bedtime, if (rem > 0) tr("المتبقي ", "Left ") + formatDuration(rem) else tr("مؤقت النوم", "Sleep timer"),
                             if (rem > 0) Tone.SELECTED else Tone.LIGHT,
                         ) { sleepMenu = true }
                         DropdownMenu(sleepMenu, { sleepMenu = false }) {

@@ -93,7 +93,7 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
                 RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, s.t("رجوع", "Back")) { nav.popBackStack() }
                 Text(s.t("سلسلة صوتية", "Audio series"), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                 if (folder != null) {
-                    RoundButton(Icons.Rounded.Folder, s.t("نوع الفولدر", "Folder type"), Modifier.padding(end = 10.dp)) { choosing = true }
+                    RoundButton(Icons.Rounded.Folder, s.t("نوع المجلد", "Folder type"), Modifier.padding(end = 10.dp)) { choosing = true }
                 }
                 RoundButton(Icons.Rounded.Edit, s.t("تعديل اسم السلسلة", "Rename series")) { renaming = true }
             }
@@ -104,16 +104,16 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
                 Text(name, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 12.dp))
                 val done = books.count { it.finished }
                 Text(
-                    listOf(s.books(books.size), formatHours(books.sumOf { it.totalDurationMs }, s), s.t("سمعت $done من ${books.size}", "Heard $done of ${books.size}")).joinToString(" • "),
+                    listOf(s.books(books.size), formatHours(books.sumOf { it.totalDurationMs }, s), s.t("استمعت إلى $done من ${books.size}", "Heard $done of ${books.size}")).joinToString(" • "),
                     color = Bam.Muted, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                 )
                 if (target != null) {
                     val no = number(books.indexOf(target), target)
                     val label = when {
-                        target.id == player.bookId && player.isPlaying -> s.t("وقّف الكتاب $no", "Pause book $no")
-                        target.finished -> s.t("اسمعها من الأول", "Listen again")
-                        target.started -> s.t("كمّل الكتاب $no", "Continue book $no")
-                        else -> s.t("ابدأ الكتاب $no", "Start book $no")
+                        target.id == player.bookId && player.isPlaying -> s.t("إيقاف الكتاب $no", "Pause book $no")
+                        target.finished -> s.t("الاستماع من البداية", "Listen again")
+                        target.started -> s.t("متابعة الكتاب $no", "Continue book $no")
+                        else -> s.t("بدء الكتاب $no", "Start book $no")
                     }
                     SwipeCapsule(
                         label, if (target.id == player.bookId && player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
@@ -141,15 +141,15 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
                     val left = (b.totalDurationMs * (1f - b.progress)).toLong()
                     Text(
                         when {
-                            b.finished -> s.t("خلصته • ", "Finished • ") + formatHours(b.totalDurationMs, s)
-                            b.started -> s.t("باقي ", "Left: ") + formatHours(left, s)
+                            b.finished -> s.t("مكتمل • ", "Finished • ") + formatHours(b.totalDurationMs, s)
+                            b.started -> s.t("المتبقي ", "Left: ") + formatHours(left, s)
                             else -> formatHours(b.totalDurationMs, s)
                         },
                         color = sub, style = MaterialTheme.typography.bodySmall,
                     )
                     if (b.started) ProgressLine(b.progress, Modifier.fillMaxWidth().padding(top = 5.dp), track = if (active) Color.White.copy(alpha = 0.2f) else Bam.Stroke)
                 }
-                if (b.finished && !active) Icon(Icons.Rounded.CheckCircle, s.t("خلصته", "Finished"), tint = Color(0xFF3F8A60), modifier = Modifier.padding(8.dp).size(26.dp))
+                if (b.finished && !active) Icon(Icons.Rounded.CheckCircle, s.t("مكتمل", "Finished"), tint = Color(0xFF3F8A60), modifier = Modifier.padding(8.dp).size(26.dp))
                 else RoundButton(
                     if (active && player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, s.t("تشغيل", "Play"),
                     tone = if (active) Tone.NIGHT else Tone.LIGHT,

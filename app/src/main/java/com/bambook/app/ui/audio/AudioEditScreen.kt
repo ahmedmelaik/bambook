@@ -81,8 +81,8 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit, onFol
         Row(verticalAlignment = Alignment.CenterVertically) {
             Cover(b.coverPath, b.title, Modifier.size(140.dp), radius = 26.dp)
             Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton(tr("بحث أونلاين", "Search online"), Icons.Rounded.ImageSearch, dark = true) { searching = true }
-                PillButton(tr("من الموبايل", "From phone"), Icons.Rounded.Image, dark = false) {
+                PillButton(tr("بحث عبر الإنترنت", "Search online"), Icons.Rounded.ImageSearch, dark = true) { searching = true }
+                PillButton(tr("من الهاتف", "From phone"), Icons.Rounded.Image, dark = false) {
                     pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
             }
@@ -111,7 +111,7 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit, onFol
             }
             onBack()
         }
-        PillButton(tr("الفولدر: رواية واحدة ولا أكتر؟", "Folder: one novel or more?"), Icons.Rounded.Folder, Modifier.fillMaxWidth(), dark = false) {
+        PillButton(tr("المجلد: رواية واحدة أم أكثر؟", "Folder: one novel or more?"), Icons.Rounded.Folder, Modifier.fillMaxWidth(), dark = false) {
             scope.launch { folder = container.audio.folderOf(b) }
         }
         PillButton(tr("إزالة من المكتبة", "Remove from library"), Icons.Rounded.Delete, Modifier.fillMaxWidth(), dark = false) { confirmDelete = true }
@@ -127,7 +127,7 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit, onFol
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(tr("إزالة الكتاب الصوتي؟", "Remove this audiobook?")) },
-            text = { Text(tr("الملفات على الموبايل لن تُحذف. سيظهر الكتاب مرة أخرى عند تحديث الفولدر.", "The files on your phone are not deleted. The book comes back when you refresh the folder.")) },
+            text = { Text(tr("لن تُحذف الملفات من الهاتف. سيظهر الكتاب مرة أخرى عند تحديث المجلد.", "The files on your phone are not deleted. The book comes back when you refresh the folder.")) },
             confirmButton = { TextButton({ confirmDelete = false; container.appScope.launch { container.audio.delete(b) }; onBack() }) { Text(tr("إزالة", "Remove")) } },
             dismissButton = { TextButton({ confirmDelete = false }) { Text(tr("إلغاء", "Cancel")) } },
         )

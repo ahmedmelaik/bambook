@@ -45,6 +45,7 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
   - `components/Soft.kt`: shared look: `Tone` + `Modifier.soft` (every button, card and panel; reads `Bam.style`), `RoundButton`, `LitDial` (thin progress ring), `CoverFan`, `SwipeCapsule`, `ScreenHeader`.
   - Screens: `home/`, `library/` (series, multi-select, edit), `audio/`, `settings/`, `reader/`.
   - `Strings.kt`: every string is inline and bilingual, written `tr("عربي","English")` or `LocalStrings.current.t(...)`. Layout direction follows the language.
+    - Arabic UI text is Modern Standard Arabic (fus-ha), never Egyptian dialect. This is the owner's request. Words used: مجلد, الهاتف, عبر الإنترنت, تصفية, اضغط مطولًا.
   - `Theme.kt`: the `Bam.*` palette is state-backed, with light and dark versions.
     - `Bam.OnDark` is for text on green.
     - `Bam.Accent` and `Bam.OnAccent` are the ink capsule colours.

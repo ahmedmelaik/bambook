@@ -96,7 +96,7 @@ class MobiParser(private val data: ByteArray) {
 
     /** Extract the book into [dir] and describe it. */
     fun extractTo(dir: File): ReflowBook {
-        if (type != "BOOKMOBI" && type != "TEXtREAd") throw UnsupportedBookException("ليس ملف Kindle/MOBI صالحاً", "Not a valid Kindle/MOBI file")
+        if (type != "BOOKMOBI" && type != "TEXtREAd") throw UnsupportedBookException("ليس ملف Kindle/MOBI صالحًا", "Not a valid Kindle/MOBI file")
         if (main.encryption != 0) throw UnsupportedBookException("هذا الكتاب محمي بـ DRM ولا يمكن فتحه", "This book is DRM protected and cannot be opened")
         dir.mkdirs()
         val images = extractImages(File(dir, "images"))

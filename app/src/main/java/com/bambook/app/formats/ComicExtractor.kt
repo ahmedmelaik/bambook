@@ -45,7 +45,7 @@ object ComicExtractor {
     private fun extractRar(open: () -> InputStream, dir: File) {
         try {
             Archive(open()).use { arch ->
-                if (arch.isEncrypted) throw UnsupportedBookException("ملف RAR محمي بكلمة سر", "This RAR file is password protected")
+                if (arch.isEncrypted) throw UnsupportedBookException("ملف RAR محمي بكلمة مرور", "This RAR file is password protected")
                 var fh = arch.nextFileHeader()
                 while (fh != null) {
                     if (!fh.isDirectory && isImage(fh.fileName)) {

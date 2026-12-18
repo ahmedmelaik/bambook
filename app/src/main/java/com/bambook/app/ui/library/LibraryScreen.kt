@@ -107,12 +107,12 @@ import kotlinx.coroutines.launch
 private fun filters(s: Strings) = listOf(
     "" to s.t("الكل", "All"),
     "series" to s.t("السلاسل", "Series"),
-    "reading" to s.t("بتقراها", "Reading"),
+    "reading" to s.t("قيد القراءة", "Reading"),
     "ebook" to s.t("كتب إلكترونية", "eBooks"),
     "pdf" to "PDF",
     "comic" to s.t("كوميكس", "Comics"),
     "fav" to s.t("المفضلة", "Favorites"),
-    "done" to s.t("خلصتها", "Finished"),
+    "done" to s.t("المكتملة", "Finished"),
 )
 
 private fun Book.matches(filter: String): Boolean {
@@ -200,7 +200,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                             IconButton({ openSeries = null }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, s.t("رجوع", "Back")) }
                             Column(Modifier.weight(1f)) {
                                 Text(openSeries!!, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(s.t("سلسلة • ${shown.size} كتاب", "Series • ${shown.size} books"), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+                                Text(s.t("سلسلة • عدد الكتب: ${shown.size}", "Series • ${shown.size} books"), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                         return@Column
@@ -218,11 +218,11 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                                     onClick = { addMenu = false; pickFiles.launch(BOOK_MIME_TYPES) },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text(s.t("استيراد فولدر كتب", "Import a books folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
+                                    text = { Text(s.t("استيراد مجلد كتب", "Import a books folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
                                     onClick = { addMenu = false; pickFolder.launch(null) },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text(s.t("أغلفة وبيانات أونلاين", "Covers and details online")) }, leadingIcon = { Icon(Icons.Rounded.ImageSearch, null) },
+                                    text = { Text(s.t("أغلفة وبيانات عبر الإنترنت", "Covers and details online")) }, leadingIcon = { Icon(Icons.Rounded.ImageSearch, null) },
                                     onClick = { addMenu = false; nav.navigate(Routes.ENRICH) },
                                 )
                             }
@@ -258,7 +258,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                     }
                     if (!selecting && books.isNotEmpty()) {
                         Text(
-                            s.t("اضغط ضغطة طويلة على كتاب لتحديد أكثر من كتاب وإضافتهم لسلسلة", "Long-press a book to select several and add them to a series"),
+                            s.t("اضغط مطولًا على كتاب لتحديد عدة كتب وإضافتها إلى سلسلة", "Long-press a book to select several and add them to a series"),
                             color = Bam.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp),
                         )
                     }
@@ -268,7 +268,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
             if (shelves) {
                 val reading = books.filter { it.matches("reading") }
                 if (reading.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                    Shelf(s.t("كمّل قراءة", "Continue reading"), s.books(reading.size), onAction = { filter = "reading" }) {
+                    Shelf(s.t("متابعة القراءة", "Continue reading"), s.books(reading.size), onAction = { filter = "reading" }) {
                         items(reading.take(12), key = { it.id }) { b ->
                             BookTile(
                                 b, s, selected = b.id in selected, selecting = selecting, showIndex = false, modifier = Modifier.width(132.dp),
@@ -300,7 +300,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                 if (seriesGroups.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
                     EmptyState(
                         Icons.AutoMirrored.Rounded.LibraryBooks, s.t("لا توجد سلاسل بعد", "No series yet"),
-                        s.t("حدد كتب بالضغط الطويل واختار \"إضافة لسلسلة\". السلاسل الموجودة في ملفات EPUB بتظهر تلقائياً.",
+                        s.t("حدد الكتب بالضغط المطول ثم اختر \"إضافة إلى سلسلة\". تظهر السلاسل الموجودة في ملفات EPUB تلقائيًا.",
                             "Long-press books and choose \"Add to series\". Series stored inside EPUB files appear automatically."),
                     )
                 }
@@ -313,8 +313,8 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                         EmptyState(
                             Icons.Rounded.AutoStories,
                             if (books.isEmpty()) s.t("المكتبة فارغة", "Your library is empty") else s.t("لا نتائج", "No results"),
-                            if (books.isEmpty()) s.t("أضف كتب PDF أو EPUB أو AZW3 أو MOBI أو FB2 أو كوميكس CBR/CBZ", "Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics")
-                            else s.t("جرّب فلتر أو بحث مختلف", "Try another filter or search"),
+                            if (books.isEmpty()) s.t("أضف كتبًا بصيغة PDF أو EPUB أو AZW3 أو MOBI أو FB2 أو كوميكس CBR/CBZ", "Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics")
+                            else s.t("جرّب تصفية أو بحثًا مختلفًا", "Try another filter or search"),
                         )
                     }
                 }
@@ -339,9 +339,9 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton({ selected = emptySet() }) { Icon(Icons.Rounded.Close, null, tint = Bam.OnDark) }
-                Text(s.t("${selected.size} محدد", "${selected.size} selected"), color = Bam.OnDark, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(s.t("المحدد: ${selected.size}", "${selected.size} selected"), color = Bam.OnDark, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 IconButton({ selected = shown.map { it.id }.toSet() }) { Icon(Icons.Rounded.SelectAll, s.t("تحديد الكل", "Select all"), tint = Bam.OnDark) }
-                IconButton({ seriesDialog = true }) { Icon(Icons.AutoMirrored.Rounded.LibraryBooks, s.t("إضافة لسلسلة", "Add to series"), tint = Bam.Coral) }
+                IconButton({ seriesDialog = true }) { Icon(Icons.AutoMirrored.Rounded.LibraryBooks, s.t("إضافة إلى سلسلة", "Add to series"), tint = Bam.Coral) }
                 IconButton({
                     val ids = selected
                     container.appScope.launch { ids.forEach { id -> books.firstOrNull { it.id == id }?.let { container.books.update(it.copy(favorite = !it.favorite)) } } }
@@ -379,8 +379,8 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(s.t("حذف ${selected.size} كتاب؟", "Delete ${selected.size} books?")) },
-            text = { Text(s.t("ستُحذف من المكتبة فقط، والملفات الأصلية تبقى على الموبايل.", "They are removed from the library only; the files stay on your phone.")) },
+            title = { Text(s.t("حذف الكتب المحددة (${selected.size})؟", "Delete ${selected.size} books?")) },
+            text = { Text(s.t("ستُحذف من المكتبة فقط، وستبقى الملفات الأصلية على الهاتف.", "They are removed from the library only; the files stay on your phone.")) },
             confirmButton = {
                 TextButton({
                     val ids = selected
@@ -458,7 +458,7 @@ internal fun SeriesDialog(s: Strings, existing: List<String>, initial: String, a
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Bam.Paper,
-        title = { Text(s.t("إضافة لسلسلة", "Add to series")) },
+        title = { Text(s.t("إضافة إلى سلسلة", "Add to series")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 BamField(s.t("اسم السلسلة", "Series name"), name) { name = it }
@@ -470,9 +470,9 @@ internal fun SeriesDialog(s: Strings, existing: List<String>, initial: String, a
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { auto = !auto }) {
                     Checkbox(auto, { auto = it }, colors = CheckboxDefaults.colors(checkedColor = Bam.Coral))
-                    Text(s.t("رقّم الكتب تلقائياً من الرقم في الاسم", "Number books from the number in their name"), style = MaterialTheme.typography.bodyMedium)
+                    Text(s.t("ترقيم الكتب تلقائيًا من الرقم الموجود في الاسم", "Number books from the number in their name"), style = MaterialTheme.typography.bodyMedium)
                 }
-                Text(s.t("اترك الاسم فاضي لإزالة الكتب من السلسلة.", "Leave the name empty to remove books from their series."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+                Text(s.t("اترك الاسم فارغًا لإزالة الكتب من السلسلة.", "Leave the name empty to remove books from their series."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = { TextButton({ onConfirm(name, auto && name.isNotBlank()) }) { Text(s.t("حفظ", "Save")) } },
