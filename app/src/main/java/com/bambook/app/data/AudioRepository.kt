@@ -113,7 +113,9 @@ class AudioRepository(private val context: Context, private val dao: AudioDao) {
             runCatching {
                 mmr.setDataSource(context, a.uri)
                 if (i == 0) {
-                    album = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)
+                    album = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)?.takeIf { it.isNotBlank() }
+                        // In an M4B the title tag is the book's name; in other files it is usually just a chapter.
+                        ?: if (a.ext == "m4b") mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE) else null
                     artist = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST)
                         ?: mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)
                     art = mmr.embeddedPicture

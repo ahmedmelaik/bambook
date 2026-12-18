@@ -2,7 +2,7 @@
 
 Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Arabic-first (RTL) with an English (LTR) option.
 
-## Status (v0.5.0, Dec 2026)
+## Status (v0.6.0, Dec 2026)
 - Download: https://github.com/ahmedmelaik/bambook/releases/download/latest/Bambook.apk
 - Every push to `main` builds a **release** APK (R8 + resource shrinking) in GitHub Actions and replaces the asset on the `latest` prerelease.
 - Signed with the committed key `keystore/bambook-debug.jks` (password/alias `bambook`), so every build installs over the previous one. Keep the same key and keep raising `versionCode`.
@@ -23,7 +23,7 @@ Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Ar
   - `MainActivity.kt` handles open-with and share intents (`incomingUri`), the theme mode and the language.
 - **`data/`:**
   - Entities `Book`, `AudioBook`, `AudioTrack`, `AudioRoot` and `Bookmark`.
-  - Room DB at version 3, with `MIGRATION_1_2` and `MIGRATION_2_3` (audiobook series).
+  - Room DB at version 4, with `MIGRATION_1_2`, `MIGRATION_2_3` (audiobook series) and `MIGRATION_3_4` (chapters inside a file: `AudioTrack.startMs/endMs`, played as clipped media items).
   - `AppSettings` holds the language, the theme mode and imported fonts.
   - Repositories: `BookRepository` (import, series, bookmarks, cover) and `AudioRepository` (SAF folder scan, where each folder with audio is one book).
 - **`formats/`:** our own parsers. A sketch of the shared flow follows this list.
@@ -79,3 +79,5 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 - `PlayerConnection.connect` runs at app start. It could be deferred until audio is first used.
 - The Room migrations were checked 2→3 on an emulator only. If the app crashes on start, suspect them first.
 - The settings and edit screens only got the new buttons and chips.
+- Audio files are opened through the picked folder's permission. Android drops it after a reinstall or restored backup, and the books stay listed: `AudioRepository.lostAccess` detects it and `PlayErrorCard` asks for the folder again. Entries are matched by document id, so positions and covers survive. Never let a player error stay silent (`PlayerState.error`).
+- `formats/Mp4Chapters.kt` reads M4B/M4A chapters (QuickTime text track or Nero `chpl`). It has no Android imports, so it can be tested with plain `kotlinc` and ffmpeg-made files.
