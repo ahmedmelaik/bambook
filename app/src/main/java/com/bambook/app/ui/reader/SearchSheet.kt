@@ -39,6 +39,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.bambook.app.formats.ChapterText
@@ -111,7 +112,7 @@ fun SearchSheet(search: BookSearch, onOpen: (TextMatch) -> Unit, onDismiss: () -
                                 withStyle(SpanStyle(color = Bam.Coral, fontWeight = FontWeight.Bold)) { append(m.hit) }
                                 append(m.after)
                             },
-                            style = MaterialTheme.typography.bodyMedium, color = Bam.Ink,
+                            style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content), color = Bam.Ink, modifier = Modifier.fillMaxWidth(),
                         )
                         Text(search.label(m.chapter), color = Bam.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
                     }

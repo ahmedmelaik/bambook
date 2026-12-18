@@ -197,7 +197,7 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                     }
                     if (highlights.any { it.chapter == i }) Icon(
                         Icons.Rounded.EditNote, s.t("ملاحظة", "Note"), tint = Bam.Coral,
-                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp).clickable { openMark = highlights.first { it.chapter == i } },
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp).size(30.dp).clickable { openMark = highlights.first { it.chapter == i } },
                     )
                 }
             }

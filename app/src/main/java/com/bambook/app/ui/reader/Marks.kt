@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bambook.app.data.Highlight
@@ -171,7 +172,7 @@ fun Highlight.asText(bookTitle: String, note: String = this.note) =
 fun QuoteText(h: Highlight, maxLines: Int, modifier: Modifier = Modifier) {
     val c = MARK_COLORS.getOrElse(h.color) { MARK_COLORS[0] }
     Text(
-        h.quote, maxLines = maxLines, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge, color = Bam.Ink,
+        h.quote, maxLines = maxLines, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content), color = Bam.Ink,
         modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.copy(alpha = if (Bam.palette.dark) 0.22f else 0.3f)).padding(horizontal = 14.dp, vertical = 10.dp),
     )
 }
