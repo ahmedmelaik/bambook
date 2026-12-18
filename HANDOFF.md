@@ -44,6 +44,7 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
   - `BambookRoot` holds the NavHost. `BottomBar.kt` is a floating bar as wide as the "Continue reading" button: `BallBar` (soft style, ball hops, timing in `Jump`) and `SlideBar` (matte style, pill slides). Switch tabs only through `openTab`: navigating to Home with `restoreState` left its button dead.
   - `components/Soft.kt`: shared look: `Tone` + `Modifier.soft` (every button, card and panel; reads `Bam.style`), `RoundButton`, `LitDial` (thin progress ring), `CoverFan`, `SwipeCapsule`, `ScreenHeader`.
   - Screens: `home/`, `library/` (series, multi-select, edit), `audio/`, `settings/`, `reader/`.
+  - `welcome/WelcomeScreen.kt`: four pages on the first start of a new install (`AppSettings.welcomed`, false only when no database exists yet). The name is also editable in settings and feeds `Strings.greeting`.
   - `Strings.kt`: every string is inline and bilingual, written `tr("عربي","English")` or `LocalStrings.current.t(...)`. Layout direction follows the language.
     - Arabic UI text is Modern Standard Arabic (fus-ha), never Egyptian dialect. This is the owner's request. Words used: مجلد, الهاتف, عبر الإنترنت, تصفية, اضغط مطولًا.
   - `Theme.kt`: the `Bam.*` palette is state-backed, with light and dark versions.

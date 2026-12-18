@@ -40,7 +40,12 @@ import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.i18n.AppLang
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.i18n.tr
+import com.bambook.app.ui.library.BamField
 import com.bambook.app.ui.library.EditScaffold
+import com.bambook.app.data.AppSettings
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.rounded.PlayArrow
 import com.bambook.app.ui.components.Tone
@@ -60,6 +65,12 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
     val pickFont = rememberFontPicker(container)
 
     EditScaffold(tr("الإعدادات", "Settings"), onBack) {
+        var name by rememberSaveable { mutableStateOf(container.settings.userName.value) }
+        BamField(tr("اسمك (للترحيب بك في الرئيسية)", "Your name (for the greeting on the home screen)"), name) {
+            name = it.take(AppSettings.MAX_NAME)
+            container.settings.setUserName(name)
+        }
+
         Text(tr("لغة التطبيق", "App language"), style = MaterialTheme.typography.titleLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LangCard("العربية", "من اليمين إلى اليسار", lang == AppLang.AR, Modifier.weight(1f), isAr = true) { container.settings.setLang(AppLang.AR) }
@@ -107,13 +118,13 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             ),
             color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
         )
-        Text("Bambook 0.9.1", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
+        Text("Bambook 0.10", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
     }
 }
 
 /** Small live sample of one style. */
 @Composable
-private fun StyleCard(style: AppStyle, title: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun StyleCard(style: AppStyle, title: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val dark = Bam.palette.dark
     val shape = RoundedCornerShape(24.dp)
     Column(

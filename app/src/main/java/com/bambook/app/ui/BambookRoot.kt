@@ -2,6 +2,7 @@ package com.bambook.app.ui
 
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -58,6 +59,7 @@ import com.bambook.app.ui.library.LibraryScreen
 import com.bambook.app.ui.reader.ReaderScreen
 import com.bambook.app.ui.settings.SettingsScreen
 import com.bambook.app.ui.theme.Bam
+import com.bambook.app.ui.welcome.WelcomeScreen
 import kotlinx.coroutines.launch
 
 object Routes {
@@ -86,7 +88,13 @@ fun BambookRoot(container: AppContainer, incomingUri: MutableState<List<Uri>>, l
     CompositionLocalProvider(
         LocalStrings provides strings,
         LocalLayoutDirection provides if (lang == AppLang.AR) LayoutDirection.Rtl else LayoutDirection.Ltr,
-    ) { RootContent(container, incomingUri) }
+    ) {
+        val welcomed by container.settings.welcomed.collectAsStateWithLifecycle()
+        Crossfade(welcomed, label = "welcome") { done ->
+            if (done) RootContent(container, incomingUri)
+            else Surface(Modifier.fillMaxSize(), color = Bam.Cream, contentColor = Bam.Ink) { WelcomeScreen(container) }
+        }
+    }
 }
 
 @Composable

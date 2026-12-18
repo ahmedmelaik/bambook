@@ -53,6 +53,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -75,7 +76,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bambook.app.ui.i18n.currentHour
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.bambook.app.AppContainer
@@ -168,12 +171,25 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                     }
                 }
 
+                // ---- greeting; the hour is read again whenever the app comes back
+                var hour by remember { mutableIntStateOf(currentHour()) }
+                LifecycleResumeEffect(Unit) {
+                    hour = currentHour()
+                    onPauseOrDispose { }
+                }
+                val userName by container.settings.userName.collectAsStateWithLifecycle()
+                Text(
+                    s.greeting(hour, userName), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                    color = if (Bam.palette.dark) Color(0xFFF2876A) else Color(0xFFC9512F), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp),
+                )
+
                 // ---- big bold headline
                 Text(
                     s.t("ماذا ستقرأ\nاليوم؟", "What will you\nread today?"),
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = MaterialTheme.typography.displaySmall.fontSize * 1.25f, lineHeight = MaterialTheme.typography.displaySmall.lineHeight * 1.15f),
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp),
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp),
                 )
 
                 if (carousel.isEmpty()) {

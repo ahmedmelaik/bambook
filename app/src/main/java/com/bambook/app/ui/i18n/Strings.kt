@@ -3,6 +3,7 @@ package com.bambook.app.ui.i18n
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import java.util.Calendar
 
 enum class AppLang { AR, EN }
 
@@ -10,6 +11,10 @@ enum class AppLang { AR, EN }
 class Strings(val lang: AppLang) {
     val isAr get() = lang == AppLang.AR
     fun t(ar: String, en: String) = if (isAr) ar else en
+    fun greeting(hour: Int, name: String = ""): String {
+        val hello = if (hour in 4..11) t("صباح الخير", "Good morning") else t("مساء الخير", if (hour in 12..16) "Good afternoon" else "Good evening")
+        return if (name.isBlank()) hello else hello + t("، ", ", ") + name
+    }
     fun part(i: Int) = t("الجزء $i", "Part $i")
     fun books(n: Int) = t(
         when {
@@ -21,6 +26,8 @@ class Strings(val lang: AppLang) {
         if (n == 1) "1 book" else "$n books",
     )
 }
+
+fun currentHour(): Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
 
 val LocalStrings = staticCompositionLocalOf { Strings(AppLang.AR) }
 

@@ -28,17 +28,21 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleIntent(intent)
-        if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         val container = (application as BambookApp).container
         setContent {
             val lang by container.settings.lang.collectAsState()
             val mode by container.settings.themeMode.collectAsState()
             val style by container.settings.style.collectAsState()
             val dark = when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
-            LaunchedEffect(dark) {
+            val welcomed by container.settings.welcomed.collectAsState()
+            // Asked after the welcome pages, so the question does not cover them.
+            LaunchedEffect(welcomed) {
+                if (welcomed && Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            LaunchedEffect(dark, welcomed) {
                 val t = android.graphics.Color.TRANSPARENT
                 enableEdgeToEdge(
-                    if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t),
+                    if (dark || !welcomed) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t),
                     if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t),
                 )
             }

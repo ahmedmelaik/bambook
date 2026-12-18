@@ -21,6 +21,26 @@ class AppSettings(private val context: Context) {
         _lang.value = l
     }
 
+    /** The reader's name for the greeting on the home screen; may be empty. */
+    private val _userName = MutableStateFlow(prefs.getString("userName", "")!!)
+    val userName: StateFlow<String> = _userName
+    fun setUserName(n: String) {
+        val clean = n.trim().take(MAX_NAME)
+        prefs.edit().putString("userName", clean).apply()
+        _userName.value = clean
+    }
+
+    /** False until a new install has been through the welcome pages. A phone that already has the library skips them. */
+    private val _welcomed = MutableStateFlow(
+        if (prefs.contains("welcomed")) prefs.getBoolean("welcomed", true)
+        else context.getDatabasePath("bambook.db").exists().also { prefs.edit().putBoolean("welcomed", it).apply() },
+    )
+    val welcomed: StateFlow<Boolean> = _welcomed
+    fun finishWelcome() {
+        prefs.edit().putBoolean("welcomed", true).apply()
+        _welcomed.value = true
+    }
+
     /** "system", "light" or "dark". */
     private val _theme = MutableStateFlow(prefs.getString("themeMode", "system")!!)
     val themeMode: StateFlow<String> = _theme
@@ -65,6 +85,7 @@ class AppSettings(private val context: Context) {
     }
 
     companion object {
+        const val MAX_NAME = 24
         val FONT_EXT = setOf("ttf", "otf", "woff", "woff2")
     }
 }
