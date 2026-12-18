@@ -36,8 +36,8 @@ interface BookDao {
     @Query("UPDATE books SET audioId = :audioId WHERE id = :id")
     suspend fun setAudio(id: Long, audioId: Long)
 
-    @Query("UPDATE books SET audioId = :new WHERE audioId = :old")
-    suspend fun relink(old: Long, new: Long)
+    @Query("UPDATE books SET audioId = :to WHERE audioId = :from")
+    suspend fun relink(from: Long, to: Long)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(book: Book): Long
