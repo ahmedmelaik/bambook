@@ -260,7 +260,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 RoundButton(Icons.Rounded.Close, s.t("إلغاء", "Cancel"), tone = Tone.NIGHT) { selected = emptySet() }
-                Text(s.t("${selected.size} محدد", "${selected.size} selected"), color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text("${selected.size}", color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.weight(1f))
                 if (selected.size == 1) {
                     RoundButton(Icons.Rounded.Edit, s.t("تعديل", "Edit"), tone = Tone.NIGHT) { val id = selected.first(); selected = emptySet(); nav.navigate(Routes.audioEdit(id)) }
                 }
