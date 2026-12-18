@@ -18,7 +18,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
+import android.net.Uri
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.runtime.LaunchedEffect
+import com.bambook.app.data.FolderKind
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
@@ -65,6 +69,12 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
     val player by PlayerConnection.state.collectAsStateWithLifecycle()
     var renaming by remember { mutableStateOf(false) }
     val books = remember(all, name) { all.filter { it.series.trim() == name.trim() }.sortedWith(audioSeriesOrder) }
+    // Series made by the folder choice can be turned back from here.
+    var folder by remember { mutableStateOf<Uri?>(null) }
+    var choosing by remember { mutableStateOf(false) }
+    LaunchedEffect(books.firstOrNull()?.folderUri) {
+        folder = books.firstOrNull()?.let { container.audio.folderOf(it) }?.takeIf { container.audio.kindOf(it) == FolderKind.SERIES }
+    }
     val target = books.firstOrNull { it.id == player.bookId && !it.finished } ?: books.resumeTarget()
 
     fun number(i: Int, b: AudioBook) = b.seriesIndex?.let { fmtIndex(it) } ?: "${i + 1}"
@@ -82,6 +92,9 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, s.t("رجوع", "Back")) { nav.popBackStack() }
                 Text(s.t("سلسلة صوتية", "Audio series"), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                if (folder != null) {
+                    RoundButton(Icons.Rounded.Folder, s.t("نوع الفولدر", "Folder type"), Modifier.padding(end = 10.dp)) { choosing = true }
+                }
                 RoundButton(Icons.Rounded.Edit, s.t("تعديل اسم السلسلة", "Rename series")) { renaming = true }
             }
         }
@@ -145,6 +158,13 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
         }
     }
 
+    folder?.takeIf { choosing }?.let { f ->
+        FolderKindDialog(container, s, f, onDismiss = { choosing = false }) { kind ->
+            choosing = false
+            container.appScope.launch { PlayerConnection.release(container.audio.setFolderKind(f, kind)) }
+            if (kind != FolderKind.SERIES) nav.popBackStack()
+        }
+    }
     if (renaming) {
         SeriesDialog(
             s, existing = emptyList(), initial = name, autoDefault = false,
