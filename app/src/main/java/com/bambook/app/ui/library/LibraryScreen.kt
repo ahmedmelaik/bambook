@@ -67,6 +67,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,7 +83,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.bambook.app.AppContainer
+import com.bambook.app.data.Authors
 import com.bambook.app.data.Book
+import com.bambook.app.data.MetaMatch
 import com.bambook.app.data.SharedField
 import com.bambook.app.data.mostUsed
 import com.bambook.app.data.shared
@@ -110,6 +113,7 @@ import kotlinx.coroutines.launch
 private fun filters(s: Strings) = listOf(
     "" to s.t("الكل", "All"),
     "series" to s.t("السلاسل", "Series"),
+    "author" to s.t("المؤلفون", "Authors"),
     "reading" to s.t("قيد القراءة", "Reading"),
     "ebook" to s.t("كتب إلكترونية", "eBooks"),
     "pdf" to "PDF",
@@ -138,6 +142,9 @@ private val seriesOrder = Comparator<Book> { a, b ->
     if (ia != ib) ia.compareTo(ib) else ComicExtractor.naturalCompare(a.title, b.title)
 }
 
+/** Books of one author: each series together and in order, then the rest by title. */
+private val authorOrder = compareBy<Book>({ it.series.isBlank() }, { it.series.trim().lowercase() }).then(seriesOrder)
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: String) {
@@ -147,6 +154,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     val importing by container.books.importing.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf(initialFilter) }
     var openSeries by rememberSaveable { mutableStateOf<String?>(null) }
+    var openAuthor by rememberSaveable { mutableStateOf<String?>(null) }
     var searching by rememberSaveable { mutableStateOf(false) }
     var addMenu by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -157,8 +165,10 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     var bulkEdit by remember { mutableStateOf(false) }
 
     BackHandler(selecting) { selected = emptySet() }
-    BackHandler(!selecting && openSeries != null) { openSeries = null }
-    BackHandler(!selecting && openSeries == null && searching) { searching = false; query = "" }
+    val opened = openSeries != null || openAuthor != null
+    fun closeGroup() { openSeries = null; openAuthor = null }
+    BackHandler(!selecting && opened) { closeGroup() }
+    BackHandler(!selecting && !opened && searching) { searching = false; query = "" }
 
     val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) container.appScope.launch { container.books.importUris(uris) }
@@ -176,16 +186,24 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
         .map { (k, v) -> k to v.sortedWith(seriesOrder) }
         .sortedBy { it.first.lowercase() }
 
+    val allAuthors = remember(books) { Authors.group(books) { it.author } }
+    val authorGroups = if (q.isEmpty()) allAuthors else allAuthors.filter { g -> MetaMatch.normal(g.name).contains(MetaMatch.normal(q)) || g.books.any { it.matchesQuery() } }
+    val author = allAuthors.firstOrNull { it.key == openAuthor }
+    // Editing the name can empty the open author; go back to the list then.
+    LaunchedEffect(books, openAuthor) { if (books.isNotEmpty() && openAuthor != null && author == null) openAuthor = null }
+
     val seriesCount = books.map { it.series.trim() }.filter { it.isNotEmpty() }.distinct().size
 
     val shown: List<Book> = when {
         openSeries != null -> books.filter { it.series.trim() == openSeries }.sortedWith(seriesOrder)
-        filter == "series" -> emptyList()
+        openAuthor != null -> author?.books.orEmpty().sortedWith(authorOrder)
+        filter == "series" || filter == "author" -> emptyList()
         else -> books.filter { it.matches(filter) && it.matchesQuery() }
     }
     // "All" without a search shows shelves first, then every book.
-    val shelves = openSeries == null && filter.isEmpty() && q.isEmpty() && books.isNotEmpty()
-    val showSeriesGrid = openSeries == null && filter == "series"
+    val shelves = !opened && filter.isEmpty() && q.isEmpty() && books.isNotEmpty()
+    val showSeriesGrid = !opened && filter == "series"
+    val showAuthorGrid = !opened && filter == "author" && authorGroups.isNotEmpty()
 
     fun toggle(b: Book) { selected = if (b.id in selected) selected - b.id else selected + b.id }
 
@@ -199,12 +217,12 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column {
-                    if (openSeries != null) {
+                    if (opened) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton({ openSeries = null }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, s.t("رجوع", "Back")) }
+                            IconButton({ closeGroup() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, s.t("رجوع", "Back")) }
                             Column(Modifier.weight(1f)) {
-                                Text(openSeries!!, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(s.t("سلسلة • عدد الكتب: ${shown.size}", "Series • ${shown.size} books"), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+                                Text(openSeries ?: author?.name.orEmpty().ifEmpty { s.t("مؤلف غير معروف", "Unknown author") }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text((if (openSeries != null) s.t("سلسلة", "Series") else s.t("مؤلف", "Author")) + " • " + s.books(shown.size), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                         return@Column
@@ -256,7 +274,11 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         items(filters(s)) { (key, label) ->
-                            val n = if (key == "series") seriesCount else books.count { it.matches(key) }
+                            val n = when (key) {
+                                "series" -> seriesCount
+                                "author" -> allAuthors.count { it.name.isNotEmpty() }
+                                else -> books.count { it.matches(key) }
+                            }
                             Chip(label, filter == key, count = n) { filter = key }
                         }
                     }
@@ -310,6 +332,10 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                 }
                 items(seriesGroups, key = { "s:" + it.first }) { (name, list) ->
                     SeriesTile(name, list, s) { openSeries = name }
+                }
+            } else if (showAuthorGrid) {
+                items(authorGroups, key = { "a:" + it.key }) { g ->
+                    SeriesTile(g.name.ifEmpty { s.t("مؤلف غير معروف", "Unknown author") }, g.books, s) { openAuthor = g.key }
                 }
             } else {
                 if (shown.isEmpty()) {

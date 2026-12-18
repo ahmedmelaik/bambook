@@ -11,6 +11,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ImageSearch
@@ -87,6 +88,7 @@ import androidx.navigation.NavController
 import android.net.Uri
 import com.bambook.app.AppContainer
 import com.bambook.app.data.AudioBook
+import com.bambook.app.data.Authors
 import com.bambook.app.data.SharedField
 import com.bambook.app.data.mostUsed
 import com.bambook.app.data.shared
@@ -117,6 +119,9 @@ internal val audioSeriesOrder = Comparator<AudioBook> { a, b ->
 internal fun List<AudioBook>.resumeTarget(): AudioBook? =
     filter { it.started }.maxByOrNull { it.lastPlayedAt } ?: firstOrNull { !it.finished } ?: firstOrNull()
 
+/** Books of one author: each series together and in order, then the rest by title. */
+private val authorOrder = compareBy<AudioBook>({ it.series.isBlank() }, { it.series.trim().lowercase() }).then(audioSeriesOrder)
+
 @Composable
 fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
     val s = LocalStrings.current
@@ -130,7 +135,14 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
     var bulkEdit by remember { mutableStateOf(false) }
     var seriesDialog by remember { mutableStateOf(false) }
     val selecting = selected.isNotEmpty()
+    var openAuthor by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(selecting) { selected = emptySet() }
+    BackHandler(!selecting && openAuthor != null) { openAuthor = null }
+    val authors = remember(books) { Authors.group(books) { it.author } }
+    val author = authors.firstOrNull { it.key == openAuthor }
+    // Editing the name can empty the open author; go back to the list then.
+    LaunchedEffect(books, openAuthor) { if (books.isNotEmpty() && openAuthor != null && author == null) openAuthor = null }
+    val unknown = s.t("مؤلف غير معروف", "Unknown author")
 
     var lostAccess by remember { mutableStateOf(false) }
     LaunchedEffect(books, roots) { lostAccess = withContext(Dispatchers.IO) { container.audio.lostAccess(books) } }
@@ -151,8 +163,9 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
             .map { (name, list) -> name to list.sortedWith(audioSeriesOrder) }
             .sortedByDescending { (_, list) -> list.maxOf { it.lastPlayedAt } }
     }
-    val shownGroups = if (filter.isEmpty() || filter == "series") groups else emptyList()
-    val singles = when (filter) {
+    val shownGroups = if (openAuthor == null && (filter.isEmpty() || filter == "series")) groups else emptyList()
+    val shownAuthors = if (openAuthor == null && filter == "author") authors else emptyList()
+    val singles = if (openAuthor != null) author?.books.orEmpty().sortedWith(authorOrder) else when (filter) {
         "" -> books.filter { it.series.isBlank() }
         "reading" -> books.filter { it.started }
         "done" -> books.filter { it.finished }
@@ -171,7 +184,15 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 80.dp else 12.dp, bottom = 260.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item(key = "head") {
+            if (openAuthor != null) item(key = "author") {
+                Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, s.t("رجوع", "Back")) { openAuthor = null }
+                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                        Text(author?.name.orEmpty().ifEmpty { unknown }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(s.t("مؤلف", "Author") + " • " + s.books(singles.size), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            } else item(key = "head") {
                 Column {
                     ScreenHeader(
                         s.t("الكتب الصوتية", "Audiobooks"),
@@ -189,6 +210,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                         val chips = listOf(
                             Triple("", s.t("الكل", "All"), books.size),
                             Triple("series", s.t("السلاسل", "Series"), groups.size),
+                            Triple("author", s.t("المؤلفون", "Authors"), authors.count { it.name.isNotEmpty() }),
                             Triple("reading", s.t("قيد الاستماع", "Listening"), books.count { it.started }),
                             Triple("done", s.t("المكتملة", "Finished"), books.count { it.finished }),
                         )
@@ -238,7 +260,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                 item {
                     EmptyState(Icons.Rounded.Headphones, s.t("لا توجد كتب صوتية بعد", "No audiobooks yet"), s.t("اضغط على زر المجلد في الأعلى واختر مجلد الكتب الصوتية على هاتفك. سنسألك إن كان رواية واحدة أم أكثر، ويمكنك تغيير غلاف كل كتاب وبياناته.", "Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details."))
                 }
-            } else if (shownGroups.isEmpty() && singles.isEmpty() && !scanning) {
+            } else if (shownGroups.isEmpty() && shownAuthors.isEmpty() && singles.isEmpty() && !scanning) {
                 item {
                     if (filter == "series") EmptyState(Icons.AutoMirrored.Rounded.LibraryBooks, s.t("لا توجد سلاسل بعد", "No series yet"), s.t("ارجع إلى الكل، وحدد الكتب بالضغط المطول، ثم اختر \"إضافة إلى سلسلة\".", "Go to All, long-press the books, then choose \"Add to series\"."))
                     else EmptyState(Icons.Rounded.Headphones, s.t("لا توجد كتب هنا", "Nothing here yet"), s.t("جرّب تصفية أخرى", "Try another filter"))
@@ -254,6 +276,9 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                     )
                 }
                 if (filter.isEmpty() && singles.isNotEmpty()) item(key = "t2") { SectionTitle(s.t("كتب منفردة", "Single books"), Modifier.padding(top = 8.dp)) }
+            }
+            items(shownAuthors, key = { "a:" + it.key }) { g ->
+                AudioAuthorCard(g.name.ifEmpty { unknown }, g.books, s) { openAuthor = g.key }
             }
             items(singles, key = { it.id }) { b ->
                 AudioBookCard(
@@ -340,6 +365,19 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                 seriesDialog = false; selected = emptySet()
             },
         )
+    }
+}
+
+@Composable
+private fun AudioAuthorCard(name: String, list: List<AudioBook>, s: Strings, onOpen: () -> Unit) {
+    GlassCard(Modifier.fillMaxWidth(), radius = 26.dp, onClick = onOpen) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            CoverFan(list.take(3).map { it.coverPath to it.title }, 1f, Modifier.size(84.dp))
+            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(s.books(list.size) + " • " + formatHours(list.sumOf { it.totalDurationMs }, s), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, modifier = Modifier.padding(top = 3.dp))
+            }
+        }
     }
 }
 

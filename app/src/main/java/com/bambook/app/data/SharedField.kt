@@ -16,6 +16,3 @@ fun AudioBook.shared(f: SharedField) = when (f) {
     SharedField.GENRE -> genre
     SharedField.YEAR -> year
 }
-
-/** Names to offer while typing, the most used first. */
-fun List<String>.mostUsed(): List<String> = filter { it.isNotBlank() }.groupingBy { it.trim() }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
