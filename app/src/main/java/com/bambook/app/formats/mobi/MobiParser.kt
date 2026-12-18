@@ -268,8 +268,9 @@ class MobiParser(private val data: ByteArray) {
 
         return chunks.mapIndexed { i, chunk ->
             val f = File(dir, "chapter_$i.html")
-            val withMeta = if (chunk.contains("<head", true)) {
-                chunk.replaceFirst(Regex("<head[^>]*>", RegexOption.IGNORE_CASE)) { it.value + "<meta charset=\"utf-8\"/>" }
+            val withMeta = if (HEAD.containsMatchIn(chunk)) {
+                val m = HEAD.find(chunk)!!
+                chunk.replaceRange(m.range, m.value + "<meta charset=\"utf-8\"/>")
             } else HtmlUtil.wrap(chunk, "")
             f.writeText(withMeta, Charsets.UTF_8)
             Chapter(f, HtmlUtil.guessTitle(chunk) ?: "الجزء ${i + 1}")
@@ -278,6 +279,7 @@ class MobiParser(private val data: ByteArray) {
 
     companion object {
         const val NONE = 0xFFFFFFFFL
+        private val HEAD = Regex("<head[^>]*>", RegexOption.IGNORE_CASE)
         private val RECINDEX = Regex("""(hi|low)?recindex\s*=\s*["']?0*(\d+)["']?""", RegexOption.IGNORE_CASE)
         private val FILEPOS = Regex("""\s*filepos\s*=\s*["']?\d+["']?""", RegexOption.IGNORE_CASE)
         private val PAGEBREAK = Regex("""<mbp:pagebreak\s*/?>""", RegexOption.IGNORE_CASE)

@@ -320,7 +320,7 @@ private fun NowPlayingCard(book: AudioBook?, playing: Boolean, progress: Float, 
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(if (playing) "يُشغَّل الآن" else "كتاب صوتي", color = Bam.Cream.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
             Text(book?.title ?: "اختر فولدر كتبك الصوتية", color = Color.White, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(book?.author?.ifBlank { book.narrator } ?: "", color = Bam.Cream.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            Text(book?.let { it.author.ifBlank { it.narrator } } ?: "", color = Bam.Cream.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
         }
         Waveform(progress, Modifier.width(70.dp).height(26.dp), bars = 18)
         Box(
