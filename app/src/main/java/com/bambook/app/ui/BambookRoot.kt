@@ -56,6 +56,7 @@ import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.i18n.Strings
 import com.bambook.app.ui.library.BookEditScreen
 import com.bambook.app.ui.library.LibraryScreen
+import com.bambook.app.ui.library.QuotesScreen
 import com.bambook.app.ui.reader.ReaderScreen
 import com.bambook.app.ui.settings.SettingsScreen
 import com.bambook.app.ui.theme.Bam
@@ -68,14 +69,15 @@ object Routes {
     const val AUDIO = "audio"
     const val SETTINGS = "settings"
     const val ENRICH = "enrich"
-    const val READER = "reader/{id}"
+    const val READER = "reader/{id}?mark={mark}"
     const val BOOK_EDIT = "book/{id}/edit"
     const val PLAYER = "player/{id}"
     const val AUDIO_EDIT = "audio/{id}/edit"
     const val AUDIO_SERIES = "audioseries/{name}"
 
     fun library(filter: String = "") = "library?filter=$filter"
-    fun reader(id: Long) = "reader/$id"
+    const val QUOTES = "quotes"
+    fun reader(id: Long, mark: Long = 0) = "reader/$id?mark=$mark"
     fun bookEdit(id: Long) = "book/$id/edit"
     fun player(id: Long) = "player/$id"
     fun audioSeries(name: String) = "audioseries/${Uri.encode(name)}"
@@ -140,8 +142,9 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             composable(Routes.ENRICH) { EnrichScreen(container) { nav.popBackStack() } }
             composable(Routes.AUDIO) { AudioLibraryScreen(container, nav) }
             composable(Routes.SETTINGS) { SettingsScreen(container, onBack = { nav.popBackStack() }) }
-            composable(Routes.READER, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                ReaderScreen(container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() })
+            composable(Routes.QUOTES) { QuotesScreen(container, nav) }
+            composable(Routes.READER, arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("mark") { type = NavType.LongType; defaultValue = 0L })) {
+                ReaderScreen(container, it.arguments!!.getLong("id"), it.arguments!!.getLong("mark"), onBack = { nav.popBackStack() })
             }
             composable(Routes.BOOK_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                 BookEditScreen(container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() })

@@ -155,6 +155,19 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
 
     suspend fun saveProgress(id: Long, progress: Float, position: String) = dao.saveProgress(id, progress, position)
 
+    /** Place of the voice: [part] of one chapter (or page). */
+    suspend fun saveSpoken(id: Long, chapter: Int, chapters: Int, part: Float) {
+        val b = dao.get(id) ?: return
+        if (b.format == BookFormat.PDF.name) saveProgress(id, if (chapters <= 1) 1f else chapter.toFloat() / (chapters - 1), chapter.toString())
+        else saveProgress(id, ((chapter + part) / chapters).coerceIn(0f, 1f), "$chapter:$part")
+    }
+
+    // ---- highlights and notes
+    fun observeHighlights(bookId: Long) = notes.observeHighlights(bookId)
+    fun observeAllHighlights() = notes.observeAllHighlights()
+    suspend fun saveHighlight(h: Highlight): Long = notes.saveHighlight(h)
+    suspend fun deleteHighlight(h: Highlight) = notes.deleteHighlight(h)
+
     suspend fun update(book: Book) = dao.update(book)
 
     fun observeBookmarks(bookId: Long) = marks.observe(bookId)

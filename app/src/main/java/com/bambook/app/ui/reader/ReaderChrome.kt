@@ -54,6 +54,7 @@ fun BoxScope.ReaderChrome(
     actions: @Composable RowScope.() -> Unit = {},
     detail: @Composable () -> Unit = {},
     tools: @Composable RowScope.() -> Unit = {},
+    more: (@Composable RowScope.() -> Unit)? = null,
 ) {
     AnimatedVisibility(visible, enter = fadeIn() + slideInVertically { -it / 2 }, exit = fadeOut() + slideOutVertically { -it / 2 }, modifier = Modifier.align(Alignment.TopCenter)) {
         Row(
@@ -88,6 +89,10 @@ fun BoxScope.ReaderChrome(
                 Modifier.fillMaxWidth().padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
             ) { tools() }
+            if (more != null) Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
+            ) { more() }
         }
     }
 }

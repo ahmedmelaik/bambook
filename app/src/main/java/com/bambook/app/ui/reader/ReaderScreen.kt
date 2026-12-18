@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.bambook.app.AppContainer
 import com.bambook.app.data.Book
 import com.bambook.app.data.Bookmark
+import com.bambook.app.data.Highlight
 import com.bambook.app.data.ReadingStats
 import com.bambook.app.formats.PreparedBook
 import com.bambook.app.formats.UnsupportedBookException
@@ -33,12 +34,14 @@ import com.bambook.app.ui.components.EmptyState
 import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.i18n.Strings
+import com.bambook.app.speech.Speech
 import com.bambook.app.ui.shareBook
 import com.bambook.app.ui.theme.Bam
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** A page left open longer than this is not being read. */
@@ -46,23 +49,28 @@ private const val IDLE_MS = 5 * 60_000L
 
 private sealed interface ReaderState {
     data object Loading : ReaderState
-    data class Ready(val book: Book, val prepared: PreparedBook) : ReaderState
+    data class Ready(val book: Book, val prepared: PreparedBook, val openAt: Highlight?) : ReaderState
     data class Error(val ar: String, val en: String) : ReaderState
 }
 
 /** What every reader needs from the outside world. */
-class ReaderHost(val book: Book, private val container: AppContainer, val onBack: () -> Unit) {
+class ReaderHost(val book: Book, private val container: AppContainer, val openAt: Highlight?, val onBack: () -> Unit) {
+    val highlights = container.books.observeHighlights(book.id)
+    fun saveHighlight(h: Highlight) { container.appScope.launch { container.books.saveHighlight(h) } }
+    fun deleteHighlight(h: Highlight) { container.appScope.launch { container.books.deleteHighlight(h) } }
+
     val bookmarks = container.books.observeBookmarks(book.id)
 
     /** Last time the reader turned a page or touched the book; reading time stops counting a while after it. */
     @Volatile var touchedAt = SystemClock.elapsedRealtime()
+    fun touched() { touchedAt = SystemClock.elapsedRealtime() }
     suspend fun countTime() {
         var last = SystemClock.elapsedRealtime()
         touchedAt = last
         while (true) {
             delay(10_000)
             val now = SystemClock.elapsedRealtime()
-            if (now - touchedAt < IDLE_MS) container.stats.add(ReadingStats.READ, (now - last).coerceAtMost(15_000))
+            if (now - touchedAt < IDLE_MS && !Speech.state.value.playing) container.stats.add(ReadingStats.READ, (now - last).coerceAtMost(15_000))
             last = now
         }
     }
@@ -82,14 +90,14 @@ class ReaderHost(val book: Book, private val container: AppContainer, val onBack
 }
 
 @Composable
-fun ReaderScreen(container: AppContainer, bookId: Long, onBack: () -> Unit) {
+fun ReaderScreen(container: AppContainer, bookId: Long, markId: Long, onBack: () -> Unit) {
     val s = LocalStrings.current
     var state by remember { mutableStateOf<ReaderState>(ReaderState.Loading) }
     BackHandler(onBack = onBack)
     LaunchedEffect(bookId) {
         val book = container.books.get(bookId)
         state = if (book == null) ReaderState.Error("الكتاب غير موجود", "Book not found") else try {
-            ReaderState.Ready(book, container.books.prepare(book))
+            ReaderState.Ready(book, container.books.prepare(book), if (markId > 0) container.books.observeHighlights(bookId).first().firstOrNull { it.id == markId } else null)
         } catch (e: UnsupportedBookException) {
             ReaderState.Error(e.message ?: "صيغة غير مدعومة", e.english)
         } catch (e: Throwable) {
@@ -110,7 +118,7 @@ fun ReaderScreen(container: AppContainer, bookId: Long, onBack: () -> Unit) {
             }
         }
         is ReaderState.Ready -> {
-            val host = remember(st.book.id) { ReaderHost(st.book, container, onBack) }
+            val host = remember(st.book.id) { ReaderHost(st.book, container, st.openAt, onBack) }
             val lifecycle = LocalLifecycleOwner.current
             LaunchedEffect(host) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { host.countTime() } }
             when (val p = st.prepared) {

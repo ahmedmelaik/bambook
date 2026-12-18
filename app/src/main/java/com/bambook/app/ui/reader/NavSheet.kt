@@ -2,6 +2,8 @@ package com.bambook.app.ui.reader
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bambook.app.data.Bookmark
+import com.bambook.app.data.Highlight
 import com.bambook.app.formats.TocEntry
 import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.EmptyState
@@ -55,16 +60,41 @@ fun NavSheet(
     onToc: (TocEntry) -> Unit,
     onBookmark: (Bookmark) -> Unit,
     onDeleteBookmark: (Bookmark) -> Unit,
+    highlights: List<Highlight> = emptyList(),
+    onHighlight: (Highlight) -> Unit = {},
+    onEditHighlight: (Highlight) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val s = LocalStrings.current
     var tab by remember { mutableIntStateOf(if (startOnBookmarks || toc.isNullOrEmpty()) 1 else 0) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Bam.Paper) {
-        Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!toc.isNullOrEmpty()) Chip(s.t("الفصول (${toc.size})", "Chapters (${toc.size})"), tab == 0) { tab = 0 }
             Chip(s.t("العلامات (${bookmarks.size})", "Bookmarks (${bookmarks.size})"), tab == 1) { tab = 1 }
+            Chip(s.t("الملاحظات (${highlights.size})", "Notes (${highlights.size})"), tab == 2) { tab = 2 }
         }
-        if (tab == 0 && toc != null) {
+        if (tab == 2) {
+            if (highlights.isEmpty()) EmptyState(
+                Icons.Rounded.FormatQuote, s.t("لا توجد ملاحظات", "No notes"),
+                if (toc != null) s.t("اضغط مطولًا على كلمة، ثم اختر لونًا لتظليلها.", "Long-press a word, then pick a colour to highlight it.")
+                else s.t("اضغط على زر الملاحظة في أعلى الشاشة لكتابة ملاحظة على الصفحة.", "Tap the note button at the top to write a note on the page."),
+                Modifier.navigationBarsPadding(),
+            )
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 560.dp).navigationBarsPadding().padding(top = 8.dp, bottom = 12.dp)) {
+                itemsIndexed(highlights, key = { _, h -> h.id }) { _, h ->
+                    Row(Modifier.fillMaxWidth().clickable { onHighlight(h) }.padding(start = 20.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            if (h.quote.isNotBlank()) QuoteText(h, maxLines = 3)
+                            if (h.note.isNotBlank()) Text(h.note, style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                            Text("${h.label} • ${(h.progress * 100).toInt()}%", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                        }
+                        Box(Modifier.size(42.dp).clip(CircleShape).clickable { onEditHighlight(h) }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Edit, s.t("تعديل", "Edit"), tint = Bam.Muted, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+            }
+        } else if (tab == 0 && toc != null) {
             val listState = rememberLazyListState((currentToc - 3).coerceAtLeast(0))
             LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).navigationBarsPadding().padding(top = 8.dp, bottom = 12.dp)) {
                 itemsIndexed(toc) { i, t ->

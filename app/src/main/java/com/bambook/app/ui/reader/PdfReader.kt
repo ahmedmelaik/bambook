@@ -57,6 +57,21 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import com.bambook.app.data.Highlight
+import com.bambook.app.formats.ChapterText
+import com.bambook.app.speech.Speech
+import com.bambook.app.speech.SpeechBook
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
@@ -106,7 +121,14 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
     val doc = remember { PdfDoc(pdf.file.open()) }
     DisposableEffect(Unit) { onDispose { doc.close() } }
     val count = doc.pageCount
-    val start = (book.position.toIntOrNull() ?: 0).coerceIn(0, (count - 1).coerceAtLeast(0))
+    val highlights by host.highlights.collectAsStateWithLifecycle(emptyList())
+    val speech by Speech.state.collectAsStateWithLifecycle()
+    val speaking = speech.bookId == book.id
+    var openMark by remember { mutableStateOf<Highlight?>(null) }
+    var searching by remember { mutableStateOf(false) }
+    val search = remember { BookSearch(count, { i -> PdfText.of(pdf, i) }, { s.t("صفحة ${it + 1}", "Page ${it + 1}") }) }
+    var boxes by remember { mutableStateOf<Pair<Int, List<android.graphics.RectF>>?>(null) }
+    val start = (host.openAt?.chapter ?: book.position.toIntOrNull() ?: 0).coerceIn(0, (count - 1).coerceAtLeast(0))
     val list = rememberLazyListState(start)
     val scope = rememberCoroutineScope()
     var chrome by remember { mutableStateOf(false) }
@@ -122,6 +144,8 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
             host.save(if (count <= 1) 1f else i.toFloat() / (count - 1), i.toString())
         }
     }
+
+    LaunchedEffect(speaking, speech.chapter) { if (speaking && speech.sentence != null && list.firstVisibleItemIndex != speech.chapter) list.scrollToItem(speech.chapter) }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(if (night) androidx.compose.ui.graphics.Color(0xFF1B1F1D) else androidx.compose.ui.graphics.Color(0xFFE9E3D8))) {
         val widthPx = with(LocalDensity.current) { maxWidth.toPx() }.toInt()
@@ -164,11 +188,23 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                     bmp?.let {
                         Image(it.asImageBitmap(), "page ${i + 1}", Modifier.fillMaxSize(), colorFilter = if (night) INVERT else null)
                     }
+                    boxes?.takeIf { it.first == i }?.second?.let { found ->
+                        Canvas(Modifier.fillMaxSize()) {
+                            found.forEach { r ->
+                                drawRect(Bam.Coral.copy(alpha = 0.35f), Offset(r.left * size.width, r.top * size.height), Size((r.right - r.left) * size.width, (r.bottom - r.top) * size.height))
+                            }
+                        }
+                    }
+                    if (highlights.any { it.chapter == i }) Icon(
+                        Icons.Rounded.EditNote, s.t("ملاحظة", "Note"), tint = Bam.Coral,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp).clickable { openMark = highlights.first { it.chapter == i } },
+                    )
                 }
             }
         }
 
         val current = list.firstVisibleItemIndex
+        if (speaking && !chrome) SpeechBar(speech, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp))
         ReaderChrome(
             visible = chrome,
             title = book.title,
@@ -181,6 +217,10 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                 ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Tone.FLOAT.colors.fg) {
                     if (!marked) host.addBookmark(current.toString(), s.t("صفحة ${current + 1}", "Page ${current + 1}"), if (count <= 1) 1f else current.toFloat() / (count - 1))
                     else bookmarks.filter { it.position == current.toString() }.forEach { host.deleteBookmark(it) }
+                }
+                ChromeIcon(Icons.Rounded.EditNote, s.t("ملاحظة على الصفحة", "Note on this page")) {
+                    openMark = highlights.firstOrNull { it.chapter == current }
+                        ?: Highlight(bookId = book.id, chapter = current, start = 0, end = 0, quote = "", label = s.t("صفحة ${current + 1}", "Page ${current + 1}"), progress = if (count <= 1) 1f else current.toFloat() / (count - 1))
                 }
                 ChromeIcon(Icons.Rounded.Share, s.t("مشاركة", "Share")) { host.share(context, s) }
             },
@@ -203,6 +243,16 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                     icon = if (night) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, tone = Tone.NIGHT,
                 ) { night = !night }
             },
+            more = if (!PdfText.available) null else ({
+                Chip(s.t("بحث", "Search"), false, icon = Icons.Rounded.Search, tone = Tone.NIGHT) { searching = true }
+                Chip(
+                    if (speaking) s.t("إيقاف القراءة", "Stop reading") else s.t("اقرأ لي", "Read to me"), false, icon = Icons.AutoMirrored.Rounded.VolumeUp, tone = Tone.NIGHT,
+                ) {
+                    chrome = false
+                    if (speaking) Speech.stop(context)
+                    else Speech.start(context, SpeechBook(book.id, book.title, count) { i -> ChapterText.sentences(PdfText.of(pdf, i).replace(Regex("\\s*\\R\\s*"), " ")) }, current, 0)
+                }
+            }),
         )
     }
     if (navSheet) {
@@ -210,6 +260,24 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
             toc = null, currentToc = 0, bookmarks = bookmarks, startOnBookmarks = true,
             onToc = {}, onBookmark = { b -> navSheet = false; scope.launch { list.scrollToItem(b.position.toIntOrNull() ?: 0) } },
             onDeleteBookmark = { host.deleteBookmark(it) }, onDismiss = { navSheet = false },
+            highlights = highlights, onHighlight = { h -> navSheet = false; scope.launch { list.scrollToItem(h.chapter) } }, onEditHighlight = { h -> navSheet = false; openMark = h },
         )
     }
+    openMark?.let { h ->
+        HighlightSheet(
+            h, book.title, onSave = { openMark = null; if (it.note.isNotBlank()) host.saveHighlight(it) else if (h.id != 0L) host.deleteHighlight(h) },
+            onDelete = if (h.id == 0L) null else ({ openMark = null; host.deleteHighlight(h) }), onDismiss = { openMark = null },
+        )
+    }
+    if (searching) SearchSheet(
+        search, onOpen = { m ->
+            searching = false; chrome = false
+            scope.launch {
+                list.scrollToItem(m.chapter)
+                boxes = m.chapter to withContext(Dispatchers.IO) { runCatching { PdfText.boxes(pdf, m.chapter, search.query.trim()) }.getOrDefault(emptyList()) }
+            }
+        },
+        onDismiss = { searching = false },
+    )
+    if (speaking) speech.error?.let { e -> SpeechErrorDialog(e) { Speech.stop(context) } }
 }

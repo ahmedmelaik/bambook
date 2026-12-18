@@ -67,7 +67,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bambook.app.BambookApp
+import com.bambook.app.data.Highlight
+import com.bambook.app.formats.ChapterText
 import com.bambook.app.formats.ReflowBook
+import com.bambook.app.speech.Speech
+import com.bambook.app.speech.SpeechBook
+import android.view.ActionMode
+import android.view.Menu
+import android.view.MenuItem
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.SwapVert
@@ -95,7 +105,7 @@ if(window.BamR) return;
   if(!m){m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);}
   m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
 })();
-var R=window.BamR={paged:false,page:0,pages:1,rtl:false};
+var R=window.BamR={paged:false,page:0,pages:1,rtl:false,marks:[]};
 function W(){return document.documentElement.clientWidth||window.innerWidth;}
 R.count=function(){return Math.max(1,Math.round(document.documentElement.scrollWidth/W()));};
 R.goTo=function(k,smooth){
@@ -139,6 +149,7 @@ R.restore=function(frac,anchor){
       if(!anchor){var h=document.documentElement.scrollHeight-window.innerHeight;window.scrollTo(0,frac*h);}
       BamApp.onScroll(R.frac());
     }
+    if(R.aim){R.aim();if(!R.aimed)R.aimed=setTimeout(function(){R.aim=null;R.aimed=null;},900);}
   };
   var later=function(){requestAnimationFrame(function(){requestAnimationFrame(go);});};
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(later);}else{setTimeout(later,60);}
@@ -148,10 +159,128 @@ R.snippet=function(){
   var t=el?(el.innerText||el.textContent||''):'';
   return t.replace(/\s+/g,' ').trim().slice(0,110);
 };
+// ---- text positions: characters counted over all text nodes of the body
+function walk(){
+  return document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(x){
+    var p=x.parentElement;
+    return p&&p.closest('script,style,template,#bam-nav')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
+}
+function offset(c,o){
+  var n=0,w=walk(),x,r=document.createRange();r.setStart(c,o);r.collapse(true);
+  while((x=w.nextNode())){
+    if(x===c)return n+o;
+    if(r.comparePoint(x,0)>0)return n;
+    n+=x.length;
+  }
+  return n;
+}
+R.range=function(s,e){
+  var n=0,w=walk(),x,r=document.createRange(),open=false;
+  while((x=w.nextNode())){
+    if(!open&&n+x.length>s){r.setStart(x,s-n);open=true;}
+    if(open&&n+x.length>=e){r.setEnd(x,e-n);return r;}
+    n+=x.length;
+  }
+  return null;
+};
+R.text=function(){var t='',w=walk(),x;while((x=w.nextNode()))t+=x.data;return t;};
+function unwrap(sel){
+  var all=document.querySelectorAll(sel);
+  for(var i=0;i<all.length;i++){var m=all[i],p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize();}
+}
+function wrap(s,e,cls,id){
+  var n=0,w=walk(),x,parts=[];
+  while((x=w.nextNode())){
+    var a=Math.max(0,s-n),b=Math.min(x.length,e-n);
+    if(b>a)parts.push([x,a,b]);
+    n+=x.length;if(n>=e)break;
+  }
+  parts.forEach(function(q){
+    // Line breaks between paragraphs are text too; marking them would disturb lists and tables.
+    if(!q[0].data.slice(q[1],q[2]).trim())return;
+    var y=q[0];if(q[2]<y.length)y.splitText(q[2]);if(q[1]>0)y=y.splitText(q[1]);
+    var m=document.createElement('mark');m.className='bam '+cls;if(id)m.setAttribute('data-id',id);
+    y.parentNode.insertBefore(m,y);m.appendChild(y);
+  });
+}
+R.paint=function(list){
+  unwrap('mark.bam-h');
+  list.forEach(function(h){wrap(h.s,h.e,'bam-h bam-c'+h.c+(h.n?' bam-n':''),String(h.i));});
+};
+/* Brings characters s..e into view and marks them with cls ('' = no mark). */
+R.show=function(s,e,cls){
+  R.unshow();
+  var r=R.range(s,e);if(!r)return;
+  var b=r.getClientRects()[0]||r.getBoundingClientRect();
+  if(R.paged){
+    var x=b.left+b.width/2+window.scrollX,k=R.rtl?-Math.floor(x/W()):Math.floor(x/W());
+    if(k!==R.page)R.goTo(k,false);
+  }else{
+    var h=window.innerHeight;
+    if(cls!=='bam-s'||b.top<90||b.top>h*0.72)window.scrollTo(0,Math.max(0,b.top+window.scrollY-h*0.3));
+  }
+  if(cls)wrap(s,e,cls,null);
+  if(cls==='bam-f')setTimeout(function(){unwrap('mark.bam-f');},5000);
+};
+R.unshow=function(){unwrap('mark.bam-f');unwrap('mark.bam-s');};
+function fold(s){
+  var o='',at=[];
+  for(var i=0;i<s.length;i++){
+    var c=s[i],k=s.charCodeAt(i);
+    if((k>=0x64B&&k<=0x652)||k===0x640||k===0x670||k===0xAD||(k>=0x200C&&k<=0x200F))continue;
+    if('أإآٱ'.indexOf(c)>=0)c='ا';else if(c==='ة')c='ه';else if(c==='ى')c='ي';
+    else if(/\s/.test(c))c=' ';else c=c.toLowerCase()[0];
+    if(c===' '&&o&&o[o.length-1]===' ')continue;
+    at.push(i);o+=c;
+  }
+  return [o,at];
+}
+/* The nth place of the searched words, counted like ChapterText.find. */
+R.find=function(q,nth){
+  var f=fold(R.text()),w=fold(q.trim())[0],from=0,k=-1;
+  for(var i=0;i<=nth;i++){k=f[0].indexOf(w,from);if(k<0)return;from=k+w.length;}
+  R.show(f[1][k],f[1][k+w.length-1]+1,'bam-f');
+};
+/* A spoken sentence: trust the position when the words match, else look for them nearby. */
+R.speak=function(s,e,words){
+  var t=R.text();
+  if(t.slice(s,e).replace(/\s+/g,' ')!==words){
+    var k=t.indexOf(words.slice(0,40),Math.max(0,s-400));
+    if(k<0){R.unshow();return;}
+    e=k+(e-s);s=k;
+  }
+  R.show(s,Math.min(e,t.length),'bam-s');
+};
+/* First character on the screen, -1 when there is none. */
+R.first=function(){
+  var y=R.paged?62:86,x=R.rtl?W()-26:26;
+  for(var i=0;i<14;i++){
+    var r=document.caretRangeFromPoint(x,y+i*18);
+    if(r&&r.startContainer.nodeType===3&&document.body.contains(r.startContainer))return offset(r.startContainer,r.startOffset);
+  }
+  return -1;
+};
+// ---- selection
+var selTimer=null,selOn=false,selOff=0;
+function tell(){
+  var g=window.getSelection();
+  if(!g||g.isCollapsed||!g.rangeCount||!String(g).trim()){
+    if(selOn){selOn=false;selOff=Date.now();BamApp.select('',0,0,0);if(R.paged)R.goTo(R.page,false);}
+    return;
+  }
+  var r=g.getRangeAt(0),a=offset(r.startContainer,r.startOffset),b=offset(r.endContainer,r.endOffset),q=r.getBoundingClientRect();
+  if(b<=a)return;
+  selOn=true;BamApp.select(String(g).trim(),a,b,(q.top+q.bottom)/2/window.innerHeight);
+}
+document.addEventListener('selectionchange',function(){clearTimeout(selTimer);selTimer=setTimeout(tell,200);});
+R.clear=function(){var g=window.getSelection();if(g)g.removeAllRanges();};
 var t=null;
 window.addEventListener('scroll',function(){if(R.paged||t)return;t=setTimeout(function(){t=null;BamApp.onScroll(R.frac());},250);});
 document.addEventListener('click',function(e){
   var a=e.target.closest?e.target.closest('a[href],button'):null;if(a)return;
+  // A tap that only closes a selection must not turn the page.
+  var g=window.getSelection();if((g&&!g.isCollapsed)||selOn||Date.now()-selOff<350)return;
+  var h=e.target.closest?e.target.closest('mark.bam-h'):null;if(h){BamApp.mark(h.getAttribute('data-id'));return;}
   BamApp.tap(e.clientX/W());
 });
 window.addEventListener('resize',function(){if(R.paged){var f=(R.want!=null)?R.want:R.frac();R.restore(f,null);}});
@@ -170,7 +299,17 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     val bookmarks by host.bookmarks.collectAsStateWithLifecycle(emptyList())
     val prefs = remember { ReaderPrefs(context) }
     val n = reflow.chapters.size
-    val saved = book.position.split(':')
+    val saved = host.openAt?.let { listOf(it.chapter.toString(), "0") } ?: book.position.split(':')
+    val highlights by host.highlights.collectAsStateWithLifecycle(emptyList())
+    val speech by Speech.state.collectAsStateWithLifecycle()
+    val speaking = speech.bookId == book.id
+    var selected by remember { mutableStateOf<Selected?>(null) }
+    var openMark by remember { mutableStateOf<Highlight?>(null) }
+    var lastColor by remember { mutableIntStateOf(0) }
+    var searching by remember { mutableStateOf(false) }
+    /** Script that brings a place into view once the next page has been laid out. */
+    val aim = remember { mutableStateOf(host.openAt?.let { "BamR.show(${it.start},${it.end},'')" }) }
+    var loads by remember { mutableIntStateOf(0) }
 
     var chapter by remember { mutableIntStateOf((saved.getOrNull(0)?.toIntOrNull() ?: 0).coerceIn(0, n - 1)) }
     var pendingFraction by remember { mutableFloatStateOf(saved.getOrNull(1)?.toFloatOrNull() ?: 0f) }
@@ -207,10 +346,16 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         append("p{line-height:inherit !important}")
         if (justify) append("p{text-align:justify !important}")
         append("a{color:#F06A4A !important}")
+        append("mark.bam{background:transparent;color:inherit !important;padding:0;margin:0;border-radius:4px}")
+        MARK_COLORS.forEachIndexed { i, c ->
+            val rgb = c.toArgb()
+            append("mark.bam-c$i{background:rgba(${rgb shr 16 and 255},${rgb shr 8 and 255},${rgb and 255},${if (theme.dark) "0.38" else "0.5"}) !important}")
+        }
+        append("mark.bam-n{border-bottom:2px dotted #F06A4A}mark.bam-f{background:rgba(240,106,74,0.5) !important}mark.bam-s{background:rgba(240,106,74,0.22) !important}")
         if (font.css.isNotEmpty()) append("body,p,div,span,li,td,blockquote,h1,h2,h3,h4,h5,h6{font-family:${font.css} !important}")
         if (paged) {
             append("html{height:$vh !important;min-height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important}")
-            append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:54px 22px 54px !important;")
+            append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:54px 22px ${if (speaking) 88 else 54}px !important;")
             append("column-width:auto !important;column-count:1 !important;column-gap:44px !important;column-fill:auto !important;overflow:visible !important;float:none !important;position:static !important}")
             append("img,svg,video{max-width:100% !important;max-height:calc($vh - 120px) !important;object-fit:contain;break-inside:avoid}")
         } else {
@@ -240,11 +385,14 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
             var swipe: (Float) -> Unit = {}
             var pinch: (Float, Boolean) -> Unit = { _, _ -> }
             var isPaged: () -> Boolean = { false }
+            var select: (Selected?) -> Unit = {}
+            var selecting = false
+            var mark: (Long) -> Unit = {}
         }
     }
 
     val webView = remember {
-        WebView(context).apply {
+        BookWebView(context).apply {
             // Fixed size: with WRAP_CONTENT the WebView sizes its viewport from the content, which breaks paging.
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             settings.javaScriptEnabled = true
@@ -267,6 +415,10 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                 @JavascriptInterface fun onPage(k: Int, total: Int, rtl: Boolean) { post { bridge.onPage(k, total, rtl) } }
                 @JavascriptInterface fun tap(x: Float) { post { bridge.tap(x) } }
                 @JavascriptInterface fun next() { post { bridge.next() } }
+                @JavascriptInterface fun mark(id: String) { post { id.toLongOrNull()?.let { bridge.mark(it) } } }
+                @JavascriptInterface fun select(text: String, start: Int, end: Int, middle: Float) {
+                    post { bridge.selecting = text.isNotEmpty(); bridge.select(if (text.isEmpty()) null else Selected(text, start, end, middle)) }
+                }
             }, "BamApp")
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String?) = bridge.finished(view)
@@ -291,7 +443,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                         val c = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
                         (v as WebView).onTouchEvent(c); c.recycle()
                     }
-                    MotionEvent.ACTION_UP -> if (!multi && bridge.isPaged()) {
+                    MotionEvent.ACTION_UP -> if (!multi && !bridge.selecting && bridge.isPaged()) {
                         val dx = ev.x - downX; val dy = ev.y - downY
                         if (abs(dx) > swipeMin && abs(dx) > abs(dy) * 1.2f) {
                             val c = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
@@ -311,6 +463,12 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         pendingFraction = frac; pendingAnchor = anchor
         if (idx == chapter) webView.loadUrl(Uri.fromFile(reflow.chapters[idx].file).toString()) else chapter = idx
     }
+    fun runJs(js: String) = webView.evaluateJavascript("if(window.BamR){$js}", null)
+    /** Open a chapter and then run [js] to find the exact place. */
+    fun goTo(idx: Int, js: String) {
+        if (idx == chapter && loads > 0) runJs(js) else { aim.value = js; goChapter(idx.coerceIn(0, n - 1), 0f) }
+    }
+    fun paintJs() = "BamR.paint([" + highlights.filter { it.chapter == chapter }.joinToString(",") { "{i:${it.id},s:${it.start},e:${it.end},c:${it.color.coerceIn(0, MARK_COLORS.size - 1)},n:${if (it.note.isBlank()) 0 else 1}}" } + "])"
     fun nextPage() {
         if (paged && page < pages - 1) webView.evaluateJavascript("BamR.goTo(${page + 1},true)", null)
         else if (chapter < n - 1) goChapter(chapter + 1, 0f)
@@ -334,6 +492,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         else if ((x < 0.3f) == pageRtl) nextPage() else prevPage()
     }
     bridge.swipe = { dx -> if ((dx > 0) == pageRtl) nextPage() else prevPage() }
+    bridge.select = { selected = it }
+    bridge.mark = { id -> highlights.firstOrNull { it.id == id }?.let { openMark = it } }
     bridge.next = { goChapter(chapter + 1, 0f) }
     bridge.pinch = { factor, end ->
         if (factor == 1f && !end) pinchBase = fontSize
@@ -345,8 +505,14 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     bridge.finished = { v ->
         v.evaluateJavascript(ENGINE, null)
         v.evaluateJavascript(applyJs(), null)
+        v.evaluateJavascript(paintJs(), null)
+        aim.value?.let { v.evaluateJavascript("BamR.aim=function(){$it};", null) }
+        aim.value = null
+        selected = null
+        bridge.selecting = false
         v.evaluateJavascript("BamR.restore($pendingFraction,${pendingAnchor?.let { JSONObject.quote(it) } ?: "null"})", null)
         pendingAnchor = null
+        loads++
     }
     bridge.link = { uri ->
         when (uri.scheme) {
@@ -362,12 +528,34 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     }
 
     LaunchedEffect(chapter) { webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString()) }
-    LaunchedEffect(fontSize, themeId, lineHeight, fontId, paged, justify, userFonts, viewport) {
+    LaunchedEffect(fontSize, themeId, lineHeight, fontId, paged, justify, userFonts, viewport, speaking) {
         prefs.fontSize = fontSize; prefs.theme = themeId; prefs.lineHeight = lineHeight
         prefs.font = fontId; prefs.paged = paged; prefs.justify = justify
         webView.setBackgroundColor(theme.bg.toArgb())
         webView.evaluateJavascript("if(window.BamR){var k=${applyJs()};BamR.restore(k,null);}", null)
     }
+
+    LaunchedEffect(highlights) { if (loads > 0) runJs(paintJs()) }
+
+    // ---- reading aloud: follow the voice through the book
+    LaunchedEffect(speaking, speech.chapter, speech.sentence, loads) {
+        val line = speech.sentence
+        if (!speaking || line == null) { if (loads > 0) runJs("BamR.unshow()"); return@LaunchedEffect }
+        host.touched()
+        goTo(speech.chapter, "BamR.speak(${line.start},${line.end},${JSONObject.quote(line.text)})")
+    }
+    fun readAloud() {
+        chrome = false
+        webView.evaluateJavascript("BamR.first()") { at ->
+            val files = reflow.chapters.map { it.file }
+            Speech.start(
+                context, SpeechBook(book.id, book.title, n) { i -> ChapterText.withBreaks(files[i].readText()).let { (text, breaks) -> ChapterText.sentences(text, breaks) } },
+                chapter, at?.toIntOrNull()?.coerceAtLeast(0) ?: 0,
+            )
+        }
+    }
+    val titles = remember { List(n) { i -> reflow.toc.lastOrNull { it.chapterIndex <= i }?.title?.ifBlank { null } ?: reflow.chapters[i].title.ifBlank { s.part(i + 1) } } }
+    val search = remember { BookSearch(n, { i -> ChapterText.of(reflow.chapters[i].file.readText()) }, { titles[it] }) }
 
     val tocIdx = reflow.toc.indexOfLast { it.chapterIndex <= chapter }.coerceAtLeast(0)
     val chTitle = reflow.toc.getOrNull(tocIdx)?.title?.ifBlank { null } ?: reflow.chapters[chapter].title.ifBlank { s.part(chapter + 1) }
@@ -382,11 +570,22 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                 if (v.width > 0 && v.height > 0 && v != viewport) viewport = v
             },
         )
-        if (paged && !chrome) {
+        if (paged && !chrome && !speaking) {
             Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 10.dp, start = 24.dp, end = 24.dp).fillMaxWidth()) {
                 Text(chTitle, color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f))
                 Text("${page + 1} / $pages  •  ${(overall() * 100).toInt()}%", color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
             }
+        }
+        if (speaking && !chrome && selected == null) SpeechBar(speech, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp))
+        selected?.let { sel ->
+            fun mark(color: Int) = Highlight(
+                bookId = book.id, chapter = chapter, start = sel.start, end = sel.end, quote = sel.text.replace(Regex("\\s+"), " "), color = color, label = chTitle, progress = overall(),
+            )
+            fun done() { selected = null; runJs("BamR.clear()") }
+            SelectionBar(
+                sel.text, onColor = { c -> lastColor = c; host.saveHighlight(mark(c)); done() }, onNote = { openMark = mark(lastColor); done() }, onDone = { done() },
+                modifier = Modifier.align(if (sel.middle < 0.5f) Alignment.BottomCenter else Alignment.TopCenter).navigationBarsPadding().statusBarsPadding(),
+            )
         }
         if (marked) Icon(Icons.Rounded.Bookmark, null, tint = Bam.Coral, modifier = Modifier.align(Alignment.TopEnd).padding(top = 30.dp, end = 18.dp).size(26.dp))
         ReaderChrome(
@@ -419,6 +618,12 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                 Chip(s.t("الخط", "Text"), false, icon = Icons.Rounded.TextFields, tone = Tone.NIGHT) { showSettings = true }
                 RoundButton(Icons.AutoMirrored.Rounded.KeyboardArrowRight, s.t("الفصل التالي", "Next chapter"), tone = Tone.NIGHT, enabled = chapter < n - 1) { goChapter(chapter + 1, 0f) }
             },
+            more = {
+                Chip(s.t("بحث", "Search"), false, icon = Icons.Rounded.Search, tone = Tone.NIGHT) { searching = true }
+                Chip(
+                    if (speaking) s.t("إيقاف القراءة", "Stop reading") else s.t("اقرأ لي", "Read to me"), false, icon = Icons.AutoMirrored.Rounded.VolumeUp, tone = Tone.NIGHT,
+                ) { if (speaking) { chrome = false; Speech.stop(context) } else readAloud() }
+            },
         )
     }
 
@@ -433,8 +638,21 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
             },
             onDeleteBookmark = { host.deleteBookmark(it) },
             onDismiss = { navSheet = null },
+            highlights = highlights,
+            onHighlight = { h -> navSheet = null; chrome = false; goTo(h.chapter, "BamR.show(${h.start},${h.end},'')") },
+            onEditHighlight = { h -> navSheet = null; openMark = h },
         )
     }
+    openMark?.let { h ->
+        HighlightSheet(
+            h, book.title, onSave = { openMark = null; host.saveHighlight(it) },
+            onDelete = if (h.id == 0L) null else ({ openMark = null; host.deleteHighlight(h) }), onDismiss = { openMark = null },
+        )
+    }
+    if (searching) SearchSheet(
+        search, onOpen = { m -> searching = false; chrome = false; goTo(m.chapter, "BamR.find(${JSONObject.quote(search.query)},${m.nth})") }, onDismiss = { searching = false },
+    )
+    if (speaking) speech.error?.let { e -> SpeechErrorDialog(e) { Speech.stop(context) } }
 
     if (showSettings) {
         ModalBottomSheet(onDismissRequest = { showSettings = false }, containerColor = Bam.Paper) {
@@ -498,6 +716,18 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                 Box(Modifier.size(1.dp))
             }
         }
+    }
+}
+
+/** WebView whose own copy menu stays hidden, because [SelectionBar] takes its place. */
+private class BookWebView(context: android.content.Context) : WebView(context) {
+    override fun startActionMode(callback: ActionMode.Callback?, type: Int): ActionMode? = super.startActionMode(callback?.let { Quiet(it) }, type)
+
+    private class Quiet(val inner: ActionMode.Callback) : ActionMode.Callback2() {
+        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean = inner.onCreateActionMode(mode, menu).also { menu.clear() }
+        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean { inner.onPrepareActionMode(mode, menu); menu.clear(); return true }
+        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean = false
+        override fun onDestroyActionMode(mode: ActionMode) = inner.onDestroyActionMode(mode)
     }
 }
 

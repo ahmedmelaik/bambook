@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.CreateNewFolder
+import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
@@ -249,6 +250,11 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 }
             }
 
+            val quotes by container.books.observeAllHighlights().collectAsStateWithLifecycle(emptyList())
+            WideCard(s.t("اقتباساتي", "My quotes"), s.t("التظليل والملاحظات: ${quotes.size}", "Highlights and notes: ${quotes.size}"), Icons.Rounded.FormatQuote, Modifier.padding(top = 14.dp)) {
+                nav.navigate(Routes.QUOTES)
+            }
+
             // ================= now playing
             NowPlayingCard(
                 lastAudio, player.isPlaying && player.bookId == lastAudio?.id,
@@ -315,6 +321,15 @@ private fun StatDial(value: Int, fraction: Float, label: String, modifier: Modif
             Text("$value", fontSize = size, lineHeight = size * 1.1f, fontWeight = FontWeight.SemiBold, color = Bam.Ink, maxLines = 1)
             Text(label, style = MaterialTheme.typography.labelSmall, color = Bam.Muted, maxLines = 1, modifier = Modifier.offset(y = -(d * 0.05f)))
         }
+    }
+}
+
+@Composable
+private fun WideCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Row(modifier.fillMaxWidth().soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = Bam.Coral, modifier = Modifier.size(26.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(horizontal = 14.dp), maxLines = 1)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1)
     }
 }
 
