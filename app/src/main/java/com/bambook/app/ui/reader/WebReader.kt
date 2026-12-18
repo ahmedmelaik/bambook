@@ -249,6 +249,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             settings.javaScriptEnabled = true
             settings.allowFileAccess = true
+            // Books must never load anything from the internet (trackers in EPUB files).
+            settings.blockNetworkLoads = true
             @Suppress("DEPRECATION")
             settings.allowFileAccessFromFileURLs = true
             settings.builtInZoomControls = false

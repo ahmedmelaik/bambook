@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.ImageSearch
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material3.Icon
@@ -64,12 +65,19 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
         val b = book
         if (uri != null && b != null) container.appScope.launch { container.books.setCover(b, uri) }
     }
+    var searching by remember { mutableStateOf(false) }
     val b = book ?: return
+    if (searching) {
+        CoverSearchDialog(title, author, square = false, onDismiss = { searching = false }) { pic ->
+            container.appScope.launch { container.books.setCover(b, pic) }
+        }
+    }
     EditScaffold(tr("تعديل الكتاب", "Edit book"), onBack) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Cover(b.coverPath, b.title, Modifier.size(110.dp, 156.dp), radius = 18.dp)
             Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton(tr("تغيير الصورة", "Change cover"), Icons.Rounded.Image, dark = false) {
+                PillButton(tr("بحث أونلاين", "Search online"), Icons.Rounded.ImageSearch, dark = true) { searching = true }
+                PillButton(tr("من الموبايل", "From phone"), Icons.Rounded.Image, dark = false) {
                     pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
                 PillButton(tr("من الملف", "From file"), Icons.Rounded.Refresh, dark = false) {

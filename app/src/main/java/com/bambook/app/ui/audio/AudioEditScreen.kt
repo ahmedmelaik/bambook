@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.ImageSearch
+import com.bambook.app.ui.library.CoverSearchDialog
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -67,12 +69,19 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit, onFol
         val b = book
         if (uri != null && b != null) container.appScope.launch { container.audio.setCover(b, uri) }
     }
+    var searching by remember { mutableStateOf(false) }
     val b = book ?: return
+    if (searching) {
+        CoverSearchDialog(title, author, square = true, onDismiss = { searching = false }) { pic ->
+            container.appScope.launch { container.audio.setCover(b, pic) }
+        }
+    }
     EditScaffold(tr("بيانات الكتاب الصوتي", "Audiobook details"), onBack) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Cover(b.coverPath, b.title, Modifier.size(140.dp), radius = 26.dp)
             Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton(tr("اختيار صورة", "Choose image"), Icons.Rounded.Image, dark = true) {
+                PillButton(tr("بحث أونلاين", "Search online"), Icons.Rounded.ImageSearch, dark = true) { searching = true }
+                PillButton(tr("من الموبايل", "From phone"), Icons.Rounded.Image, dark = false) {
                     pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
             }

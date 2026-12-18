@@ -2,7 +2,7 @@
 
 Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Arabic-first (RTL) with an English (LTR) option.
 
-## Status (v0.7.0, Dec 2026)
+## Status (v0.8.0, Dec 2026)
 - Download: https://github.com/ahmedmelaik/bambook/releases/download/latest/Bambook.apk
 - Every push to `main` builds a **release** APK (R8 + resource shrinking) in GitHub Actions and replaces the asset on the `latest` prerelease.
 - Signed with the committed key `keystore/bambook-debug.jks` (password/alias `bambook`), so every build installs over the previous one. Keep the same key and keep raising `versionCode`.
@@ -82,3 +82,4 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 - Audio files are opened through the picked folder's permission. Android drops it after a reinstall or restored backup, and the books stay listed: `AudioRepository.lostAccess` detects it and `PlayErrorCard` asks for the folder again. Entries are matched by document id, so positions and covers survive. Never let a player error stay silent (`PlayerState.error`).
 - `formats/Mp4Chapters.kt` reads M4B/M4A chapters (QuickTime text track or Nero `chpl`). It has no Android imports, so it can be tested with plain `kotlinc` and ffmpeg-made files.
 - Folder kinds (`FolderKind`: ONE, MANY, SERIES) are the user's answer to "what is in this folder?", kept in the `audio` preferences by document id and honoured on every rescan. Without an answer a folder of audio files is one book. `setFolderKind` rebuilds the folder's books and carries the listening position over.
+- `CoverSearch` (Google Books, Apple, Open Library; no keys) and `CoverSearchDialog` (also Google Images in a WebView, long-press to pick) are the only code that uses the internet. The reader WebView keeps `blockNetworkLoads = true`.
