@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.bambook.app.ui.i18n.tr
 import com.bambook.app.ui.theme.Bam
@@ -74,6 +75,19 @@ private object Jump {
     fun travel(p: Float) = part(p, 0.06f, 0.66f)
     fun lift(p: Float) = sin(PI.toFloat() * travel(p))
     fun x(from: Float, to: Float, p: Float) = from + (to - from) * easeInOut(travel(p))
+}
+
+/**
+ * Switch tabs. Home is the root, so it is reached by popping: navigating to it with restoreState brings back the
+ * screen that was just saved, which left the Home button dead on a Library opened from a home card.
+ */
+fun NavController.openTab(target: String) {
+    if (target == Routes.HOME) { popBackStack(Routes.HOME, inclusive = false); return }
+    navigate(target) {
+        popUpTo(Routes.HOME) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
 }
 
 /** Full-width ink bar that dips under a coral ball; the ball hops to the chosen tab and the bar follows like liquid. */
@@ -148,11 +162,7 @@ fun BottomBar(route: String, nav: NavHostController) {
                 Column(
                     Modifier.weight(1f).fillMaxHeight()
                         .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = t.label) {
-                            if (i != match) nav.navigate(t.target) {
-                                popUpTo(Routes.HOME) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
+                            if (i != match) nav.openTab(t.target)
                         }
                         .padding(top = 10.dp)
                         .graphicsLayer {
