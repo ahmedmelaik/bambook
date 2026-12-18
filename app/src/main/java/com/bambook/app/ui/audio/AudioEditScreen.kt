@@ -26,7 +26,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.net.Uri
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.runtime.rememberCoroutineScope
 import com.bambook.app.AppContainer
+import com.bambook.app.playback.PlayerConnection
+import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.components.Cover
 import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.home.fmtIndex
@@ -36,7 +41,9 @@ import kotlinx.coroutines.launch
 import com.bambook.app.ui.i18n.tr
 
 @Composable
-fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
+fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit, onFolderChanged: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var folder by remember { mutableStateOf<Uri?>(null) }
     val book by container.audio.observeBook(id).collectAsStateWithLifecycle(null)
     var title by remember { mutableStateOf("") }
     var author by remember { mutableStateOf("") }
@@ -94,7 +101,17 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
             }
             onBack()
         }
+        PillButton(tr("الفولدر: رواية واحدة ولا أكتر؟", "Folder: one novel or more?"), Icons.Rounded.Folder, Modifier.fillMaxWidth(), dark = false) {
+            scope.launch { folder = container.audio.folderOf(b) }
+        }
         PillButton(tr("إزالة من المكتبة", "Remove from library"), Icons.Rounded.Delete, Modifier.fillMaxWidth(), dark = false) { confirmDelete = true }
+    }
+    folder?.let { f ->
+        FolderKindDialog(container, LocalStrings.current, f, onDismiss = { folder = null }) { kind ->
+            folder = null
+            container.appScope.launch { PlayerConnection.release(container.audio.setFolderKind(f, kind)) }
+            onFolderChanged()
+        }
     }
     if (confirmDelete) {
         AlertDialog(

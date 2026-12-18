@@ -142,7 +142,10 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
                 AudioSeriesScreen(container, it.arguments?.getString("name").orEmpty(), nav)
             }
             composable(Routes.AUDIO_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                AudioEditScreen(container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() })
+                AudioEditScreen(
+                    container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() },
+                    onFolderChanged = { if (!nav.popBackStack(Routes.AUDIO, inclusive = false)) nav.openTab(Routes.AUDIO) },
+                )
             }
         }
 

@@ -130,8 +130,14 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
     LaunchedEffect(books, roots) { lostAccess = withContext(Dispatchers.IO) { container.audio.lostAccess(books) } }
     var removing by remember { mutableStateOf<Pair<AudioRoot, Int>?>(null) }
 
+    var picked by remember { mutableStateOf<Uri?>(null) }
+    var kindFor by remember { mutableStateOf<Uri?>(null) }
+
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) container.appScope.launch { container.audio.addRoot(uri) }
+        if (uri != null) {
+            // Picking a folder again because its access was lost is only a repair: nothing to ask.
+            if (lostAccess && roots.any { it.treeUri == uri.toString() }) container.appScope.launch { container.audio.addRoot(uri) } else picked = uri
+        }
     }
     val scope = rememberCoroutineScope()
     val groups = remember(books) {
@@ -190,12 +196,14 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                     if (roots.isNotEmpty()) {
                         LazyRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(roots) { r ->
+                                val folder = SafTree.rootUri(Uri.parse(r.treeUri))
+                                val kind = remember(books, r) { container.audio.kindOf(folder) }
                                 Row(
-                                    Modifier.clip(RoundedCornerShape(50)).background(Bam.Paper).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                    Modifier.clip(RoundedCornerShape(50)).background(Bam.CreamDeep).clickable { kindFor = folder }.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Icon(Icons.Rounded.Folder, null, tint = Bam.Muted, modifier = Modifier.size(16.dp))
-                                    Text(" " + SafTree.displayName(context, Uri.parse(r.treeUri)), style = MaterialTheme.typography.labelMedium)
+                                    Text(" " + SafTree.displayName(context, Uri.parse(r.treeUri)) + (kind?.let { " • " + it.label(s) } ?: ""), style = MaterialTheme.typography.labelMedium)
                                     Box(Modifier.size(28.dp).clip(CircleShape).clickable { scope.launch { removing = r to container.audio.booksOf(r).size } }, contentAlignment = Alignment.Center) {
                                         Icon(Icons.Rounded.Close, s.t("إزالة", "Remove"), modifier = Modifier.size(14.dp), tint = Bam.Muted)
                                     }
@@ -203,9 +211,9 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                             }
                         }
                     }
-                    if (!selecting && books.size > 1 && groups.isEmpty()) {
+                    if (!selecting && books.isNotEmpty() && groups.isEmpty()) {
                         Text(
-                            s.t("اضغط ضغطة طويلة على كتاب لتحديد أكتر من كتاب وعمل سلسلة", "Long-press a book to select several and make a series"),
+                            s.t("دوس على اسم الفولدر تحدد هو رواية واحدة ولا أكتر. وضغطة طويلة على كتاب تعمل منه سلسلة.", "Tap the folder's name to say if it is one novel or more. Long-press a book to make a series."),
                             color = Bam.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp),
                         )
                     }
@@ -213,7 +221,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
             }
             if (books.isEmpty() && !scanning) {
                 item {
-                    EmptyState(Icons.Rounded.Headphones, s.t("لا توجد كتب صوتية بعد", "No audiobooks yet"), s.t("اضغط زرار الفولدر فوق وحدد فولدر الكتب الصوتية على الموبايل. كل فولدر فيه ملفات صوت بيبقى كتاب، وتقدر تغيّر صورته وبياناته.", "Tap the folder button above and choose your audiobooks folder. Every folder with audio files becomes a book, and you can change its cover and details."))
+                    EmptyState(Icons.Rounded.Headphones, s.t("لا توجد كتب صوتية بعد", "No audiobooks yet"), s.t("اضغط زرار الفولدر فوق وحدد فولدر الكتب الصوتية على الموبايل. هنسألك الفولدر رواية واحدة ولا أكتر، وتقدر تغيّر صورة كل كتاب وبياناته.", "Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details."))
                 }
             } else if (shownGroups.isEmpty() && singles.isEmpty() && !scanning) {
                 item {
@@ -256,9 +264,29 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                 if (selected.size == 1) {
                     RoundButton(Icons.Rounded.Edit, s.t("تعديل", "Edit"), tone = Tone.NIGHT) { val id = selected.first(); selected = emptySet(); nav.navigate(Routes.audioEdit(id)) }
                 }
+                if (selected.size == 1) {
+                    RoundButton(Icons.Rounded.Folder, s.t("نوع الفولدر", "Folder type"), tone = Tone.NIGHT) {
+                        val b = books.firstOrNull { it.id == selected.first() }
+                        selected = emptySet()
+                        if (b != null) scope.launch { kindFor = container.audio.folderOf(b) }
+                    }
+                }
                 RoundButton(Icons.Rounded.SelectAll, s.t("تحديد الكل", "Select all"), tone = Tone.NIGHT) { selected = singles.map { it.id }.toSet() }
                 Chip(s.t("إضافة لسلسلة", "Add to series"), false, tone = Tone.CORAL) { seriesDialog = true }
             }
+        }
+    }
+
+    picked?.let { uri ->
+        FolderKindDialog(container, s, SafTree.rootUri(uri), onDismiss = { picked = null }) { kind ->
+            picked = null
+            container.appScope.launch { PlayerConnection.release(container.audio.addRoot(uri, kind)) }
+        }
+    }
+    kindFor?.let { folder ->
+        FolderKindDialog(container, s, folder, onDismiss = { kindFor = null }) { kind ->
+            kindFor = null
+            container.appScope.launch { PlayerConnection.release(container.audio.setFolderKind(folder, kind)) }
         }
     }
 

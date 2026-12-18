@@ -153,6 +153,10 @@ object PlayerConnection {
     }
 
     fun toggle() { controller?.let { if (it.isPlaying) it.pause() else resume(it) } }
+    /** Stop if one of these books is loaded (it was removed or split). */
+    fun release(bookIds: List<Long>) {
+        if (_state.value.bookId in bookIds) scope.launch { controller?.run { stop(); clearMediaItems() }; publish() }
+    }
     fun seekTo(ms: Long) { controller?.seekTo(ms) }
     fun skip(deltaMs: Long) {
         controller?.let { it.seekTo((it.currentPosition + deltaMs).coerceIn(0, maxOf(0, it.duration))) }

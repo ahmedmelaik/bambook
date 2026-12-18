@@ -49,8 +49,10 @@ object SafTree {
         rec(rootDocId(treeUri), 0)
     }
 
-    fun displayName(context: Context, treeUri: Uri): String = runCatching {
-        context.contentResolver.query(rootUri(treeUri), arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
+    fun displayName(context: Context, treeUri: Uri): String = nameOf(context, rootUri(treeUri))
+
+    fun nameOf(context: Context, folderUri: Uri): String = runCatching {
+        context.contentResolver.query(folderUri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null }
-    }.getOrNull() ?: treeUri.lastPathSegment?.substringAfterLast(':')?.substringAfterLast('/') ?: "Folder"
+    }.getOrNull() ?: folderUri.lastPathSegment?.substringAfterLast(':')?.substringAfterLast('/') ?: "Folder"
 }
