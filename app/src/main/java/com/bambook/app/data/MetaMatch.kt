@@ -33,8 +33,8 @@ object MetaMatch {
 
     /** File names make poor search words: drop site names, formats and bracketed notes. */
     fun cleanTitle(title: String): String = title
-        .replace(Regex("\\[[^\\]]*\\]"), " ").replace(Regex("(?i)\\S*(www\\.|\\.com|\\.net|\\.org|t\\.me)\\S*"), " ")
-        .replace(Regex("(?i)\\b(pdf|epub|mobi|azw3|mp3|m4b)\\b"), " ").replace(Regex("[_+]+|\\s-\\s"), " ").replace(Regex("\\s+"), " ").trim()
+        .replace(Regex("[_+]+"), " ").replace(Regex("\\[[^\\]]*\\]"), " ").replace(Regex("(?i)\\S*(www\\.|\\.com|\\.net|\\.org|t\\.me)\\S*"), " ")
+        .replace(Regex("(?i)\\b(pdf|epub|mobi|azw3|mp3|m4b)\\b"), " ").replace(Regex("\\s-\\s"), " ").replace(Regex("\\s+"), " ").trim()
         .ifEmpty { title }
 
     /**
@@ -70,13 +70,20 @@ object MetaMatch {
             // Names in another alphabet cannot be compared, so they say nothing.
             val sameScript = arabic(known) == arabic(by)
             if (known.any { it in by }) best += 0.15f else if (sameScript) best -= 0.3f
-        } else if (mine.size == 1) best -= 0.2f
+        }
+        // Many books share a one-word title, so without the author it is only a guess.
+        if (known.isEmpty() && mine.size == 1) best = minOf(best, 0.7f)
         // "Part 7" must not get the cover of part 8.
         val want = numbers(clean)
         val got = numbers(hitTitle)
         if (want.isNotEmpty() && want.none { it in got }) best = minOf(best, 0.6f) else if (want.isEmpty() && got.isNotEmpty()) best -= 0.15f
         return best.coerceIn(0f, 1f)
     }
+
+    fun sameAuthor(a: String, b: String) = words(a).intersect(words(b)).isNotEmpty()
+
+    /** True when [author], or the title itself, tells who wrote the book called [title]. */
+    fun knowsAuthor(title: String, author: String, hitAuthor: String) = words(author).isNotEmpty() || words(cleanTitle(title)).any { it in words(hitAuthor) }
 
     private fun arabic(w: Set<String>) = w.any { it.any { c -> c in '\u0600'..'\u06FF' } }
 

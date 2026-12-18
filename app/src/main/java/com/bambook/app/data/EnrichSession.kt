@@ -82,10 +82,15 @@ class EnrichSession(
 
     private suspend fun judge(item: EnrichItem, hits: List<CoverHit>): EnrichItem {
         val ranked = hits.map { it to MetaMatch.score(item.title, item.author, it.title, it.author) }.filter { it.second >= MetaMatch.MAYBE }.sortedByDescending { it.second }
-        val (top, score) = ranked.firstOrNull() ?: return item.copy(state = ItemState.NONE)
-        val sure = score >= MetaMatch.STRONG
+        val first = ranked.firstOrNull() ?: return item.copy(state = ItemState.NONE)
+        // With no known author, go by the author most of the equally good results agree on.
+        val equal = ranked.filter { it.second >= first.second - 0.1f && it.first.author.isNotBlank() }
+        fun votes(h: CoverHit) = equal.count { MetaMatch.sameAuthor(it.first.author, h.author) }
+        val known = MetaMatch.knowsAuthor(item.title, item.author, first.first.author)
+        val (top, score) = if (known) first else equal.maxByOrNull { votes(it.first) } ?: first
+        val sure = score >= MetaMatch.STRONG && (known || votes(top) * 2 > equal.size)
         // Other results for the same book fill what the best one lacks.
-        val same = ranked.filter { it.second >= maxOf(score - 0.1f, if (sure) MetaMatch.STRONG else 0f) }.map { it.first }
+        val same = ranked.filter { (h, n) -> h === top || (n >= maxOf(score - 0.1f, if (sure) MetaMatch.STRONG else 0f) && MetaMatch.sameAuthor(h.author, top.author)) }.map { it.first }
         fun pick(f: (CoverHit) -> String) = f(top).ifBlank { same.firstOrNull { f(it).isNotBlank() }?.let(f).orEmpty() }
         val art = if (top.full.isNotEmpty()) top else same.firstOrNull { it.full.isNotEmpty() }
         val series = same.firstOrNull { it.series.isNotBlank() }
