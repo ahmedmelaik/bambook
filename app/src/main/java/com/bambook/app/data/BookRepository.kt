@@ -14,7 +14,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class BookRepository(private val context: Context, private val dao: BookDao, private val marks: BookmarkDao) {
+class BookRepository(private val context: Context, private val dao: BookDao, private val marks: BookmarkDao, private val notes: MarkDao) {
+    /** Called after new books came in, so a restored backup can fill them. */
+    var onAdded: suspend () -> Unit = {}
+
     internal companion object {
         val NUMBER = Regex("\\d+(\\.\\d+)?")
         /** Arabic-Indic digits → ASCII so "٦٣" sorts as 63. */
@@ -60,7 +63,7 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
                 }.getOrNull()
                 if (local != null) importOne(Uri.fromFile(local), local.name, local.length()) else importOne(uri, name, size)
             }
-        }.also { _importing.value = null }
+        }.also { _importing.value = null; onAdded() }
     }
 
     /** Import every supported book inside a folder the user picked. */
@@ -75,6 +78,7 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
         var n = 0
         for (e in found) if (importOne(e.uri, e.name, e.size) != null) n++
         _importing.value = null
+        onAdded()
         n
     }
 
@@ -193,6 +197,7 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
         }
         dao.delete(book)
         marks.deleteForBook(book.id)
+        notes.deleteHighlightsOf(book.id)
         preparer.clear(book.id)
         book.coverPath?.let { File(it).delete() }
         runCatching {

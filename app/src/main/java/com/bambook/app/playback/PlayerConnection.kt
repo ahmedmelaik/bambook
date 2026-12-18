@@ -103,7 +103,7 @@ object PlayerConnection {
     }
 
     /** Load a book (if not already loaded) and start playing from its saved position. */
-    fun play(context: Context, book: AudioBook, tracks: List<AudioTrack>, startTrack: Int? = null) {
+    fun play(context: Context, book: AudioBook, tracks: List<AudioTrack>, startTrack: Int? = null, startMs: Long = 0) {
         if (tracks.isEmpty()) return
         scope.launch {
             val c = connect(context)
@@ -133,12 +133,13 @@ object PlayerConnection {
                     ).build()
             }
             if (ready && startTrack != null) {
-                c.seekTo(startTrack, 0); c.play(); return@launch
+                c.seekTo(startTrack, startMs); c.play(); return@launch
             }
             // A finished book starts over instead of stopping at once.
             val atEnd = book.progress >= 0.999f
             val idx = (startTrack ?: if (atEnd) 0 else book.currentTrack).coerceIn(0, items.size - 1)
-            val pos = if (startTrack == null && !atEnd) book.positionMs else 0L
+            val pos = if (startTrack != null) startMs else if (!atEnd) book.positionMs else 0L
+            AudioFx.boostDb.value = book.boostDb
             c.setMediaItems(items, idx, pos)
             c.playbackParameters = PlaybackParameters(book.playbackSpeed)
             c.prepare()

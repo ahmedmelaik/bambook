@@ -4,7 +4,9 @@ import android.app.Application
 import com.bambook.app.data.AppDatabase
 import com.bambook.app.data.AppSettings
 import com.bambook.app.data.AudioRepository
+import com.bambook.app.data.Backup
 import com.bambook.app.data.BookRepository
+import com.bambook.app.data.ReadingStats
 import com.bambook.app.data.EnrichSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,8 +26,13 @@ class BambookApp : Application() {
 class AppContainer(app: Application) {
     val database: AppDatabase = AppDatabase.create(app)
     val settings = AppSettings(app)
-    val books = BookRepository(app, database.bookDao(), database.bookmarkDao())
-    val audio = AudioRepository(app, database.audioDao())
+    val books = BookRepository(app, database.bookDao(), database.bookmarkDao(), database.markDao())
+    val audio = AudioRepository(app, database.audioDao(), database.markDao())
+    val stats = ReadingStats(database.statsDao())
+    val backup = Backup(app, database, audio, settings).also { b ->
+        books.onAdded = { b.applyWaiting() }
+        audio.onAdded = { b.applyWaiting() }
+    }
     /** Work that must survive leaving a screen (imports, scans). */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     val enrich = EnrichSession(app, books, audio, appScope)

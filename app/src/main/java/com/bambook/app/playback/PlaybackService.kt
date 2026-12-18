@@ -2,6 +2,7 @@ package com.bambook.app.playback
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.media.audiofx.LoudnessEnhancer
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -12,6 +13,7 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.bambook.app.BambookApp
 import com.bambook.app.MainActivity
+import com.bambook.app.data.ReadingStats
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -48,13 +50,44 @@ class PlaybackService : MediaSessionService() {
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) = savePosition()
             override fun onIsPlayingChanged(isPlaying: Boolean) { if (!isPlaying) savePosition() }
         })
+        AudioFx.load(this)
+        scope.launch { AudioFx.skipSilence.collect { player.skipSilenceEnabled = it } }
+        scope.launch { AudioFx.boostDb.collect { loudness(player) } }
+        player.addListener(object : Player.Listener {
+            override fun onAudioSessionIdChanged(audioSessionId: Int) = loudness(player)
+        })
+
         // Periodically persist the listening position.
         scope.launch {
+            val stats = (application as BambookApp).container.stats
+            var last = android.os.SystemClock.elapsedRealtime()
             while (isActive) {
                 delay(10_000)
-                if (player.isPlaying) savePosition()
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (player.isPlaying) {
+                    savePosition()
+                    // The phone may sleep between two rounds, but never while it is playing.
+                    stats.add(ReadingStats.LISTEN, (now - last).coerceAtMost(15_000))
+                }
+                last = now
                 SleepTimer.tick(player)
             }
+        }
+    }
+
+    private var enhancer: LoudnessEnhancer? = null
+    private var enhancerSession = 0
+
+    /** Raises quiet recordings. Some phones have no such effect: then the sound just stays as it is. */
+    private fun loudness(player: ExoPlayer) {
+        val db = AudioFx.boostDb.value
+        val id = player.audioSessionId
+        runCatching {
+            if (enhancerSession != id) { enhancer?.release(); enhancer = null; enhancerSession = id }
+            if (db == 0) { enhancer?.enabled = false; return }
+            val e = enhancer ?: LoudnessEnhancer(id).also { enhancer = it }
+            e.setTargetGain(db * 100)
+            e.enabled = true
         }
     }
 
@@ -78,6 +111,7 @@ class PlaybackService : MediaSessionService() {
     override fun onDestroy() {
         savePosition()
         scope.cancel()
+        runCatching { enhancer?.release() }
         session?.run {
             player.release()
             release()

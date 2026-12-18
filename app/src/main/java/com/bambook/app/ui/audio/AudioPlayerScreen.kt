@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Forward30
 import androidx.compose.material.icons.rounded.Pause
@@ -36,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.bambook.app.AppContainer
+import com.bambook.app.data.AudioMark
+import com.bambook.app.playback.AudioFx
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.ui.Routes
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
@@ -97,7 +103,33 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
     val total = tracks.sumOf { it.durationMs }
     val overall = if (total > 0) (tracks.take(trackIdx).sumOf { it.durationMs } + pos).toFloat() / total else b.progress
 
-    fun playFrom(track: Int?) = container.appScope.launch { container.audio.getBook(b.id)?.let { PlayerConnection.play(context, it, container.audio.getTracks(it.id), track) } }
+    fun playFrom(track: Int?, ms: Long = 0) = container.appScope.launch { container.audio.getBook(b.id)?.let { PlayerConnection.play(context, it, container.audio.getTracks(it.id), track, ms) } }
+
+    val marks by container.audio.observeMarks(bookId).collectAsStateWithLifecycle(emptyList())
+    val skipSilence by AudioFx.skipSilence.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { AudioFx.load(context) }
+    var newMark by remember { mutableStateOf<Pair<Int, Long>?>(null) }
+    var editMark by remember { mutableStateOf<AudioMark?>(null) }
+    var sound by remember { mutableStateOf(false) }
+    newMark?.let { (t, ms) ->
+        MarkDialog(formatDuration(ms), "", { newMark = null }, null) { note ->
+            newMark = null
+            container.appScope.launch { container.audio.addMark(b.id, t, ms, note) }
+        }
+    }
+    editMark?.let { m ->
+        MarkDialog(
+            m.timeIn(container.audio.placeOf(m, tracks)).orEmpty(), m.note, { editMark = null },
+            onDelete = { editMark = null; container.appScope.launch { container.audio.deleteMark(m) } },
+        ) { note ->
+            editMark = null
+            container.appScope.launch { container.audio.updateMark(m.copy(note = note.trim())) }
+        }
+    }
+    if (sound) SoundDialog(
+        skipSilence, { AudioFx.setSkipSilence(context, it) }, b.boostDb,
+        { db -> if (loaded) AudioFx.boostDb.value = db; container.appScope.launch { container.audio.saveBoost(b.id, db) } }, { sound = false },
+    )
 
     LazyColumn(
         Modifier.fillMaxSize().background(Bam.Cream).statusBarsPadding(),
@@ -187,10 +219,24 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                 }
             }
         }
+        item {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.weight(1f)) { PillChip(Icons.Rounded.BookmarkAdd, tr("أضف علامة", "Bookmark"), Tone.LIGHT) { newMark = trackIdx to pos } }
+                Box(Modifier.weight(1f)) {
+                    val on = skipSilence || b.boostDb > 0
+                    PillChip(Icons.Rounded.GraphicEq, tr("الصوت", "Sound"), if (on) Tone.SELECTED else Tone.LIGHT) { sound = true }
+                }
+            }
+        }
         if (b.description.isNotBlank()) {
             item {
                 Text(b.description, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
             }
+        }
+        if (marks.isNotEmpty()) item { Text(tr("العلامات", "Bookmarks"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)) }
+        val places = marks.map { it to container.audio.placeOf(it, tracks) }.sortedWith(compareBy({ it.second?.first ?: Int.MAX_VALUE }, { it.second?.second ?: 0L }))
+        items(places, key = { "m${it.first.id}" }) { (m, place) ->
+            AudioMarkRow(m, m.timeIn(place), onPlay = { place?.let { (t, ms) -> playFrom(t, ms) } }, onEdit = { editMark = m })
         }
         item { Text(tr("الفصول", "Chapters"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)) }
         itemsIndexed(tracks, key = { _, t -> t.id }) { i, t ->

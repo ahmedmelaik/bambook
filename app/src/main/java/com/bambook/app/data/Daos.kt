@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -37,7 +38,10 @@ interface BookDao {
     @Delete
     suspend fun delete(book: Book)
 
-    @Query("UPDATE books SET progress = :progress, position = :position, lastOpenedAt = :time WHERE id = :id")
+    @Query(
+        "UPDATE books SET progress = :progress, position = :position, lastOpenedAt = :time, " +
+            "finishedAt = CASE WHEN :progress >= 0.98 AND finishedAt = 0 THEN :time ELSE finishedAt END WHERE id = :id",
+    )
     suspend fun saveProgress(id: Long, progress: Float, position: String, time: Long = System.currentTimeMillis())
 }
 
@@ -82,7 +86,10 @@ interface AudioDao {
     @Insert
     suspend fun insertTracks(tracks: List<AudioTrack>)
 
-    @Query("UPDATE audiobooks SET currentTrack = :track, positionMs = :pos, progress = :progress, lastPlayedAt = :time WHERE id = :id")
+    @Query(
+        "UPDATE audiobooks SET currentTrack = :track, positionMs = :pos, progress = :progress, lastPlayedAt = :time, " +
+            "finishedAt = CASE WHEN :progress >= 0.98 AND finishedAt = 0 THEN :time ELSE finishedAt END WHERE id = :id",
+    )
     suspend fun savePosition(id: Long, track: Int, pos: Long, progress: Float, time: Long = System.currentTimeMillis())
 
     @Query("SELECT * FROM audio_roots")
@@ -109,6 +116,65 @@ interface BookmarkDao {
     @Delete
     suspend fun delete(b: Bookmark)
 
+    @Query("SELECT * FROM bookmarks")
+    suspend fun all(): List<Bookmark>
+
     @Query("DELETE FROM bookmarks WHERE bookId = :bookId")
     suspend fun deleteForBook(bookId: Long)
+}
+
+/** Audio marks and text highlights. */
+@Dao
+interface MarkDao {
+    @Query("SELECT * FROM audio_marks WHERE bookId = :bookId ORDER BY uri, atMs")
+    fun observeAudio(bookId: Long): Flow<List<AudioMark>>
+
+    @Query("SELECT * FROM audio_marks")
+    suspend fun allAudio(): List<AudioMark>
+
+    @Upsert
+    suspend fun saveAudio(m: AudioMark)
+
+    @Delete
+    suspend fun deleteAudio(m: AudioMark)
+
+    @Query("DELETE FROM audio_marks WHERE bookId = :bookId")
+    suspend fun deleteAudioOf(bookId: Long)
+
+    @Query("SELECT * FROM highlights WHERE bookId = :bookId ORDER BY chapter, start")
+    fun observeHighlights(bookId: Long): Flow<List<Highlight>>
+
+    @Query("SELECT * FROM highlights ORDER BY createdAt DESC")
+    fun observeAllHighlights(): Flow<List<Highlight>>
+
+    @Query("SELECT * FROM highlights")
+    suspend fun allHighlights(): List<Highlight>
+
+    @Upsert
+    suspend fun saveHighlight(h: Highlight): Long
+
+    @Delete
+    suspend fun deleteHighlight(h: Highlight)
+
+    @Query("DELETE FROM highlights WHERE bookId = :bookId")
+    suspend fun deleteHighlightsOf(bookId: Long)
+}
+
+@Dao
+interface StatsDao {
+    @Query("SELECT * FROM daily_time")
+    fun observe(): Flow<List<DailyTime>>
+
+    @Query("SELECT * FROM daily_time")
+    suspend fun all(): List<DailyTime>
+
+    @Query("INSERT OR IGNORE INTO daily_time (day, kind, ms) VALUES (:day, :kind, 0)")
+    suspend fun open(day: Long, kind: String)
+
+    @Query("UPDATE daily_time SET ms = ms + :ms WHERE day = :day AND kind = :kind")
+    suspend fun plus(day: Long, kind: String, ms: Long)
+
+    /** Keeps the larger of the stored and the given time. */
+    @Query("UPDATE daily_time SET ms = MAX(ms, :ms) WHERE day = :day AND kind = :kind")
+    suspend fun atLeast(day: Long, kind: String, ms: Long)
 }

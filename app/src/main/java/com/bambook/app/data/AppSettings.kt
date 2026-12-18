@@ -59,6 +59,15 @@ class AppSettings(private val context: Context) {
         _style.value = st
     }
 
+    /** Read everything again after a backup was restored. */
+    fun reload() {
+        _lang.value = prefs.getString("lang", null)?.let { runCatching { AppLang.valueOf(it) }.getOrNull() } ?: _lang.value
+        _userName.value = prefs.getString("userName", "")!!
+        _theme.value = prefs.getString("themeMode", "system")!!
+        _style.value = prefs.getString("style", null)?.let { runCatching { AppStyle.valueOf(it) }.getOrNull() } ?: _style.value
+        _fonts.value = listUserFonts()
+    }
+
     // ---- user fonts for the reader
     val fontsDir: File get() = File(context.filesDir, "fonts").apply { mkdirs() }
 

@@ -110,6 +110,8 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
         }
         PillButton(tr("استيراد خط", "Import font"), Icons.Rounded.Add, dark = false) { pickFont() }
 
+        BackupSection(container)
+
         Text(tr("السلاسل", "Series"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         Text(
             tr(
@@ -118,7 +120,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             ),
             color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
         )
-        Text("Bambook 0.12", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
+        Text("Bambook 0.13", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
     }
 }
 

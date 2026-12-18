@@ -29,6 +29,10 @@ data class Book(
     @ColumnInfo(defaultValue = "") val description: String = "",
     @ColumnInfo(defaultValue = "") val genre: String = "",
     @ColumnInfo(defaultValue = "") val year: String = "",
+    /** When the book was first finished, 0 = not yet. */
+    @ColumnInfo(defaultValue = "0") val finishedAt: Long = 0,
+    /** The same book as an audiobook ([AudioBook.id]), 0 = not linked. */
+    @ColumnInfo(defaultValue = "0") val audioId: Long = 0,
 )
 
 @Entity(tableName = "audiobooks", indices = [Index(value = ["folderUri"], unique = true)])
@@ -54,6 +58,9 @@ data class AudioBook(
     /** Series name, empty when the audiobook is standalone. */
     @ColumnInfo(defaultValue = "") val series: String = "",
     val seriesIndex: Float? = null,
+    @ColumnInfo(defaultValue = "0") val finishedAt: Long = 0,
+    /** Extra loudness in dB for quiet recordings. */
+    @ColumnInfo(defaultValue = "0") val boostDb: Int = 0,
 )
 
 @Entity(tableName = "audio_tracks", indices = [Index("bookId")])
@@ -86,3 +93,38 @@ data class Bookmark(
     val progress: Float,
     val createdAt: Long = System.currentTimeMillis(),
 )
+
+/** A saved moment in an audiobook. It points into the file, so it survives a change of the chapter list. */
+@Entity(tableName = "audio_marks", indices = [Index("bookId")])
+data class AudioMark(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val bookId: Long,
+    val uri: String,
+    /** Time from the start of the file, not of the chapter. */
+    val atMs: Long,
+    /** Chapter title at the time of saving. */
+    val label: String,
+    val note: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
+/** Marked text in a book. [start] and [end] count characters of the chapter's text; a page note in a PDF has no text. */
+@Entity(tableName = "highlights", indices = [Index("bookId")])
+data class Highlight(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val bookId: Long,
+    /** Chapter index, or the page of a PDF. */
+    val chapter: Int,
+    val start: Int,
+    val end: Int,
+    val quote: String,
+    val color: Int = 0,
+    val note: String = "",
+    val label: String = "",
+    val progress: Float = 0f,
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
+/** Reading and listening time of one day. [day] is the epoch day in the phone's time zone, [kind] is "read" or "listen". */
+@Entity(tableName = "daily_time", primaryKeys = ["day", "kind"])
+data class DailyTime(val day: Long, val kind: String, val ms: Long)

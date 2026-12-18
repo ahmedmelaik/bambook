@@ -33,7 +33,10 @@ enum class FolderKind {
 /** [files] and [folders] count what is directly inside the folder. */
 data class FolderInfo(val name: String, val kind: FolderKind, val files: Int, val folders: Int)
 
-class AudioRepository(private val context: Context, private val dao: AudioDao) {
+class AudioRepository(private val context: Context, private val dao: AudioDao, private val marks: MarkDao) {
+    /** Called after a folder was scanned, so a restored backup can fill the new books. */
+    var onAdded: suspend () -> Unit = {}
+
 
     private val _scanning = MutableStateFlow(false)
     val scanning: StateFlow<Boolean> = _scanning
@@ -107,6 +110,10 @@ class AudioRepository(private val context: Context, private val dao: AudioDao) {
             val narrator = old.firstOrNull { it.narrator.isNotBlank() }?.narrator.orEmpty()
             fresh.mapNotNull { dao.getBook(it) }.forEach { dao.updateBook(it.copy(author = it.author.ifBlank { author }, narrator = it.narrator.ifBlank { narrator })) }
             val freshTracks = fresh.associateWith { dao.getTracks(it) }
+            val oldIds = old.map { it.id }.toSet()
+            for (m in marks.allAudio()) if (m.bookId in oldIds) {
+                freshTracks.entries.firstOrNull { it.value.indexOfTime(m.uri, m.atMs) >= 0 }?.let { marks.saveAudio(m.copy(bookId = it.key)) }
+            }
             for (b in old.sortedBy { it.lastPlayedAt }) {
                 val t = dao.getTracks(b.id).getOrNull(b.currentTrack)
                 if (t != null && b.progress > 0f) {
@@ -125,7 +132,7 @@ class AudioRepository(private val context: Context, private val dao: AudioDao) {
 
     private suspend fun scan(block: suspend () -> Unit) = scanLock.withLock {
         _scanning.value = true
-        try { block() } finally { _scanning.value = false }
+        try { block(); onAdded() } finally { _scanning.value = false }
     }
 
     /** Forget a folder together with its books; the files on the phone are not touched. */
@@ -305,13 +312,13 @@ class AudioRepository(private val context: Context, private val dao: AudioDao) {
     }
 
     /** Index of the chapter that covers the moment [at] of the file [uri], or -1. */
-    private fun List<AudioTrack>.indexOfTime(uri: String, at: Long): Int {
+    fun List<AudioTrack>.indexOfTime(uri: String, at: Long): Int {
         val key = fileKey(uri)
         return indexOfFirst { fileKey(it.uri) == key && at >= it.startMs && (it.endMs == 0L || at < it.endMs) }
     }
 
     /** Document id of a file or folder: stays the same whichever parent folder was picked. */
-    private fun fileKey(uri: String): String = runCatching { DocumentsContract.getDocumentId(Uri.parse(uri)) }.getOrDefault(uri)
+    fun fileKey(uri: String): String = runCatching { DocumentsContract.getDocumentId(Uri.parse(uri)) }.getOrDefault(uri)
 
     private suspend fun sameFolder(uri: Uri): AudioBook? {
         val key = fileKey(uri.toString())
@@ -349,6 +356,25 @@ class AudioRepository(private val context: Context, private val dao: AudioDao) {
         val total = tracks.sumOf { it.durationMs }
         val done = tracks.take(track).sumOf { it.durationMs } + posMs
         dao.savePosition(id, track, posMs, if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f)
+    }
+
+    // ---- saved moments
+    fun observeMarks(bookId: Long) = marks.observeAudio(bookId)
+    suspend fun addMark(bookId: Long, track: Int, posMs: Long, note: String) {
+        val t = dao.getTracks(bookId).getOrNull(track) ?: return
+        marks.saveAudio(AudioMark(bookId = bookId, uri = t.uri, atMs = t.startMs + posMs, label = t.title, note = note.trim()))
+    }
+    suspend fun updateMark(m: AudioMark) = marks.saveAudio(m)
+    suspend fun deleteMark(m: AudioMark) = marks.deleteAudio(m)
+
+    /** Chapter and time inside it for a saved moment, or null when its file is gone. */
+    fun placeOf(m: AudioMark, tracks: List<AudioTrack>): Pair<Int, Long>? {
+        val k = tracks.indexOfTime(m.uri, m.atMs)
+        return if (k < 0) null else k to m.atMs - tracks[k].startMs
+    }
+
+    suspend fun saveBoost(id: Long, db: Int) {
+        dao.getBook(id)?.let { dao.updateBook(it.copy(boostDb = db)) }
     }
 
     /** Remember the chosen playback speed for this book. */
@@ -391,6 +417,7 @@ class AudioRepository(private val context: Context, private val dao: AudioDao) {
 
     suspend fun delete(book: AudioBook) = withContext(Dispatchers.IO) {
         dao.deleteTracks(book.id)
+        marks.deleteAudioOf(book.id)
         dao.deleteBook(book)
         book.coverPath?.let { File(it).delete() }
     }

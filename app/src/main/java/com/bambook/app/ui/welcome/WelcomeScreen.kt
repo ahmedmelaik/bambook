@@ -74,6 +74,7 @@ import com.bambook.app.ui.i18n.currentHour
 import com.bambook.app.ui.i18n.tr
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.settings.StyleCard
+import com.bambook.app.ui.settings.rememberRestore
 import com.bambook.app.ui.theme.AppStyle
 import com.bambook.app.ui.theme.Bam
 import kotlinx.coroutines.launch
@@ -183,6 +184,11 @@ private fun HelloPage(container: AppContainer) {
             Chip("العربية", lang == AppLang.AR) { container.settings.setLang(AppLang.AR) }
             Chip("English", lang == AppLang.EN) { container.settings.setLang(AppLang.EN) }
         }
+        val restore = rememberRestore(container) { container.settings.finishWelcome() }
+        Text(
+            tr("لديّ نسخة احتياطية", "I have a backup"), color = Bam.Coral, style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(top = 18.dp).clip(CircleShape).clickable { restore() }.padding(vertical = 8.dp, horizontal = 4.dp),
+        )
     }
 }
 

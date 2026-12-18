@@ -1,6 +1,7 @@
 package com.bambook.app.ui.reader
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.bambook.app.AppContainer
 import com.bambook.app.data.Book
 import com.bambook.app.data.Bookmark
+import com.bambook.app.data.ReadingStats
 import com.bambook.app.formats.PreparedBook
 import com.bambook.app.formats.UnsupportedBookException
 import com.bambook.app.ui.components.EmptyState
@@ -33,7 +35,14 @@ import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.i18n.Strings
 import com.bambook.app.ui.shareBook
 import com.bambook.app.ui.theme.Bam
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/** A page left open longer than this is not being read. */
+private const val IDLE_MS = 5 * 60_000L
 
 private sealed interface ReaderState {
     data object Loading : ReaderState
@@ -44,7 +53,21 @@ private sealed interface ReaderState {
 /** What every reader needs from the outside world. */
 class ReaderHost(val book: Book, private val container: AppContainer, val onBack: () -> Unit) {
     val bookmarks = container.books.observeBookmarks(book.id)
+
+    /** Last time the reader turned a page or touched the book; reading time stops counting a while after it. */
+    @Volatile var touchedAt = SystemClock.elapsedRealtime()
+    suspend fun countTime() {
+        var last = SystemClock.elapsedRealtime()
+        touchedAt = last
+        while (true) {
+            delay(10_000)
+            val now = SystemClock.elapsedRealtime()
+            if (now - touchedAt < IDLE_MS) container.stats.add(ReadingStats.READ, (now - last).coerceAtMost(15_000))
+            last = now
+        }
+    }
     fun save(progress: Float, position: String) {
+        touchedAt = SystemClock.elapsedRealtime()
         container.appScope.launch { container.books.saveProgress(book.id, progress, position) }
     }
     fun addBookmark(position: String, label: String, progress: Float) {
@@ -88,6 +111,8 @@ fun ReaderScreen(container: AppContainer, bookId: Long, onBack: () -> Unit) {
         }
         is ReaderState.Ready -> {
             val host = remember(st.book.id) { ReaderHost(st.book, container, onBack) }
+            val lifecycle = LocalLifecycleOwner.current
+            LaunchedEffect(host) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { host.countTime() } }
             when (val p = st.prepared) {
                 is PreparedBook.Pdf -> PdfReader(host, p)
                 is PreparedBook.Reflow -> WebReader(host, p.book)
