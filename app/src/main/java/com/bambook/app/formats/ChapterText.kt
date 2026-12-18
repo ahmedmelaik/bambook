@@ -3,8 +3,8 @@ package com.bambook.app.formats
 /** One place where a search found the words: the [nth] match inside [chapter]. */
 data class TextMatch(val chapter: Int, val nth: Int, val before: String, val hit: String, val after: String)
 
-/** A piece of text to read aloud; [start] and [end] count characters of the chapter. */
-data class Sentence(val start: Int, val end: Int, val text: String)
+/** A piece of text to read aloud; [start] and [end] count characters of the chapter, [opens] marks the first one of a paragraph. */
+data class Sentence(val start: Int, val end: Int, val text: String, val opens: Boolean = false)
 
 /**
  * The text of a chapter as the WebView sees it (`textContent` of the body), so positions mean the same in both.
@@ -103,22 +103,23 @@ object ChapterText {
     fun sentences(text: String, breaks: Set<Int> = emptySet()): List<Sentence> {
         val out = ArrayList<Sentence>()
         var start = 0
+        var opens = true
         fun close(end: Int) {
             var a = start
             var b = end
             while (a < b && text[a].isWhitespace()) a++
             while (b > a && text[b - 1].isWhitespace()) b--
-            if (b > a && (a until b).any { text[it].isLetterOrDigit() }) out += Sentence(a, b, text.substring(a, b).replace(SPACES, " "))
+            if (b > a && (a until b).any { text[it].isLetterOrDigit() }) out += Sentence(a, b, text.substring(a, b).replace(SPACES, " "), opens).also { opens = false }
             start = end
         }
         for (i in text.indices) {
-            if (i in breaks && i > start) close(i)
+            if (i in breaks) { if (i > start) close(i); opens = true }
             val c = text[i]
             val next = text.getOrNull(i + 1)
             val edge = next == null || next.isWhitespace() || next in "\"”»’)]"
             when {
                 c in ".!?؟…۔؛" && edge -> close(i + 1)
-                c == '\n' && (next == '\n' || (i > 0 && text[i - 1] in ":.")) -> close(i + 1)
+                c == '\n' && (next == '\n' || (i > 0 && text[i - 1] in ":.")) -> { close(i + 1); opens = true }
                 i - start > LONGEST && (c in "،,;:" || c.isWhitespace() && i - start > LONGEST + 80) -> close(i + 1)
             }
         }

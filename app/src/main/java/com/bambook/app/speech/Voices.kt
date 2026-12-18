@@ -20,13 +20,6 @@ import java.net.URL
 import java.security.MessageDigest
 import kotlin.coroutines.coroutineContext
 
-/** Natural voices that run on the phone. Files come from the sherpa-onnx project and are checked by [sha]. */
-enum class Voice(val id: String, val arabic: Boolean, val bytes: Long, val sha: String, val ar: String, val en: String) {
-    KAREEM("ar_JO-kareem-medium", true, 67_177_830, "9ebbcea30e0fbd588f7b2cb45ee897d6aeb1bf5791cbc037a7b5a3f641e3dbce", "كريم • عربي", "Kareem • Arabic"),
-    RYAN("en_US-ryan-high", false, 115_630_708, "6a71edf4d308b9cb2eaeadc8d1f3c6bf96120ecb7fe52c29a2b6e139c59760ed", "ريان • إنجليزي", "Ryan • English"),
-    RYAN_LIGHT("en_US-ryan-medium", false, 67_213_100, "c546af78b6395b4e7c4ce1ed899438b64426a362f5d4ec5fecd090ded9ad7505", "ريان الخفيف • إنجليزي", "Ryan Light • English"),
-}
-
 sealed interface VoiceState {
     data object Missing : VoiceState
 
@@ -46,6 +39,12 @@ object Voices {
     val on: StateFlow<Boolean> = _on
     private val _tashkeel = MutableStateFlow(true)
     val tashkeel: StateFlow<Boolean> = _tashkeel
+    private val _style = MutableStateFlow(Style.PLAIN)
+    val style: StateFlow<Style> = _style
+
+    /** The narrators the reader chose, by language (true is Arabic). */
+    private val _chosen = MutableStateFlow(emptyMap<Boolean, Voice>())
+    val chosen: StateFlow<Map<Boolean, Voice>> = _chosen
 
     /** Set when the native library cannot run here; the phone's voice takes over. */
     @Volatile var broken = false
@@ -64,15 +63,29 @@ object Voices {
     fun load(c: Context) {
         _on.value = prefs(c).getBoolean("naturalVoice", true)
         _tashkeel.value = prefs(c).getBoolean("tashkeel", true)
+        _style.value = Style.entries.firstOrNull { it.name == prefs(c).getString("speechStyle", null) } ?: Style.PLAIN
+        _chosen.value = listOf(true, false).mapNotNull { ar -> Voice.entries.firstOrNull { it.arabic == ar && it.id == prefs(c).getString(key(ar), null) }?.let { ar to it } }.toMap()
         _states.value = _states.value.mapValues { (v, s) -> if (s is VoiceState.Loading) s else if (done(c, v).isFile) VoiceState.Ready else VoiceState.Missing }
     }
 
     fun setOn(c: Context, on: Boolean) { prefs(c).edit().putBoolean("naturalVoice", on).apply(); _on.value = on; broken = false; Speech.refresh(c) }
     fun setTashkeel(c: Context, on: Boolean) { prefs(c).edit().putBoolean("tashkeel", on).apply(); _tashkeel.value = on; Speech.refresh(c) }
 
+    private fun key(arabic: Boolean) = if (arabic) "voiceAr" else "voiceEn"
+    fun setStyle(c: Context, style: Style) { prefs(c).edit().putString("speechStyle", style.name).apply(); _style.value = style; Speech.refresh(c) }
+    fun choose(c: Context, v: Voice) { prefs(c).edit().putString(key(v.arabic), v.id).apply(); _chosen.value += v.arabic to v; Speech.refresh(c) }
+
+    private fun isReady(v: Voice) = _states.value[v] == VoiceState.Ready
+
+    /** A man's or a woman's voice that is on the phone. */
+    fun ready(arabic: Boolean, female: Boolean): Voice? = Voice.entries.firstOrNull { it.arabic == arabic && it.female == female && isReady(it) }
+
+    /** The narrator of a language among the voices on the phone. */
+    fun narrator(arabic: Boolean): Voice? = _chosen.value[arabic]?.takeIf { isReady(it) } ?: Voice.entries.firstOrNull { it.arabic == arabic && isReady(it) }
+
     /** The voice for a language, or null to use the phone's own. */
     fun pick(arabic: Boolean): Voice? =
-        if (!_on.value || broken || !supported) null else Voice.entries.firstOrNull { it.arabic == arabic && _states.value[it] == VoiceState.Ready }
+        if (!_on.value || broken || !supported) null else narrator(arabic)
 
     /** Arabic or not; text without letters (numbers, dates) follows the book. */
     fun isArabic(text: String, book: Boolean): Boolean = if (text.none { it.isLetter() }) book else HtmlUtil.looksRtl(text)

@@ -129,7 +129,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
         }
 
         Text(tr("صوت «اقرأ لي»", "Voice of \"Read to me\""), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
-        Text(tr("أصوات طبيعية تعمل بلا إنترنت بعد تنزيلها، مع تشكيل آلي للعربية.", "Natural voices that work offline once downloaded, with automatic Arabic vowel marks."), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+        Text(tr("أصوات طبيعية تعمل بلا إنترنت بعد تنزيلها، وأساليب قراءة: سرد ومحادثة وشخصيات.", "Natural voices that work offline once downloaded, and reading styles: story, chat and characters."), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
         var voices by remember { mutableStateOf(false) }
         PillButton(tr("اختيار الصوت", "Choose the voice"), Icons.Rounded.RecordVoiceOver, dark = false) { voices = true }
         if (voices) VoiceSheet { voices = false }
@@ -142,7 +142,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             ),
             color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
         )
-        Text("Bambook 0.16", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
+        Text("Bambook " + remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }, color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
     }
 }
 

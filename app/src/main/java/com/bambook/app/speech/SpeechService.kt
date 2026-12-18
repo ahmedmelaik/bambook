@@ -56,6 +56,12 @@ class SpeechService : Service() {
     private var wake: PowerManager.WakeLock? = null
 
     private var lines: List<Sentence> = emptyList()
+
+    /** Who says what in [lines]. */
+    private var cast: List<List<Part>> = emptyList()
+
+    /** The parts of a sentence that are said differently; only one unless the characters have voices. */
+    private fun partsOf(i: Int) = if (Voices.style.value == Style.CHARACTERS) cast[i] else listOf(Part(lines[i].text, Who.NARRATOR))
     private var index = 0
 
     /** Changes with every jump, so late messages of cancelled sentences are ignored. */
@@ -128,17 +134,19 @@ class SpeechService : Service() {
 
     private val listener = object : UtteranceProgressListener() {
         private fun with(id: String?, block: (Int) -> Unit) {
-            val (r, i) = id.orEmpty().split(':').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 } ?: return
+            val (r, i) = id.orEmpty().split(':').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 4 } ?: return
             scope.launch { if (r == round && state.playing) block(i) }
         }
 
         override fun onStart(id: String?) = with(id) { i ->
+            if (id?.split(':')?.get(2) != "0") return@with
             begin(i)
             // The next sentence waits in the queue, so there is no gap.
             if (lines.getOrNull(i + 1)?.let { natural(it) } == null) queue(i + 1, TextToSpeech.QUEUE_ADD)
         }
 
         override fun onDone(id: String?) = with(id) { i ->
+            if (id?.endsWith(":1") != true) return@with
             if (i >= lines.size - 1) openChapter(state.chapter + 1, 0)
             else if (natural(lines[i + 1]) != null) { index = i + 1; speak() }
         }
@@ -177,7 +185,9 @@ class SpeechService : Service() {
                 if (found.isNotEmpty()) break
                 c++
             }
+            val who = withContext(Dispatchers.Default) { runCatching { Dialogue.parts(found) }.getOrElse { found.map { listOf(Part(it.text, Who.NARRATOR)) } } }
             lines = found
+            cast = who
             arabic = HtmlUtil.looksRtl(found.joinToString(" ") { it.text })
             index = if (last) found.size - 1 else if (c == chapter) found.indexOfFirst { it.end > at }.coerceAtLeast(0) else 0
             set { copy(bookId = book.id, title = book.title, chapter = c, sentence = found[index]) }
@@ -228,15 +238,19 @@ class SpeechService : Service() {
         round++
         speaker.stop()
         if (phone) {
-            tts?.setSpeechRate(state.rate)
             queue(index, TextToSpeech.QUEUE_FLUSH)
             return
         }
         tts?.stop()
         val r = round
         val until = (index until lines.size).firstOrNull { natural(lines[it]) == null } ?: lines.size
+        // Copies, because the voice is prepared on another thread.
+        val first = index
+        val style = Voices.style.value
+        val parts = (first until until).map { partsOf(it) }
+        val languages = (first until until).map { Voices.isArabic(lines[it].text, arabic) }
         speaker.speak(
-            lines, index, until, ::natural, state.rate,
+            index, until, style, state.rate, { i -> parts.getOrNull(i - first)?.let { Casting.lines(it, languages[i - first], style) } },
             onStart = { if (r == round && state.playing) begin(it) },
             onEnd = {
                 if (r == round && state.playing) { if (until >= lines.size) openChapter(state.chapter + 1, 0) else { index = until; speak() } }
@@ -261,7 +275,15 @@ class SpeechService : Service() {
             notice()
             return
         }
-        engine.speak(s.text, mode, null, "$round:$i")
+        val style = Voices.style.value
+        val parts = partsOf(i)
+        parts.forEachIndexed { k, p ->
+            engine.setPitch(Casting.phonePitch(style, p.who))
+            engine.setSpeechRate(state.rate * Casting.speed(style, p.who))
+            // round : sentence : part : whether it is the last part
+            engine.speak(p.text, if (k == 0) mode else TextToSpeech.QUEUE_ADD, null, "$round:$i:$k:${if (k == parts.size - 1) 1 else 0}")
+        }
+        if (style == Style.STORY || style == Style.CHARACTERS) engine.playSilentUtterance((style.gap * 600).toLong(), TextToSpeech.QUEUE_ADD, null)
     }
 
     private fun save(s: Sentence) {

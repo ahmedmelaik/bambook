@@ -13,8 +13,8 @@ android {
         applicationId = "com.bambook.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.16.0"
+        versionCode = 19
+        versionName = "0.17.0"
         // Phones; the emulator used for tests needs -PemulatorAbi.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") + if (project.hasProperty("emulatorAbi")) listOf("x86_64") else emptyList() }
     }
@@ -26,6 +26,17 @@ android {
             storePassword = "bambook"
             keyAlias = "bambook"
             keyPassword = "bambook"
+        }
+    }
+
+    // "full" is the owner's own app. "store" may carry ads, so it holds only voices that allow commercial use (see Voice.kt in src/full and src/store).
+    flavorDimensions += "edition"
+    productFlavors {
+        create("full") { dimension = "edition" }
+        create("store") {
+            dimension = "edition"
+            // Both can be on one phone.
+            applicationIdSuffix = ".store"
         }
     }
 
