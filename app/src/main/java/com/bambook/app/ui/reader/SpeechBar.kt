@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.AlertDialog
@@ -55,6 +56,8 @@ private val RATES = listOf(0.75f, 1f, 1.15f, 1.3f, 1.5f, 1.75f, 2f)
 fun SpeechBar(st: SpeechState, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var rates by remember { mutableStateOf(false) }
+    var voices by remember { mutableStateOf(false) }
+    if (voices) VoiceSheet { voices = false }
     // Same order in Arabic and English, like the audiobook player.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
@@ -73,6 +76,7 @@ fun SpeechBar(st: SpeechState, modifier: Modifier = Modifier) {
             Key(Icons.Rounded.SkipPrevious, tr("الجملة السابقة", "Previous sentence")) { Speech.previous(context) }
             Key(if (st.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (st.playing) tr("إيقاف مؤقت", "Pause") else tr("متابعة", "Play"), Bam.Coral) { Speech.toggle(context) }
             Key(Icons.Rounded.SkipNext, tr("الجملة التالية", "Next sentence")) { Speech.next(context) }
+            Key(Icons.Rounded.RecordVoiceOver, tr("اختيار الصوت", "Choose the voice")) { voices = true }
             Key(Icons.Rounded.Close, tr("إغلاق القراءة", "Stop reading aloud")) { Speech.stop(context) }
         }
     }
@@ -88,14 +92,16 @@ private fun Key(icon: ImageVector, label: String, tint: Color = Color.White, onC
 fun SpeechErrorDialog(error: SpeechError, onDismiss: () -> Unit) {
     val s = LocalStrings.current
     val context = LocalContext.current
+    var voices by remember { mutableStateOf(false) }
+    if (voices) { VoiceSheet(onDismiss); return }
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = Bam.Paper,
         title = { Text(if (error == SpeechError.NO_ENGINE) s.t("لا يوجد محرك صوت", "No voice engine") else s.t("لا يوجد صوت لهذه اللغة", "No voice for this language")) },
         text = {
             Text(
                 s.t(
-                    "ثبّت صوتًا للغة الكتاب من إعدادات «تحويل النص إلى كلام» في هاتفك، ثم حاول مرة أخرى.",
-                    "Install a voice for the book's language in your phone's text-to-speech settings, then try again.",
+                    "نزّل صوت Bambook من زر اختيار الصوت، أو ثبّت صوتًا للغة الكتاب من إعدادات هاتفك.",
+                    "Download a Bambook voice from the voice button, or install one for the book's language in your phone's settings.",
                 ),
             )
         },
@@ -105,6 +111,6 @@ fun SpeechErrorDialog(error: SpeechError, onDismiss: () -> Unit) {
                 runCatching { context.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }) { Text(s.t("فتح الإعدادات", "Open settings")) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(s.t("إغلاق", "Close")) } },
+        dismissButton = { TextButton({ voices = true }) { Text(s.t("اختيار الصوت", "Choose the voice")) } },
     )
 }

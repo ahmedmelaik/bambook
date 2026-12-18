@@ -13,8 +13,10 @@ android {
         applicationId = "com.bambook.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 17
-        versionName = "0.15.0"
+        versionCode = 18
+        versionName = "0.16.0"
+        // Phones; the emulator used for tests needs -PemulatorAbi.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") + if (project.hasProperty("emulatorAbi")) listOf("x86_64") else emptyList() }
     }
 
     signingConfigs {
@@ -50,6 +52,12 @@ android {
         compose = true
     }
     packaging {
+        jniLibs {
+            // Compressed libraries: a much smaller download.
+            useLegacyPackaging = true
+            pickFirsts += "**/libonnxruntime.so"
+            excludes += setOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so")
+        }
         resources {
             excludes += setOf(
                 "/META-INF/{AL2.0,LGPL2.1}",
@@ -95,6 +103,10 @@ dependencies {
     implementation(libs.junrar)
     implementation(libs.commons.compress)
     implementation(libs.xz)
+
+    // Natural voices. Both use libonnxruntime.so, so their onnxruntime versions must stay the same (1.17.1).
+    implementation("k2fsa:sherpa-onnx:1.12.26@aar")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.17.1")
 
     testImplementation(libs.junit)
 }

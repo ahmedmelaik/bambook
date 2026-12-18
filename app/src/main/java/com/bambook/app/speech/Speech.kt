@@ -52,10 +52,13 @@ object Speech {
         runCatching { context.startService(Intent(context, SpeechService::class.java).setAction(SpeechService.STOP)) }
     }
 
+    /** A voice setting changed: say the current sentence again with it. */
+    fun refresh(context: Context) { if (mutable.value.playing) send(context, SpeechService.RATE) }
+
     fun setRate(context: Context, rate: Float) {
         prefs(context).edit().putFloat("speechRate", rate).apply()
         mutable.value = mutable.value.copy(rate = rate)
-        if (mutable.value.playing) send(context, SpeechService.RATE)
+        refresh(context)
     }
 
     private fun send(context: Context, action: String) {

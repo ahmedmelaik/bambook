@@ -19,3 +19,7 @@
 
 # Media3 playback service is referenced from the manifest; keep it whole to be safe.
 -keep class com.bambook.app.playback.** { *; }
+
+# Natural voices: both libraries look their classes up by name from native code.
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-keep class ai.onnxruntime.** { *; }

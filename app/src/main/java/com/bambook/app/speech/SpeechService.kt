@@ -46,6 +46,12 @@ class SpeechService : Service() {
     private val container get() = (application as BambookApp).container
     private var tts: TextToSpeech? = null
     private var ready = false
+    private var noEngine = false
+    private val speaker by lazy { NaturalSpeaker(this, scope) }
+
+    /** Main language of the chapter, for lines without letters. */
+    private var arabic = true
+    private fun natural(s: Sentence): Voice? = Voices.pick(Voices.isArabic(s.text, arabic))
     private var session: MediaSession? = null
     private var wake: PowerManager.WakeLock? = null
 
@@ -95,13 +101,18 @@ class SpeechService : Service() {
         }
         wake = (getSystemService(POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bambook:speech")
         ContextCompat.registerReceiver(this, unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
+        Voices.load(this)
         tts = TextToSpeech(this) { status ->
             scope.launch {
-                if (status != TextToSpeech.SUCCESS) { set { copy(playing = false, error = SpeechError.NO_ENGINE) }; notice(); return@launch }
+                if (status != TextToSpeech.SUCCESS) {
+                    noEngine = true
+                    if (state.playing && lines.getOrNull(index)?.let { natural(it) } == null) speak()
+                    return@launch
+                }
                 ready = true
                 tts?.setAudioAttributes(attributes)
                 tts?.setOnUtteranceProgressListener(listener)
-                if (state.playing) speak()
+                if (state.playing && lines.getOrNull(index)?.let { natural(it) } == null) speak()
             }
         }
         scope.launch {
@@ -122,15 +133,15 @@ class SpeechService : Service() {
         }
 
         override fun onStart(id: String?) = with(id) { i ->
-            index = i
-            val s = lines.getOrNull(i) ?: return@with
-            set { copy(sentence = s) }
-            save(s)
+            begin(i)
             // The next sentence waits in the queue, so there is no gap.
-            queue(i + 1, TextToSpeech.QUEUE_ADD)
+            if (lines.getOrNull(i + 1)?.let { natural(it) } == null) queue(i + 1, TextToSpeech.QUEUE_ADD)
         }
 
-        override fun onDone(id: String?) = with(id) { i -> if (i >= lines.size - 1) openChapter(state.chapter + 1, 0) }
+        override fun onDone(id: String?) = with(id) { i ->
+            if (i >= lines.size - 1) openChapter(state.chapter + 1, 0)
+            else if (natural(lines[i + 1]) != null) { index = i + 1; speak() }
+        }
 
         @Deprecated("Deprecated in Java")
         override fun onError(id: String?) = onDone(id)
@@ -154,6 +165,7 @@ class SpeechService : Service() {
     private fun openChapter(chapter: Int, at: Int, last: Boolean = false) {
         val book = Speech.book ?: return quit()
         round++
+        speaker.stop()
         loading?.cancel()
         loading = scope.launch {
             var c = chapter
@@ -166,6 +178,7 @@ class SpeechService : Service() {
                 c++
             }
             lines = found
+            arabic = HtmlUtil.looksRtl(found.joinToString(" ") { it.text })
             index = if (last) found.size - 1 else if (c == chapter) found.indexOfFirst { it.end > at }.coerceAtLeast(0) else 0
             set { copy(bookId = book.id, title = book.title, chapter = c, sentence = found[index]) }
             if (state.playing) speak()
@@ -189,20 +202,53 @@ class SpeechService : Service() {
         if (state.playing) speak()
     }
 
-    /** (Re)start from [index]. */
+    private fun begin(i: Int) {
+        index = i
+        val s = lines.getOrNull(i) ?: return
+        set { copy(sentence = s) }
+        save(s)
+    }
+
+    /** (Re)start from [index], with the natural voice when there is one for the language. */
     private fun speak() {
-        if (!ready || lines.isEmpty()) return
+        if (lines.isEmpty()) return
+        val phone = natural(lines[index]) == null
+        if (phone && noEngine) {
+            set { copy(playing = false, error = SpeechError.NO_ENGINE) }
+            notice()
+            return
+        }
+        if (phone && !ready) return
         if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { pause(); return }
         wake?.acquire(4 * 3600_000L)
         round++
-        tts?.setSpeechRate(state.rate)
-        queue(index, TextToSpeech.QUEUE_FLUSH)
+        speaker.stop()
+        if (phone) {
+            tts?.setSpeechRate(state.rate)
+            queue(index, TextToSpeech.QUEUE_FLUSH)
+            return
+        }
+        tts?.stop()
+        val r = round
+        val until = (index until lines.size).firstOrNull { natural(lines[it]) == null } ?: lines.size
+        speaker.speak(
+            lines, index, until, ::natural, state.rate,
+            onStart = { if (r == round && state.playing) begin(it) },
+            onEnd = {
+                if (r == round && state.playing) { if (until >= lines.size) openChapter(state.chapter + 1, 0) else { index = until; speak() } }
+            },
+            onError = {
+                // Go on with the phone's own voice.
+                Voices.broken = true
+                if (r == round && state.playing) speak()
+            },
+        )
     }
 
     private fun queue(i: Int, mode: Int) {
         val s = lines.getOrNull(i) ?: return
         val engine = tts ?: return
-        val locale = if (HtmlUtil.looksRtl(s.text)) Locale("ar") else Locale.getDefault().takeIf { it.language != "ar" } ?: Locale.ENGLISH
+        val locale = if (Voices.isArabic(s.text, arabic)) Locale("ar") else Locale.getDefault().takeIf { it.language != "ar" } ?: Locale.ENGLISH
         if (engine.setLanguage(locale) < TextToSpeech.LANG_AVAILABLE) {
             round++
             engine.stop()
@@ -238,6 +284,7 @@ class SpeechService : Service() {
         if (!state.playing) return
         round++
         tts?.stop()
+        speaker.stop()
         release()
         set { copy(playing = false) }
         notice()
@@ -247,6 +294,7 @@ class SpeechService : Service() {
         round++
         loading?.cancel()
         tts?.stop()
+        speaker.stop()
         release()
         Speech.book = null
         Speech.mutable.value = SpeechState(rate = state.rate)
@@ -258,8 +306,11 @@ class SpeechService : Service() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(unplugged) }
+        speaker.stop()
         scope.cancel()
         release()
+        // Gives back the memory of the voices.
+        container.appScope.launch { Synth.release() }
         tts?.shutdown()
         session?.release()
         if (Speech.mutable.value.bookId > 0) { Speech.book = null; Speech.mutable.value = SpeechState(rate = Speech.mutable.value.rate) }

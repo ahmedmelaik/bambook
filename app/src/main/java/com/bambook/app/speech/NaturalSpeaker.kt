@@ -1,0 +1,190 @@
+package com.bambook.app.speech
+
+import ai.onnxruntime.OnnxTensor
+import ai.onnxruntime.OrtEnvironment
+import ai.onnxruntime.OrtSession
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import android.os.SystemClock
+import com.bambook.app.formats.Sentence
+import com.k2fsa.sherpa.onnx.OfflineTts
+import com.k2fsa.sherpa.onnx.OfflineTtsConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.nio.LongBuffer
+import java.util.concurrent.Executors
+import kotlin.coroutines.coroutineContext
+
+/** The loaded models. Everything native runs on one thread, so a model is never freed while it speaks. */
+object Synth {
+    val thread = Executors.newSingleThreadExecutor { Thread(it, "voice").apply { priority = Thread.NORM_PRIORITY + 1 } }.asCoroutineDispatcher()
+    private val loaded = HashMap<Voice, OfflineTts>()
+    private var marks: OrtSession? = null
+
+    fun say(c: Context, v: Voice, text: String, speed: Float): Pair<FloatArray, Int> {
+        val tts = loaded.getOrPut(v) {
+            val dir = Voices.dir(c, v)
+            OfflineTts(
+                config = OfflineTtsConfig(
+                    model = OfflineTtsModelConfig(
+                        vits = OfflineTtsVitsModelConfig(model = File(dir, "model.onnx").path, tokens = File(dir, "tokens.txt").path, dataDir = Voices.phonemes(c).path),
+                        numThreads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4),
+                    ),
+                ),
+            )
+        }
+        val a = tts.generate(text, 0, speed)
+        return a.samples to a.sampleRate
+    }
+
+    /** Adds the Arabic vowel marks. Returns the text as it was when anything goes wrong. */
+    fun withTashkeel(c: Context, text: String): String {
+        if (TashkeelText.isMarked(text)) return text
+        val t = TashkeelText(text)
+        if (t.letters.isEmpty()) return text
+        return runCatching {
+            val env = OrtEnvironment.getEnvironment()
+            val session = marks ?: env.createSession(c.assets.open("tashkeel/model.onnx").use { it.readBytes() }, OrtSession.SessionOptions()).also { marks = it }
+            val shape = longArrayOf(1, t.letters.size.toLong())
+            OnnxTensor.createTensor(env, LongBuffer.wrap(t.letters), shape).use { letters ->
+                OnnxTensor.createTensor(env, LongBuffer.wrap(t.hints), shape).use { hints ->
+                    OnnxTensor.createTensor(env, LongBuffer.wrap(longArrayOf(shape[1])), longArrayOf(1)).use { length ->
+                        session.run(mapOf("char_inputs" to letters, "diac_inputs" to hints, "input_lengths" to length)).use { r ->
+                            val bytes = (r.get("predictions").get() as OnnxTensor).byteBuffer
+                            t.withMarks(IntArray(t.letters.size) { bytes.get(it).toInt() and 0xFF })
+                        }
+                    }
+                }
+            }
+        }.getOrDefault(text)
+    }
+
+    suspend fun forget(v: Voice) = withContext(thread) { loaded.remove(v)?.release() }
+    suspend fun release() = withContext(thread) {
+        loaded.values.forEach { it.release() }
+        loaded.clear()
+        marks?.close()
+        marks = null
+    }
+}
+
+/** Speaks a run of sentences with a natural voice, preparing the next ones while one is heard. */
+class NaturalSpeaker(private val context: Context, private val scope: CoroutineScope) {
+    private class Piece(val index: Int, val first: Boolean, val samples: FloatArray, val rate: Int)
+
+    private var job: Job? = null
+    @Volatile private var track: AudioTrack? = null
+
+    /**
+     * Speaks [lines] from [from] up to [until]. [onStart] comes with every sentence, [onEnd] after the last one was heard,
+     * [onError] when the voice cannot run on this phone. All on the main thread.
+     */
+    fun speak(lines: List<Sentence>, from: Int, until: Int, voice: (Sentence) -> Voice?, speed: Float, onStart: (Int) -> Unit, onEnd: () -> Unit, onError: () -> Unit) {
+        stop()
+        job = scope.launch {
+            try {
+                coroutineScope {
+                    val ready = Channel<Piece>(3)
+                    launch(Synth.thread) {
+                        var worked = 0L
+                        var lasted = 0L
+                        for (i in from until until) {
+                            val v = voice(lines[i]) ?: break
+                            val text = if (v.arabic && Voices.tashkeel.value) Synth.withTashkeel(context, lines[i].text) else lines[i].text
+                            pieces(text).forEachIndexed { k, p ->
+                                coroutineContext.ensureActive()
+                                val t0 = SystemClock.elapsedRealtime()
+                                val (samples, rate) = Synth.say(context, v, p, speed)
+                                // The first piece also loads the model, so it says nothing about speed.
+                                if (i > from) { worked += SystemClock.elapsedRealtime() - t0; lasted += samples.size * 1000L / rate }
+                                if (lasted > 15_000 && worked > lasted) Voices.slow.value = v
+                                ready.send(Piece(i, k == 0, samples, rate))
+                            }
+                        }
+                        ready.close()
+                    }
+                    withContext(Dispatchers.IO) {
+                        var out: AudioTrack? = null
+                        var written = 0L
+                        try {
+                            for (p in ready) {
+                                if (out?.sampleRate != p.rate) { out?.let { drain(it, written); it.release() }; out = newTrack(p.rate); track = out; written = 0 }
+                                if (p.first) withContext(Dispatchers.Main) { onStart(p.index) }
+                                written += write(out!!, p.samples)
+                                written += write(out, FloatArray(p.rate / 5))
+                            }
+                            out?.let { drain(it, written) }
+                        } finally {
+                            track = null
+                            out?.release()
+                        }
+                    }
+                }
+                onEnd()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                // Also a missing native library or too little memory.
+                onError()
+            }
+        }
+    }
+
+    fun stop() {
+        job?.cancel()
+        job = null
+        runCatching { track?.run { pause(); flush() } }
+    }
+
+    private fun newTrack(rate: Int) = AudioTrack.Builder()
+        .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+        .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+        .setBufferSizeInBytes(maxOf(rate, AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)))
+        .build().apply { play() }
+
+    /** In small steps, so a pause is heard at once. */
+    private suspend fun write(t: AudioTrack, s: FloatArray): Int {
+        var at = 0
+        while (at < s.size) {
+            coroutineContext.ensureActive()
+            val n = t.write(s, at, minOf(2048, s.size - at), AudioTrack.WRITE_BLOCKING)
+            // Pausing empties the track from outside, which ends a write early.
+            coroutineContext.ensureActive()
+            if (n <= 0) throw IllegalStateException("audio $n")
+            at += n
+        }
+        return at
+    }
+
+    /** Waits until everything written was heard. */
+    private suspend fun drain(t: AudioTrack, written: Long) {
+        val limit = SystemClock.elapsedRealtime() + 3000
+        while ((t.playbackHeadPosition.toLong() and 0xFFFFFFFFL) < written && SystemClock.elapsedRealtime() < limit) delay(30)
+    }
+
+    companion object {
+        /** Cuts a long sentence at its commas, so the voice starts sooner and breathes there. */
+        internal fun pieces(text: String): List<String> {
+            if (text.length < 110) return listOf(text)
+            val out = ArrayList<String>()
+            var start = 0
+            for (i in text.indices) if (text[i] in "،,؛;:" && i - start >= 50 && text.length - i > 25) { out += text.substring(start, i + 1).trim(); start = i + 1 }
+            out += text.substring(start).trim()
+            return out.filter { p -> p.any { it.isLetterOrDigit() } }
+        }
+    }
+}
