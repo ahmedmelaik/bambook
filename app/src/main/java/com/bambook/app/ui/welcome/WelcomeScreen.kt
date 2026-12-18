@@ -157,7 +157,7 @@ private fun Page(top: Float, header: @Composable () -> Unit, sheet: @Composable 
 @Composable
 private fun PanelTitle(title: String, sub: String?) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
-        Text(title, color = OnGreen, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+        Text(title, color = OnGreen, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
         if (sub != null) Text(sub, color = OnGreenSoft, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
     }
 }
@@ -221,9 +221,9 @@ private fun Feature(icon: ImageVector, title: String, sub: String) {
 private fun NamePage(name: String, typing: Boolean, onName: (String) -> Unit, onDone: () -> Unit) {
     Page(if (typing) 0.38f else 0.5f, header = {
         Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(LocalStrings.current.greeting(currentHour()), color = OnGreen, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+            Text(LocalStrings.current.greeting(currentHour()), color = OnGreen, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
             if (name.isNotBlank()) Text(
-                name.trim(), color = Color(0xFFF2876A), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold,
+                name.trim(), color = Color(0xFFF2876A), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp),
             )
         }
