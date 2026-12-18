@@ -37,6 +37,19 @@ object MetaMatch {
         .replace(Regex("(?i)\\b(pdf|epub|mobi|azw3|mp3|m4b)\\b"), " ").replace(Regex("[_+]+|\\s-\\s"), " ").replace(Regex("\\s+"), " ").trim()
         .ifEmpty { title }
 
+    /**
+     * Searches to try in order, best first. Shops match Arabic letter by letter, so a title typed with a final "ه" is also
+     * tried with "ة", and "Author - Title" file names are tried by their parts.
+     */
+    fun queries(title: String, author: String): List<String> {
+        val clean = cleanTitle(title)
+        val parts = title.split(Regex("\\s+[-–—]\\s+")).map { cleanTitle(it) }.filter { words(it).isNotEmpty() }
+        val taa = { s: String -> s.replace(Regex("(?<=[\\u0621-\\u064A]{3})ه(?![\\u0621-\\u064A])"), "ة") }
+        val hamza = { s: String -> s.replace(Regex("(?<![\\u0621-\\u064A])اسطورة"), "أسطورة").replace(Regex("(?<![\\u0621-\\u064A])احمد"), "أحمد") }
+        val base = listOf("$clean $author".trim(), clean) + if (parts.size > 1) parts.sortedByDescending { words(it).size } else emptyList()
+        return (base.take(1) + base.drop(1).map { hamza(taa(it)) } + base.take(1).map { hamza(taa(it)) }).map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(4)
+    }
+
     /** 0..1: how likely [hitTitle] by [hitAuthor] is the book called [title] by [author] (which may be unknown). */
     fun score(title: String, author: String, hitTitle: String, hitAuthor: String): Float {
         val by = words(hitAuthor)

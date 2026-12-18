@@ -82,7 +82,7 @@ fun EnrichScreen(container: AppContainer, onBack: () -> Unit) {
     LaunchedEffect(st.items.isEmpty()) { counts = EnrichScope.entries.associateWith { session.count(it) } }
 
     manual?.let { item ->
-        CoverSearchScreen(item.title, item.author, item.audio, onDismiss = { manual = null }) { pic ->
+        CoverSearchScreen(item.title, item.author, item.audio, onDismiss = { manual = null }, startWeb = item.state == ItemState.NONE) { pic ->
             container.appScope.launch {
                 if (item.audio) container.audio.getBook(item.id)?.let { container.audio.setCover(it, pic) } else container.books.get(item.id)?.let { container.books.setCover(it, pic) }
                 // Its details, if any were found, can still be saved.

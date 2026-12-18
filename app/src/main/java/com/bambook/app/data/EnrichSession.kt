@@ -91,7 +91,8 @@ class EnrichSession(
         val series = same.firstOrNull { it.series.isNotBlank() }
         val hit = top.copy(
             thumb = art?.thumb.orEmpty(), full = art?.full.orEmpty(), author = pick { it.author }, description = pick { it.description }, genre = pick { it.genre },
-            year = pick { it.year }, series = series?.series.orEmpty(), seriesIndex = series?.seriesIndex,
+            // Shops give the year of their own edition; the earliest one is closest to the real book.
+            year = same.map { it.year }.filter { it.isNotBlank() }.minOrNull().orEmpty(), series = series?.series.orEmpty(), seriesIndex = series?.seriesIndex,
         )
         val (fills, kept) = missing(item, hit) ?: return item.copy(state = ItemState.NONE)
         if (hit.full.isEmpty() && fills.isEmpty()) return item.copy(state = ItemState.NONE)

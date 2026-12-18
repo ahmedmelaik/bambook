@@ -86,7 +86,7 @@ private sealed interface Found {
  * (many Arabic ones). [square] shows audiobook-shaped tiles. [onPick] gets a local picture.
  */
 @Composable
-fun CoverSearchScreen(title: String, author: String, square: Boolean, onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
+fun CoverSearchScreen(title: String, author: String, square: Boolean, onDismiss: () -> Unit, startWeb: Boolean = false, onPick: (Uri) -> Unit) {
     val s = LocalStrings.current
     val context = LocalContext.current
     val focus = LocalFocusManager.current
@@ -94,7 +94,7 @@ fun CoverSearchScreen(title: String, author: String, square: Boolean, onDismiss:
     var text by remember { mutableStateOf(listOf(title.trim(), author.trim()).filter { it.isNotEmpty() }.joinToString(" ")) }
     var query by remember { mutableStateOf(text) }
     var attempt by remember { mutableIntStateOf(0) }
-    var web by remember { mutableStateOf(false) }
+    var web by remember { mutableStateOf(startWeb) }
     var found by remember { mutableStateOf<Found>(Found.Loading) }
     // What the user tapped: null picture while it downloads.
     var picking by remember { mutableStateOf(false) }

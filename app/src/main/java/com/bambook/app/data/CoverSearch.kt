@@ -71,21 +71,21 @@ object CoverSearch {
 
     /** Candidates for one library book, for the bulk search. Calls to Apple are spaced out because it allows about 20 a minute. */
     suspend fun lookup(title: String, author: String, audio: Boolean): List<CoverHit> = withContext(Dispatchers.IO) {
-        val clean = MetaMatch.cleanTitle(title)
         val out = ArrayList<CoverHit>()
         var reached = false
         suspend fun ask(call: suspend () -> List<CoverHit>) {
             try { out += call(); reached = true } catch (e: CancellationException) { throw e } catch (e: HttpStatus) { reached = true } catch (_: Exception) { }
         }
         fun good() = out.any { it.full.isNotEmpty() && MetaMatch.score(title, author, it.title, it.author) >= MetaMatch.STRONG }
-        for (q in listOf("$clean $author".trim(), clean).distinct()) {
+        for (q in MetaMatch.queries(title, author)) {
             val e = URLEncoder.encode(q, "UTF-8")
+            // Apple first: its covers are clean and, for audiobooks, square. Equal matches keep this order.
+            ask { spacedApple(e, if (audio) "audiobook" else "ebook") }
+            if (audio && !good()) ask { spacedApple(e, "ebook") }
+            ask { openLibrary(e) }
             if (System.currentTimeMillis() > googleOffUntil) ask {
                 try { google(e) } catch (x: HttpStatus) { googleOffUntil = System.currentTimeMillis() + 600_000; throw x }
             }
-            ask { openLibrary(e) }
-            ask { spacedApple(e, if (audio) "audiobook" else "ebook") }
-            if (audio && !good()) ask { spacedApple(e, "ebook") }
             if (good()) break
         }
         if (!reached) throw IOException("no source reachable")
