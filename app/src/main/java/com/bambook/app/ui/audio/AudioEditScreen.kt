@@ -13,7 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.ImageSearch
-import com.bambook.app.ui.library.CoverSearchDialog
+import com.bambook.app.ui.library.CoverSearchScreen
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -72,9 +72,10 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit, onFol
     var searching by remember { mutableStateOf(false) }
     val b = book ?: return
     if (searching) {
-        CoverSearchDialog(title, author, square = true, onDismiss = { searching = false }) { pic ->
+        CoverSearchScreen(title, author, square = true, onDismiss = { searching = false }) { pic ->
             container.appScope.launch { container.audio.setCover(b, pic) }
         }
+        return
     }
     EditScaffold(tr("بيانات الكتاب الصوتي", "Audiobook details"), onBack) {
         Row(verticalAlignment = Alignment.CenterVertically) {

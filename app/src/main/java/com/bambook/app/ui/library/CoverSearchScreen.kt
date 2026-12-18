@@ -61,8 +61,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import androidx.activity.compose.BackHandler
 import coil.compose.AsyncImage
 import com.bambook.app.data.CoverHit
 import com.bambook.app.data.CoverSearch
@@ -87,7 +86,7 @@ private sealed interface Found {
  * (many Arabic ones). [square] shows audiobook-shaped tiles. [onPick] gets a local picture.
  */
 @Composable
-fun CoverSearchDialog(title: String, author: String, square: Boolean, onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
+fun CoverSearchScreen(title: String, author: String, square: Boolean, onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
     val s = LocalStrings.current
     val context = LocalContext.current
     val focus = LocalFocusManager.current
@@ -105,7 +104,7 @@ fun CoverSearchDialog(title: String, author: String, square: Boolean, onDismiss:
     LaunchedEffect(query, attempt) {
         if (query.isBlank()) { found = Found.Hits(emptyList()); return@LaunchedEffect }
         found = Found.Loading
-        found = try { Found.Hits(CoverSearch.search(query, square)) } catch (e: CancellationException) { throw e } catch (_: Exception) { Found.Offline }
+        found = try { Found.Hits(CoverSearch.search(query, square, shorter = title.trim().takeIf { it.isNotEmpty() && it != query && query.startsWith(it) })) } catch (e: CancellationException) { throw e } catch (_: Exception) { Found.Offline }
     }
     fun submit() { focus.clearFocus(); query = text.trim(); attempt++ }
     fun take(load: suspend () -> Uri?) {
@@ -114,7 +113,8 @@ fun CoverSearchDialog(title: String, author: String, square: Boolean, onDismiss:
         scope.launch { picture = load(); failed = picture == null; picking = false }
     }
 
-    Dialog(onDismissRequest = { if (picture != null) picture = null else onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    BackHandler { if (picture != null) picture = null else onDismiss() }
+    run {
         Box(Modifier.fillMaxSize().background(Bam.Cream)) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -184,7 +184,7 @@ fun CoverSearchDialog(title: String, author: String, square: Boolean, onDismiss:
                     Modifier.fillMaxSize().background(Bam.Cream).clickable(enabled = false) {}.statusBarsPadding().navigationBarsPadding().padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(22.dp, Alignment.CenterVertically),
                 ) {
-                    AsyncImage(pic, s.t("الغلاف", "Cover"), contentScale = ContentScale.Fit, modifier = Modifier.heightIn(max = 460.dp).clip(RoundedCornerShape(24.dp)))
+                    AsyncImage(pic, s.t("الغلاف", "Cover"), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(if (square) 1f else 0.75f).heightIn(max = 480.dp).clip(RoundedCornerShape(24.dp)))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         PillButton(s.t("صورة تانية", "Another"), Icons.Rounded.Close, Modifier.weight(1f), dark = false) { picture = null }
                         PillButton(s.t("استخدم دي", "Use this"), Icons.Rounded.Check, Modifier.weight(1f), dark = true) { onPick(pic); onDismiss() }

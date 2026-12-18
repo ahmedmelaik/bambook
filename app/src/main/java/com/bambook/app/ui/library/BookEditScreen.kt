@@ -68,9 +68,10 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
     var searching by remember { mutableStateOf(false) }
     val b = book ?: return
     if (searching) {
-        CoverSearchDialog(title, author, square = false, onDismiss = { searching = false }) { pic ->
+        CoverSearchScreen(title, author, square = false, onDismiss = { searching = false }) { pic ->
             container.appScope.launch { container.books.setCover(b, pic) }
         }
+        return
     }
     EditScaffold(tr("تعديل الكتاب", "Edit book"), onBack) {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -30,8 +30,14 @@ object CoverSearch {
     private const val AGENT = "Mozilla/5.0 (Linux; Android 14) Bambook/1.0 (+https://github.com/ahmedmelaik/bambook)"
     private const val MAX_BYTES = 12_000_000
 
-    /** Throws [IOException] only when no source could be reached at all. */
-    suspend fun search(query: String, audio: Boolean): List<CoverHit> = withContext(Dispatchers.IO) {
+    /** [shorter] (the title alone) is tried too when the full query finds little. Throws [IOException] only when no source could be reached at all. */
+    suspend fun search(query: String, audio: Boolean, shorter: String? = null): List<CoverHit> {
+        val hits = search(query, audio)
+        if (hits.size >= 4 || shorter == null) return hits
+        return (hits + runCatching { search(shorter, audio) }.getOrDefault(emptyList())).distinctBy { it.full }
+    }
+
+    private suspend fun search(query: String, audio: Boolean): List<CoverHit> = withContext(Dispatchers.IO) {
         val q = URLEncoder.encode(query.trim(), "UTF-8")
         val sources: List<() -> List<CoverHit>> = buildList {
             if (audio) add { apple(q, "audiobook") }
