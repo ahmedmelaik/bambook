@@ -1,5 +1,9 @@
 package com.bambook.app.ui.reader
 
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
+import android.view.ViewGroup
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
@@ -171,6 +175,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     var chrome by remember { mutableStateOf(false) }
     var navSheet by remember { mutableStateOf<Boolean?>(null) } // null = closed, true = open on bookmarks
     var showSettings by remember { mutableStateOf(false) }
+    var viewport by remember { mutableStateOf(IntSize.Zero) } // WebView size in CSS px (dp)
+    val density = LocalDensity.current.density
 
     var fontSize by remember { mutableIntStateOf(prefs.fontSize) }
     var themeId by remember { mutableStateOf(prefs.theme) }
@@ -184,6 +190,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     val pickFont = rememberFontPicker(container)
 
     fun css(): String = buildString {
+        // Real viewport size in CSS px. "100vh" is unreliable inside an embedded WebView and collapsed pages to one line.
+        val vh = if (viewport.height > 0) "${viewport.height}px" else "100vh"
         append(ReaderFonts.fontFaceCss(font))
         append("html{background:${theme.bgCss} !important;background-attachment:fixed !important}")
         append("body{background:transparent !important;color:${theme.fgHex} !important;font-size:$fontSize% !important;")
@@ -194,10 +202,10 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         append("a{color:#F06A4A !important}")
         if (font.css.isNotEmpty()) append("body,p,div,span,li,td,blockquote,h1,h2,h3,h4,h5,h6{font-family:${font.css} !important}")
         if (paged) {
-            append("html{height:100vh !important;overflow:hidden !important;margin:0 !important;padding:0 !important}")
-            append("body{box-sizing:border-box !important;height:100vh !important;margin:0 !important;padding:54px 22px 54px !important;")
-            append("column-width:calc(100vw - 44px) !important;column-gap:44px !important;column-fill:auto !important;overflow:visible !important}")
-            append("img,svg,video{max-width:100% !important;max-height:calc(100vh - 120px) !important;object-fit:contain;break-inside:avoid}")
+            append("html{height:$vh !important;min-height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important}")
+            append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:54px 22px 54px !important;")
+            append("column-width:auto !important;column-count:1 !important;column-gap:44px !important;column-fill:auto !important;overflow:visible !important;float:none !important;position:static !important}")
+            append("img,svg,video{max-width:100% !important;max-height:calc($vh - 120px) !important;object-fit:contain;break-inside:avoid}")
         } else {
             append("body{margin:0 !important;padding:76px 22px 130px !important}")
             append("img,svg,video,table{max-width:100% !important;height:auto !important}")
@@ -230,6 +238,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
 
     val webView = remember {
         WebView(context).apply {
+            // Fixed size: with WRAP_CONTENT the WebView sizes its viewport from the content, which breaks paging.
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             settings.javaScriptEnabled = true
             settings.allowFileAccess = true
             @Suppress("DEPRECATION")
@@ -343,7 +353,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     }
 
     LaunchedEffect(chapter) { webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString()) }
-    LaunchedEffect(fontSize, themeId, lineHeight, fontId, paged, justify, userFonts) {
+    LaunchedEffect(fontSize, themeId, lineHeight, fontId, paged, justify, userFonts, viewport) {
         prefs.fontSize = fontSize; prefs.theme = themeId; prefs.lineHeight = lineHeight
         prefs.font = fontId; prefs.paged = paged; prefs.justify = justify
         webView.setBackgroundColor(theme.bg.toArgb())
@@ -356,7 +366,13 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     val marked = bookmarks.any { it.position.substringBefore(':') == chapter.toString() && abs(it.progress - overall()) < 0.002f }
 
     Box(Modifier.fillMaxSize().background(theme.bg)) {
-        AndroidView({ webView }, Modifier.fillMaxSize())
+        AndroidView(
+            { webView },
+            Modifier.fillMaxSize().onSizeChanged {
+                val v = IntSize((it.width / density).roundToInt(), (it.height / density).roundToInt())
+                if (v.width > 0 && v.height > 0 && v != viewport) viewport = v
+            },
+        )
         if (paged && !chrome) {
             Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 10.dp, start = 24.dp, end = 24.dp).fillMaxWidth()) {
                 Text(chTitle, color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f))
