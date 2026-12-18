@@ -67,5 +67,4 @@ class MainActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
     private fun intentStream(intent: Intent): Uri? =
         intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
-    }
 }
