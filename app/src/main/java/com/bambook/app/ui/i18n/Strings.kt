@@ -11,7 +11,15 @@ class Strings(val lang: AppLang) {
     val isAr get() = lang == AppLang.AR
     fun t(ar: String, en: String) = if (isAr) ar else en
     fun part(i: Int) = t("الجزء $i", "Part $i")
-    fun books(n: Int) = t("$n كتاب", if (n == 1) "1 book" else "$n books")
+    fun books(n: Int) = t(
+        when {
+            n == 1 -> "كتاب واحد"
+            n == 2 -> "كتابين"
+            n % 100 in 3..10 -> "$n كتب"
+            else -> "$n كتاب"
+        },
+        if (n == 1) "1 book" else "$n books",
+    )
 }
 
 val LocalStrings = staticCompositionLocalOf { Strings(AppLang.AR) }

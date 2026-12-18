@@ -189,7 +189,7 @@ fun LitDial(
 @Composable
 fun CoverFan(covers: List<Pair<String?, String>>, aspect: Float, modifier: Modifier = Modifier, radius: Dp = 14.dp, badge: String? = null) {
     val dir = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
-    BoxWithConstraints(modifier.aspectRatio(aspect), contentAlignment = Alignment.BottomStart) {
+    BoxWithConstraints(modifier.aspectRatio(1f / (0.8f / aspect + 0.14f)), contentAlignment = Alignment.BottomStart) {
         val w = maxWidth
         val top = covers.take(3)
         for (depth in top.indices.reversed()) {

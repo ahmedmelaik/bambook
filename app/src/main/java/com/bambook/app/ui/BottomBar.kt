@@ -131,11 +131,11 @@ fun BottomBar(route: String, nav: NavHostController) {
             val step = 1.5.dp.toPx()
             val path = Path().apply {
                 moveTo(0f, top + r)
-                quadraticBezierTo(0f, top, r, y(r))
+                quadraticTo(0f, top, r, y(r))
                 var x = r + step
                 while (x < size.width - r) { lineTo(x, y(x)); x += step }
                 lineTo(size.width - r, y(size.width - r))
-                quadraticBezierTo(size.width, top, size.width, top + r)
+                quadraticTo(size.width, top, size.width, top + r)
                 lineTo(size.width, size.height)
                 lineTo(0f, size.height)
                 close()

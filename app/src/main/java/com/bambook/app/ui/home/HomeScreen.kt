@@ -64,6 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -304,8 +305,8 @@ private fun StatDial(value: Int, fraction: Float, label: String, modifier: Modif
     LitDial(fraction, modifier, onClick = onClick) { d ->
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             val size = with(LocalDensity.current) { (d * (if (value > 999) 0.2f else 0.27f)).toSp() }
-            Text("$value", fontSize = size, lineHeight = size * 1.25f, fontWeight = FontWeight.Light, color = Bam.Ink, maxLines = 1)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = Bam.Muted, maxLines = 1)
+            Text("$value", fontSize = size, lineHeight = size * 1.1f, fontWeight = FontWeight.Light, color = Bam.Ink, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = Bam.Muted, maxLines = 1, modifier = Modifier.offset(y = -(d * 0.05f)))
         }
     }
 }
@@ -370,6 +371,8 @@ private fun BookCarousel(books: List<Book>, onCurrent: (Book) -> Unit, onOpen: (
                     scaleX = sc; scaleY = sc
                     rotationZ = 6f * offset.coerceIn(-1f, 1f)
                     alpha = lerp(1f, 0.6f, abs)
+                    // Without this the fading cards cut their shadow into a visible rectangle.
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
                 },
                 contentAlignment = Alignment.Center,
             ) {
