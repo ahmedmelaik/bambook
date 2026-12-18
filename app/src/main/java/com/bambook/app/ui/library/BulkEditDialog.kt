@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -43,7 +46,9 @@ fun BulkEditDialog(
         containerColor = Bam.Paper,
         title = { Text(s.t("تعديل بيانات الكتب ($count)", "Edit details ($count books)")) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Short enough to keep the buttons above the keyboard.
+            val room = if (WindowInsets.isImeVisible) Modifier.heightIn(max = 250.dp) else Modifier
+            Column(room.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     s.t("تُحفظ الخانات التي تغيّرها فقط، وتبقى البقية كما هي في كل كتاب.", "Only the fields you change are saved. The rest stay as they are in each book."),
                     color = Bam.Muted, style = MaterialTheme.typography.bodySmall,
