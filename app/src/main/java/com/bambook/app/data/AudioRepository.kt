@@ -1,0 +1,165 @@
+package com.bambook.app.data
+
+import android.content.Context
+import android.content.Intent
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import com.bambook.app.formats.ComicExtractor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
+import java.io.File
+
+class AudioRepository(private val context: Context, private val dao: AudioDao) {
+
+    private val _scanning = MutableStateFlow(false)
+    val scanning: StateFlow<Boolean> = _scanning
+
+    fun observeBooks(): Flow<List<AudioBook>> = dao.observeBooks()
+    fun observeBook(id: Long): Flow<AudioBook?> = dao.observeBook(id)
+    fun observeTracks(id: Long): Flow<List<AudioTrack>> = dao.observeTracks(id)
+    fun observeRoots() = dao.observeRoots()
+    suspend fun getBook(id: Long) = dao.getBook(id)
+    suspend fun getTracks(id: Long) = dao.getTracks(id)
+
+    /** User picked a folder: remember it and scan it for audiobooks. */
+    suspend fun addRoot(treeUri: Uri): Int = withContext(Dispatchers.IO) {
+        runCatching {
+            context.contentResolver.takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        dao.insertRoot(AudioRoot(treeUri.toString()))
+        scanRoot(treeUri)
+    }
+
+    suspend fun removeRoot(root: AudioRoot) = withContext(Dispatchers.IO) {
+        dao.deleteRoot(root)
+        runCatching {
+            context.contentResolver.releasePersistableUriPermission(Uri.parse(root.treeUri), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }
+
+    suspend fun rescanAll(): Int = withContext(Dispatchers.IO) {
+        dao.getRoots().sumOf { scanRoot(Uri.parse(it.treeUri)) }
+    }
+
+    private suspend fun scanRoot(treeUri: Uri): Int {
+        _scanning.value = true
+        try {
+            var count = 0
+            suspend fun visit(docId: String, folderUri: Uri, folderName: String, depth: Int) {
+                val children = SafTree.list(context, treeUri, docId).filterNot { it.name.startsWith(".") }
+                val audio = children.filter { !it.isDir && it.ext in AUDIO_EXT }
+                    .sortedWith { a, b -> ComicExtractor.naturalCompare(a.name, b.name) }
+                val images = children.filter { !it.isDir && it.ext in IMAGE_EXT }
+                if (audio.size > 1 && audio.all { it.ext == "m4b" }) {
+                    // A folder full of single-file books.
+                    for (a in audio) { upsert(a.uri, a.name.substringBeforeLast('.'), listOf(a), emptyList()); count++ }
+                } else if (audio.isNotEmpty()) {
+                    upsert(folderUri, folderName, audio, images); count++
+                }
+                if (depth < 4) children.filter { it.isDir }.forEach { visit(it.docId, it.uri, it.name, depth + 1) }
+            }
+            val rootId = SafTree.rootDocId(treeUri)
+            visit(rootId, SafTree.rootUri(treeUri), SafTree.displayName(context, treeUri), 0)
+            return count
+        } finally {
+            _scanning.value = false
+        }
+    }
+
+    private suspend fun upsert(folderUri: Uri, name: String, audio: List<SafEntry>, images: List<SafEntry>) {
+        val existing = dao.getByFolder(folderUri.toString())
+        val oldTracks = existing?.let { dao.getTracks(it.id) }.orEmpty()
+        if (existing != null && oldTracks.map { it.uri } == audio.map { it.uri.toString() }) return
+
+        val mmr = MediaMetadataRetriever()
+        var album: String? = null
+        var artist: String? = null
+        var art: ByteArray? = null
+        val durations = audio.mapIndexed { i, a ->
+            runCatching {
+                mmr.setDataSource(context, a.uri)
+                if (i == 0) {
+                    album = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)
+                    artist = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST)
+                        ?: mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)
+                    art = mmr.embeddedPicture
+                }
+                mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            }.getOrDefault(0L)
+        }
+        runCatching { mmr.release() }
+
+        val bookId = existing?.id ?: dao.insertBook(
+            AudioBook(
+                folderUri = folderUri.toString(),
+                title = album?.takeIf { audio.size == 1 && it.isNotBlank() } ?: name,
+                author = artist.orEmpty(),
+            ),
+        )
+        val book = dao.getBook(bookId) ?: return
+
+        var coverPath = book.coverPath
+        if (coverPath == null) {
+            val coverFile = File(context.filesDir, "covers/audio_$bookId.jpg")
+            coverFile.parentFile?.mkdirs()
+            val img = images.firstOrNull { it.name.substringBeforeLast('.').lowercase() in COVER_NAMES } ?: images.firstOrNull()
+            val ok = when {
+                img != null -> runCatching {
+                    context.contentResolver.openInputStream(img.uri)!!.use { i -> coverFile.outputStream().use { i.copyTo(it) } }
+                }.isSuccess
+                art != null -> runCatching { coverFile.writeBytes(art!!) }.isSuccess
+                else -> false
+            }
+            if (ok) coverPath = coverFile.path
+        }
+
+        dao.deleteTracks(bookId)
+        dao.insertTracks(audio.mapIndexed { i, a ->
+            AudioTrack(bookId = bookId, uri = a.uri.toString(), title = a.name.substringBeforeLast('.'), trackIndex = i, durationMs = durations[i])
+        })
+        dao.updateBook(
+            book.copy(
+                coverPath = coverPath,
+                totalDurationMs = durations.sum(),
+                currentTrack = book.currentTrack.coerceAtMost(audio.size - 1).coerceAtLeast(0),
+            ),
+        )
+    }
+
+    suspend fun updateBook(book: AudioBook) = dao.updateBook(book)
+
+    suspend fun savePosition(id: Long, track: Int, posMs: Long) {
+        val tracks = dao.getTracks(id)
+        val total = tracks.sumOf { it.durationMs }
+        val done = tracks.take(track).sumOf { it.durationMs } + posMs
+        dao.savePosition(id, track, posMs, if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f)
+    }
+
+    /** Remember the chosen playback speed for this book. */
+    suspend fun saveSpeed(id: Long, speed: Float) {
+        dao.getBook(id)?.let { dao.updateBook(it.copy(playbackSpeed = speed)) }
+    }
+
+    suspend fun setCover(book: AudioBook, image: Uri) = withContext(Dispatchers.IO) {
+        val f = File(context.filesDir, "covers/audio_${book.id}_${System.currentTimeMillis()}.jpg")
+        f.parentFile?.mkdirs()
+        context.contentResolver.openInputStream(image)?.use { input -> f.outputStream().use { input.copyTo(it) } }
+        book.coverPath?.let { File(it).delete() }
+        dao.updateBook(book.copy(coverPath = f.path))
+    }
+
+    suspend fun delete(book: AudioBook) = withContext(Dispatchers.IO) {
+        dao.deleteTracks(book.id)
+        dao.deleteBook(book)
+        book.coverPath?.let { File(it).delete() }
+    }
+
+    companion object {
+        val AUDIO_EXT = setOf("mp3", "m4a", "m4b", "aac", "ogg", "oga", "opus", "flac", "wav", "mka", "amr", "3gp", "mp4", "webm")
+        val IMAGE_EXT = setOf("jpg", "jpeg", "png", "webp")
+        val COVER_NAMES = setOf("cover", "folder", "front", "album", "albumart", "artwork", "poster")
+    }
+}

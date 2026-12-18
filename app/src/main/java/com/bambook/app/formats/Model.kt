@@ -1,0 +1,66 @@
+package com.bambook.app.formats
+
+import java.io.File
+
+/** Formats Bambook knows about. */
+enum class BookFormat(val label: String, val extensions: List<String>) {
+    PDF("PDF", listOf("pdf")),
+    EPUB("EPUB", listOf("epub", "kepub")),
+    MOBI("MOBI", listOf("mobi", "prc", "pdb")),
+    AZW3("AZW3", listOf("azw3", "azw", "kf8")),
+    KFX("KFX", listOf("kfx", "kflx", "azw8", "kpf")),
+    FB2("FB2", listOf("fb2")),
+    TXT("TXT", listOf("txt", "text", "md")),
+    HTML("HTML", listOf("html", "htm", "xhtml")),
+    CBZ("CBZ", listOf("cbz", "zip")),
+    CBR("CBR", listOf("cbr", "rar")),
+    CB7("CB7", listOf("cb7", "7z")),
+    CBT("CBT", listOf("cbt", "tar")),
+    UNKNOWN("?", emptyList());
+
+    val isComic get() = this == CBZ || this == CBR || this == CB7 || this == CBT
+    val isReflowable get() = this == EPUB || this == MOBI || this == AZW3 || this == FB2 || this == TXT || this == HTML
+
+    companion object {
+        val supportedExtensions: Set<String> = entries.flatMap { it.extensions }.toSet()
+
+        fun fromFileName(name: String): BookFormat {
+            val ext = name.substringAfterLast('.', "").lowercase()
+            return entries.firstOrNull { ext in it.extensions } ?: UNKNOWN
+        }
+
+        /** Refine using the first bytes of the file (many books have wrong extensions). */
+        fun sniff(head: ByteArray, fallback: BookFormat): BookFormat {
+            fun startsWith(s: String) = head.size >= s.length && s.indices.all { head[it] == s[it].code.toByte() }
+            fun at(off: Int, s: String) = head.size >= off + s.length && s.indices.all { head[off + it] == s[it].code.toByte() }
+            return when {
+                startsWith("%PDF") -> PDF
+                startsWith("Rar!") -> CBR
+                head.size > 6 && head[0] == '7'.code.toByte() && head[1] == 'z'.code.toByte() &&
+                    head[2] == 0xBC.toByte() && head[3] == 0xAF.toByte() -> CB7
+                at(60, "BOOKMOBI") || at(60, "TEXtREAd") -> if (fallback == AZW3) AZW3 else MOBI
+                startsWith("\u00eaDRMION") || startsWith("CONT") -> KFX
+                startsWith("PK") -> when (fallback) {
+                    EPUB, CBZ, KFX -> fallback
+                    else -> if (at(30, "mimetypeapplication/epub")) EPUB else CBZ
+                }
+                else -> fallback
+            }
+        }
+    }
+}
+
+data class Chapter(val file: File, val title: String)
+data class TocEntry(val title: String, val chapterIndex: Int, val anchor: String?, val depth: Int)
+
+/** A book converted into a set of local HTML files ready for the WebView reader. */
+data class ReflowBook(
+    val title: String,
+    val author: String,
+    val chapters: List<Chapter>,
+    val toc: List<TocEntry>,
+    val cover: File?,
+    val rtl: Boolean = false,
+)
+
+class UnsupportedBookException(message: String) : Exception(message)

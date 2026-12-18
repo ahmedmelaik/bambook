@@ -1,0 +1,124 @@
+package com.bambook.app.formats
+
+import android.util.Base64
+import org.w3c.dom.Element
+import org.w3c.dom.Node
+import java.io.File
+import java.nio.charset.Charset
+
+/** FictionBook 2 → HTML chapters. */
+object Fb2Parser {
+    fun parse(bytes: ByteArray, dir: File): ReflowBook {
+        dir.mkdirs()
+        val doc = Xml.parse(bytes.inputStream()).documentElement
+        val info = doc.first("title-info")
+        val title = info?.first("book-title")?.textContent?.trim().orEmpty()
+        val author = info?.descendants("author")?.joinToString(" و ") { a ->
+            listOfNotNull(a.first("first-name")?.textContent, a.first("middle-name")?.textContent, a.first("last-name")?.textContent)
+                .joinToString(" ").trim()
+        }.orEmpty()
+        val lang = info?.first("lang")?.textContent?.trim().orEmpty()
+
+        // Binaries (images)
+        val images = HashMap<String, String>()
+        File(dir, "images").mkdirs()
+        doc.childElements("binary").forEach { b ->
+            val id = b.attr("id") ?: return@forEach
+            val ext = when (b.attr("content-type")) { "image/png" -> "png"; "image/gif" -> "gif"; else -> "jpg" }
+            runCatching {
+                val f = File(dir, "images/$id.$ext".replace("/", "/"))
+                f.writeBytes(Base64.decode(b.textContent, Base64.DEFAULT))
+                images[id] = "images/${f.name}"
+            }
+        }
+        val coverId = info?.first("coverpage")?.first("image")?.attr("href")?.removePrefix("#")
+        val cover = coverId?.let { images[it] }?.let { File(dir, it) }
+
+        val bodies = doc.childElements("body")
+        val sections = mutableListOf<Element>()
+        for (b in bodies) {
+            if (b.attr("name") == "notes") continue
+            val secs = b.childElements("section")
+            if (secs.isEmpty()) sections += b else sections += secs
+        }
+        val chapters = sections.mapIndexed { i, sec ->
+            val sb = StringBuilder()
+            render(sec, sb, images, 1)
+            val f = File(dir, "chapter_$i.html")
+            val t = sec.childElements("title").firstOrNull()?.textContent?.replace(Regex("\\s+"), " ")?.trim()
+            f.writeText(HtmlUtil.wrap(sb.toString(), t ?: title), Charsets.UTF_8)
+            Chapter(f, t?.takeIf { it.isNotBlank() } ?: "الجزء ${i + 1}")
+        }.ifEmpty { throw UnsupportedBookException("ملف FB2 فارغ") }
+        val rtl = lang.startsWith("ar") || HtmlUtil.looksRtl(doc.textContent.take(3000))
+        return ReflowBook(title.ifBlank { "FB2" }, author, chapters, chapters.mapIndexed { i, c -> TocEntry(c.title, i, null, 0) }, cover, rtl)
+    }
+
+    private fun render(e: Element, sb: StringBuilder, images: Map<String, String>, depth: Int) {
+        for (i in 0 until e.childNodes.length) {
+            val n = e.childNodes.item(i)
+            if (n.nodeType == Node.TEXT_NODE) { sb.append(HtmlUtil.escape(n.nodeValue)); continue }
+            if (n !is Element) continue
+            when (n.localName2()) {
+                "title" -> { sb.append("<h${depth.coerceAtMost(4)}>"); render(n, sb, images, depth); sb.append("</h${depth.coerceAtMost(4)}>") }
+                "section" -> { sb.append("<section>"); render(n, sb, images, depth + 1); sb.append("</section>") }
+                "p" -> { sb.append("<p>"); render(n, sb, images, depth); sb.append("</p>") }
+                "empty-line" -> sb.append("<br/>")
+                "emphasis" -> { sb.append("<em>"); render(n, sb, images, depth); sb.append("</em>") }
+                "strong" -> { sb.append("<strong>"); render(n, sb, images, depth); sb.append("</strong>") }
+                "epigraph", "cite" -> { sb.append("<blockquote>"); render(n, sb, images, depth); sb.append("</blockquote>") }
+                "poem", "stanza" -> { sb.append("<div class=\"poem\">"); render(n, sb, images, depth); sb.append("</div>") }
+                "v" -> { sb.append("<p class=\"v\">"); render(n, sb, images, depth); sb.append("</p>") }
+                "subtitle" -> { sb.append("<h5>"); render(n, sb, images, depth); sb.append("</h5>") }
+                "image" -> n.attr("href")?.removePrefix("#")?.let { images[it] }?.let { sb.append("<img src=\"$it\"/>") }
+                "a" -> render(n, sb, images, depth)
+                else -> render(n, sb, images, depth)
+            }
+        }
+    }
+}
+
+/** Plain text and HTML files. */
+object TextParser {
+    fun detectCharset(bytes: ByteArray): Charset {
+        if (bytes.size >= 3 && bytes[0] == 0xEF.toByte() && bytes[1] == 0xBB.toByte() && bytes[2] == 0xBF.toByte()) return Charsets.UTF_8
+        if (bytes.size >= 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte()) return Charsets.UTF_16LE
+        if (bytes.size >= 2 && bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte()) return Charsets.UTF_16BE
+        val dec = Charsets.UTF_8.newDecoder()
+        return try {
+            dec.decode(java.nio.ByteBuffer.wrap(bytes, 0, minOf(bytes.size, 200_000)))
+            Charsets.UTF_8
+        } catch (e: Exception) {
+            // Most non-UTF8 Arabic text files are Windows-1256.
+            Charset.forName("windows-1256")
+        }
+    }
+
+    fun parseTxt(bytes: ByteArray, name: String, dir: File): ReflowBook {
+        dir.mkdirs()
+        val text = String(bytes, detectCharset(bytes)).removePrefix("\uFEFF")
+        val rtl = HtmlUtil.looksRtl(text)
+        val paragraphs = text.split(Regex("\\r?\\n\\s*\\r?\\n|\\r?\\n"))
+        val chunks = mutableListOf<StringBuilder>(StringBuilder())
+        for (p in paragraphs) {
+            if (chunks.last().length > 60_000) chunks += StringBuilder()
+            val t = p.trim()
+            if (t.isNotEmpty()) chunks.last().append("<p>").append(HtmlUtil.escape(t)).append("</p>\n")
+        }
+        val chapters = chunks.mapIndexed { i, sb ->
+            val f = File(dir, "chapter_$i.html")
+            f.writeText(HtmlUtil.wrap(sb.toString(), name, if (rtl) "rtl" else null), Charsets.UTF_8)
+            Chapter(f, "الجزء ${i + 1}")
+        }
+        return ReflowBook(name, "", chapters, chapters.mapIndexed { i, c -> TocEntry(c.title, i, null, 0) }, null, rtl)
+    }
+
+    fun parseHtml(bytes: ByteArray, name: String, dir: File): ReflowBook {
+        dir.mkdirs()
+        val html = String(bytes, detectCharset(bytes))
+        val f = File(dir, "chapter_0.html")
+        f.writeText(if (html.contains("<html", true)) html else HtmlUtil.wrap(html, name), Charsets.UTF_8)
+        val title = HtmlUtil.guessTitle(html) ?: name
+        val rtl = HtmlUtil.looksRtl(HtmlUtil.stripTags(html))
+        return ReflowBook(title, "", listOf(Chapter(f, title)), listOf(TocEntry(title, 0, null, 0)), null, rtl)
+    }
+}

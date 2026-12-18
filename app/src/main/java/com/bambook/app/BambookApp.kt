@@ -1,0 +1,28 @@
+package com.bambook.app
+
+import android.app.Application
+import com.bambook.app.data.AppDatabase
+import com.bambook.app.data.AudioRepository
+import com.bambook.app.data.BookRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+class BambookApp : Application() {
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+    }
+}
+
+/** Tiny manual DI container – the app is small enough not to need Hilt. */
+class AppContainer(app: Application) {
+    val database: AppDatabase = AppDatabase.create(app)
+    val books = BookRepository(app, database.bookDao())
+    val audio = AudioRepository(app, database.audioDao())
+    /** Work that must survive leaving a screen (imports, scans). */
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+}

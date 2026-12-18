@@ -1,0 +1,182 @@
+package com.bambook.app.formats
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import com.bambook.app.formats.epub.EpubParser
+import com.bambook.app.formats.mobi.MobiParser
+import java.io.File
+import java.io.FileOutputStream
+
+sealed interface PreparedBook {
+    data class Pdf(val file: ParcelFileDescriptorSource) : PreparedBook
+    data class Reflow(val book: ReflowBook, val dir: File) : PreparedBook
+    data class Comic(val pages: List<File>, val dir: File) : PreparedBook
+}
+
+/** Opens a fresh file descriptor each time (PdfRenderer closes the one it is given). */
+fun interface ParcelFileDescriptorSource {
+    fun open(): ParcelFileDescriptor
+}
+
+/**
+ * Turns a book file (content URI) into something the readers can display.
+ * Reflowable formats are converted once into HTML inside the cache folder.
+ */
+class BookPreparer(private val context: Context) {
+
+    fun workDir(bookId: Long) = File(context.cacheDir, "books/$bookId")
+
+    fun clear(bookId: Long) { workDir(bookId).deleteRecursively() }
+
+    fun prepare(bookId: Long, uri: Uri, format: BookFormat, fileName: String): PreparedBook {
+        val dir = workDir(bookId)
+        val ready = File(dir, ".ready")
+        return when {
+            format == BookFormat.KFX -> throw UnsupportedBookException(KFX_MESSAGE)
+            format == BookFormat.PDF -> PreparedBook.Pdf(pdfSource(bookId, uri))
+            format.isComic -> {
+                val pagesDir = File(dir, "pages")
+                val pages = if (ready.exists()) ComicExtractor.list(pagesDir) else {
+                    dir.deleteRecursively()
+                    ComicExtractor.extract(format, { open(uri) }, { localCopy(bookId, uri) }, pagesDir).also {
+                        File(dir, "local.bin").delete(); ready.createNewFile()
+                    }
+                }
+                PreparedBook.Comic(pages, dir)
+            }
+            else -> {
+                val index = File(dir, "book.idx")
+                if (ready.exists() && index.exists()) {
+                    runCatching { return PreparedBook.Reflow(BookIndex.read(index), dir) }
+                }
+                dir.deleteRecursively(); dir.mkdirs()
+                val book = when (format) {
+                    BookFormat.EPUB -> { EpubParser.unzip(open(uri), File(dir, "epub")); EpubParser.parse(File(dir, "epub")) }
+                    BookFormat.MOBI, BookFormat.AZW3 -> {
+                        val bytes = open(uri).use { it.readBytes() }
+                        if (!MobiParser.isMobi(bytes)) {
+                            if (bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte())
+                                throw UnsupportedBookException(KFX_MESSAGE)
+                            throw UnsupportedBookException("الملف ليس بصيغة Kindle معروفة")
+                        }
+                        MobiParser(bytes).extractTo(File(dir, "mobi"))
+                    }
+                    BookFormat.FB2 -> Fb2Parser.parse(open(uri).use { it.readBytes() }, File(dir, "fb2"))
+                    BookFormat.HTML -> TextParser.parseHtml(open(uri).use { it.readBytes() }, fileName.substringBeforeLast('.'), File(dir, "html"))
+                    BookFormat.TXT -> TextParser.parseTxt(open(uri).use { it.readBytes() }, fileName.substringBeforeLast('.'), File(dir, "txt"))
+                    else -> throw UnsupportedBookException("صيغة غير مدعومة")
+                }
+                BookIndex.write(book, index)
+                ready.createNewFile()
+                PreparedBook.Reflow(book, dir)
+            }
+        }
+    }
+
+    /** Renders a cover thumbnail into [out]. Returns true on success. */
+    fun renderCover(prepared: PreparedBook, out: File): Boolean = runCatching {
+        val bmp: Bitmap? = when (prepared) {
+            is PreparedBook.Pdf -> prepared.file.open().use { pfd ->
+                PdfRenderer(pfd).use { r ->
+                    r.openPage(0).use { p ->
+                        val w = 480; val h = (w * p.height.toFloat() / p.width).toInt().coerceAtLeast(1)
+                        Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
+                            it.eraseColor(Color.WHITE)
+                            p.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        }
+                    }
+                }
+            }
+            is PreparedBook.Reflow -> prepared.book.cover?.let { decodeScaled(it) }
+            is PreparedBook.Comic -> prepared.pages.firstOrNull()?.let { decodeScaled(it) }
+        }
+        if (bmp == null) return false
+        out.parentFile?.mkdirs()
+        FileOutputStream(out).use { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+        true
+    }.getOrDefault(false)
+
+    private fun decodeScaled(f: File): Bitmap? {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(f.path, o)
+        var s = 1
+        while (o.outWidth / (s * 2) >= 480) s *= 2
+        return BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s })
+    }
+
+    private fun open(uri: Uri) = context.contentResolver.openInputStream(uri)
+        ?: throw UnsupportedBookException("تعذر فتح الملف. ربما تم نقله أو حذفه.")
+
+    private fun localCopy(bookId: Long, uri: Uri): File {
+        val f = File(workDir(bookId), "local.bin")
+        f.parentFile?.mkdirs()
+        open(uri).use { input -> f.outputStream().use { input.copyTo(it) } }
+        return f
+    }
+
+    private fun pdfSource(bookId: Long, uri: Uri): ParcelFileDescriptorSource {
+        // Test that the provider gives a seekable descriptor; otherwise copy locally.
+        val direct = runCatching {
+            context.contentResolver.openFileDescriptor(uri, "r")!!.use { PdfRenderer(it).close() }
+            true
+        }.getOrDefault(false)
+        if (direct) return ParcelFileDescriptorSource { context.contentResolver.openFileDescriptor(uri, "r")!! }
+        val local = File(workDir(bookId), "book.pdf")
+        if (!local.exists()) {
+            local.parentFile?.mkdirs()
+            open(uri).use { input -> local.outputStream().use { input.copyTo(it) } }
+        }
+        return ParcelFileDescriptorSource { ParcelFileDescriptor.open(local, ParcelFileDescriptor.MODE_READ_ONLY) }
+    }
+
+    companion object {
+        const val KFX_MESSAGE = "صيغة KFX/KFLX صيغة مغلقة خاصة بأمازون ولا توجد مكتبة مفتوحة تستطيع قراءتها على الموبايل. " +
+            "حوّل الكتاب إلى EPUB أو AZW3 باستخدام برنامج Calibre مع إضافة KFX Input ثم افتحه هنا."
+    }
+}
+
+/** Tiny line based serialisation of [ReflowBook] so we don't re-convert every time. */
+internal object BookIndex {
+    private fun esc(s: String) = s.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
+    private fun unesc(s: String): String {
+        val sb = StringBuilder(); var i = 0
+        while (i < s.length) {
+            val c = s[i]
+            if (c == '\\' && i + 1 < s.length) {
+                when (s[i + 1]) { 't' -> sb.append('\t'); 'n' -> sb.append('\n'); else -> sb.append(s[i + 1]) }
+                i += 2
+            } else { sb.append(c); i++ }
+        }
+        return sb.toString()
+    }
+
+    fun write(b: ReflowBook, f: File) {
+        f.parentFile?.mkdirs()
+        f.bufferedWriter().use { w ->
+            w.write("V\t1\n")
+            w.write("M\t${esc(b.title)}\t${esc(b.author)}\t${b.rtl}\t${esc(b.cover?.path ?: "")}\n")
+            b.chapters.forEach { w.write("C\t${esc(it.file.path)}\t${esc(it.title)}\n") }
+            b.toc.forEach { w.write("T\t${it.depth}\t${it.chapterIndex}\t${esc(it.anchor ?: "")}\t${esc(it.title)}\n") }
+        }
+    }
+
+    fun read(f: File): ReflowBook {
+        var title = ""; var author = ""; var rtl = false; var cover: File? = null
+        val chapters = mutableListOf<Chapter>(); val toc = mutableListOf<TocEntry>()
+        f.forEachLine { line ->
+            val p = line.split('\t').map { unesc(it) }
+            when (p[0]) {
+                "M" -> { title = p[1]; author = p[2]; rtl = p[3].toBoolean(); cover = p[4].takeIf { it.isNotEmpty() }?.let(::File) }
+                "C" -> chapters += Chapter(File(p[1]), p[2])
+                "T" -> toc += TocEntry(p[4], p[2].toInt(), p[3].ifEmpty { null }, p[1].toInt())
+            }
+        }
+        require(chapters.isNotEmpty() && chapters.all { it.file.exists() })
+        return ReflowBook(title, author, chapters, toc, cover, rtl)
+    }
+}

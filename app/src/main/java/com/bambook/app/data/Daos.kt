@@ -1,0 +1,87 @@
+package com.bambook.app.data
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface BookDao {
+    @Query("SELECT * FROM books ORDER BY CASE WHEN lastOpenedAt = 0 THEN addedAt ELSE lastOpenedAt END DESC")
+    fun observeAll(): Flow<List<Book>>
+
+    @Query("SELECT * FROM books WHERE id = :id")
+    fun observe(id: Long): Flow<Book?>
+
+    @Query("SELECT * FROM books WHERE id = :id")
+    suspend fun get(id: Long): Book?
+
+    @Query("SELECT * FROM books WHERE uri = :uri")
+    suspend fun getByUri(uri: String): Book?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(book: Book): Long
+
+    @Update
+    suspend fun update(book: Book)
+
+    @Delete
+    suspend fun delete(book: Book)
+
+    @Query("UPDATE books SET progress = :progress, position = :position, lastOpenedAt = :time WHERE id = :id")
+    suspend fun saveProgress(id: Long, progress: Float, position: String, time: Long = System.currentTimeMillis())
+}
+
+@Dao
+interface AudioDao {
+    @Query("SELECT * FROM audiobooks ORDER BY CASE WHEN lastPlayedAt = 0 THEN addedAt ELSE lastPlayedAt END DESC")
+    fun observeBooks(): Flow<List<AudioBook>>
+
+    @Query("SELECT * FROM audiobooks WHERE id = :id")
+    fun observeBook(id: Long): Flow<AudioBook?>
+
+    @Query("SELECT * FROM audiobooks WHERE id = :id")
+    suspend fun getBook(id: Long): AudioBook?
+
+    @Query("SELECT * FROM audiobooks WHERE folderUri = :uri")
+    suspend fun getByFolder(uri: String): AudioBook?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertBook(book: AudioBook): Long
+
+    @Update
+    suspend fun updateBook(book: AudioBook)
+
+    @Delete
+    suspend fun deleteBook(book: AudioBook)
+
+    @Query("SELECT * FROM audio_tracks WHERE bookId = :bookId ORDER BY trackIndex")
+    fun observeTracks(bookId: Long): Flow<List<AudioTrack>>
+
+    @Query("SELECT * FROM audio_tracks WHERE bookId = :bookId ORDER BY trackIndex")
+    suspend fun getTracks(bookId: Long): List<AudioTrack>
+
+    @Query("DELETE FROM audio_tracks WHERE bookId = :bookId")
+    suspend fun deleteTracks(bookId: Long)
+
+    @Insert
+    suspend fun insertTracks(tracks: List<AudioTrack>)
+
+    @Query("UPDATE audiobooks SET currentTrack = :track, positionMs = :pos, progress = :progress, lastPlayedAt = :time WHERE id = :id")
+    suspend fun savePosition(id: Long, track: Int, pos: Long, progress: Float, time: Long = System.currentTimeMillis())
+
+    @Query("SELECT * FROM audio_roots")
+    suspend fun getRoots(): List<AudioRoot>
+
+    @Query("SELECT * FROM audio_roots")
+    fun observeRoots(): Flow<List<AudioRoot>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRoot(root: AudioRoot)
+
+    @Delete
+    suspend fun deleteRoot(root: AudioRoot)
+}
