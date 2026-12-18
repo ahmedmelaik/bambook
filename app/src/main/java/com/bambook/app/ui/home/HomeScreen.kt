@@ -61,10 +61,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -370,13 +371,16 @@ private fun BookCarousel(books: List<Book>, onCurrent: (Book) -> Unit, onOpen: (
                     val sc = lerp(1f, 0.82f, abs)
                     scaleX = sc; scaleY = sc
                     rotationZ = 6f * offset.coerceIn(-1f, 1f)
-                    alpha = lerp(1f, 0.6f, abs)
-                    // Without this the fading cards cut their shadow into a visible rectangle.
-                    compositingStrategy = CompositingStrategy.ModulateAlpha
                 },
                 contentAlignment = Alignment.Center,
             ) {
-                TallBookCard(b, Modifier.size(width = 204.dp, height = 300.dp)) {
+                // Side cards fade with a page-coloured veil: real alpha would cut or double their shadow.
+                val veil = Bam.Cream.copy(alpha = 0.4f * abs)
+                val card = Modifier.size(width = 204.dp, height = 300.dp).drawWithContent {
+                    drawContent()
+                    drawRoundRect(veil, cornerRadius = CornerRadius(30.dp.toPx()))
+                }
+                TallBookCard(b, card) {
                     if (page == pager.currentPage) onOpen(b) else scope.launch { pager.animateScrollToPage(page) }
                 }
             }

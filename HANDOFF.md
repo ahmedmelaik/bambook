@@ -6,7 +6,7 @@ Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Ar
 - Download: https://github.com/ahmedmelaik/bambook/releases/download/latest/Bambook.apk
 - Every push to `main` builds a **release** APK (R8 + resource shrinking) in GitHub Actions and replaces the asset on the `latest` prerelease.
 - Signed with the committed key `keystore/bambook-debug.jks` (password/alias `bambook`), so every build installs over the previous one. Keep the same key and keep raising `versionCode`.
-- Nothing has been tested on a real device by the developer. The owner tests each APK and reports back with screenshots.
+- v0.4.0 was checked on an Android 14 emulator inside GitHub Actions (temporary branch + `reactivecircus/android-emulator-runner`): upgrade from v0.3.0 with data, all main screens, audio series. It has not been tested on a real device by the developer. The owner tests each APK and reports back with screenshots.
 
 ## Build
 - Kotlin 2.0.21, AGP 8.7.3, Gradle 8.11.1, compile/target SDK 35, min SDK 26, JVM 17.
@@ -78,5 +78,5 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 ## Known gaps / ideas
 - Audiobook series are made by hand (long-press, or the edit screen). They could be suggested from the parent folder.
 - `PlayerConnection.connect` runs at app start. It could be deferred until audio is first used.
-- The Room migration 2→3 has not been checked on a device. If the app crashes on start, suspect them first.
+- The Room migrations were checked 2→3 on an emulator only. If the app crashes on start, suspect them first.
 - The settings and edit screens only got the new buttons and chips.
