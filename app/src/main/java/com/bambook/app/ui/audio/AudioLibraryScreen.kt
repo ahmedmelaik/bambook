@@ -29,7 +29,15 @@ import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.components.bleed
 import com.bambook.app.ui.components.formatHours
 import com.bambook.app.ui.components.soft
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import com.bambook.app.data.AudioRoot
+import com.bambook.app.playback.PlayError
 import com.bambook.app.ui.i18n.LocalStrings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.bambook.app.ui.i18n.Strings
 import com.bambook.app.ui.library.SeriesDialog
 import androidx.compose.foundation.background
@@ -118,9 +126,14 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
     val selecting = selected.isNotEmpty()
     BackHandler(selecting) { selected = emptySet() }
 
+    var lostAccess by remember { mutableStateOf(false) }
+    LaunchedEffect(books, roots) { lostAccess = withContext(Dispatchers.IO) { container.audio.lostAccess(books) } }
+    var removing by remember { mutableStateOf<Pair<AudioRoot, Int>?>(null) }
+
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) container.appScope.launch { container.audio.addRoot(uri) }
     }
+    val scope = rememberCoroutineScope()
     val groups = remember(books) {
         books.filter { it.series.isNotBlank() }.groupBy { it.series.trim() }
             .map { (name, list) -> name to list.sortedWith(audioSeriesOrder) }
@@ -136,7 +149,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
 
     fun toggleSelected(b: AudioBook) { selected = if (b.id in selected) selected - b.id else selected + b.id }
     fun playOrPause(b: AudioBook) {
-        if (player.bookId == b.id) PlayerConnection.toggle()
+        if (player.bookId == b.id && player.error == null) PlayerConnection.toggle()
         else container.appScope.launch { PlayerConnection.play(context, b, container.audio.getTracks(b.id), if (b.finished) 0 else null) }
     }
 
@@ -159,6 +172,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                         Text(s.t("جارٍ البحث عن الكتب الصوتية…", "Looking for audiobooks…"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, modifier = Modifier.padding(top = 10.dp))
                         LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp), color = Bam.Coral, trackColor = Bam.Stroke)
                     }
+                    if (lostAccess) PlayErrorCard(container, s, PlayError.ACCESS, Modifier.padding(top = 14.dp))
                     if (books.isNotEmpty()) {
                         val chips = listOf(
                             Triple("", s.t("الكل", "All"), books.size),
@@ -182,7 +196,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                                 ) {
                                     Icon(Icons.Rounded.Folder, null, tint = Bam.Muted, modifier = Modifier.size(16.dp))
                                     Text(" " + SafTree.displayName(context, Uri.parse(r.treeUri)), style = MaterialTheme.typography.labelMedium)
-                                    Box(Modifier.size(28.dp).clip(CircleShape).clickable { container.appScope.launch { container.audio.removeRoot(r) } }, contentAlignment = Alignment.Center) {
+                                    Box(Modifier.size(28.dp).clip(CircleShape).clickable { scope.launch { removing = r to container.audio.booksOf(r).size } }, contentAlignment = Alignment.Center) {
                                         Icon(Icons.Rounded.Close, s.t("إزالة", "Remove"), modifier = Modifier.size(14.dp), tint = Bam.Muted)
                                     }
                                 }
@@ -246,6 +260,18 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                 Chip(s.t("إضافة لسلسلة", "Add to series"), false, tone = Tone.CORAL) { seriesDialog = true }
             }
         }
+    }
+
+    removing?.let { (root, n) ->
+        AlertDialog(
+            onDismissRequest = { removing = null }, containerColor = Bam.Paper,
+            title = { Text(s.t("شيل الفولدر ده؟", "Remove this folder?")) },
+            text = {
+                Text(s.t("كتبه (${s.books(n)}) هتتشال من التطبيق ومعاها مكانك فيها. الملفات على الموبايل مش هتتمسح.", "Its books (${s.books(n)}) and your positions in them leave the app. The files stay on the phone."))
+            },
+            confirmButton = { TextButton({ removing = null; container.appScope.launch { container.audio.removeRoot(root) } }) { Text(s.t("شيل", "Remove"), color = Bam.Coral) } },
+            dismissButton = { TextButton({ removing = null }) { Text(s.t("إلغاء", "Cancel")) } },
+        )
     }
 
     if (seriesDialog) {

@@ -70,6 +70,7 @@ import com.bambook.app.ui.components.soft
 import com.bambook.app.ui.home.fmtIndex
 import com.bambook.app.ui.components.formatDuration
 import com.bambook.app.ui.theme.Bam
+import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.i18n.tr
 import kotlinx.coroutines.launch
 
@@ -96,7 +97,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
     val total = tracks.sumOf { it.durationMs }
     val overall = if (total > 0) (tracks.take(trackIdx).sumOf { it.durationMs } + pos).toFloat() / total else b.progress
 
-    fun playFrom(track: Int?) = container.appScope.launch { PlayerConnection.play(context, b, container.audio.getTracks(b.id), track) }
+    fun playFrom(track: Int?) = container.appScope.launch { container.audio.getBook(b.id)?.let { PlayerConnection.play(context, it, container.audio.getTracks(it.id), track) } }
 
     LazyColumn(
         Modifier.fillMaxSize().background(Bam.Cream).statusBarsPadding(),
@@ -145,6 +146,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                     Text(tr("الفصل ${trackIdx + 1} من ${tracks.size}", "Chapter ${trackIdx + 1} of ${tracks.size}"), color = Bam.Muted, style = MaterialTheme.typography.labelMedium)
                     Text(formatDuration(dur), color = Bam.Muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
                 }
+                if (loaded) st.error?.let { e -> PlayErrorCard(container, LocalStrings.current, e, Modifier.padding(top = 14.dp)) { playFrom(null) } }
                 // Transport controls keep the same order in Arabic and English.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -152,7 +154,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                         RoundButton(Icons.Rounded.Replay10, tr("رجوع 10 ثواني", "Back 10 seconds"), size = 48.dp) { if (loaded) PlayerConnection.skip(-10_000) }
                         RoundButton(
                             if (loaded && st.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, tr("تشغيل", "Play"), tone = Tone.HOT, size = 76.dp,
-                        ) { if (loaded) PlayerConnection.toggle() else playFrom(null) }
+                        ) { if (loaded && st.error == null) PlayerConnection.toggle() else playFrom(null) }
                         RoundButton(Icons.Rounded.Forward30, tr("تقديم 30 ثانية", "Forward 30 seconds"), size = 48.dp) { if (loaded) PlayerConnection.skip(30_000) }
                         RoundButton(Icons.Rounded.SkipNext, tr("الفصل التالي", "Next chapter"), size = 48.dp) { if (loaded) PlayerConnection.next() }
                     }

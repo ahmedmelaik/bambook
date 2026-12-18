@@ -45,7 +45,9 @@ import com.bambook.app.ui.audio.AudioEditScreen
 import com.bambook.app.ui.audio.AudioLibraryScreen
 import com.bambook.app.ui.audio.AudioPlayerScreen
 import com.bambook.app.ui.audio.AudioSeriesScreen
+import android.widget.Toast
 import com.bambook.app.ui.audio.MiniPlayer
+import com.bambook.app.ui.audio.message
 import com.bambook.app.ui.home.HomeScreen
 import com.bambook.app.ui.i18n.AppLang
 import com.bambook.app.ui.i18n.LocalStrings
@@ -97,6 +99,13 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
     LaunchedEffect(Unit) {
         runCatching { PlayerConnection.connect(context) }
         container.appScope.launch { container.books.detectSeries() }
+        container.appScope.launch { container.audio.addChaptersOnce() }
+    }
+
+    // A failed file must never look like a dead Play button.
+    val strings = LocalStrings.current
+    LaunchedEffect(player.error, player.bookId) {
+        player.error?.let { Toast.makeText(context, it.message(strings), Toast.LENGTH_LONG).show() }
     }
 
     // "Open with Bambook" from a file manager.

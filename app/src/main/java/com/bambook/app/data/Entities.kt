@@ -61,6 +61,9 @@ data class AudioTrack(
     val title: String,
     val trackIndex: Int,
     val durationMs: Long = 0,
+    /** Part of the file this chapter covers (M4B chapters); endMs 0 = until the end of the file. */
+    @ColumnInfo(defaultValue = "0") val startMs: Long = 0,
+    @ColumnInfo(defaultValue = "0") val endMs: Long = 0,
 )
 
 @Entity(tableName = "audio_roots")

@@ -12,7 +12,11 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.bambook.app.data.AudioBook
 import com.bambook.app.data.AudioTrack
+import androidx.media3.common.C
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
@@ -21,6 +25,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 import java.io.File
+
+/** Why a file could not be played. */
+enum class PlayError { ACCESS, FORMAT }
 
 data class PlayerState(
     val bookId: Long = -1,
@@ -35,6 +42,7 @@ data class PlayerState(
     val durationMs: Long = 0,
     val speed: Float = 1f,
     val sleepRemainingMs: Long = 0,
+    val error: PlayError? = null,
 )
 
 /** App-wide connection to [PlaybackService]. */
@@ -46,21 +54,32 @@ object PlayerConnection {
     private var artwork: String? = null
     private var bookTitle: String = ""
 
-    suspend fun connect(context: Context): MediaController {
+    private val connecting = Mutex()
+    private var ticker: Job? = null
+
+    suspend fun connect(context: Context): MediaController = connecting.withLock {
         controller?.let { if (it.isConnected) return it }
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
-        val c = MediaController.Builder(context.applicationContext, token).buildAsync().await()
+        val c = MediaController.Builder(context.applicationContext, token).setListener(object : MediaController.Listener {
+            // Android may stop the service while the app stays in memory: forget it, or Play would talk to nobody.
+            override fun onDisconnected(controller: MediaController) {
+                if (this@PlayerConnection.controller === controller) {
+                    this@PlayerConnection.controller = null
+                    _state.value = PlayerState()
+                }
+            }
+        }).buildAsync().await()
         controller = c
         c.addListener(object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) = publish()
         })
-        scope.launch {
+        if (ticker == null) ticker = scope.launch {
             while (true) {
                 publish()
                 delay(500)
             }
         }
-        return c
+        c
     }
 
     private fun publish() {
@@ -79,6 +98,7 @@ object PlayerConnection {
             durationMs = c.duration.takeIf { it > 0 } ?: 0,
             speed = c.playbackParameters.speed,
             sleepRemainingMs = SleepTimer.remainingMs(),
+            error = c.playerError?.let { if (it.errorCode in 2000..2999) PlayError.ACCESS else PlayError.FORMAT },
         )
     }
 
@@ -88,14 +108,20 @@ object PlayerConnection {
         scope.launch {
             val c = connect(context)
             val loaded = _state.value.bookId == book.id && c.mediaItemCount == tracks.size
-            if (loaded && startTrack == null) { c.play(); return@launch }
+            // After an error the player is idle and its file links may be old: load the book again.
+            val ready = loaded && c.playbackState != Player.STATE_IDLE
+            if (ready && startTrack == null) { resume(c); return@launch }
             artwork = book.coverPath
             bookTitle = book.title
             val art = book.coverPath?.let { Uri.fromFile(File(it)) }
             val items = tracks.map { t ->
                 MediaItem.Builder()
                     .setUri(t.uri)
-                    .setMediaId(t.uri)
+                    .setMediaId("${t.uri}#${t.startMs}")
+                    .setClippingConfiguration(
+                        MediaItem.ClippingConfiguration.Builder().setStartPositionMs(t.startMs)
+                            .setEndPositionMs(if (t.endMs > 0) t.endMs else C.TIME_END_OF_SOURCE).build(),
+                    )
                     .setMediaMetadata(
                         MediaMetadata.Builder()
                             .setTitle(t.title)
@@ -106,11 +132,13 @@ object PlayerConnection {
                             .build(),
                     ).build()
             }
-            if (loaded && startTrack != null) {
+            if (ready && startTrack != null) {
                 c.seekTo(startTrack, 0); c.play(); return@launch
             }
-            val idx = (startTrack ?: book.currentTrack).coerceIn(0, items.size - 1)
-            val pos = if (startTrack == null) book.positionMs else 0L
+            // A finished book starts over instead of stopping at once.
+            val atEnd = book.progress >= 0.999f
+            val idx = (startTrack ?: if (atEnd) 0 else book.currentTrack).coerceIn(0, items.size - 1)
+            val pos = if (startTrack == null && !atEnd) book.positionMs else 0L
             c.setMediaItems(items, idx, pos)
             c.playbackParameters = PlaybackParameters(book.playbackSpeed)
             c.prepare()
@@ -118,7 +146,13 @@ object PlayerConnection {
         }
     }
 
-    fun toggle() { controller?.let { if (it.isPlaying) it.pause() else it.play() } }
+    private fun resume(c: MediaController) {
+        if (c.playbackState == Player.STATE_ENDED) c.seekTo(0, 0L)
+        if (c.playbackState == Player.STATE_IDLE) c.prepare()
+        c.play()
+    }
+
+    fun toggle() { controller?.let { if (it.isPlaying) it.pause() else resume(it) } }
     fun seekTo(ms: Long) { controller?.seekTo(ms) }
     fun skip(deltaMs: Long) {
         controller?.let { it.seekTo((it.currentPosition + deltaMs).coerceIn(0, maxOf(0, it.duration))) }

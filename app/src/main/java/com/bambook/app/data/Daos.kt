@@ -52,6 +52,9 @@ interface AudioDao {
     @Query("SELECT * FROM audiobooks WHERE id = :id")
     suspend fun getBook(id: Long): AudioBook?
 
+    @Query("SELECT * FROM audiobooks")
+    suspend fun allBooks(): List<AudioBook>
+
     @Query("SELECT * FROM audiobooks WHERE folderUri = :uri")
     suspend fun getByFolder(uri: String): AudioBook?
 

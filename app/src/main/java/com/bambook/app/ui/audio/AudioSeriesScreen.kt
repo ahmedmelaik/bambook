@@ -69,7 +69,7 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
 
     fun number(i: Int, b: AudioBook) = b.seriesIndex?.let { fmtIndex(it) } ?: "${i + 1}"
     fun playOrPause(b: AudioBook) {
-        if (player.bookId == b.id) PlayerConnection.toggle()
+        if (player.bookId == b.id && player.error == null) PlayerConnection.toggle()
         else container.appScope.launch { PlayerConnection.play(context, b, container.audio.getTracks(b.id), if (b.finished) 0 else null) }
     }
 
