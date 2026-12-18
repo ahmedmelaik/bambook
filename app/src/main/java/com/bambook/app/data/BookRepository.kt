@@ -14,7 +14,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class BookRepository(private val context: Context, private val dao: BookDao) {
+class BookRepository(private val context: Context, private val dao: BookDao, private val marks: BookmarkDao) {
+    private companion object {
+        val NUMBER = Regex("\\d+(\\.\\d+)?")
+        /** Arabic-Indic digits → ASCII so "٦٣" sorts as 63. */
+        fun ascii(s: String) = buildString {
+            s.forEach { c ->
+                append(
+                    when (c) {
+                        in '\u0660'..'\u0669' -> '0' + (c - '\u0660')
+                        in '\u06F0'..'\u06F9' -> '0' + (c - '\u06F0')
+                        else -> c
+                    },
+                )
+            }
+        }
+    }
     val preparer = BookPreparer(context)
 
     private val _importing = MutableStateFlow<String?>(null)
@@ -27,10 +42,24 @@ class BookRepository(private val context: Context, private val dao: BookDao) {
 
     suspend fun importUris(uris: List<Uri>): List<Long> = withContext(Dispatchers.IO) {
         uris.mapNotNull { uri ->
-            runCatching {
+            val persisted = runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                true
+            }.getOrDefault(false) || uri.scheme == "file"
+            if (persisted) importOne(uri, null, null)
+            else {
+                // Opened from a file manager or shared: access is temporary, so keep our own copy.
+                val (name, size) = queryNameSize(uri)
+                val local = runCatching {
+                    val f = File(context.filesDir, "imported/${name.replace('/', '_')}")
+                    f.parentFile?.mkdirs()
+                    if (!f.exists() || f.length() != size) {
+                        context.contentResolver.openInputStream(uri)!!.use { i -> f.outputStream().use { i.copyTo(it) } }
+                    }
+                    f
+                }.getOrNull()
+                if (local != null) importOne(Uri.fromFile(local), local.name, local.length()) else importOne(uri, name, size)
             }
-            importOne(uri, null, null)
         }.also { _importing.value = null }
     }
 
@@ -66,15 +95,19 @@ class BookRepository(private val context: Context, private val dao: BookDao) {
     }
 
     /** Reads title / author / cover from the file. Failures leave the defaults. */
-    suspend fun refreshMetadata(id: Long) = withContext(Dispatchers.IO) {
+    suspend fun refreshMetadata(id: Long, seriesOnly: Boolean = false) = withContext(Dispatchers.IO) {
         val book = dao.get(id) ?: return@withContext
         val prepared = runCatching { prepare(book) }.getOrNull() ?: return@withContext
         var updated = book
         if (prepared is PreparedBook.Reflow) {
             val b = prepared.book
-            if (b.title.isNotBlank() && b.title != "FB2") updated = updated.copy(title = b.title)
-            if (b.author.isNotBlank()) updated = updated.copy(author = b.author)
+            if (!seriesOnly) {
+                if (b.title.isNotBlank() && b.title != "FB2") updated = updated.copy(title = b.title)
+                if (b.author.isNotBlank()) updated = updated.copy(author = b.author)
+            }
+            if (book.series.isBlank() && b.series.isNotBlank()) updated = updated.copy(series = b.series, seriesIndex = b.seriesIndex)
         }
+        if (seriesOnly) { if (updated != book) dao.update(updated); return@withContext }
         val coverFile = File(context.filesDir, "covers/book_$id.jpg")
         if (book.coverPath == null && preparer.renderCover(prepared, coverFile)) {
             updated = updated.copy(coverPath = coverFile.path)
@@ -88,9 +121,33 @@ class BookRepository(private val context: Context, private val dao: BookDao) {
         preparer.prepare(book.id, Uri.parse(book.uri), BookFormat.valueOf(book.format), book.fileName)
     }
 
+    /** One-time pass that reads series info from books imported before series existed. */
+    suspend fun detectSeries() = withContext(Dispatchers.IO) {
+        val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("seriesScanned", false)) return@withContext
+        dao.getAll().filter { it.series.isBlank() && it.format in setOf("EPUB", "FB2") }.forEach {
+            runCatching { refreshMetadata(it.id, seriesOnly = true) }
+        }
+        prefs.edit().putBoolean("seriesScanned", true).apply()
+    }
+
+    suspend fun setSeries(ids: Collection<Long>, series: String, autoNumber: Boolean) = withContext(Dispatchers.IO) {
+        val books = ids.mapNotNull { dao.get(it) }
+        if (!autoNumber) { books.forEach { dao.setSeries(it.id, series.trim(), it.seriesIndex) }; return@withContext }
+        // Number by the first number in the title / file name, else by natural name order.
+        val numbered = books.map { it to (NUMBER.find(ascii(it.title))?.value?.toFloatOrNull() ?: NUMBER.find(ascii(it.fileName))?.value?.toFloatOrNull()) }
+        if (numbered.all { it.second != null }) numbered.forEach { (b, n) -> dao.setSeries(b.id, series.trim(), n) }
+        else books.sortedWith { a, b -> com.bambook.app.formats.ComicExtractor.naturalCompare(a.fileName, b.fileName) }
+            .forEachIndexed { i, b -> dao.setSeries(b.id, series.trim(), (i + 1).toFloat()) }
+    }
+
     suspend fun saveProgress(id: Long, progress: Float, position: String) = dao.saveProgress(id, progress, position)
 
     suspend fun update(book: Book) = dao.update(book)
+
+    fun observeBookmarks(bookId: Long) = marks.observe(bookId)
+    suspend fun addBookmark(b: Bookmark) = marks.insert(b)
+    suspend fun deleteBookmark(b: Bookmark) = marks.delete(b)
 
     suspend fun setCover(book: Book, image: Uri) = withContext(Dispatchers.IO) {
         val f = File(context.filesDir, "covers/book_${book.id}_${System.currentTimeMillis()}.jpg")
@@ -101,7 +158,11 @@ class BookRepository(private val context: Context, private val dao: BookDao) {
     }
 
     suspend fun delete(book: Book) = withContext(Dispatchers.IO) {
+        Uri.parse(book.uri).takeIf { it.scheme == "file" }?.path?.let { p ->
+            if (p.startsWith(context.filesDir.path)) File(p).delete()
+        }
         dao.delete(book)
+        marks.deleteForBook(book.id)
         preparer.clear(book.id)
         book.coverPath?.let { File(it).delete() }
         runCatching {

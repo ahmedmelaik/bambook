@@ -19,6 +19,12 @@ interface BookDao {
     @Query("SELECT * FROM books WHERE id = :id")
     suspend fun get(id: Long): Book?
 
+    @Query("SELECT * FROM books")
+    suspend fun getAll(): List<Book>
+
+    @Query("UPDATE books SET series = :series, seriesIndex = :index WHERE id = :id")
+    suspend fun setSeries(id: Long, series: String, index: Float?)
+
     @Query("SELECT * FROM books WHERE uri = :uri")
     suspend fun getByUri(uri: String): Book?
 
@@ -84,4 +90,19 @@ interface AudioDao {
 
     @Delete
     suspend fun deleteRoot(root: AudioRoot)
+}
+
+@Dao
+interface BookmarkDao {
+    @Query("SELECT * FROM bookmarks WHERE bookId = :bookId ORDER BY progress")
+    fun observe(bookId: Long): Flow<List<Bookmark>>
+
+    @Insert
+    suspend fun insert(b: Bookmark): Long
+
+    @Delete
+    suspend fun delete(b: Bookmark)
+
+    @Query("DELETE FROM bookmarks WHERE bookId = :bookId")
+    suspend fun deleteForBook(bookId: Long)
 }

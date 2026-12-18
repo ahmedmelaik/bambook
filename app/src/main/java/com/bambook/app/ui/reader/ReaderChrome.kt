@@ -45,7 +45,7 @@ fun BoxScope.ReaderChrome(
                 .background(Bam.Paper).padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "رجوع") }
+            IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, null) }
             Box(Modifier.weight(1f)) { ReaderTitle(title, subtitle) }
             actions()
         }
@@ -60,11 +60,16 @@ fun BoxScope.ReaderChrome(
 }
 
 @Composable
+fun ChromeIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tint: androidx.compose.ui.graphics.Color = Bam.Ink, onClick: () -> Unit) {
+    IconButton(onClick) { Icon(icon, label, tint = tint) }
+}
+
+@Composable
 fun ReaderSlider(value: Float, steps: Int, onChange: (Float) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
     Slider(
         value = value, onValueChange = onChange, onValueChangeFinished = onDone,
         valueRange = 0f..1f,
         modifier = modifier,
-        colors = SliderDefaults.colors(thumbColor = Bam.Coral, activeTrackColor = Bam.Coral, inactiveTrackColor = Bam.Cream.copy(alpha = 0.3f)),
+        colors = SliderDefaults.colors(thumbColor = Bam.Coral, activeTrackColor = Bam.Coral, inactiveTrackColor = Bam.OnDark.copy(alpha = 0.3f)),
     )
 }

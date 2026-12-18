@@ -7,15 +7,20 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import com.bambook.app.ui.BambookRoot
 import com.bambook.app.ui.theme.BambookTheme
 
 class MainActivity : ComponentActivity() {
     /** A book handed to us by another app ("Open with Bambook"). */
-    val incomingUri = mutableStateOf<Uri?>(null)
+    val incomingUri = mutableStateOf<List<Uri>>(emptyList())
 
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -26,8 +31,18 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         val container = (application as BambookApp).container
         setContent {
-            BambookTheme {
-                BambookRoot(container, incomingUri)
+            val lang by container.settings.lang.collectAsState()
+            val mode by container.settings.themeMode.collectAsState()
+            val dark = when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+            LaunchedEffect(dark) {
+                val t = android.graphics.Color.TRANSPARENT
+                enableEdgeToEdge(
+                    if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t),
+                    if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t),
+                )
+            }
+            BambookTheme(lang, dark) {
+                BambookRoot(container, incomingUri, lang)
             }
         }
     }
@@ -38,6 +53,19 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        if (intent?.action == Intent.ACTION_VIEW) intent.data?.let { incomingUri.value = it }
+        when (intent?.action) {
+            Intent.ACTION_VIEW -> intent.data?.let { incomingUri.value = listOf(it) }
+            Intent.ACTION_SEND -> intentStream(intent)?.let { incomingUri.value = listOf(it) }
+            Intent.ACTION_SEND_MULTIPLE -> {
+                @Suppress("DEPRECATION")
+                val list = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
+                if (list.isNotEmpty()) incomingUri.value = list
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun intentStream(intent: Intent): Uri? =
+        intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
     }
 }

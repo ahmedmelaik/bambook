@@ -88,7 +88,7 @@ class MobiParser(private val data: ByteArray) {
         val title = h0.exthString(503)?.takeIf { it.isNotBlank() }
             ?: h0.fullName.takeIf { it.isNotBlank() }
             ?: String(data, 0, 32, Charsets.ISO_8859_1).trim('\u0000', ' ').replace('_', ' ')
-        val author = h0.exth[100]?.joinToString(" و ") { String(it, charset(h0.encoding)).trim() } ?: ""
+        val author = h0.exth[100]?.joinToString(", ") { String(it, charset(h0.encoding)).trim() } ?: ""
         return Meta(title, author, kf8 != null)
     }
 
@@ -96,8 +96,8 @@ class MobiParser(private val data: ByteArray) {
 
     /** Extract the book into [dir] and describe it. */
     fun extractTo(dir: File): ReflowBook {
-        if (type != "BOOKMOBI" && type != "TEXtREAd") throw UnsupportedBookException("ليس ملف Kindle/MOBI صالحاً")
-        if (main.encryption != 0) throw UnsupportedBookException("هذا الكتاب محمي بـ DRM ولا يمكن فتحه")
+        if (type != "BOOKMOBI" && type != "TEXtREAd") throw UnsupportedBookException("ليس ملف Kindle/MOBI صالحاً", "Not a valid Kindle/MOBI file")
+        if (main.encryption != 0) throw UnsupportedBookException("هذا الكتاب محمي بـ DRM ولا يمكن فتحه", "This book is DRM protected and cannot be opened")
         dir.mkdirs()
         val images = extractImages(File(dir, "images"))
         val raw = rawText(main)
@@ -128,7 +128,7 @@ class MobiParser(private val data: ByteArray) {
                 1 -> out.write(rec, 0, size)
                 2 -> PalmDoc.decompress(rec, size, out)
                 0x4448 -> huff!!.unpack(rec.copyOf(size), out)
-                else -> throw UnsupportedBookException("ضغط غير مدعوم في الملف")
+                else -> throw UnsupportedBookException("ضغط غير مدعوم في الملف", "Unsupported compression")
             }
         }
         val bytes = out.toByteArray()
@@ -208,7 +208,7 @@ class MobiParser(private val data: ByteArray) {
         return merged.mapIndexed { i, body ->
             val f = File(dir, "chapter_$i.html")
             f.writeText(HtmlUtil.wrap(body, ""), Charsets.UTF_8)
-            Chapter(f, HtmlUtil.guessTitle(body) ?: "الجزء ${i + 1}")
+            Chapter(f, HtmlUtil.guessTitle(body) ?: "")
         }
     }
 
@@ -273,7 +273,7 @@ class MobiParser(private val data: ByteArray) {
                 chunk.replaceRange(m.range, m.value + "<meta charset=\"utf-8\"/>")
             } else HtmlUtil.wrap(chunk, "")
             f.writeText(withMeta, Charsets.UTF_8)
-            Chapter(f, HtmlUtil.guessTitle(chunk) ?: "الجزء ${i + 1}")
+            Chapter(f, HtmlUtil.guessTitle(chunk) ?: "")
         }
     }
 

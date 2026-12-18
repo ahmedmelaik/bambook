@@ -1,5 +1,6 @@
 package com.bambook.app.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -21,6 +22,10 @@ data class Book(
     /** Format-specific location, e.g. "12" (page) or "3:0.42" (chapter:scroll). */
     val position: String = "",
     val favorite: Boolean = false,
+    /** Series / collection name, empty when the book is standalone. */
+    @ColumnInfo(defaultValue = "") val series: String = "",
+    /** Position inside the series (1, 2, 2.5 …). */
+    val seriesIndex: Float? = null,
 )
 
 @Entity(tableName = "audiobooks", indices = [Index(value = ["folderUri"], unique = true)])
@@ -59,4 +64,16 @@ data class AudioTrack(
 data class AudioRoot(
     @PrimaryKey val treeUri: String,
     val addedAt: Long = System.currentTimeMillis(),
+)
+
+@Entity(tableName = "bookmarks", indices = [Index("bookId")])
+data class Bookmark(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val bookId: Long,
+    /** Same format as [Book.position]. */
+    val position: String,
+    /** A short text snippet or "Page 12". */
+    val label: String,
+    val progress: Float,
+    val createdAt: Long = System.currentTimeMillis(),
 )

@@ -37,7 +37,7 @@ object EpubParser {
 
     fun parse(dir: File): ReflowBook {
         if (File(dir, "META-INF/encryption.xml").exists() && isDrm(File(dir, "META-INF/encryption.xml"))) {
-            throw UnsupportedBookException("هذا الكتاب محمي بـ DRM ولا يمكن فتحه")
+            throw UnsupportedBookException("هذا الكتاب محمي بـ DRM ولا يمكن فتحه", "This book is DRM protected and cannot be opened")
         }
         val container = File(dir, "META-INF/container.xml")
         val opfPath = if (container.exists()) {
@@ -45,14 +45,25 @@ object EpubParser {
         } else null
         val opfFile = opfPath?.let { File(dir, decode(it)) }?.takeIf { it.exists() }
             ?: dir.walkTopDown().firstOrNull { it.extension.equals("opf", true) }
-            ?: throw UnsupportedBookException("ملف EPUB تالف (لا يوجد OPF)")
+            ?: throw UnsupportedBookException("ملف EPUB تالف (لا يوجد OPF)", "Damaged EPUB file (no OPF)")
         val opfDir = opfFile.parentFile!!
         val opf = Xml.parse(opfFile).documentElement
 
         val metadata = opf.first("metadata")
         val title = metadata?.first("title")?.textContent?.trim().orEmpty()
-        val author = metadata?.descendants("creator")?.joinToString(" و ") { it.textContent.trim() }.orEmpty()
+        val author = metadata?.descendants("creator")?.joinToString(", ") { it.textContent.trim() }.orEmpty()
         val language = metadata?.first("language")?.textContent?.trim().orEmpty()
+        val metas = metadata?.descendants("meta").orEmpty()
+        var series = metas.firstOrNull { it.attr("name") == "calibre:series" }?.attr("content")?.trim().orEmpty()
+        var seriesIndex = metas.firstOrNull { it.attr("name") == "calibre:series_index" }?.attr("content")?.trim()?.toFloatOrNull()
+        if (series.isEmpty()) {
+            metas.firstOrNull { it.attr("property") == "belongs-to-collection" }?.let { c ->
+                series = c.textContent.trim()
+                val id = c.attr("id")
+                if (id != null) seriesIndex = metas.firstOrNull { it.attr("refines") == "#$id" && it.attr("property") == "group-position" }
+                    ?.textContent?.trim()?.toFloatOrNull()
+            }
+        }
 
         data class Item(val id: String, val href: String, val type: String, val props: String)
         val manifest = opf.first("manifest")?.childElements("item")?.map {
@@ -70,7 +81,7 @@ object EpubParser {
             .map { File(opfDir, it.href) }
             .filter { it.exists() }
             .map { Chapter(it, "") }
-            .ifEmpty { throw UnsupportedBookException("لا يحتوي الكتاب على صفحات") }
+            .ifEmpty { throw UnsupportedBookException("لا يحتوي الكتاب على صفحات", "The book has no pages") }
 
         val chapterIndex = chapters.mapIndexed { i, c -> c.file.canonicalPath to i }.toMap()
 
@@ -127,11 +138,11 @@ object EpubParser {
             }
         }
         val named = chapters.mapIndexed { i, c ->
-            c.copy(title = toc.firstOrNull { it.chapterIndex == i }?.title ?: "الجزء ${i + 1}")
+            c.copy(title = toc.firstOrNull { it.chapterIndex == i }?.title ?: "")
         }
         val finalToc = toc.ifEmpty { named.mapIndexed { i, c -> TocEntry(c.title, i, null, 0) } }
         val rtlGuess = rtl || runCatching { HtmlUtil.looksRtl(HtmlUtil.stripTags(named[minOf(1, named.size - 1)].file.readText())) }.getOrDefault(false)
-        return ReflowBook(title.ifBlank { opfFile.nameWithoutExtension }, author, named, finalToc, cover, rtlGuess)
+        return ReflowBook(title.ifBlank { opfFile.nameWithoutExtension }, author, named, finalToc, cover, rtlGuess, series, seriesIndex)
     }
 
     private fun isDrm(f: File): Boolean = runCatching {

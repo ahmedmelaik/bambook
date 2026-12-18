@@ -1,0 +1,141 @@
+package com.bambook.app.ui.settings
+
+import android.provider.OpenableColumns
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bambook.app.AppContainer
+import com.bambook.app.ui.components.Chip
+import com.bambook.app.ui.components.GlassCard
+import com.bambook.app.ui.components.PillButton
+import com.bambook.app.ui.i18n.AppLang
+import com.bambook.app.ui.i18n.LocalStrings
+import com.bambook.app.ui.i18n.tr
+import com.bambook.app.ui.library.EditScaffold
+import com.bambook.app.ui.theme.Bam
+import com.bambook.app.ui.theme.KufiFamily
+import com.bambook.app.ui.theme.UbuntuFamily
+
+@Composable
+fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
+    val lang by container.settings.lang.collectAsStateWithLifecycle()
+    val fonts by container.settings.userFonts.collectAsStateWithLifecycle()
+    val s = LocalStrings.current
+    val context = LocalContext.current
+    val pickFont = rememberFontPicker(container)
+
+    EditScaffold(tr("الإعدادات", "Settings"), onBack) {
+        Text(tr("لغة التطبيق", "App language"), style = MaterialTheme.typography.titleLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            LangCard("العربية", "من اليمين لليسار", lang == AppLang.AR, Modifier.weight(1f), isAr = true) { container.settings.setLang(AppLang.AR) }
+            LangCard("English", "Left to right", lang == AppLang.EN, Modifier.weight(1f), isAr = false) { container.settings.setLang(AppLang.EN) }
+        }
+
+        Text(tr("المظهر", "Appearance"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
+        val mode by container.settings.themeMode.collectAsStateWithLifecycle()
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip(s.t("تلقائي حسب الموبايل", "Follow system"), mode == "system") { container.settings.setThemeMode("system") }
+            Chip(s.t("فاتح", "Light"), mode == "light") { container.settings.setThemeMode("light") }
+            Chip(s.t("ليلي", "Dark"), mode == "dark") { container.settings.setThemeMode("dark") }
+        }
+
+        Text(tr("خطوط القراءة الخاصة بك", "Your reading fonts"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
+        Text(
+            tr("استورد ملف خط (TTF أو OTF) وسيظهر في إعدادات القارئ.", "Import a font file (TTF or OTF) and it shows up in the reader settings."),
+            color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
+        )
+        fonts.forEach { f ->
+            GlassCard(Modifier.fillMaxWidth(), radius = 18.dp) {
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.FontDownload, null, tint = Bam.Coral)
+                    Text(f.nameWithoutExtension, Modifier.weight(1f).padding(horizontal = 10.dp))
+                    Box(Modifier.size(32.dp).clip(CircleShape).clickable { container.settings.deleteFont(f) }, contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Close, s.t("حذف", "Delete"), tint = Bam.Muted, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+        }
+        PillButton(tr("استيراد خط", "Import font"), Icons.Rounded.Add, dark = false) { pickFont() }
+
+        Text(tr("السلاسل", "Series"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
+        Text(
+            tr(
+                "بيانات السلسلة بتتقري تلقائياً من ملفات EPUB و FB2. وتقدر تجمع أي كتب في سلسلة: اضغط ضغطة طويلة على كتاب في المكتبة، حدد الباقي، واختار \"إضافة لسلسلة\".",
+                "Series info is read from EPUB and FB2 files. To group any books, long-press a book in the library, select the others and choose \"Add to series\".",
+            ),
+            color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
+        )
+        Text("Bambook 0.2", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
+    }
+}
+
+@Composable
+private fun LangCard(title: String, sub: String, selected: Boolean, modifier: Modifier, isAr: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        modifier.clip(shape).background(if (selected) Bam.Forest else Bam.Paper)
+            .border(1.dp, if (selected) Bam.Forest else Bam.Stroke, shape)
+            .clickable(onClick = onClick).padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title, color = if (selected) Bam.OnDark else Bam.Ink, fontWeight = FontWeight.Bold,
+                fontFamily = if (isAr) KufiFamily else UbuntuFamily, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f),
+            )
+            if (selected) Icon(Icons.Rounded.Check, null, tint = Bam.Coral)
+        }
+        Text(sub, color = if (selected) Bam.OnDark.copy(alpha = 0.7f) else Bam.Muted, fontFamily = if (isAr) KufiFamily else UbuntuFamily, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** Returns a function that opens the system picker and imports the chosen font. */
+@Composable
+fun rememberFontPicker(container: AppContainer): () -> Unit {
+    val context = LocalContext.current
+    val s = LocalStrings.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val name = runCatching {
+                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                    if (c.moveToFirst()) c.getString(0) else null
+                }
+            }.getOrNull() ?: "font.ttf"
+            val ok = runCatching { container.settings.importFont(uri, name) }.getOrDefault(false)
+            Toast.makeText(
+                context,
+                if (ok) s.t("تمت إضافة الخط", "Font added") else s.t("الملف ليس خطاً (TTF/OTF)", "Not a font file (TTF/OTF)"),
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
+    return { launcher.launch(arrayOf("*/*")) }
+}

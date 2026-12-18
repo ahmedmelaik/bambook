@@ -35,7 +35,7 @@ object ComicExtractor {
             }
         }
         val pages = list(dir)
-        if (pages.isEmpty()) throw UnsupportedBookException("لا توجد صور داخل ملف الكوميكس")
+        if (pages.isEmpty()) throw UnsupportedBookException("لا توجد صور داخل ملف الكوميكس", "No images found in this comic")
         return pages
     }
 
@@ -45,7 +45,7 @@ object ComicExtractor {
     private fun extractRar(open: () -> InputStream, dir: File) {
         try {
             Archive(open()).use { arch ->
-                if (arch.isEncrypted) throw UnsupportedBookException("ملف RAR محمي بكلمة سر")
+                if (arch.isEncrypted) throw UnsupportedBookException("ملف RAR محمي بكلمة سر", "This RAR file is password protected")
                 var fh = arch.nextFileHeader()
                 while (fh != null) {
                     if (!fh.isDirectory && isImage(fh.fileName)) {
@@ -55,7 +55,7 @@ object ComicExtractor {
                 }
             }
         } catch (e: com.github.junrar.exception.UnsupportedRarV5Exception) {
-            throw UnsupportedBookException("هذا الملف بصيغة RAR5 وهي غير مدعومة بعد. حوّله إلى CBZ.")
+            throw UnsupportedBookException("هذا الملف بصيغة RAR5 وهي غير مدعومة بعد. حوّله إلى CBZ.", "RAR5 archives are not supported yet. Convert it to CBZ.")
         }
     }
 

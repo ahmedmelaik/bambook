@@ -15,6 +15,11 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,14 +46,17 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.bambook.app.data.Book
 import com.bambook.app.ui.theme.Bam
 import kotlinx.coroutines.launch
 import java.io.File
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ComicReader(book: Book, pages: List<File>, onBack: () -> Unit, save: (Float, String) -> Unit) {
+fun ComicReader(host: ReaderHost, pages: List<File>) {
+    val book = host.book
+    val s = com.bambook.app.ui.i18n.LocalStrings.current
+    val bookmarks by host.bookmarks.collectAsStateWithLifecycle(emptyList())
+    var navSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val prefs = remember { ReaderPrefs(context) }
     var rtl by remember { mutableStateOf(prefs.comicRtl) }
@@ -60,7 +68,7 @@ fun ComicReader(book: Book, pages: List<File>, onBack: () -> Unit, save: (Float,
 
     LaunchedEffect(pager) {
         snapshotFlow { pager.currentPage }.collect { p ->
-            save(if (pages.size <= 1) 1f else p.toFloat() / (pages.size - 1), p.toString())
+            host.save(if (pages.size <= 1) 1f else p.toFloat() / (pages.size - 1), p.toString())
         }
     }
 
@@ -73,14 +81,22 @@ fun ComicReader(book: Book, pages: List<File>, onBack: () -> Unit, save: (Float,
         ReaderChrome(
             visible = chrome,
             title = book.title,
-            subtitle = "صفحة ${pager.currentPage + 1} من ${pages.size}",
-            onBack = onBack,
+            subtitle = s.t("صفحة ${pager.currentPage + 1} من ${pages.size}", "Page ${pager.currentPage + 1} of ${pages.size}"),
+            onBack = host.onBack,
             actions = {
-                IconButton({ rtl = !rtl; prefs.comicRtl = rtl }) { Icon(Icons.Rounded.SwapHoriz, "اتجاه القراءة") }
+                val cur = pager.currentPage
+                val marked = bookmarks.any { it.position == cur.toString() }
+                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Bam.Ink) {
+                    if (!marked) host.addBookmark(cur.toString(), s.t("صفحة ${cur + 1}", "Page ${cur + 1}"), if (pages.size <= 1) 1f else cur.toFloat() / (pages.size - 1))
+                    else bookmarks.filter { it.position == cur.toString() }.forEach { host.deleteBookmark(it) }
+                }
+                ChromeIcon(Icons.AutoMirrored.Rounded.List, s.t("العلامات", "Bookmarks")) { navSheet = true }
+                ChromeIcon(Icons.Rounded.SwapHoriz, s.t("اتجاه القراءة", "Reading direction")) { rtl = !rtl; prefs.comicRtl = rtl }
+                ChromeIcon(Icons.Rounded.Share, s.t("مشاركة", "Share")) { host.share(context, s) }
             },
             bottom = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (rtl) "←" else "→", color = Bam.Cream, style = MaterialTheme.typography.labelLarge)
+                    Text(if (rtl) "←" else "→", color = Bam.OnDark, style = MaterialTheme.typography.labelLarge)
                     ReaderSlider(
                         slider ?: (if (pages.size <= 1) 0f else pager.currentPage.toFloat() / (pages.size - 1)), 0,
                         onChange = { slider = it },
@@ -90,9 +106,16 @@ fun ComicReader(book: Book, pages: List<File>, onBack: () -> Unit, save: (Float,
                         },
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                     )
-                    Text("${pages.size}", color = Bam.Cream, style = MaterialTheme.typography.labelMedium)
+                    Text("${pages.size}", color = Bam.OnDark, style = MaterialTheme.typography.labelMedium)
                 }
             },
+        )
+    }
+    if (navSheet) {
+        NavSheet(
+            toc = null, currentToc = 0, bookmarks = bookmarks, startOnBookmarks = true,
+            onToc = {}, onBookmark = { b -> navSheet = false; scope.launch { pager.scrollToPage(b.position.toIntOrNull() ?: 0) } },
+            onDeleteBookmark = { host.deleteBookmark(it) }, onDismiss = { navSheet = false },
         )
     }
 }

@@ -61,6 +61,8 @@ data class ReflowBook(
     val toc: List<TocEntry>,
     val cover: File?,
     val rtl: Boolean = false,
+    val series: String = "",
+    val seriesIndex: Float? = null,
 )
 
-class UnsupportedBookException(message: String) : Exception(message)
+class UnsupportedBookException(message: String, val english: String = message) : Exception(message)

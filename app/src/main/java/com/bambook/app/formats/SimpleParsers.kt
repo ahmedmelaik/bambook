@@ -13,11 +13,12 @@ object Fb2Parser {
         val doc = Xml.parse(bytes.inputStream()).documentElement
         val info = doc.first("title-info")
         val title = info?.first("book-title")?.textContent?.trim().orEmpty()
-        val author = info?.descendants("author")?.joinToString(" و ") { a ->
+        val author = info?.descendants("author")?.joinToString(", ") { a ->
             listOfNotNull(a.first("first-name")?.textContent, a.first("middle-name")?.textContent, a.first("last-name")?.textContent)
                 .joinToString(" ").trim()
         }.orEmpty()
         val lang = info?.first("lang")?.textContent?.trim().orEmpty()
+        val seq = info?.first("sequence")
 
         // Binaries (images)
         val images = HashMap<String, String>()
@@ -47,10 +48,13 @@ object Fb2Parser {
             val f = File(dir, "chapter_$i.html")
             val t = sec.childElements("title").firstOrNull()?.textContent?.replace(Regex("\\s+"), " ")?.trim()
             f.writeText(HtmlUtil.wrap(sb.toString(), t ?: title), Charsets.UTF_8)
-            Chapter(f, t?.takeIf { it.isNotBlank() } ?: "الجزء ${i + 1}")
-        }.ifEmpty { throw UnsupportedBookException("ملف FB2 فارغ") }
+            Chapter(f, t?.takeIf { it.isNotBlank() } ?: "")
+        }.ifEmpty { throw UnsupportedBookException("ملف FB2 فارغ", "Empty FB2 file") }
         val rtl = lang.startsWith("ar") || HtmlUtil.looksRtl(doc.textContent.take(3000))
-        return ReflowBook(title.ifBlank { "FB2" }, author, chapters, chapters.mapIndexed { i, c -> TocEntry(c.title, i, null, 0) }, cover, rtl)
+        return ReflowBook(
+            title.ifBlank { "FB2" }, author, chapters, chapters.mapIndexed { i, c -> TocEntry(c.title, i, null, 0) }, cover, rtl,
+            seq?.attr("name")?.trim().orEmpty(), seq?.attr("number")?.toFloatOrNull(),
+        )
     }
 
     private fun render(e: Element, sb: StringBuilder, images: Map<String, String>, depth: Int) {
@@ -107,7 +111,7 @@ object TextParser {
         val chapters = chunks.mapIndexed { i, sb ->
             val f = File(dir, "chapter_$i.html")
             f.writeText(HtmlUtil.wrap(sb.toString(), name, if (rtl) "rtl" else null), Charsets.UTF_8)
-            Chapter(f, "الجزء ${i + 1}")
+            Chapter(f, "")
         }
         return ReflowBook(name, "", chapters, chapters.mapIndexed { i, c -> TocEntry(c.title, i, null, 0) }, null, rtl)
     }

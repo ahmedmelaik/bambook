@@ -24,6 +24,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,7 +53,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.bambook.app.data.Book
 import com.bambook.app.formats.PreparedBook
 import com.bambook.app.ui.theme.Bam
 import kotlinx.coroutines.Dispatchers
@@ -96,7 +100,12 @@ private val INVERT = ColorFilter.colorMatrix(
 
 @OptIn(FlowPreview::class)
 @Composable
-fun PdfReader(book: Book, pdf: PreparedBook.Pdf, onBack: () -> Unit, save: (Float, String) -> Unit) {
+fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
+    val book = host.book
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val s = com.bambook.app.ui.i18n.LocalStrings.current
+    val bookmarks by host.bookmarks.collectAsStateWithLifecycle(emptyList())
+    var navSheet by remember { mutableStateOf(false) }
     val doc = remember { PdfDoc(pdf.file.open()) }
     DisposableEffect(Unit) { onDispose { doc.close() } }
     val count = doc.pageCount
@@ -113,7 +122,7 @@ fun PdfReader(book: Book, pdf: PreparedBook.Pdf, onBack: () -> Unit, save: (Floa
     LaunchedEffect(Unit) { if (count > 0) firstAspect = doc.aspect(0) }
     LaunchedEffect(list) {
         snapshotFlow { list.firstVisibleItemIndex }.debounce(400).collect { i ->
-            save(if (count <= 1) 1f else i.toFloat() / (count - 1), i.toString())
+            host.save(if (count <= 1) 1f else i.toFloat() / (count - 1), i.toString())
         }
     }
 
@@ -166,15 +175,22 @@ fun PdfReader(book: Book, pdf: PreparedBook.Pdf, onBack: () -> Unit, save: (Floa
         ReaderChrome(
             visible = chrome,
             title = book.title,
-            subtitle = "صفحة ${current + 1} من $count",
-            onBack = onBack,
+            subtitle = s.t("صفحة ${current + 1} من $count", "Page ${current + 1} of $count"),
+            onBack = host.onBack,
             actions = {
-                IconButton({ night = !night }) { Icon(if (night) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, "night") }
+                val marked = bookmarks.any { it.position == current.toString() }
+                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Bam.Ink) {
+                    if (!marked) host.addBookmark(current.toString(), s.t("صفحة ${current + 1}", "Page ${current + 1}"), if (count <= 1) 1f else current.toFloat() / (count - 1))
+                    else bookmarks.filter { it.position == current.toString() }.forEach { host.deleteBookmark(it) }
+                }
+                ChromeIcon(Icons.AutoMirrored.Rounded.List, s.t("العلامات", "Bookmarks")) { navSheet = true }
+                ChromeIcon(if (night) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, s.t("ليلي", "Night")) { night = !night }
+                ChromeIcon(Icons.Rounded.Share, s.t("مشاركة", "Share")) { host.share(context, s) }
             },
             bottom = {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Text("${((sliderValue ?: 0f) * (count - 1)).toInt().takeIf { sliderValue != null }?.plus(1) ?: (current + 1)}",
-                        color = Bam.Cream, style = MaterialTheme.typography.labelMedium)
+                        color = Bam.OnDark, style = MaterialTheme.typography.labelMedium)
                     ReaderSlider(
                         sliderValue ?: (if (count <= 1) 0f else current.toFloat() / (count - 1)), 0,
                         onChange = { sliderValue = it },
@@ -185,9 +201,16 @@ fun PdfReader(book: Book, pdf: PreparedBook.Pdf, onBack: () -> Unit, save: (Floa
                         },
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                     )
-                    Text("$count", color = Bam.Cream, style = MaterialTheme.typography.labelMedium)
+                    Text("$count", color = Bam.OnDark, style = MaterialTheme.typography.labelMedium)
                 }
             },
+        )
+    }
+    if (navSheet) {
+        NavSheet(
+            toc = null, currentToc = 0, bookmarks = bookmarks, startOnBookmarks = true,
+            onToc = {}, onBookmark = { b -> navSheet = false; scope.launch { list.scrollToItem(b.position.toIntOrNull() ?: 0) } },
+            onDeleteBookmark = { host.deleteBookmark(it) }, onDismiss = { navSheet = false },
         )
     }
 }

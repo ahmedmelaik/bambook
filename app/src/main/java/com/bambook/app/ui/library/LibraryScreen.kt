@@ -1,18 +1,31 @@
 package com.bambook.app.ui.library
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -20,18 +33,29 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SelectAll
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.ui.platform.LocalContext
+import com.bambook.app.ui.shareBook
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -42,8 +66,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +82,7 @@ import androidx.navigation.NavController
 import com.bambook.app.AppContainer
 import com.bambook.app.data.Book
 import com.bambook.app.formats.BookFormat
+import com.bambook.app.formats.ComicExtractor
 import com.bambook.app.ui.Routes
 import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.Cover
@@ -58,11 +90,20 @@ import com.bambook.app.ui.components.EmptyState
 import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.components.ProgressLine
 import com.bambook.app.ui.home.BOOK_MIME_TYPES
+import com.bambook.app.ui.home.fmtIndex
+import com.bambook.app.ui.i18n.LocalStrings
+import com.bambook.app.ui.i18n.Strings
 import com.bambook.app.ui.theme.Bam
 import kotlinx.coroutines.launch
 
-private val FILTERS = listOf(
-    "" to "الكل", "reading" to "أقرأها الآن", "pdf" to "PDF", "ebook" to "EPUB و Kindle", "comic" to "كوميكس", "fav" to "المفضلة",
+private fun filters(s: Strings) = listOf(
+    "" to s.t("الكل", "All"),
+    "series" to s.t("السلاسل", "Series"),
+    "reading" to s.t("أقرأها الآن", "Reading"),
+    "ebook" to s.t("كتب إلكترونية", "eBooks"),
+    "pdf" to "PDF",
+    "comic" to s.t("كوميكس", "Comics"),
+    "fav" to s.t("المفضلة", "Favorites"),
 )
 
 private fun Book.matches(filter: String): Boolean {
@@ -77,15 +118,30 @@ private fun Book.matches(filter: String): Boolean {
     }
 }
 
+/** Books inside a series: by number, then natural title order. */
+private val seriesOrder = Comparator<Book> { a, b ->
+    val ia = a.seriesIndex ?: Float.MAX_VALUE
+    val ib = b.seriesIndex ?: Float.MAX_VALUE
+    if (ia != ib) ia.compareTo(ib) else ComicExtractor.naturalCompare(a.title, b.title)
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: String) {
+    val s = LocalStrings.current
+    val context = LocalContext.current
     val books by container.books.observeAll().collectAsStateWithLifecycle(emptyList())
     val importing by container.books.importing.collectAsStateWithLifecycle()
-    var filter by remember { mutableStateOf(initialFilter) }
-    var query by remember { mutableStateOf("") }
-    var menuFor by remember { mutableStateOf<Book?>(null) }
-    var confirmDelete by remember { mutableStateOf<Book?>(null) }
+    var filter by rememberSaveable { mutableStateOf(initialFilter) }
+    var openSeries by rememberSaveable { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var selected by remember { mutableStateOf(setOf<Long>()) }
+    var seriesDialog by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    val selecting = selected.isNotEmpty()
+
+    BackHandler(selecting) { selected = emptySet() }
+    BackHandler(!selecting && openSeries != null) { openSeries = null }
 
     val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) container.appScope.launch { container.books.importUris(uris) }
@@ -94,89 +150,265 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
         if (uri != null) container.appScope.launch { container.books.importFolder(uri) }
     }
 
-    val shown = books.filter { it.matches(filter) }
-        .filter { query.isBlank() || it.title.contains(query, true) || it.author.contains(query, true) }
+    val q = query.trim()
+    fun Book.matchesQuery() = q.isEmpty() || title.contains(q, true) || author.contains(q, true) || series.contains(q, true)
 
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(104.dp),
-        modifier = Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 120.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Column {
-                Text("المكتبة", style = MaterialTheme.typography.displaySmall)
-                Text("${books.size} كتاب", color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
-                Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PillButton("إضافة ملفات", Icons.Rounded.Add, Modifier.weight(1f)) { pickFiles.launch(BOOK_MIME_TYPES) }
-                    PillButton("فولدر", Icons.Rounded.CreateNewFolder, Modifier.weight(0.8f), dark = false) { pickFolder.launch(null) }
-                }
-                if (importing != null) {
-                    Text("جارٍ استيراد: $importing", style = MaterialTheme.typography.bodySmall, color = Bam.Muted, modifier = Modifier.padding(top = 10.dp))
-                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp), color = Bam.Coral, trackColor = Bam.Stroke)
-                }
-                OutlinedTextField(
-                    query, { query = it },
-                    modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-                    placeholder = { Text("ابحث بالعنوان أو المؤلف") },
-                    leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(50),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Bam.Paper, unfocusedContainerColor = Bam.Paper,
-                        focusedBorderColor = Bam.Forest, unfocusedBorderColor = Bam.Stroke,
-                    ),
-                )
-                LazyRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(FILTERS) { (key, label) -> Chip(label, filter == key) { filter = key } }
-                }
-            }
-        }
-        if (shown.isEmpty()) {
+    val seriesGroups: List<Pair<String, List<Book>>> = books.filter { it.series.isNotBlank() }
+        .groupBy { it.series.trim() }
+        .filter { (name, list) -> q.isEmpty() || name.contains(q, true) || list.any { it.matchesQuery() } }
+        .map { (k, v) -> k to v.sortedWith(seriesOrder) }
+        .sortedBy { it.first.lowercase() }
+
+    val shown: List<Book> = when {
+        openSeries != null -> books.filter { it.series.trim() == openSeries }.sortedWith(seriesOrder)
+        filter == "series" -> emptyList()
+        else -> books.filter { it.matches(filter) && it.matchesQuery() }
+    }
+    val showSeriesGrid = openSeries == null && filter == "series"
+
+    fun toggle(b: Book) { selected = if (b.id in selected) selected - b.id else selected + b.id }
+
+    Box(Modifier.fillMaxSize()) {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(104.dp),
+            modifier = Modifier.fillMaxSize().statusBarsPadding(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 76.dp else 12.dp, bottom = 130.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                EmptyState(
-                    Icons.Rounded.AutoStories,
-                    if (books.isEmpty()) "المكتبة فارغة" else "لا نتائج",
-                    if (books.isEmpty()) "أضف كتب PDF أو EPUB أو AZW3 أو MOBI أو FB2 أو كوميكس CBR/CBZ" else "جرّب فلتر أو بحث مختلف",
-                )
+                Column {
+                    if (openSeries != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton({ openSeries = null }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, s.t("رجوع", "Back")) }
+                            Column(Modifier.weight(1f)) {
+                                Text(openSeries!!, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(s.t("سلسلة • ${shown.size} كتاب", "Series • ${shown.size} books"), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                        return@Column
+                    }
+                    Text(s.t("المكتبة", "Library"), style = MaterialTheme.typography.displaySmall)
+                    Text(s.books(books.size), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+                    Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        PillButton(s.t("إضافة ملفات", "Add files"), Icons.Rounded.Add, Modifier.weight(1f)) { pickFiles.launch(BOOK_MIME_TYPES) }
+                        PillButton(s.t("فولدر", "Folder"), Icons.Rounded.CreateNewFolder, Modifier.weight(0.8f), dark = false) { pickFolder.launch(null) }
+                    }
+                    if (importing != null) {
+                        Text(s.t("جارٍ استيراد: $importing", "Importing: $importing"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, modifier = Modifier.padding(top = 10.dp))
+                        LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp), color = Bam.Coral, trackColor = Bam.Stroke)
+                    }
+                    OutlinedTextField(
+                        query, { query = it },
+                        modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+                        placeholder = { Text(s.t("ابحث بالعنوان أو المؤلف أو السلسلة", "Search title, author or series")) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                        trailingIcon = { if (query.isNotEmpty()) IconButton({ query = "" }) { Icon(Icons.Rounded.Close, null) } },
+                        singleLine = true,
+                        shape = RoundedCornerShape(50),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = Bam.Paper, unfocusedContainerColor = Bam.Paper,
+                            focusedBorderColor = Bam.Forest, unfocusedBorderColor = Bam.Stroke,
+                        ),
+                    )
+                    LazyRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(filters(s)) { (key, label) -> Chip(label, filter == key) { filter = key } }
+                    }
+                    if (!selecting && books.isNotEmpty()) {
+                        Text(
+                            s.t("اضغط ضغطة طويلة على كتاب لتحديد أكثر من كتاب وإضافتهم لسلسلة", "Long-press a book to select several and add them to a series"),
+                            color = Bam.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp),
+                        )
+                    }
+                }
+            }
+
+            if (showSeriesGrid) {
+                if (seriesGroups.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                    EmptyState(
+                        Icons.AutoMirrored.Rounded.LibraryBooks, s.t("لا توجد سلاسل بعد", "No series yet"),
+                        s.t("حدد كتب بالضغط الطويل واختار \"إضافة لسلسلة\". السلاسل الموجودة في ملفات EPUB بتظهر تلقائياً.",
+                            "Long-press books and choose \"Add to series\". Series stored inside EPUB files appear automatically."),
+                    )
+                }
+                items(seriesGroups, key = { "s:" + it.first }) { (name, list) ->
+                    SeriesTile(name, list, s) { openSeries = name }
+                }
+            } else {
+                if (shown.isEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        EmptyState(
+                            Icons.Rounded.AutoStories,
+                            if (books.isEmpty()) s.t("المكتبة فارغة", "Your library is empty") else s.t("لا نتائج", "No results"),
+                            if (books.isEmpty()) s.t("أضف كتب PDF أو EPUB أو AZW3 أو MOBI أو FB2 أو كوميكس CBR/CBZ", "Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics")
+                            else s.t("جرّب فلتر أو بحث مختلف", "Try another filter or search"),
+                        )
+                    }
+                }
+                items(shown, key = { it.id }) { b ->
+                    BookTile(
+                        b, s, selected = b.id in selected, selecting = selecting,
+                        showIndex = openSeries != null,
+                        onClick = { if (selecting) toggle(b) else nav.navigate(Routes.reader(b.id)) },
+                        onLongClick = { toggle(b) },
+                    )
+                }
             }
         }
-        items(shown, key = { it.id }) { b ->
-            Box {
-                Column(
-                    Modifier.combinedClickable(
-                        onClick = { nav.navigate(Routes.reader(b.id)) },
-                        onLongClick = { menuFor = b },
-                    ),
-                ) {
-                    Cover(b.coverPath, b.title, Modifier.fillMaxWidth().aspectRatio(0.68f), radius = 16.dp, label = BookFormat.valueOf(b.format).label)
-                    Text(b.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-                    if (b.author.isNotBlank()) Text(b.author, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (b.progress > 0f) ProgressLine(b.progress, Modifier.fillMaxWidth().padding(top = 5.dp))
+
+        // ---- selection action bar
+        AnimatedVisibility(
+            selecting, enter = slideInVertically { -it } + fadeIn(), exit = slideOutVertically { -it } + fadeOut(),
+            modifier = Modifier.align(Alignment.TopCenter),
+        ) {
+            Row(
+                Modifier.statusBarsPadding().padding(12.dp).fillMaxWidth().shadow(12.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
+                    .background(Bam.Forest).padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton({ selected = emptySet() }) { Icon(Icons.Rounded.Close, null, tint = Bam.OnDark) }
+                Text(s.t("${selected.size} محدد", "${selected.size} selected"), color = Bam.OnDark, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                IconButton({ selected = shown.map { it.id }.toSet() }) { Icon(Icons.Rounded.SelectAll, s.t("تحديد الكل", "Select all"), tint = Bam.OnDark) }
+                IconButton({ seriesDialog = true }) { Icon(Icons.AutoMirrored.Rounded.LibraryBooks, s.t("إضافة لسلسلة", "Add to series"), tint = Bam.Coral) }
+                IconButton({
+                    val ids = selected
+                    container.appScope.launch { ids.forEach { id -> books.firstOrNull { it.id == id }?.let { container.books.update(it.copy(favorite = !it.favorite)) } } }
+                    selected = emptySet()
+                }) { Icon(Icons.Rounded.Favorite, s.t("المفضلة", "Favorite"), tint = Bam.OnDark) }
+                if (selected.size == 1) {
+                    IconButton({
+                        val b = books.firstOrNull { it.id == selected.first() }
+                        if (b != null) container.appScope.launch {
+                            shareBook(context, b, s.t("مشاركة الكتاب", "Share book"), s.t("تعذر تجهيز الملف للمشاركة", "Could not prepare the file"))
+                        }
+                    }) { Icon(Icons.Rounded.Share, s.t("مشاركة", "Share"), tint = Bam.OnDark) }
+                    IconButton({ val id = selected.first(); selected = emptySet(); nav.navigate(Routes.bookEdit(id)) }) {
+                        Icon(Icons.Rounded.Edit, s.t("تعديل", "Edit"), tint = Bam.OnDark)
+                    }
                 }
-                DropdownMenu(menuFor?.id == b.id, onDismissRequest = { menuFor = null }) {
-                    DropdownMenuItem(text = { Text(if (b.favorite) "إزالة من المفضلة" else "إضافة للمفضلة") }, onClick = {
-                        menuFor = null; container.appScope.launch { container.books.update(b.copy(favorite = !b.favorite)) }
-                    })
-                    DropdownMenuItem(text = { Text("تعديل البيانات والصورة") }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = {
-                        menuFor = null; nav.navigate(Routes.bookEdit(b.id))
-                    })
-                    DropdownMenuItem(text = { Text("حذف من المكتبة") }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = {
-                        menuFor = null; confirmDelete = b
-                    })
-                }
+                IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.Delete, s.t("حذف", "Delete"), tint = Bam.OnDark) }
             }
         }
     }
 
-    confirmDelete?.let { b ->
-        AlertDialog(
-            onDismissRequest = { confirmDelete = null },
-            title = { Text("حذف الكتاب؟") },
-            text = { Text("سيُحذف \"${b.title}\" من المكتبة فقط، والملف الأصلي يبقى على الموبايل.") },
-            confirmButton = { TextButton({ confirmDelete = null; container.appScope.launch { container.books.delete(b) } }) { Text("حذف") } },
-            dismissButton = { TextButton({ confirmDelete = null }) { Text("إلغاء") } },
+    if (seriesDialog) {
+        SeriesDialog(
+            s, existing = seriesGroups.map { it.first }.ifEmpty { books.map { it.series }.filter { it.isNotBlank() }.distinct() },
+            initial = openSeries ?: books.firstOrNull { it.id in selected && it.series.isNotBlank() }?.series.orEmpty(),
+            onDismiss = { seriesDialog = false },
+            onConfirm = { name, auto ->
+                val ids = selected
+                container.appScope.launch { container.books.setSeries(ids, name, auto) }
+                seriesDialog = false; selected = emptySet()
+            },
         )
     }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(s.t("حذف ${selected.size} كتاب؟", "Delete ${selected.size} books?")) },
+            text = { Text(s.t("ستُحذف من المكتبة فقط، والملفات الأصلية تبقى على الموبايل.", "They are removed from the library only; the files stay on your phone.")) },
+            confirmButton = {
+                TextButton({
+                    val ids = selected
+                    container.appScope.launch { ids.forEach { id -> books.firstOrNull { it.id == id }?.let { container.books.delete(it) } } }
+                    confirmDelete = false; selected = emptySet()
+                }) { Text(s.t("حذف", "Delete")) }
+            },
+            dismissButton = { TextButton({ confirmDelete = false }) { Text(s.t("إلغاء", "Cancel")) } },
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BookTile(b: Book, s: Strings, selected: Boolean, selecting: Boolean, showIndex: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
+    Column(Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
+        Box {
+            Cover(
+                b.coverPath, b.title,
+                Modifier.fillMaxWidth().aspectRatio(0.68f).then(if (selected) Modifier.border(3.dp, Bam.Coral, RoundedCornerShape(16.dp)) else Modifier),
+                radius = 16.dp, label = BookFormat.valueOf(b.format).label,
+            )
+            if (selecting) {
+                Box(
+                    Modifier.padding(6.dp).size(26.dp).clip(CircleShape).background(if (selected) Bam.Coral else Color.White.copy(alpha = 0.85f))
+                        .border(1.5.dp, if (selected) Bam.Coral else Bam.Stroke, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { if (selected) Icon(Icons.Rounded.CheckCircle, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
+            }
+            val idx = b.seriesIndex
+            if (idx != null && (showIndex || b.series.isNotBlank())) {
+                Text(
+                    "#${fmtIndex(idx)}", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).clip(RoundedCornerShape(8.dp))
+                        .background(Bam.Coral).padding(horizontal = 6.dp, vertical = 1.dp),
+                )
+            }
+            if (b.favorite) Icon(Icons.Rounded.Favorite, null, tint = Bam.Coral, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(18.dp))
+        }
+        Text(b.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        val sub = if (!showIndex && b.series.isNotBlank()) b.series else b.author
+        if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (b.progress > 0f) ProgressLine(b.progress, Modifier.fillMaxWidth().padding(top = 5.dp))
+    }
+}
+
+/** Fanned stack of the first covers in a series. */
+@Composable
+private fun SeriesTile(name: String, books: List<Book>, s: Strings, onClick: () -> Unit) {
+    Column(Modifier.clickable(onClick = onClick)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(0.68f), contentAlignment = Alignment.Center) {
+            val top = books.take(3)
+            top.reversed().forEachIndexed { i, b ->
+                val depth = top.size - 1 - i
+                Cover(
+                    b.coverPath, b.title,
+                    Modifier.fillMaxWidth(0.82f).aspectRatio(0.68f)
+                        .offset(x = (depth * 7).dp, y = (-depth * 5).dp)
+                        .rotate(depth * 5f)
+                        .shadow(6.dp, RoundedCornerShape(14.dp)),
+                    radius = 14.dp,
+                )
+            }
+            Text(
+                "${books.size}", color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(CircleShape).background(Bam.Forest).padding(horizontal = 9.dp, vertical = 3.dp),
+            )
+        }
+        Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        val read = books.count { it.progress >= 0.99f }
+        Text(s.t("قرأت $read من ${books.size}", "Read $read of ${books.size}"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SeriesDialog(s: Strings, existing: List<String>, initial: String, onDismiss: () -> Unit, onConfirm: (String, Boolean) -> Unit) {
+    var name by remember { mutableStateOf(initial) }
+    var auto by remember { mutableStateOf(true) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Bam.Paper,
+        title = { Text(s.t("إضافة لسلسلة", "Add to series")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                BamField(s.t("اسم السلسلة", "Series name"), name) { name = it }
+                if (existing.isNotEmpty()) {
+                    Text(s.t("سلاسل موجودة", "Existing series"), color = Bam.Muted, style = MaterialTheme.typography.labelMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        existing.take(12).forEach { e -> Chip(e, e == name) { name = e } }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { auto = !auto }) {
+                    Checkbox(auto, { auto = it }, colors = CheckboxDefaults.colors(checkedColor = Bam.Coral))
+                    Text(s.t("رقّم الكتب تلقائياً من الرقم في الاسم", "Number books from the number in their name"), style = MaterialTheme.typography.bodyMedium)
+                }
+                Text(s.t("اترك الاسم فاضي لإزالة الكتب من السلسلة.", "Leave the name empty to remove books from their series."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { TextButton({ onConfirm(name, auto && name.isNotBlank()) }) { Text(s.t("حفظ", "Save")) } },
+        dismissButton = { TextButton(onDismiss) { Text(s.t("إلغاء", "Cancel")) } },
+    )
 }

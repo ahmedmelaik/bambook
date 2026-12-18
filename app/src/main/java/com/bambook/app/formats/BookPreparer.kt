@@ -62,14 +62,14 @@ class BookPreparer(private val context: Context) {
                         if (!MobiParser.isMobi(bytes)) {
                             if (bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte())
                                 throw UnsupportedBookException(KFX_MESSAGE)
-                            throw UnsupportedBookException("الملف ليس بصيغة Kindle معروفة")
+                            throw UnsupportedBookException("الملف ليس بصيغة Kindle معروفة", "Unknown Kindle format")
                         }
                         MobiParser(bytes).extractTo(File(dir, "mobi"))
                     }
                     BookFormat.FB2 -> Fb2Parser.parse(open(uri).use { it.readBytes() }, File(dir, "fb2"))
                     BookFormat.HTML -> TextParser.parseHtml(open(uri).use { it.readBytes() }, fileName.substringBeforeLast('.'), File(dir, "html"))
                     BookFormat.TXT -> TextParser.parseTxt(open(uri).use { it.readBytes() }, fileName.substringBeforeLast('.'), File(dir, "txt"))
-                    else -> throw UnsupportedBookException("صيغة غير مدعومة")
+                    else -> throw UnsupportedBookException("صيغة غير مدعومة", "Unsupported format")
                 }
                 BookIndex.write(book, index)
                 ready.createNewFile()
@@ -110,7 +110,7 @@ class BookPreparer(private val context: Context) {
     }
 
     private fun open(uri: Uri) = context.contentResolver.openInputStream(uri)
-        ?: throw UnsupportedBookException("تعذر فتح الملف. ربما تم نقله أو حذفه.")
+        ?: throw UnsupportedBookException("تعذر فتح الملف. ربما تم نقله أو حذفه.", "Could not open the file. It may have been moved or deleted.")
 
     private fun localCopy(bookId: Long, uri: Uri): File {
         val f = File(workDir(bookId), "local.bin")
@@ -137,6 +137,8 @@ class BookPreparer(private val context: Context) {
     companion object {
         const val KFX_MESSAGE = "صيغة KFX/KFLX صيغة مغلقة خاصة بأمازون ولا توجد مكتبة مفتوحة تستطيع قراءتها على الموبايل. " +
             "حوّل الكتاب إلى EPUB أو AZW3 باستخدام برنامج Calibre مع إضافة KFX Input ثم افتحه هنا."
+        const val KFX_MESSAGE_EN = "KFX/KFLX is Amazon's closed format and no open library can read it on a phone. " +
+            "Convert the book to EPUB or AZW3 with Calibre and the KFX Input plugin, then open it here."
     }
 }
 
@@ -158,8 +160,9 @@ internal object BookIndex {
     fun write(b: ReflowBook, f: File) {
         f.parentFile?.mkdirs()
         f.bufferedWriter().use { w ->
-            w.write("V\t1\n")
+            w.write("V\t2\n")
             w.write("M\t${esc(b.title)}\t${esc(b.author)}\t${b.rtl}\t${esc(b.cover?.path ?: "")}\n")
+            w.write("S\t${esc(b.series)}\t${b.seriesIndex ?: ""}\n")
             b.chapters.forEach { w.write("C\t${esc(it.file.path)}\t${esc(it.title)}\n") }
             b.toc.forEach { w.write("T\t${it.depth}\t${it.chapterIndex}\t${esc(it.anchor ?: "")}\t${esc(it.title)}\n") }
         }
@@ -167,16 +170,19 @@ internal object BookIndex {
 
     fun read(f: File): ReflowBook {
         var title = ""; var author = ""; var rtl = false; var cover: File? = null
+        var version = 0; var series = ""; var seriesIndex: Float? = null
         val chapters = mutableListOf<Chapter>(); val toc = mutableListOf<TocEntry>()
         f.forEachLine { line ->
             val p = line.split('\t').map { unesc(it) }
             when (p[0]) {
+                "V" -> version = p[1].toIntOrNull() ?: 0
+                "S" -> { series = p[1]; seriesIndex = p.getOrNull(2)?.toFloatOrNull() }
                 "M" -> { title = p[1]; author = p[2]; rtl = p[3].toBoolean(); cover = p[4].takeIf { it.isNotEmpty() }?.let(::File) }
                 "C" -> chapters += Chapter(File(p[1]), p[2])
                 "T" -> toc += TocEntry(p[4], p[2].toInt(), p[3].ifEmpty { null }, p[1].toInt())
             }
         }
-        require(chapters.isNotEmpty() && chapters.all { it.file.exists() })
-        return ReflowBook(title, author, chapters, toc, cover, rtl)
+        require(version == 2 && chapters.isNotEmpty() && chapters.all { it.file.exists() })
+        return ReflowBook(title, author, chapters, toc, cover, rtl, series, seriesIndex)
     }
 }

@@ -32,6 +32,7 @@ import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.library.BamField
 import com.bambook.app.ui.library.EditScaffold
 import kotlinx.coroutines.launch
+import com.bambook.app.ui.i18n.tr
 
 @Composable
 fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
@@ -56,24 +57,24 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
         if (uri != null && b != null) container.appScope.launch { container.audio.setCover(b, uri) }
     }
     val b = book ?: return
-    EditScaffold("بيانات الكتاب الصوتي", onBack) {
+    EditScaffold(tr("بيانات الكتاب الصوتي", "Audiobook details"), onBack) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Cover(b.coverPath, b.title, Modifier.size(140.dp), radius = 26.dp)
             Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton("اختيار صورة", Icons.Rounded.Image, dark = true) {
+                PillButton(tr("اختيار صورة", "Choose image"), Icons.Rounded.Image, dark = true) {
                     pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
             }
         }
-        BamField("العنوان", title) { title = it }
-        BamField("المؤلف", author) { author = it }
-        BamField("الراوي / القارئ", narrator) { narrator = it }
+        BamField(tr("العنوان", "Title"), title) { title = it }
+        BamField(tr("المؤلف", "Author"), author) { author = it }
+        BamField(tr("الراوي / القارئ", "Narrator"), narrator) { narrator = it }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column(Modifier.weight(1f)) { BamField("التصنيف", genre) { genre = it } }
-            Column(Modifier.weight(0.6f)) { BamField("السنة", year) { year = it } }
+            Column(Modifier.weight(1f)) { BamField(tr("التصنيف", "Genre"), genre) { genre = it } }
+            Column(Modifier.weight(0.6f)) { BamField(tr("السنة", "Year"), year) { year = it } }
         }
-        BamField("الوصف", description, singleLine = false) { description = it }
-        PillButton("حفظ", Icons.Rounded.Save, Modifier.fillMaxWidth()) {
+        BamField(tr("الوصف", "Description"), description, singleLine = false) { description = it }
+        PillButton(tr("حفظ", "Save"), Icons.Rounded.Save, Modifier.fillMaxWidth()) {
             container.appScope.launch {
                 container.audio.updateBook(
                     b.copy(
@@ -84,15 +85,15 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
             }
             onBack()
         }
-        PillButton("إزالة من المكتبة", Icons.Rounded.Delete, Modifier.fillMaxWidth(), dark = false) { confirmDelete = true }
+        PillButton(tr("إزالة من المكتبة", "Remove from library"), Icons.Rounded.Delete, Modifier.fillMaxWidth(), dark = false) { confirmDelete = true }
     }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("إزالة الكتاب الصوتي؟") },
-            text = { Text("الملفات على الموبايل لن تُحذف. سيظهر الكتاب مرة أخرى عند تحديث الفولدر.") },
-            confirmButton = { TextButton({ confirmDelete = false; container.appScope.launch { container.audio.delete(b) }; onBack() }) { Text("إزالة") } },
-            dismissButton = { TextButton({ confirmDelete = false }) { Text("إلغاء") } },
+            title = { Text(tr("إزالة الكتاب الصوتي؟", "Remove this audiobook?")) },
+            text = { Text(tr("الملفات على الموبايل لن تُحذف. سيظهر الكتاب مرة أخرى عند تحديث الفولدر.", "The files on your phone are not deleted. The book comes back when you refresh the folder.")) },
+            confirmButton = { TextButton({ confirmDelete = false; container.appScope.launch { container.audio.delete(b) }; onBack() }) { Text(tr("إزالة", "Remove")) } },
+            dismissButton = { TextButton({ confirmDelete = false }) { Text(tr("إلغاء", "Cancel")) } },
         )
     }
 }

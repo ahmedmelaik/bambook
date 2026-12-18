@@ -42,6 +42,7 @@ import com.bambook.app.AppContainer
 import com.bambook.app.ui.components.Cover
 import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.theme.Bam
+import com.bambook.app.ui.i18n.tr
 import kotlinx.coroutines.launch
 
 @Composable
@@ -49,24 +50,29 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
     val book by container.books.observe(id).collectAsStateWithLifecycle(null)
     var title by remember { mutableStateOf("") }
     var author by remember { mutableStateOf("") }
+    var series by remember { mutableStateOf("") }
+    var seriesIndex by remember { mutableStateOf("") }
     var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(book) {
         val b = book
-        if (b != null && !loaded) { title = b.title; author = b.author; loaded = true }
+        if (b != null && !loaded) {
+            title = b.title; author = b.author; series = b.series
+            seriesIndex = b.seriesIndex?.let { com.bambook.app.ui.home.fmtIndex(it) }.orEmpty(); loaded = true
+        }
     }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         val b = book
         if (uri != null && b != null) container.appScope.launch { container.books.setCover(b, uri) }
     }
     val b = book ?: return
-    EditScaffold("تعديل الكتاب", onBack) {
+    EditScaffold(tr("تعديل الكتاب", "Edit book"), onBack) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Cover(b.coverPath, b.title, Modifier.size(110.dp, 156.dp), radius = 18.dp)
             Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton("تغيير الصورة", Icons.Rounded.Image, dark = false) {
+                PillButton(tr("تغيير الصورة", "Change cover"), Icons.Rounded.Image, dark = false) {
                     pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
-                PillButton("استخراج من الملف", Icons.Rounded.Refresh, dark = false) {
+                PillButton(tr("من الملف", "From file"), Icons.Rounded.Refresh, dark = false) {
                     container.appScope.launch {
                         container.books.update(b.copy(coverPath = null))
                         container.books.refreshMetadata(b.id)
@@ -74,11 +80,22 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
                 }
             }
         }
-        BamField("العنوان", title) { title = it }
-        BamField("المؤلف", author) { author = it }
-        Text("الملف: ${b.fileName}", color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
-        PillButton("حفظ", Icons.Rounded.Save, Modifier.fillMaxWidth()) {
-            container.appScope.launch { container.books.update(b.copy(title = title.trim().ifBlank { b.title }, author = author.trim())) }
+        BamField(tr("العنوان", "Title"), title) { title = it }
+        BamField(tr("المؤلف", "Author"), author) { author = it }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f)) { BamField(tr("السلسلة", "Series"), series) { series = it } }
+            Column(Modifier.weight(0.45f)) { BamField(tr("رقم", "No."), seriesIndex) { seriesIndex = it } }
+        }
+        Text(tr("الملف: ", "File: ") + b.fileName, color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+        PillButton(tr("حفظ", "Save"), Icons.Rounded.Save, Modifier.fillMaxWidth()) {
+            container.appScope.launch {
+                container.books.update(
+                    b.copy(
+                        title = title.trim().ifBlank { b.title }, author = author.trim(), series = series.trim(),
+                        seriesIndex = seriesIndex.trim().replace(',', '.').toFloatOrNull(),
+                    ),
+                )
+            }
             onBack()
         }
     }
@@ -91,7 +108,7 @@ fun EditScaffold(title: String, onBack: () -> Unit, content: @Composable () -> U
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "رجوع") }
+            IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع", "Back")) }
             Text(title, style = MaterialTheme.typography.headlineSmall)
         }
         content()

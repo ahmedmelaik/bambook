@@ -94,7 +94,7 @@ fun PillButton(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        val fg = if (dark) Bam.Cream else Bam.Ink
+        val fg = if (dark) Bam.OnDark else Bam.Ink
         if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
         Text(text, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         if (trailing != null) Icon(trailing, null, tint = fg.copy(alpha = 0.8f), modifier = Modifier.size(18.dp))
@@ -130,7 +130,7 @@ fun MenuTile(
                 Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
                     .background(if (highlighted) Bam.Forest else Bam.CoralSoft.copy(alpha = 0.6f)),
                 contentAlignment = Alignment.Center,
-            ) { Icon(icon, null, tint = if (highlighted) Bam.Cream else Bam.Coral, modifier = Modifier.size(20.dp)) }
+            ) { Icon(icon, null, tint = if (highlighted) Bam.OnDark else Bam.Coral, modifier = Modifier.size(20.dp)) }
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -149,7 +149,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
             .border(1.dp, if (selected) Bam.Forest else Bam.Stroke, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
-    ) { Text(text, color = if (selected) Bam.Cream else Bam.Ink, style = MaterialTheme.typography.labelMedium) }
+    ) { Text(text, color = if (selected) Bam.OnDark else Bam.Ink, style = MaterialTheme.typography.labelMedium) }
 }
 
 @Composable
@@ -162,7 +162,7 @@ fun SmallBadge(text: String, modifier: Modifier = Modifier, dark: Boolean = fals
     ) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("✦ ", color = Bam.Coral, fontSize = 11.sp)
-            Text(text, style = MaterialTheme.typography.labelSmall, color = if (dark) Bam.Cream else Bam.Ink)
+            Text(text, style = MaterialTheme.typography.labelSmall, color = if (dark) Bam.OnDark else Bam.Ink)
         }
     }
 }
@@ -186,9 +186,9 @@ fun Cover(path: String?, title: String, modifier: Modifier = Modifier, radius: D
             AsyncImage(model = File(path), contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
             Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = Bam.Cream.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = Bam.OnDark.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
                 Text(
-                    title, color = Bam.Cream, fontFamily = SerifDisplay, fontSize = 13.sp, lineHeight = 16.sp,
+                    title, color = Bam.OnDark, fontFamily = SerifDisplay, fontSize = 13.sp, lineHeight = 16.sp,
                     maxLines = 4, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Start,
                 )
             }

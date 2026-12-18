@@ -1,14 +1,16 @@
 package com.bambook.app.ui.reader
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,21 +21,28 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -48,105 +57,169 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.bambook.app.data.Book
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bambook.app.BambookApp
 import com.bambook.app.formats.ReflowBook
 import com.bambook.app.ui.components.Chip
+import com.bambook.app.ui.i18n.LocalStrings
+import com.bambook.app.ui.settings.rememberFontPicker
 import com.bambook.app.ui.theme.Bam
 import org.json.JSONObject
 import java.io.File
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
-data class ReaderTheme(val name: String, val bg: Color, val fg: Color, val bgHex: String, val fgHex: String)
-
-val READER_THEMES = listOf(
-    ReaderTheme("فاتح", Color(0xFFFBF8F3), Color(0xFF1C2621), "#FBF8F3", "#1C2621"),
-    ReaderTheme("سيبيا", Color(0xFFF1E6D0), Color(0xFF4A3B2A), "#F1E6D0", "#4A3B2A"),
-    ReaderTheme("أخضر", Color(0xFFDCE7DF), Color(0xFF17352A), "#DCE7DF", "#17352A"),
-    ReaderTheme("ليلي", Color(0xFF141A17), Color(0xFFD9D4CA), "#141A17", "#D9D4CA"),
-)
-
-private val FONTS = listOf("الكتاب" to "", "Serif" to "serif", "Sans" to "sans-serif", "Naskh" to "'Noto Naskh Arabic', serif")
-
-class ReaderPrefs(context: Context) {
-    private val p = context.getSharedPreferences("reader", Context.MODE_PRIVATE)
-    var fontSize: Int get() = p.getInt("font", 110); set(v) = p.edit().putInt("font", v).apply()
-    var theme: Int get() = p.getInt("theme", 0); set(v) = p.edit().putInt("theme", v).apply()
-    var lineHeight: Float get() = p.getFloat("lh", 1.7f); set(v) = p.edit().putFloat("lh", v).apply()
-    var font: Int get() = p.getInt("ff", 0); set(v) = p.edit().putInt("ff", v).apply()
-    var comicRtl: Boolean get() = p.getBoolean("comicRtl", false); set(v) = p.edit().putBoolean("comicRtl", v).apply()
-}
+/** JS engine injected in every chapter: theme CSS, pagination, taps, progress. */
+private const val ENGINE = """
+(function(){
+if(window.BamR) return;
+var R=window.BamR={paged:false,page:0,pages:1,rtl:false};
+function W(){return window.innerWidth;}
+R.count=function(){return Math.max(1,Math.round(document.documentElement.scrollWidth/W()));};
+R.goTo=function(k,smooth){
+  R.pages=R.count();
+  k=Math.max(0,Math.min(R.pages-1,k));R.page=k;
+  window.scrollTo({left:(R.rtl?-1:1)*k*W(),top:0,behavior:smooth?'smooth':'auto'});
+  BamApp.onPage(k,R.pages,R.rtl);
+};
+R.frac=function(){
+  if(R.paged){return R.pages>1?R.page/(R.pages-1):0;}
+  var h=document.documentElement.scrollHeight-window.innerHeight;return h>0?window.scrollY/h:0;
+};
+R.apply=function(css,paged,rtlHint,nextLabel){
+  var keep=R.frac();
+  var st=document.getElementById('bam-style');
+  if(!st){st=document.createElement('style');st.id='bam-style';(document.head||document.documentElement).appendChild(st);}
+  st.textContent=css;
+  if(rtlHint&&!document.documentElement.getAttribute('dir')&&document.body&&!document.body.getAttribute('dir')){document.documentElement.dir='rtl';}
+  R.rtl=getComputedStyle(document.body||document.documentElement).direction==='rtl';
+  if(paged){document.documentElement.dir=R.rtl?'rtl':'ltr';}
+  R.paged=paged;
+  var nav=document.getElementById('bam-nav');
+  if(nav)nav.remove();
+  if(!paged&&nextLabel&&document.body){
+    nav=document.createElement('div');nav.id='bam-nav';
+    var b=document.createElement('button');b.textContent=nextLabel;b.onclick=function(e){e.stopPropagation();BamApp.next();};
+    nav.appendChild(b);document.body.appendChild(nav);
+  }
+  return keep;
+};
+R.restore=function(frac,anchor){
+  var go=function(){
+    if(anchor){var e=document.getElementById(anchor)||document.getElementsByName(anchor)[0];if(e){e.scrollIntoView();}}
+    if(R.paged){
+      R.pages=R.count();
+      var k=anchor?Math.round(Math.abs(window.scrollX)/W()):Math.round(frac*(R.pages-1));
+      R.goTo(k,false);
+    }else{
+      if(!anchor){var h=document.documentElement.scrollHeight-window.innerHeight;window.scrollTo(0,frac*h);}
+      BamApp.onScroll(R.frac());
+    }
+  };
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){setTimeout(go,30);});}else{setTimeout(go,80);}
+};
+R.snippet=function(){
+  var el=document.elementFromPoint(W()/2,Math.min(140,window.innerHeight/3));
+  var t=el?(el.innerText||el.textContent||''):'';
+  return t.replace(/\s+/g,' ').trim().slice(0,110);
+};
+var t=null;
+window.addEventListener('scroll',function(){if(R.paged||t)return;t=setTimeout(function(){t=null;BamApp.onScroll(R.frac());},250);});
+document.addEventListener('click',function(e){
+  var a=e.target.closest?e.target.closest('a[href],button'):null;if(a)return;
+  BamApp.tap(e.clientX/W());
+});
+window.addEventListener('resize',function(){if(R.paged){var f=R.frac();setTimeout(function(){R.restore(f,null);},50);}});
+})();
+"""
 
 @OptIn(ExperimentalMaterial3Api::class)
-@SuppressLint("SetJavaScriptEnabled")
+@SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
-fun WebReader(book: Book, reflow: ReflowBook, onBack: () -> Unit, save: (Float, String) -> Unit) {
+fun WebReader(host: ReaderHost, reflow: ReflowBook) {
+    val book = host.book
     val context = LocalContext.current
+    val s = LocalStrings.current
+    val container = (context.applicationContext as BambookApp).container
+    val userFonts by container.settings.userFonts.collectAsStateWithLifecycle()
+    val bookmarks by host.bookmarks.collectAsStateWithLifecycle(emptyList())
     val prefs = remember { ReaderPrefs(context) }
     val n = reflow.chapters.size
     val saved = book.position.split(':')
+
     var chapter by remember { mutableIntStateOf((saved.getOrNull(0)?.toIntOrNull() ?: 0).coerceIn(0, n - 1)) }
     var pendingFraction by remember { mutableFloatStateOf(saved.getOrNull(1)?.toFloatOrNull() ?: 0f) }
     var pendingAnchor by remember { mutableStateOf<String?>(null) }
     var fraction by remember { mutableFloatStateOf(0f) }
+    var page by remember { mutableIntStateOf(0) }
+    var pages by remember { mutableIntStateOf(1) }
+    var pageRtl by remember { mutableStateOf(reflow.rtl) }
     var chrome by remember { mutableStateOf(false) }
-    var showToc by remember { mutableStateOf(false) }
+    var navSheet by remember { mutableStateOf<Boolean?>(null) } // null = closed, true = open on bookmarks
     var showSettings by remember { mutableStateOf(false) }
+
     var fontSize by remember { mutableIntStateOf(prefs.fontSize) }
-    var themeIdx by remember { mutableIntStateOf(prefs.theme) }
+    var themeId by remember { mutableStateOf(prefs.theme) }
     var lineHeight by remember { mutableFloatStateOf(prefs.lineHeight) }
-    var fontIdx by remember { mutableIntStateOf(prefs.font) }
-    val theme = READER_THEMES[themeIdx.coerceIn(0, READER_THEMES.size - 1)]
+    var fontId by remember { mutableStateOf(prefs.font) }
+    var paged by remember { mutableStateOf(prefs.paged) }
+    var justify by remember { mutableStateOf(prefs.justify) }
+    val theme = READER_THEMES.firstOrNull { it.id == themeId } ?: READER_THEMES[0]
+    val allFonts = ReaderFonts.builtIn + ReaderFonts.user(userFonts)
+    val font = allFonts.firstOrNull { it.id == fontId } ?: allFonts[0]
+    val pickFont = rememberFontPicker(container)
 
     fun css(): String = buildString {
-        append("html{background:${theme.bgHex} !important}")
-        append("body{background:${theme.bgHex} !important;color:${theme.fgHex} !important;font-size:$fontSize% !important;")
-        append("line-height:$lineHeight !important;margin:0 !important;padding:76px 22px 130px !important;max-width:none !important;overflow-wrap:break-word}")
-        append("p,div,span,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,font,em,strong,section,article{color:inherit !important;background-color:transparent !important}")
+        append(ReaderFonts.fontFaceCss(font))
+        append("html{background:${theme.bgCss} !important;background-attachment:fixed !important}")
+        append("body{background:transparent !important;color:${theme.fgHex} !important;font-size:$fontSize% !important;")
+        append("line-height:$lineHeight !important;max-width:none !important;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}")
+        append("p,div,span,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,font,em,strong,section,article,i,b{color:inherit !important;background-color:transparent !important}")
         append("p{line-height:inherit !important}")
-        append("img,svg,video,table{max-width:100% !important;height:auto !important}")
+        if (justify) append("p{text-align:justify !important}")
         append("a{color:#F06A4A !important}")
-        val ff = FONTS[fontIdx.coerceIn(0, FONTS.size - 1)].second
-        if (ff.isNotEmpty()) append("body,p,div,span,li,td,blockquote{font-family:$ff !important}")
-        append("#bam-nav{text-align:center;margin:48px 0 0}")
-        append("#bam-nav button{background:#F06A4A;color:#fff;border:0;border-radius:999px;padding:12px 30px;font-size:16px;font-family:sans-serif}")
+        if (font.css.isNotEmpty()) append("body,p,div,span,li,td,blockquote,h1,h2,h3,h4,h5,h6{font-family:${font.css} !important}")
+        if (paged) {
+            append("html{height:100vh !important;overflow:hidden !important;margin:0 !important;padding:0 !important}")
+            append("body{box-sizing:border-box !important;height:100vh !important;margin:0 !important;padding:54px 22px 54px !important;")
+            append("column-width:calc(100vw - 44px) !important;column-gap:44px !important;column-fill:auto !important;overflow:visible !important}")
+            append("img,svg,video{max-width:100% !important;max-height:calc(100vh - 120px) !important;object-fit:contain;break-inside:avoid}")
+        } else {
+            append("body{margin:0 !important;padding:76px 22px 130px !important}")
+            append("img,svg,video,table{max-width:100% !important;height:auto !important}")
+            append("#bam-nav{text-align:center;margin:48px 0 0}")
+            append("#bam-nav button{background:#F06A4A;color:#fff;border:0;border-radius:999px;padding:12px 30px;font-size:16px}")
+        }
     }
 
-    fun injectJs(isLast: Boolean): String {
-        val q = JSONObject.quote(css())
-        val next = JSONObject.quote(if (isLast) "" else "الفصل التالي ←")
-        return """
-            (function(){
-              var st=document.getElementById('bam-style');
-              if(!st){st=document.createElement('style');st.id='bam-style';(document.head||document.documentElement).appendChild(st);}
-              st.textContent=$q;
-              ${if (reflow.rtl) "if(!document.documentElement.getAttribute('dir')&&document.body&&!document.body.getAttribute('dir')){document.documentElement.dir='rtl';}" else ""}
-              if(!window.__bam){window.__bam=1;
-                var t=null;
-                window.addEventListener('scroll',function(){if(t)return;t=setTimeout(function(){t=null;
-                  var h=document.documentElement.scrollHeight-window.innerHeight;BamApp.onScroll(h>0?window.scrollY/h:1);},250);});
-                document.addEventListener('click',function(e){var a=e.target.closest?e.target.closest('a,button'):null;if(a)return;BamApp.toggle();});
-                var lbl=$next;
-                if(lbl&&document.body){var d=document.createElement('div');d.id='bam-nav';var b=document.createElement('button');b.textContent=lbl;
-                  b.onclick=function(){BamApp.next();};d.appendChild(b);document.body.appendChild(d);}
-              }
-            })();
-        """.trimIndent()
+    fun applyJs(): String {
+        val next = if (chapter < n - 1) s.t("الفصل التالي", "Next chapter") else ""
+        return "BamR.apply(${JSONObject.quote(css())},$paged,${reflow.rtl},${JSONObject.quote(next)})"
     }
 
-    // Keep the latest lambdas reachable from the long-lived WebView callbacks.
+    fun overall(): Float = ((chapter + (if (paged) (if (pages > 1) page.toFloat() / (pages - 1) else 0f) else fraction)) / n).coerceIn(0f, 1f)
+
+    // Callbacks from the long-lived WebView go through this holder so they always see fresh state.
     val bridge = remember {
         object {
             var onScroll: (Float) -> Unit = {}
-            var toggle: () -> Unit = {}
+            var onPage: (Int, Int, Boolean) -> Unit = { _, _, _ -> }
+            var tap: (Float) -> Unit = {}
             var next: () -> Unit = {}
             var finished: (WebView) -> Unit = {}
             var link: (Uri) -> Boolean = { false }
+            var swipe: (Float) -> Unit = {}
+            var pinch: (Float, Boolean) -> Unit = { _, _ -> }
+            var isPaged: () -> Boolean = { false }
         }
     }
+
     val webView = remember {
         WebView(context).apply {
             settings.javaScriptEnabled = true
@@ -154,152 +227,235 @@ fun WebReader(book: Book, reflow: ReflowBook, onBack: () -> Unit, save: (Float, 
             @Suppress("DEPRECATION")
             settings.allowFileAccessFromFileURLs = true
             settings.builtInZoomControls = false
-            settings.loadWithOverviewMode = false
-            settings.useWideViewPort = false
+            settings.setSupportZoom(false)
             isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = WebView.OVER_SCROLL_NEVER
             addJavascriptInterface(object {
                 @JavascriptInterface fun onScroll(f: Float) { post { bridge.onScroll(f) } }
-                @JavascriptInterface fun toggle() { post { bridge.toggle() } }
+                @JavascriptInterface fun onPage(k: Int, total: Int, rtl: Boolean) { post { bridge.onPage(k, total, rtl) } }
+                @JavascriptInterface fun tap(x: Float) { post { bridge.tap(x) } }
                 @JavascriptInterface fun next() { post { bridge.next() } }
             }, "BamApp")
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String?) = bridge.finished(view)
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = bridge.link(request.url)
             }
+
+            // Pinch = font size, horizontal swipe = turn page.
+            var downX = 0f; var downY = 0f; var multi = false
+            val scale = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                var acc = 1f
+                override fun onScaleBegin(d: ScaleGestureDetector): Boolean { acc = 1f; bridge.pinch(1f, false); return true }
+                override fun onScale(d: ScaleGestureDetector): Boolean { acc *= d.scaleFactor; bridge.pinch(acc, false); return true }
+                override fun onScaleEnd(d: ScaleGestureDetector) { bridge.pinch(acc, true) }
+            })
+            val swipeMin = 48 * resources.displayMetrics.density
+            setOnTouchListener { v, ev ->
+                scale.onTouchEvent(ev)
+                when (ev.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { downX = ev.x; downY = ev.y; multi = false }
+                    MotionEvent.ACTION_POINTER_DOWN -> if (!multi) {
+                        multi = true
+                        val c = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+                        (v as WebView).onTouchEvent(c); c.recycle()
+                    }
+                    MotionEvent.ACTION_UP -> if (!multi && bridge.isPaged()) {
+                        val dx = ev.x - downX; val dy = ev.y - downY
+                        if (abs(dx) > swipeMin && abs(dx) > abs(dy) * 1.2f) {
+                            val c = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+                            (v as WebView).onTouchEvent(c); c.recycle()
+                            bridge.swipe(dx)
+                            return@setOnTouchListener true
+                        }
+                    }
+                }
+                multi
+            }
         }
     }
     DisposableEffect(Unit) { onDispose { webView.destroy() } }
 
-    bridge.onScroll = { f ->
-        fraction = f
-        save(((chapter + f) / n).coerceIn(0f, 1f), "$chapter:$f")
+    fun goChapter(idx: Int, frac: Float, anchor: String? = null) {
+        pendingFraction = frac; pendingAnchor = anchor
+        if (idx == chapter) webView.loadUrl(Uri.fromFile(reflow.chapters[idx].file).toString()) else chapter = idx
     }
-    bridge.toggle = { chrome = !chrome }
-    bridge.next = { if (chapter < n - 1) { chapter++; pendingFraction = 0f } }
+    fun nextPage() {
+        if (paged && page < pages - 1) webView.evaluateJavascript("BamR.goTo(${page + 1},true)", null)
+        else if (chapter < n - 1) goChapter(chapter + 1, 0f)
+    }
+    fun prevPage() {
+        if (paged && page > 0) webView.evaluateJavascript("BamR.goTo(${page - 1},true)", null)
+        else if (chapter > 0) goChapter(chapter - 1, 1f)
+    }
+
+    var pinchBase by remember { mutableIntStateOf(fontSize) }
+    bridge.isPaged = { paged }
+    bridge.onScroll = { f -> fraction = f; host.save(overall(), "$chapter:$f") }
+    bridge.onPage = { k, total, rtl ->
+        page = k; pages = total; pageRtl = rtl
+        val f = if (total > 1) k.toFloat() / (total - 1) else 0f
+        host.save(overall(), "$chapter:$f")
+    }
+    bridge.tap = { x ->
+        if (!paged || x in 0.28f..0.72f) chrome = !chrome
+        else if (chrome) chrome = false
+        else if ((x < 0.28f) == pageRtl) nextPage() else prevPage()
+    }
+    bridge.swipe = { dx -> if ((dx > 0) == pageRtl) nextPage() else prevPage() }
+    bridge.next = { goChapter(chapter + 1, 0f) }
+    bridge.pinch = { factor, end ->
+        if (factor == 1f && !end) pinchBase = fontSize
+        else {
+            val target = ((pinchBase * factor / 5f).roundToInt() * 5).coerceIn(60, 300)
+            if (target != fontSize) fontSize = target
+        }
+    }
     bridge.finished = { v ->
-        v.evaluateJavascript(injectJs(chapter == n - 1), null)
-        val a = pendingAnchor
-        val f = pendingFraction
-        val js = if (a != null) "setTimeout(function(){var e=document.getElementById(${JSONObject.quote(a)})||document.getElementsByName(${JSONObject.quote(a)})[0];if(e)e.scrollIntoView();},60);"
-        else "setTimeout(function(){window.scrollTo(0,$f*(document.documentElement.scrollHeight-window.innerHeight));},60);"
-        v.evaluateJavascript(js, null)
+        v.evaluateJavascript(ENGINE, null)
+        v.evaluateJavascript(applyJs(), null)
+        v.evaluateJavascript("BamR.restore($pendingFraction,${pendingAnchor?.let { JSONObject.quote(it) } ?: "null"})", null)
         pendingAnchor = null
     }
     bridge.link = { uri ->
-        if (uri.scheme == "file") {
-            val path = File(uri.path ?: "").canonicalPath
-            val idx = reflow.chapters.indexOfFirst { it.file.canonicalPath == path }
-            if (idx >= 0) {
-                pendingAnchor = uri.fragment
-                pendingFraction = 0f
-                if (idx == chapter) webView.loadUrl(Uri.fromFile(reflow.chapters[idx].file).toString()) else chapter = idx
+        when (uri.scheme) {
+            "file" -> {
+                val path = File(uri.path ?: "").canonicalPath
+                val idx = reflow.chapters.indexOfFirst { it.file.canonicalPath == path }
+                if (idx >= 0) goChapter(idx, 0f, uri.fragment)
+                true
             }
-            true
-        } else if (uri.scheme == "http" || uri.scheme == "https" || uri.scheme == "mailto") {
-            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
-            true
-        } else true
+            "http", "https", "mailto" -> { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }; true }
+            else -> true
+        }
     }
 
-    LaunchedEffect(chapter) {
-        webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString())
+    LaunchedEffect(chapter) { webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString()) }
+    LaunchedEffect(fontSize, themeId, lineHeight, fontId, paged, justify, userFonts) {
+        prefs.fontSize = fontSize; prefs.theme = themeId; prefs.lineHeight = lineHeight
+        prefs.font = fontId; prefs.paged = paged; prefs.justify = justify
+        webView.setBackgroundColor(theme.bg.toArgb())
+        webView.evaluateJavascript("if(window.BamR){var k=${applyJs()};BamR.restore(k,null);}", null)
     }
-    LaunchedEffect(fontSize, themeIdx, lineHeight, fontIdx) {
-        prefs.fontSize = fontSize; prefs.theme = themeIdx; prefs.lineHeight = lineHeight; prefs.font = fontIdx
-        webView.setBackgroundColor(android.graphics.Color.parseColor(theme.bgHex))
-        webView.evaluateJavascript(injectJs(chapter == n - 1), null)
-    }
+
+    val tocIdx = reflow.toc.indexOfLast { it.chapterIndex <= chapter }.coerceAtLeast(0)
+    val chTitle = reflow.toc.getOrNull(tocIdx)?.title?.ifBlank { null } ?: reflow.chapters[chapter].title.ifBlank { s.part(chapter + 1) }
+    val position = "$chapter:${if (paged) (if (pages > 1) page.toFloat() / (pages - 1) else 0f) else fraction}"
+    val marked = bookmarks.any { it.position.substringBefore(':') == chapter.toString() && abs(it.progress - overall()) < 0.002f }
 
     Box(Modifier.fillMaxSize().background(theme.bg)) {
         AndroidView({ webView }, Modifier.fillMaxSize())
-        val chTitle = reflow.chapters[chapter].title
+        if (paged && !chrome) {
+            Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 10.dp, start = 24.dp, end = 24.dp).fillMaxWidth()) {
+                Text(chTitle, color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f))
+                Text("${page + 1} / $pages  •  ${(overall() * 100).toInt()}%", color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
+            }
+        }
+        if (marked) Icon(Icons.Rounded.Bookmark, null, tint = Bam.Coral, modifier = Modifier.align(Alignment.TopEnd).padding(top = 30.dp, end = 18.dp).size(26.dp))
         ReaderChrome(
             visible = chrome,
             title = book.title,
-            subtitle = "$chTitle • ${((chapter + fraction) / n * 100).toInt()}%",
-            onBack = onBack,
+            subtitle = "$chTitle • ${(overall() * 100).toInt()}%",
+            onBack = host.onBack,
             actions = {
-                IconButton({ showToc = true }) { Icon(Icons.AutoMirrored.Rounded.List, "المحتويات") }
-                IconButton({ showSettings = true }) { Icon(Icons.Rounded.TextFields, "الخط") }
+                ChromeIcon(if (marked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, s.t("علامة", "Bookmark"), if (marked) Bam.Coral else Bam.Ink) {
+                    val ov = overall(); val pos = position
+                    webView.evaluateJavascript("BamR.snippet()") { raw ->
+                        val snip = runCatching { JSONObject("{\"v\":$raw}").getString("v") }.getOrDefault("")
+                        host.addBookmark(pos, snip.ifBlank { chTitle }, ov)
+                    }
+                }
+                ChromeIcon(Icons.AutoMirrored.Rounded.List, s.t("الفصول", "Chapters")) { navSheet = false }
+                ChromeIcon(Icons.Rounded.TextFields, s.t("الخط", "Text")) { showSettings = true }
+                ChromeIcon(Icons.Rounded.Share, s.t("مشاركة", "Share")) { host.share(context, s) }
             },
             bottom = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton({ if (chapter > 0) { chapter--; pendingFraction = 0f } }, enabled = chapter > 0) {
-                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "السابق", tint = Bam.Cream)
+                    IconButton({ if (chapter > 0) goChapter(chapter - 1, 0f) }, enabled = chapter > 0) {
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, s.t("السابق", "Previous"), tint = Bam.OnDark)
                     }
-                    Text("${chapter + 1} / $n", color = Bam.Cream, style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    IconButton({ if (chapter < n - 1) { chapter++; pendingFraction = 0f } }, enabled = chapter < n - 1) {
-                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "التالي", tint = Bam.Cream)
+                    Column(Modifier.weight(1f).clickable { navSheet = false }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(chTitle, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, textAlign = TextAlign.Center)
+                        Text(s.t("فصل ${chapter + 1} من $n", "Chapter ${chapter + 1} of $n"), color = Bam.OnDark.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
+                    }
+                    IconButton({ if (chapter < n - 1) goChapter(chapter + 1, 0f) }, enabled = chapter < n - 1) {
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, s.t("التالي", "Next"), tint = Bam.OnDark)
                     }
                 }
             },
         )
     }
 
-    if (showToc) {
-        ModalBottomSheet(onDismissRequest = { showToc = false }, containerColor = Bam.Paper) {
-            Text("المحتويات", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 20.dp))
-            val currentTocIdx = reflow.toc.indexOfLast { it.chapterIndex <= chapter }.coerceAtLeast(0)
-            val listState = rememberLazyListState((currentTocIdx - 3).coerceAtLeast(0))
-            LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp)) {
-                itemsIndexed(reflow.toc) { i, t ->
-                    val selected = i == currentTocIdx
-                    Row(
-                        Modifier.fillMaxWidth().clickable {
-                            showToc = false
-                            pendingAnchor = t.anchor; pendingFraction = 0f
-                            if (t.chapterIndex == chapter) webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString())
-                            else chapter = t.chapterIndex
-                        }.padding(start = (20 + t.depth * 16).dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (selected) Box(Modifier.size(8.dp).clip(CircleShape).background(Bam.Coral))
-                        Text(
-                            t.title, modifier = Modifier.padding(start = if (selected) 10.dp else 0.dp).weight(1f),
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-        }
+    navSheet?.let { onMarks ->
+        NavSheet(
+            toc = reflow.toc, currentToc = tocIdx, bookmarks = bookmarks, startOnBookmarks = onMarks,
+            onToc = { t -> navSheet = null; chrome = false; goChapter(t.chapterIndex, 0f, t.anchor) },
+            onBookmark = { b ->
+                navSheet = null; chrome = false
+                val p = b.position.split(':')
+                goChapter(p.getOrNull(0)?.toIntOrNull()?.coerceIn(0, n - 1) ?: 0, p.getOrNull(1)?.toFloatOrNull() ?: 0f)
+            },
+            onDeleteBookmark = { host.deleteBookmark(it) },
+            onDismiss = { navSheet = null },
+        )
     }
 
     if (showSettings) {
         ModalBottomSheet(onDismissRequest = { showSettings = false }, containerColor = Bam.Paper) {
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("إعدادات القراءة", style = MaterialTheme.typography.headlineSmall)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("حجم الخط", modifier = Modifier.weight(1f))
-                    StepButton("A-") { fontSize = (fontSize - 10).coerceAtLeast(60) }
-                    Text("$fontSize%", modifier = Modifier.padding(horizontal = 12.dp))
-                    StepButton("A+") { fontSize = (fontSize + 10).coerceAtMost(250) }
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text(s.t("إعدادات القراءة", "Reading settings"), style = MaterialTheme.typography.headlineSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip(s.t("تقليب صفحات", "Page turn"), paged) { paged = true }
+                    Chip(s.t("تمرير", "Scroll"), !paged) { paged = false }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("تباعد الأسطر", modifier = Modifier.weight(1f))
+                    Text(s.t("حجم الخط", "Font size"), modifier = Modifier.weight(1f))
+                    StepButton("A-") { fontSize = (fontSize - 10).coerceAtLeast(60) }
+                    Text("$fontSize%", modifier = Modifier.padding(horizontal = 12.dp))
+                    StepButton("A+") { fontSize = (fontSize + 10).coerceAtMost(300) }
+                }
+                Text(s.t("نصيحة: كبّر وصغّر الخط بصباعين على الصفحة.", "Tip: pinch the page with two fingers to resize text."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.t("تباعد الأسطر", "Line spacing"), modifier = Modifier.weight(1f))
                     StepButton("−") { lineHeight = (Math.round((lineHeight - 0.1f) * 10) / 10f).coerceAtLeast(1f) }
                     Text("%.1f".format(lineHeight), modifier = Modifier.padding(horizontal = 12.dp))
                     StepButton("+") { lineHeight = (Math.round((lineHeight + 0.1f) * 10) / 10f).coerceAtMost(2.6f) }
                 }
-                Text("الخلفية")
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    READER_THEMES.forEachIndexed { i, t ->
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.t("محاذاة النص للطرفين", "Justify text"), modifier = Modifier.weight(1f))
+                    Switch(justify, { justify = it }, colors = SwitchDefaults.colors(checkedTrackColor = Bam.Coral))
+                }
+                Text(s.t("الخلفية", "Background"), style = MaterialTheme.typography.titleMedium)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(READER_THEMES) { t ->
+                        val sel = t.id == themeId
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { themeId = t.id }) {
                             Box(
-                                Modifier.size(46.dp).clip(CircleShape).background(t.bg)
-                                    .then(if (i == themeIdx) Modifier.background(t.bg) else Modifier)
-                                    .clickable { themeIdx = i },
+                                Modifier.size(52.dp).clip(CircleShape).background(t.bg)
+                                    .border(if (sel) 3.dp else 1.dp, if (sel) Bam.Coral else Bam.Stroke, CircleShape),
                                 contentAlignment = Alignment.Center,
-                            ) { Text("Aa", color = t.fg, fontWeight = if (i == themeIdx) FontWeight.Bold else FontWeight.Normal) }
-                            Text(t.name, style = MaterialTheme.typography.labelSmall, color = if (i == themeIdx) Bam.Coral else Bam.Muted)
+                            ) { Text("Aa", color = t.fg, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal) }
+                            Text(s.t(t.ar, t.en), style = MaterialTheme.typography.labelSmall, color = if (sel) Bam.Coral else Bam.Muted)
                         }
                     }
                 }
-                Text("الخط")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FONTS.forEachIndexed { i, (label, _) -> Chip(label, i == fontIdx) { fontIdx = i } }
+                Text(s.t("الخط", "Font"), style = MaterialTheme.typography.titleMedium)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(allFonts) { f -> Chip(if (f.id == "book") s.t("خط الكتاب", "Book font") else f.label, f.id == fontId) { fontId = f.id } }
+                    item {
+                        Row(
+                            Modifier.clip(RoundedCornerShape(50)).background(Bam.CoralSoft).clickable { pickFont() }.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Rounded.Add, null, tint = Bam.Coral, modifier = Modifier.size(16.dp))
+                            Text(s.t(" استيراد خط", " Import font"), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
                 }
+                Box(Modifier.size(1.dp))
             }
         }
     }

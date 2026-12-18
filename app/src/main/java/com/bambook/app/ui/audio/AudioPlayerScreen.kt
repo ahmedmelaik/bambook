@@ -67,10 +67,11 @@ import com.bambook.app.ui.components.Cover
 import com.bambook.app.ui.components.Waveform
 import com.bambook.app.ui.components.formatDuration
 import com.bambook.app.ui.theme.Bam
+import com.bambook.app.ui.i18n.tr
 import kotlinx.coroutines.launch
 
 private val SPEEDS = listOf(0.75f, 1f, 1.1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f)
-private val SLEEP = listOf(0 to "إيقاف المؤقت", 10 to "10 دقائق", 15 to "15 دقيقة", 30 to "30 دقيقة", 45 to "45 دقيقة", 60 to "ساعة")
+private val SLEEP = listOf(Triple(0, "إيقاف المؤقت", "Off"), Triple(10, "10 دقائق", "10 min"), Triple(15, "15 دقيقة", "15 min"), Triple(30, "30 دقيقة", "30 min"), Triple(45, "45 دقيقة", "45 min"), Triple(60, "ساعة", "1 hour"))
 
 @Composable
 fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController) {
@@ -96,9 +97,9 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
     ) {
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton({ nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "رجوع") }
-                Text("يُشغَّل الآن", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                IconButton({ nav.navigate(Routes.audioEdit(b.id)) }) { Icon(Icons.Rounded.Edit, "تعديل") }
+                IconButton({ nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع", "Back")) }
+                Text(tr("يُشغَّل الآن", "Now playing"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                IconButton({ nav.navigate(Routes.audioEdit(b.id)) }) { Icon(Icons.Rounded.Edit, tr("تعديل", "Edit")) }
             }
         }
         item {
@@ -124,7 +125,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(b.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val who = listOf(b.author, b.narrator.takeIf { it.isNotBlank() }?.let { "بصوت $it" }).filterNot { it.isNullOrBlank() }.joinToString(" • ")
+                val who = listOf(b.author, b.narrator.takeIf { it.isNotBlank() }?.let { tr("بصوت $it", "Read by $it") }).filterNot { it.isNullOrBlank() }.joinToString(" • ")
                 if (who.isNotBlank()) Text(who, color = Bam.Muted, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                 Text(tracks.getOrNull(trackIdx)?.title ?: "", style = MaterialTheme.typography.labelLarge, color = Bam.Coral, modifier = Modifier.padding(top = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -145,9 +146,9 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                     colors = SliderDefaults.colors(thumbColor = Bam.Coral, activeTrackColor = Bam.Coral, inactiveTrackColor = Color.White.copy(alpha = 0.2f)),
                 )
                 Row {
-                    Text(formatDuration(((seek ?: -1f).takeIf { it >= 0 }?.let { (it * dur).toLong() }) ?: pos), color = Bam.Cream.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
-                    Text("${trackIdx + 1} / ${tracks.size}", color = Bam.Cream.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
-                    Text(formatDuration(dur), color = Bam.Cream.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                    Text(formatDuration(((seek ?: -1f).takeIf { it >= 0 }?.let { (it * dur).toLong() }) ?: pos), color = Bam.OnDark.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
+                    Text("${trackIdx + 1} / ${tracks.size}", color = Bam.OnDark.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
+                    Text(formatDuration(dur), color = Bam.OnDark.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                     CtlButton(Icons.Rounded.SkipPrevious) { if (loaded) PlayerConnection.previous() }
@@ -175,10 +176,10 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                     }
                     Box(Modifier.weight(1f)) {
                         val rem = st.sleepRemainingMs
-                        PillChip(Icons.Rounded.Bedtime, if (rem > 0) formatDuration(rem) else "مؤقت النوم") { sleepMenu = true }
+                        PillChip(Icons.Rounded.Bedtime, if (rem > 0) formatDuration(rem) else tr("مؤقت النوم", "Sleep timer")) { sleepMenu = true }
                         DropdownMenu(sleepMenu, { sleepMenu = false }) {
-                            SLEEP.forEach { (m, label) ->
-                                DropdownMenuItem(text = { Text(label) }, onClick = { sleepMenu = false; PlayerConnection.setSleep(m) })
+                            SLEEP.forEach { (m, ar, en) ->
+                                DropdownMenuItem(text = { Text(tr(ar, en)) }, onClick = { sleepMenu = false; PlayerConnection.setSleep(m) })
                             }
                         }
                     }
@@ -190,7 +191,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                 Text(b.description, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
             }
         }
-        item { Text("الفصول", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)) }
+        item { Text(tr("الفصول", "Chapters"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)) }
         itemsIndexed(tracks, key = { _, t -> t.id }) { i, t ->
             val current = i == trackIdx
             Row(
