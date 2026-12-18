@@ -34,8 +34,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,7 +63,9 @@ import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.Cover
 import com.bambook.app.ui.components.LitDial
 import com.bambook.app.ui.components.RoundButton
+import com.bambook.app.ui.components.ThinSlider
 import com.bambook.app.ui.components.Tone
+import com.bambook.app.ui.theme.AppStyle
 import com.bambook.app.ui.components.soft
 import com.bambook.app.ui.home.fmtIndex
 import com.bambook.app.ui.components.formatDuration
@@ -135,11 +135,10 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp)) {
                 val progress = seek ?: if (dur > 0) pos.toFloat() / dur else 0f
-                Slider(
-                    value = progress.coerceIn(0f, 1f),
-                    onValueChange = { seek = it },
-                    onValueChangeFinished = { seek?.let { if (loaded) PlayerConnection.seekTo((it * dur).toLong()) }; seek = null },
-                    colors = SliderDefaults.colors(thumbColor = Bam.Coral, activeTrackColor = Bam.Coral, inactiveTrackColor = Bam.Muted.copy(alpha = 0.3f)),
+                ThinSlider(
+                    progress, onChange = { seek = it },
+                    onDone = { seek?.let { if (loaded) PlayerConnection.seekTo((it * dur).toLong()) }; seek = null },
+                    bar = if (Bam.style == AppStyle.SOFT) Bam.Coral else Tone.INK.colors.bg,
                 )
                 Row {
                     Text(formatDuration(seek?.let { (it * dur).toLong() } ?: pos), color = Bam.Muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))

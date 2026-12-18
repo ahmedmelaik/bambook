@@ -175,7 +175,7 @@ private fun BallBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
 
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val dip = 26.dp
-    val side = 14.dp
+    val side = 20.dp
     val barColor = Tone.DEEP.colors.bg
     BoxWithConstraints(Modifier.fillMaxWidth().height(dip + 64.dp)) {
         val density = LocalDensity.current
@@ -192,7 +192,7 @@ private fun BallBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
             val r = 32.dp.toPx()
             // On narrow phones the outer tabs sit close to the round ends, so the dip gets narrower.
             val edge = side.toPx() + (width - 2 * side.toPx()) / tabs.size / 2
-            val half = (edge - r * 0.85f).coerceIn(36.dp.toPx(), 44.dp.toPx())
+            val half = (edge - r).coerceIn(33.dp.toPx(), 44.dp.toPx())
             val deep = 33.dp.toPx()
             val old = centre(from)
             val new = centre(to.toFloat())

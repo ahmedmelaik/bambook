@@ -92,7 +92,7 @@ fun ComicReader(host: ReaderHost, pages: List<File>) {
             },
             detail = {
                 ReaderSlider(
-                    slider ?: (if (pages.size <= 1) 0f else pager.currentPage.toFloat() / (pages.size - 1)), 0,
+                    slider ?: (if (pages.size <= 1) 0f else pager.currentPage.toFloat() / (pages.size - 1)),
                     onChange = { slider = it },
                     onDone = {
                         val t = ((slider ?: 0f) * (pages.size - 1)).toInt(); slider = null

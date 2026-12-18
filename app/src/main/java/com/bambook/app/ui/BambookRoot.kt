@@ -138,7 +138,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
         }
 
         // Keeps scrolled content from running under the clock and the status icons.
-        if (showBar) Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Bam.Cream.copy(alpha = 0.94f)))
+        if (showBar) Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Bam.Cream))
 
         AnimatedVisibility(
             visible = showBar,

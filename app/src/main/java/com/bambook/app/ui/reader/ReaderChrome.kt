@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,10 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.bambook.app.ui.components.LitDial
 import com.bambook.app.ui.components.RoundButton
+import com.bambook.app.ui.components.ThinSlider
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.components.soft
 import com.bambook.app.ui.i18n.tr
-import com.bambook.app.ui.theme.Bam
 
 /**
  * Floating controls shared by all readers: round buttons and the title on top, a dark panel below with the
@@ -100,11 +98,6 @@ fun ChromeIcon(icon: ImageVector, label: String, tint: Color = Tone.FLOAT.colors
 }
 
 @Composable
-fun ReaderSlider(value: Float, steps: Int, onChange: (Float) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
-    Slider(
-        value = value, onValueChange = onChange, onValueChangeFinished = onDone,
-        valueRange = 0f..1f,
-        modifier = modifier,
-        colors = SliderDefaults.colors(thumbColor = Bam.Coral, activeTrackColor = Bam.Coral, inactiveTrackColor = Bam.OnDark.copy(alpha = 0.3f)),
-    )
+fun ReaderSlider(value: Float, onChange: (Float) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
+    ThinSlider(value, onChange, onDone, modifier, track = Color.White.copy(alpha = 0.18f))
 }

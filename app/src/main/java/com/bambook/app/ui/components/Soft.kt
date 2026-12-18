@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Slider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -275,4 +277,19 @@ fun ScreenHeader(title: String, subtitle: String, actions: @Composable () -> Uni
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { actions() }
     }
+}
+
+/** Thin slider (0..1) with a small round thumb, used by the player and the page sliders. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ThinSlider(value: Float, onChange: (Float) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier, track: Color = Bam.Stroke, bar: Color = Bam.Coral) {
+    Slider(
+        value = value.coerceIn(0f, 1f), onValueChange = onChange, onValueChangeFinished = onDone, modifier = modifier,
+        thumb = { Box(Modifier.size(18.dp).clip(CircleShape).background(bar)) },
+        track = { st ->
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(track)) {
+                Box(Modifier.fillMaxWidth(st.value.coerceIn(0f, 1f)).height(4.dp).clip(CircleShape).background(bar))
+            }
+        },
+    )
 }

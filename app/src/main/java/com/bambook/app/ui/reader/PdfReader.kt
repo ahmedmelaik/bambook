@@ -186,7 +186,7 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
             },
             detail = {
                 ReaderSlider(
-                    sliderValue ?: (if (count <= 1) 0f else current.toFloat() / (count - 1)), 0,
+                    sliderValue ?: (if (count <= 1) 0f else current.toFloat() / (count - 1)),
                     onChange = { sliderValue = it },
                     onDone = {
                         val target = ((sliderValue ?: 0f) * (count - 1)).toInt()

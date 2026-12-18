@@ -2,7 +2,7 @@
 
 Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Arabic-first (RTL) with an English (LTR) option.
 
-## Status (v0.4.0, Dec 2026)
+## Status (v0.5.0, Dec 2026)
 - Download: https://github.com/ahmedmelaik/bambook/releases/download/latest/Bambook.apk
 - Every push to `main` builds a **release** APK (R8 + resource shrinking) in GitHub Actions and replaces the asset on the `latest` prerelease.
 - Signed with the committed key `keystore/bambook-debug.jks` (password/alias `bambook`), so every build installs over the previous one. Keep the same key and keep raising `versionCode`.
@@ -41,8 +41,8 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 ```
 - **`playback/`:** a Media3 `PlaybackService` (with the sleep timer) and the `PlayerConnection` singleton.
 - **`ui/`:**
-  - `BambookRoot` holds the NavHost. `BottomBar.kt` is the full-width ink bar with the coral ball that hops between tabs (path drawn on a Canvas, timing in `Jump`).
-  - `components/Soft.kt`: shared look: `Tone` + `Modifier.soft` (raised buttons), `RoundButton`, `LitDial` (glowing progress ring), `CoverFan`, `SwipeCapsule`, `ScreenHeader`.
+  - `BambookRoot` holds the NavHost. `BottomBar.kt` is a floating bar as wide as the "Continue reading" button: `BallBar` (soft style, ball hops, timing in `Jump`) and `SlideBar` (matte style, pill slides). Switch tabs only through `openTab`: navigating to Home with `restoreState` left its button dead.
+  - `components/Soft.kt`: shared look: `Tone` + `Modifier.soft` (every button, card and panel; reads `Bam.style`), `RoundButton`, `LitDial` (thin progress ring), `CoverFan`, `SwipeCapsule`, `ScreenHeader`.
   - Screens: `home/`, `library/` (series, multi-select, edit), `audio/`, `settings/`, `reader/`.
   - `Strings.kt`: every string is inline and bilingual, written `tr("عربي","English")` or `LocalStrings.current.t(...)`. Layout direction follows the language.
   - `Theme.kt`: the `Bam.*` palette is state-backed, with light and dark versions.
@@ -70,9 +70,8 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
   - a tall-card carousel;
   - an ink "‹‹‹" capsule button;
   - pastel collection cards;
-  - three lit dials for the stats (reading / all / finished; the arc is the real share);
-  - raised soft buttons, with count badges on filter chips;
-  - full-width liquid bottom nav;
+  - two selectable styles in Settings (`AppStyle`): SOFT (neumorphic, coral accents) and MATTE (flat, black accents). The owner found gradients, glows and badges ugly and wants minimal;
+  - three thin dials for the stats (reading / all / finished; the arc is the real share);
   - library as shelves followed by the full grid, audio as wide cards.
 
 ## Known gaps / ideas
