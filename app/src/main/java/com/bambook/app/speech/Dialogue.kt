@@ -18,7 +18,7 @@ data class Person(val key: String, val label: String, val who: Who, val count: I
  * "قالت" or "he said" whether a man or a woman speaks. When in doubt it does not guess. Pure Kotlin, so it can be tested without Android.
  */
 object Dialogue {
-    internal data class Speaker(val who: Who, val name: String? = null, val label: String = "")
+    internal data class Speaker(val who: Who, val name: String? = null, val label: String = "", val maybe: String? = null)
     private class Span(val from: Int, val to: Int, var by: Speaker = Speaker(Who.SOMEONE))
 
     /** Names are compared without vowel marks and letter shapes. */
@@ -34,8 +34,10 @@ object Dialogue {
         name(text, spans, known)
         val heard = spans.mapNotNull { s -> s.by.name?.let { it to s.by.who } }.toMap()
         // "قال لسالم" is not a person called "لسالم".
-        val learned = heard.filterKeys { !(it[0] == 'ل' && (it.drop(1) in heard || it.drop(1) in known)) } + known
-        if (heard.isNotEmpty()) name(text, spans, learned)
+        val learned = heard.filterKeys { !(it[0] == 'ل' && (it.drop(1) in heard || it.drop(1) in known)) } +
+            // "دخلت ليلى وقالت": one such place proves nothing, several do.
+            spans.filter { it.by.maybe != null }.groupBy { it.by.maybe!! }.filter { it.value.size > 1 }.mapValues { it.value[0].by.who } + known
+        if (learned.size > known.size) name(text, spans, learned)
         return spans
     }
 
@@ -172,7 +174,8 @@ object Dialogue {
 
     /** Words that follow "قال" without being a name. */
     private val NOT_NAMES = (
-        "هو هي وهو وهي ثم في من علي الي عن ان انه انها قد لقد بعد قبل عند حين عندما لما ما ماذا لا لم لن نعم بلا دون بدون كان كانت هذا هذه ذلك تلك كل بعض اخيرا فجاه مره فورا " +
+        "قرب بجانب امام خلف تحت فوق داخل خارج نحو وراء حول بين مع الان حتي اذا اذ كما ايضا شيء احد راس عين يد " +
+            "هو هي وهو وهي ثم في من علي الي عن ان انه انها قد لقد بعد قبل عند حين عندما لما ما ماذا لا لم لن نعم بلا دون بدون كان كانت هذا هذه ذلك تلك كل بعض اخيرا فجاه مره فورا " +
             "بصوت بهدوء بغضب بسرعه بحزن بفرح بدهشه بحده بلهجه بنبره باسما مبتسما مبتسمه ضاحكا ضاحكه ساخرا ساخره متسايلا غاضبا غاضبه باكيا باكيه هامسا هامسه نفسه نفسها الاثنان الجميع احدهم احداهن"
         ).split(' ').toSet()
     private val NOT_NAMES_EN = "he she they we it you i the a an and but then when as while that this his her my our their no yes so at in on to for with suddenly finally".split(' ').toSet()
@@ -200,8 +203,16 @@ object Dialogue {
         val w = words.getOrNull(n)
         if (w != null && (fits(w) || isName(w, known))) return Speaker(who, w, Wording.strip(raw[n]))
         // "دخلت ليلى مسرعة وقالت": a name known from elsewhere
-        val k = (v - 1 downTo 0).firstOrNull { fits(words[it]) } ?: return Speaker(who)
+        val k = (v - 1 downTo 0).firstOrNull { fits(words[it]) } ?: return Speaker(who, maybe = subject(words, v, who))
         return Speaker(who, words[k], Wording.strip(raw[k]))
+    }
+
+    /** The word after the first verb of a clause, when it could be a person: "دخلت ليلى مسرعة وقالت". */
+    private fun subject(words: List<String>, v: Int, who: Who): String? {
+        val a = words.indexOfFirst { it !in NOT_NAMES }
+        val w = words.getOrNull(a + 1) ?: return null
+        if (a < 0 || a + 1 >= v || (who == Who.WOMAN) != words[a].endsWith('ت') || words[a].length < 3) return null
+        return w.takeIf { isName(it, emptyMap()) && !it.startsWith("ال") && it.last() != 'ه' && !it.endsWith("ها") && !it.endsWith("هم") && it[0] !in "ب" }
     }
 
     private fun isName(w: String, known: Map<String, Who>) = w.length >= 3 && w !in NOT_NAMES && arabic(w) == null && !(w.endsWith('ا') && w.length > 4) &&
