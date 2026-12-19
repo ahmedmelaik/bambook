@@ -39,7 +39,7 @@ object Synth {
             Loaded(style.noise, style.noiseW, tts)
         }.tts
         val a = tts.generate(text, 0, speed)
-        return a.samples to a.sampleRate
+        android.util.Log.i("BamTest", "say ${v.id} ${style.name} x$speed [$text] ${a.samples.size * 1000L / a.sampleRate}ms"); return a.samples to a.sampleRate
     }
 
     /** Adds the Arabic vowel marks. Returns the text as it was when anything goes wrong. */
@@ -61,7 +61,7 @@ object Synth {
                     }
                 }
             }
-        }.getOrDefault(text)
+        }.onSuccess { android.util.Log.i("BamTest", it) }.onFailure { android.util.Log.i("BamTest", "FAIL", it) }.getOrDefault(text)
     }
 
     suspend fun forget(v: Voice) = withContext(thread) { loaded.remove(v)?.tts?.release() }

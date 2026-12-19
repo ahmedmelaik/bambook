@@ -106,7 +106,7 @@ class ExportService : Service() {
                 ExportState.Done(book.title, run(book, folder))
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Throwable) {
+            } catch (e: Throwable) {
                 ExportState.Failed(book.title)
             }
             val ok = Exporter.state.value as? ExportState.Done
