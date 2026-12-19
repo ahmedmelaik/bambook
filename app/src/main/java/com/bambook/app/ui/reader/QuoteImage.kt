@@ -14,6 +14,7 @@ import android.os.Build
 import android.provider.MediaStore
 import android.text.Layout
 import android.text.StaticLayout
+import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.widget.Toast
 import androidx.compose.foundation.Image
@@ -90,7 +91,7 @@ private fun draw(context: Context, q: Quote, look: Look, face: String): Bitmap {
     val rtl = HtmlUtil.looksRtl(q.text)
     fun lay(text: String, size: Float, color: Int, f: Typeface, lines: Float = 1f, max: Int = Int.MAX_VALUE) = StaticLayout.Builder
         .obtain(text, 0, text.length, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; this.color = color; typeface = f }, w - side * 2)
-        .setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(0f, lines).setIncludePad(true).setMaxLines(max).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
+        .setAlignment(Layout.Alignment.ALIGN_NORMAL).setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR).setLineSpacing(0f, lines).setIncludePad(true).setMaxLines(max).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
 
     var size = 76f
     var body = lay(q.text, size, look.ink, font, 1.15f)
@@ -122,7 +123,7 @@ private fun draw(context: Context, q: Quote, look: Look, face: String): Bitmap {
         val cw = (ch * cover.width / cover.height).coerceAtMost(170f)
         val x = if (rtl) side.toFloat() else w - side - cw
         val y = h - 90f - ch
-        if (title.lineCount == 1 && title.getLineWidth(0) < w - side * 2 - cw - 40) c.drawBitmap(cover, null, RectF(x, y, x + cw, y + ch), Paint(Paint.FILTER_BITMAP_FLAG))
+        if (title.lineCount == 1 && maxOf(title.getLineWidth(0), author?.getLineWidth(0) ?: 0f) < w - side * 2 - cw - 40) c.drawBitmap(cover, null, RectF(x, y, x + cw, y + ch), Paint(Paint.FILTER_BITMAP_FLAG))
     }
     return out
 }

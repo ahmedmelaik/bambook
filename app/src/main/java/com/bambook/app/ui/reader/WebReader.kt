@@ -113,7 +113,18 @@ if(window.BamR) return;
 })();
 var R=window.BamR={paged:false,page:0,pages:1,rtl:false,marks:[]};
 function W(){return document.documentElement.clientWidth||window.innerWidth;}
-R.count=function(){return Math.max(1,Math.round(document.documentElement.scrollWidth/W()));};
+/* Browsers leave out the margin after the last column, so the last page could not be scrolled into place. An empty box makes room. */
+R.count=function(){
+  var x=window.scrollX,y=window.scrollY,e=document.getElementById('bam-end');if(e)e.remove();
+  var n=Math.max(1,Math.round(document.documentElement.scrollWidth/W()));
+  if(R.paged&&n>1&&document.body){
+    e=document.createElement('div');e.id='bam-end';
+    e.style.cssText='position:absolute !important;top:0;width:1px;height:1px;'+(R.rtl?'right':'left')+':'+(n*W()-1)+'px';
+    document.documentElement.appendChild(e);
+    if(window.scrollX!==x)window.scrollTo(x,y);
+  }
+  return n;
+};
 R.goTo=function(k,smooth){
   R.pages=R.count();
   k=Math.max(0,Math.min(R.pages-1,k));R.page=k;
@@ -135,6 +146,7 @@ R.apply=function(css,paged,rtlHint,nextLabel){
   R.paged=paged;
   var nav=document.getElementById('bam-nav');
   if(nav)nav.remove();
+  var end=document.getElementById('bam-end');if(end)end.remove();
   if(!paged&&nextLabel&&document.body){
     nav=document.createElement('div');nav.id='bam-nav';
     var b=document.createElement('button');b.textContent=nextLabel;b.onclick=function(e){e.stopPropagation();BamApp.next();};
