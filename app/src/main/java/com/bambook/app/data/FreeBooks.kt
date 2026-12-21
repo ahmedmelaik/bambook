@@ -148,7 +148,18 @@ object FreeBooks {
         val dir = File(c.filesDir, "free").apply { mkdirs() }
         val file = File(dir, "$safe.${Opds.extension(link.type)}")
         val part = File(dir, file.name + ".part")
-        val conn = open(link.href, auth(c, cat), link.type.ifBlank { "*/*" } + ",*/*;q=0.5")
+        val accept = link.type.ifBlank { "*/*" } + ",*/*;q=0.5"
+        var conn = open(link.href, auth(c, cat), accept)
+        if (conn.contentType.orEmpty().contains("html") && !link.type.contains("html")) {
+            // Some sites (Standard Ebooks) answer with a "download started" page that refreshes to the file.
+            val page = String(read(conn, 256 * 1024))
+            val to = Regex("""http-equiv=["']refresh["'][^>]*url=([^"'>\s]+)""", RegexOption.IGNORE_CASE).find(page)?.groupValues?.get(1)?.replace("&amp;", "&")
+                ?: throw IOException("not a book")
+            val next = URL(URL(link.href), to)
+            if (next.host != URL(link.href).host) throw IOException("not a book")
+            conn = open(next.toString(), auth(c, cat), accept)
+            if (conn.contentType.orEmpty().contains("html")) { conn.disconnect(); throw IOException("not a book") }
+        }
         try {
             var total = 0L
             conn.inputStream.use { input ->
