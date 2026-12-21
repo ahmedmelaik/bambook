@@ -29,7 +29,7 @@ object Opds {
         val own = links(feed, base)
         val entries = feed.childElements("entry").map { e ->
             val l = links(e, base)
-            val kinds = l.filter { it.rel.startsWith(ACQ) && !it.rel.endsWith("/buy") && !it.rel.endsWith("/borrow") && !it.rel.endsWith("/subscribe") && !it.rel.endsWith("/sample") }
+            val kinds = l.filter { it.rel == "enclosure" || it.rel.startsWith(ACQ) && !it.rel.endsWith("/buy") && !it.rel.endsWith("/borrow") && !it.rel.endsWith("/subscribe") && !it.rel.endsWith("/sample") }
             val shelf = l.firstOrNull {
                 (it.type.contains("profile=opds-catalog") || it.type.startsWith("application/atom+xml")) && it.rel !in listOf("alternate", "self", "related", "up", "start")
             }?.href

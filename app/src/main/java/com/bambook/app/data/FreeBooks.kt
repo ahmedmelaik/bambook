@@ -18,7 +18,12 @@ import java.net.URL
 import java.net.URLEncoder
 
 /** A free-books catalog (OPDS). [user] is only for catalogs that ask for a sign-in. */
-data class Catalog(val name: String, val url: String, val note: String = "", val builtIn: Boolean = false, val user: String = "")
+data class Catalog(
+    val name: String, val url: String, val note: String = "", val builtIn: Boolean = false, val user: String = "",
+    /** A search address with {searchTerms}, when the catalog's own search description is missing. */
+    val search: String? = null,
+    val canSearch: Boolean = true,
+)
 
 /** Free books from OPDS catalogs, downloaded straight into the library. */
 object FreeBooks {
@@ -29,11 +34,11 @@ object FreeBooks {
     /** Public-domain and open-access catalogs that welcome reading apps. */
     val builtIn = listOfNotNull(
         // Personal edition only: Gutenberg gives no assurance about copyright outside the US.
-        Catalog("Gutenberg", "https://m.gutenberg.org/ebooks.opds/", "gutenberg", true).takeIf { com.bambook.app.Edition.PERSONAL },
-        Catalog("Feedbooks", "https://catalog.feedbooks.com/catalog/index.atom", "feedbooks", true),
-        Catalog("Standard Ebooks", "https://standardebooks.org/feeds/opds/new-releases", "standard", true),
-        Catalog("Internet Archive", "https://bookserver.archive.org/catalog/", "archive", true),
-        Catalog("OAPEN", "https://library.oapen.org/opds", "oapen", true),
+        Catalog("Gutenberg", "https://m.gutenberg.org/ebooks.opds/", "gutenberg", true, search = "https://m.gutenberg.org/ebooks/search.opds/?query={searchTerms}")
+            .takeIf { com.bambook.app.Edition.PERSONAL },
+        // The newest releases are open to all; search and the full catalog are for members.
+        Catalog("Standard Ebooks", "https://standardebooks.org/feeds/atom/new-releases", "standard", true, canSearch = false),
+        Catalog("Unglue.it", "https://unglue.it/api/opds/", "unglue", true),
     )
 
     private val _mine = MutableStateFlow<List<Catalog>>(emptyList())

@@ -116,7 +116,10 @@ fun FreeBooksScreen(container: AppContainer, nav: NavController) {
                     if (!more) entries.clear()
                     entries += f.entries
                     next = f.next
-                    if (!more) { searchLink = f.search; searchTemplate = f.searchIsTemplate }
+                    if (!more) {
+                        searchLink = page.cat.search ?: f.search.takeIf { page.cat.canSearch }
+                        searchTemplate = page.cat.search != null || f.searchIsTemplate
+                    }
                 }
                 .onFailure { e ->
                     failed = when ((e as? FreeBooks.Status)?.code) {
@@ -274,11 +277,9 @@ fun FreeBooksScreen(container: AppContainer, nav: NavController) {
 
 private fun about(s: Strings, c: Catalog) = when (c.note) {
     "gutenberg" -> s.t("أكثر من ٧٠ ألف كتاب كلاسيكي، أغلبها بالإنجليزية", "Over 70,000 classics, mostly in English")
-    "feedbooks" -> s.t("كتب الملكية العامة بعدة لغات", "Public-domain books in several languages")
     "standard" -> if (c.user.isNotBlank()) s.t("الفهرس الكامل لعضويتك", "The full catalog for your membership")
-    else s.t("أحدث الإصدارات بتنسيق أنيق. الفهرس الكامل للأعضاء.", "New releases, beautifully made. The full catalog is for members.")
-    "archive" -> s.t("مكتبة رقمية ضخمة، وبعض كتبها للإعارة فقط", "A huge digital library; some books are for lending only")
-    "oapen" -> s.t("كتب أكاديمية بوصول مفتوح", "Open-access academic books")
+    else s.t("أحدث الإصدارات بتنسيق أنيق. البحث والفهرس الكامل للأعضاء.", "The newest releases, beautifully made. Search and the full catalog are for members.")
+    "unglue" -> s.t("كتب مجانية برخص مفتوحة مثل المشاع الإبداعي", "Free books under open licences such as Creative Commons")
     else -> c.url
 }
 
