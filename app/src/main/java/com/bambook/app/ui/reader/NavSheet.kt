@@ -1,6 +1,5 @@
 package com.bambook.app.ui.reader
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -15,9 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Close
@@ -36,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bambook.app.data.Bookmark
@@ -95,29 +91,7 @@ fun NavSheet(
                 }
             }
         } else if (tab == 0 && toc != null) {
-            val listState = rememberLazyListState((currentToc - 3).coerceAtLeast(0))
-            LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).navigationBarsPadding().padding(top = 8.dp, bottom = 12.dp)) {
-                itemsIndexed(toc) { i, t ->
-                    val selected = i == currentToc
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(14.dp))
-                            .background(if (selected) Bam.CoralSoft else androidx.compose.ui.graphics.Color.Transparent)
-                            .clickable { onToc(t) }
-                            .padding(start = (12 + t.depth * 16).dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            "${t.chapterIndex + 1}", color = if (selected) Bam.Coral else Bam.Muted,
-                            style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(end = 12.dp),
-                        )
-                        Text(
-                            t.title.ifBlank { s.part(t.chapterIndex + 1) }, modifier = Modifier.weight(1f),
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
+            TocTree(toc, currentToc, onToc)
         } else {
             if (bookmarks.isEmpty()) {
                 EmptyState(
