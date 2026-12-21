@@ -69,6 +69,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bambook.app.BambookApp
 import com.bambook.app.data.Highlight
 import com.bambook.app.data.AudioSync
+import com.bambook.app.formats.epub.Clip
+import com.bambook.app.formats.epub.MediaOverlay
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import java.io.File
 import com.bambook.app.data.SyncPoint
 import com.bambook.app.data.Words
 import com.bambook.app.formats.Sentence
@@ -105,7 +109,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.io.File
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -247,6 +250,20 @@ R.show=function(s,e,cls){
   if(cls)wrap(s,e,cls,null);
   if(cls==='bam-f')setTimeout(function(){unwrap('mark.bam-f');},5000);
 };
+/* The first narrated element on the screen. */
+R.firstAlong=function(){
+  if(!R.along)return '';
+  for(var id in R.along){var el=document.getElementById(id);if(!el)continue;var b=el.getBoundingClientRect();
+    if(b.bottom>0&&b.top<window.innerHeight&&b.right>0&&b.left<W())return id;}
+  return '';
+};
+/* Marks the element that the book's narration is reading. */
+R.markId=function(id){
+  var el=document.getElementById(id);if(!el){R.unshow();return;}
+  R.unshow();var r=document.createRange();r.selectNodeContents(el);
+  var s=offset(r.startContainer,r.startOffset),e=offset(r.endContainer,r.endOffset);
+  if(e>s)R.show(s,e,'bam-s');
+};
 R.unshow=function(){unwrap('mark.bam-f');unwrap('mark.bam-s');};
 function fold(s){
   var o='',at=[];
@@ -306,6 +323,8 @@ document.addEventListener('click',function(e){
   // A tap that only closes a selection must not turn the page.
   var g=window.getSelection();if((g&&!g.isCollapsed)||selOn||Date.now()-selOff<350)return;
   var h=e.target.closest?e.target.closest('mark.bam-h'):null;if(h){BamApp.mark(h.getAttribute('data-id'));return;}
+  /* Read-aloud books: a touch on narrated text plays from there. */
+  if(R.along){for(var x=e.target;x&&x!==document.body;x=x.parentNode){if(x.id&&R.along[x.id]){BamApp.along(x.id);return;}}}
   var c=document.caretRangeFromPoint(e.clientX,e.clientY);
   R.tapAt=(c&&c.startContainer.nodeType===3&&document.body.contains(c.startContainer))?offset(c.startContainer,c.startOffset):-1;
   BamApp.tap(e.clientX/W());
@@ -317,7 +336,7 @@ window.addEventListener('resize',function(){if(R.paged){var f=(R.want!=null)?R.w
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
-fun WebReader(host: ReaderHost, reflow: ReflowBook) {
+fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     val book = host.book
     val context = LocalContext.current
     val s = LocalStrings.current
@@ -332,6 +351,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     val speaking = speech.bookId == book.id
     /** The text follows the linked audiobook. */
     var following by remember { mutableStateOf(false) }
+    /** The narration inside an EPUB 3 read-aloud book, while it is open. */
+    var along by remember { mutableStateOf<ReadAlong?>(null) }
     var selected by remember { mutableStateOf<Selected?>(null) }
     var openMark by remember { mutableStateOf<Highlight?>(null) }
     var lastColor by remember { mutableIntStateOf(0) }
@@ -384,7 +405,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         if (font.css.isNotEmpty()) append("body,p,div,span,li,td,blockquote,h1,h2,h3,h4,h5,h6{font-family:${font.css} !important}")
         if (paged) {
             append("html{height:$vh !important;min-height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important}")
-            append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:54px 22px ${if (speaking) 88 else if (following) 120 else 54}px !important;")
+            append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:54px 22px ${if (speaking || along != null) 88 else if (following) 120 else 54}px !important;")
             append("column-width:auto !important;column-count:1 !important;column-gap:44px !important;column-fill:auto !important;overflow:visible !important;float:none !important;position:static !important}")
             append("img,svg,video{max-width:100% !important;max-height:calc($vh - 120px) !important;object-fit:contain;break-inside:avoid}")
         } else {
@@ -409,6 +430,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
             var onPage: (Int, Int, Boolean) -> Unit = { _, _, _ -> }
             var tap: (Float) -> Unit = {}
             var next: () -> Unit = {}
+            var along: (String) -> Unit = {}
             var finished: (WebView) -> Unit = {}
             var link: (Uri) -> Boolean = { false }
             var swipe: (Float) -> Unit = {}
@@ -444,6 +466,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                 @JavascriptInterface fun onPage(k: Int, total: Int, rtl: Boolean) { post { bridge.onPage(k, total, rtl) } }
                 @JavascriptInterface fun tap(x: Float) { post { bridge.tap(x) } }
                 @JavascriptInterface fun next() { post { bridge.next() } }
+                @JavascriptInterface fun along(id: String) { post { bridge.along(id) } }
                 @JavascriptInterface fun mark(id: String) { post { id.toLongOrNull()?.let { bridge.mark(it) } } }
                 @JavascriptInterface fun select(text: String, start: Int, end: Int, middle: Float) {
                     post { bridge.selecting = text.isNotEmpty(); bridge.select(if (text.isEmpty()) null else Selected(text, start, end, middle)) }
@@ -592,6 +615,40 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     }
     recap?.let { r -> RecapSheet(r) { recap = null } }
 
+    // ---- EPUB 3 read-aloud books: the narration inside the book
+    var clips by remember { mutableStateOf<List<Clip>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        val epub = dir?.resolve("epub")?.takeIf { it.isDirectory } ?: return@LaunchedEffect
+        clips = withContext(Dispatchers.IO) { runCatching { MediaOverlay.read(epub, files) }.getOrDefault(emptyList()) }
+    }
+    DisposableEffect(Unit) { onDispose { along?.release() } }
+    fun alongJs() = along?.let { a -> "BamR.along={" + a.clips.filter { it.chapter == chapter }.joinToString(",") { JSONObject.quote(it.id) + ":1" } + "}" } ?: "BamR.along=null"
+    /** Starts the book's narration at the first sentence on the screen. */
+    fun listenAlong() {
+        chrome = false
+        Speech.stop(context)
+        if (following) unfollow()
+        if (PlayerConnection.state.value.isPlaying) PlayerConnection.toggle()
+        val a = along ?: ReadAlong(context, clips, container.appScope).also { along = it }
+        runJs(alongJs())
+        webView.evaluateJavascript("BamR.firstAlong()") { raw ->
+            val id = raw?.trim('"').orEmpty()
+            val here = a.clips.indexOfFirst { it.chapter == chapter && it.id == id }
+            a.start(if (here >= 0) here else a.clips.indexOfFirst { it.chapter >= chapter }.coerceAtLeast(0))
+        }
+    }
+    fun closeAlong() { along?.pause(); along?.release(); along = null; runJs("BamR.along=null;BamR.unshow()") }
+    val alongAt by (along?.at ?: remember { kotlinx.coroutines.flow.MutableStateFlow(-1) }).collectAsStateWithLifecycle()
+    val alongPlaying by (along?.playing ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }).collectAsStateWithLifecycle()
+    val alongRate by (along?.rate ?: remember { kotlinx.coroutines.flow.MutableStateFlow(1f) }).collectAsStateWithLifecycle()
+    LaunchedEffect(alongAt, along) {
+        val c = along?.clips?.getOrNull(alongAt) ?: return@LaunchedEffect
+        host.touched()
+        val js = "BamR.markId(${JSONObject.quote(c.id)})"
+        if (c.chapter != chapter) goTo(c.chapter, js) else runJs(js)
+    }
+    bridge.along = { id -> along?.let { a -> a.clips.indexOfFirst { it.chapter == chapter && it.id == id }.takeIf { it >= 0 }?.let { a.start(it) } } }
+
     bridge.tap = tap@{ x ->
         val at = fixing
         if (at != null) {
@@ -633,6 +690,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         selected = null
         bridge.selecting = false
         v.evaluateJavascript("BamR.restore($pendingFraction,${pendingAnchor?.let { JSONObject.quote(it) } ?: "null"})", null)
+        v.evaluateJavascript(alongJs(), null)
         pendingAnchor = null
         loads++
     }
@@ -650,7 +708,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     }
 
     LaunchedEffect(chapter) { webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString()) }
-    LaunchedEffect(fontSize, themeId, lineHeight, fontId, paged, justify, userFonts, viewport, speaking, following) {
+    LaunchedEffect(fontSize, themeId, lineHeight, fontId, paged, justify, userFonts, viewport, speaking, following, along != null) {
         prefs.fontSize = fontSize; prefs.theme = themeId; prefs.lineHeight = lineHeight
         prefs.font = fontId; prefs.paged = paged; prefs.justify = justify
         webView.setBackgroundColor(theme.bg.toArgb())
@@ -720,6 +778,10 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                 Text("${page + 1} / $pages  •  ${(overall() * 100).toInt()}%", color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
             }
         }
+        if (along != null && !chrome && selected == null) ReadAlongBar(
+            alongPlaying, alongRate, onPlay = { along?.toggle() }, onStep = { along?.step(it) }, onRate = { along?.cycleRate() }, onClose = { closeAlong() },
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp, start = 12.dp, end = 12.dp),
+        )
         if (following && !chrome && selected == null) FollowBar(
             player.isPlaying && player.bookId == host.audio?.id, fixing != null,
             onPlay = { val a = host.audio; if (a != null && player.bookId == a.id) PlayerConnection.toggle() else follow() },
@@ -781,6 +843,10 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                 Chip(
                     if (speaking) s.t("إيقاف القراءة", "Stop reading") else s.t("اقرأ لي", "Read to me"), false, icon = Icons.AutoMirrored.Rounded.VolumeUp, tone = Tone.NIGHT,
                 ) { if (speaking) { chrome = false; Speech.stop(context) } else readAloud() }
+                if (clips.isNotEmpty()) Chip(
+                    if (along != null) s.t("إغلاق الاستماع", "Close listening") else s.t("استمع بصوت الكتاب", "Listen with the book's voice"), along == null,
+                    icon = Icons.Rounded.RecordVoiceOver, tone = Tone.NIGHT,
+                ) { if (along != null) closeAlong() else listenAlong() }
                 if (host.audio != null) Chip(
                     if (following) s.t("إيقاف المتابعة", "Stop following") else s.t("تابع مع الصوت", "Follow the audio"), false, icon = Icons.Rounded.Subtitles, tone = Tone.NIGHT,
                 ) { if (following) unfollow() else follow() }

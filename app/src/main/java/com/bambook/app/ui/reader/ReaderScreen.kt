@@ -142,7 +142,7 @@ fun ReaderScreen(container: AppContainer, bookId: Long, markId: Long, onAudio: (
             Box(Modifier.fillMaxSize()) {
                 when (val p = st.prepared) {
                     is PreparedBook.Pdf -> PdfReader(host, p)
-                    is PreparedBook.Reflow -> WebReader(host, p.book)
+                    is PreparedBook.Reflow -> WebReader(host, p.book, p.dir)
                     is PreparedBook.Comic -> ComicReader(host, p.pages)
                 }
                 WarmLight()
