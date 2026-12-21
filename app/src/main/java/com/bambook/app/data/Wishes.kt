@@ -46,5 +46,8 @@ object Wishes {
     }
 
     /** Whether a library title is this wish. */
-    fun same(w: Wish, title: String, author: String) = MetaMatch.score(w.title, w.author, title, author) >= MetaMatch.STRONG
+    fun same(w: Wish, title: String, author: String) =
+        MetaMatch.score(w.title, w.author, title, author) >= MetaMatch.STRONG ||
+            // Without an author a one-word title scores low, but the very same title is enough here.
+            (w.author.isBlank() && MetaMatch.normal(MetaMatch.cleanTitle(w.title)).trim() == MetaMatch.normal(MetaMatch.cleanTitle(title)).trim())
 }
