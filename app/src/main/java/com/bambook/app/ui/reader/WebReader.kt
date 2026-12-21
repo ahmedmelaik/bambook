@@ -848,7 +848,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
                     if (along != null) s.t("إغلاق الاستماع", "Close listening") else s.t("استمع بصوت الكتاب", "Listen with the book's voice"), along == null,
                     icon = Icons.Rounded.RecordVoiceOver, tone = Tone.NIGHT,
                 ) { if (along != null) closeAlong() else listenAlong() }
-                if (host.audio != null) Chip(
+                // Following the audiobook in the text is an experiment for the personal edition.
+                if (host.audio != null && com.bambook.app.Edition.PERSONAL) Chip(
                     if (following) s.t("إيقاف المتابعة", "Stop following") else s.t("تابع مع الصوت", "Follow the audio"), false, icon = Icons.Rounded.Subtitles, tone = Tone.NIGHT,
                 ) { if (following) unfollow() else follow() }
                 Chip(s.t("أين توقفت؟", "Where was I?"), false, icon = Icons.Rounded.History, tone = Tone.NIGHT) { chrome = false; askRecap(0) }

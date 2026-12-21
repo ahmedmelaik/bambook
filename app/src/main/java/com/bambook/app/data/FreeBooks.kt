@@ -27,8 +27,9 @@ object FreeBooks {
     private const val MAX_BOOK = 300L * 1024 * 1024
 
     /** Public-domain and open-access catalogs that welcome reading apps. */
-    val builtIn = listOf(
-        Catalog("Gutenberg", "https://m.gutenberg.org/ebooks.opds/", "gutenberg", true),
+    val builtIn = listOfNotNull(
+        // Personal edition only: Gutenberg gives no assurance about copyright outside the US.
+        Catalog("Gutenberg", "https://m.gutenberg.org/ebooks.opds/", "gutenberg", true).takeIf { com.bambook.app.Edition.PERSONAL },
         Catalog("Feedbooks", "https://catalog.feedbooks.com/catalog/index.atom", "feedbooks", true),
         Catalog("Standard Ebooks", "https://standardebooks.org/feeds/opds/new-releases", "standard", true),
         Catalog("Internet Archive", "https://bookserver.archive.org/catalog/", "archive", true),
