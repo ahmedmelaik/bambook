@@ -59,6 +59,8 @@ import com.bambook.app.ui.library.LibraryScreen
 import com.bambook.app.ui.library.QuotesScreen
 import com.bambook.app.ui.library.WordsScreen
 import com.bambook.app.ui.reader.ReaderScreen
+import com.bambook.app.security.AppLock
+import com.bambook.app.ui.library.WishScreen
 import com.bambook.app.ui.settings.SettingsScreen
 import com.bambook.app.ui.stats.StatsScreen
 import com.bambook.app.ui.theme.Bam
@@ -81,6 +83,7 @@ object Routes {
     const val QUOTES = "quotes"
     const val STATS = "stats"
     const val WORDS = "words"
+    const val WISHES = "wishes"
     fun reader(id: Long, mark: Long = 0) = "reader/$id?mark=$mark"
     fun bookEdit(id: Long) = "book/$id/edit"
     fun player(id: Long) = "player/$id"
@@ -97,7 +100,11 @@ fun BambookRoot(container: AppContainer, incomingUri: MutableState<List<Uri>>, i
     ) {
         val welcomed by container.settings.welcomed.collectAsStateWithLifecycle()
         Crossfade(welcomed, label = "welcome") { done ->
-            if (done) RootContent(container, incomingUri, incomingTarget)
+            if (done) Box(Modifier.fillMaxSize()) {
+                RootContent(container, incomingUri, incomingTarget)
+                val locked by AppLock.locked.collectAsStateWithLifecycle()
+                if (locked) LockedScreen("Bambook", strings.t("استخدم قفل هاتفك للدخول.", "Use your phone's lock to come in.")) { AppLock.unlockApp() }
+            }
             else Surface(Modifier.fillMaxSize(), color = Bam.Cream, contentColor = Bam.Ink) { WelcomeScreen(container) }
         }
     }
@@ -165,15 +172,20 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             composable(Routes.SETTINGS) { SettingsScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.STATS) { StatsScreen(container, nav) }
             composable(Routes.WORDS) { WordsScreen(nav) }
+            composable(Routes.WISHES) { WishScreen(container, nav) }
             composable(Routes.QUOTES) { QuotesScreen(container, nav) }
             composable(Routes.READER, arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("mark") { type = NavType.LongType; defaultValue = 0L })) {
-                ReaderScreen(container, it.arguments!!.getLong("id"), it.arguments!!.getLong("mark"), onAudio = { id -> nav.navigate(Routes.player(id)) { popUpTo(Routes.READER) { inclusive = true } } }, onBack = { nav.popBackStack() })
+                val id = it.arguments!!.getLong("id")
+                BookGate("b$id") {
+                    ReaderScreen(container, id, it.arguments!!.getLong("mark"), onAudio = { a -> nav.navigate(Routes.player(a)) { popUpTo(Routes.READER) { inclusive = true } } }, onBack = { nav.popBackStack() })
+                }
             }
             composable(Routes.BOOK_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                 BookEditScreen(container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() })
             }
             composable(Routes.PLAYER, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                AudioPlayerScreen(container, it.arguments!!.getLong("id"), nav)
+                val id = it.arguments!!.getLong("id")
+                BookGate("a$id") { AudioPlayerScreen(container, id, nav) }
             }
             composable(Routes.AUDIO_SERIES, arguments = listOf(navArgument("name") { type = NavType.StringType })) {
                 AudioSeriesScreen(container, it.arguments?.getString("name").orEmpty(), nav)

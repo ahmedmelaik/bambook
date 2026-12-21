@@ -24,6 +24,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.speech.Speech
+import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.RoundButton
 import com.bambook.app.ui.components.ThinSlider
 import com.bambook.app.ui.components.Tone
@@ -94,6 +96,9 @@ fun ComfortOptions() {
     var light by remember { mutableFloatStateOf(prefs.brightness) }
     var keepOn by remember { mutableStateOf(prefs.keepOn) }
     var keys by remember { mutableStateOf(prefs.volumeKeys) }
+    var warm by remember { mutableStateOf(prefs.warm) }
+    var from by remember { mutableIntStateOf(prefs.warmFrom) }
+    var strength by remember { mutableFloatStateOf(prefs.warmStrength) }
     fun set(v: Float) { light = v; prefs.brightness = v; context.activity()?.bright(v) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -106,6 +111,17 @@ fun ComfortOptions() {
         }
         Toggle(s.t("إبقاء الشاشة مضاءة أثناء القراءة", "Keep the screen on while reading"), keepOn) { keepOn = it; prefs.keepOn = it }
         Toggle(s.t("تقليب الصفحات بأزرار الصوت", "Turn pages with the volume keys"), keys) { keys = it; prefs.volumeKeys = it }
+        Toggle(s.t("إضاءة دافئة ليلًا", "Warm light at night"), warm) { warm = it; prefs.warm = it }
+        if (warm) {
+            Text(s.t("تبدأ من الساعة، وتنتهي في السادسة صباحًا:", "Starts at, and ends at 6 in the morning:"), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(18, 19, 20, 21, 22).forEach { h -> Chip(s.t("${h - 12} م", "${h - 12} pm"), from == h) { from = h; prefs.warmFrom = h } }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(s.t("الدرجة", "Strength"))
+                ThinSlider(strength, { strength = it; prefs.warmStrength = it }, {}, Modifier.weight(1f))
+            }
+        }
     }
 }
 

@@ -118,6 +118,7 @@ fun rememberRestore(container: AppContainer, onBusy: (Boolean) -> Unit = {}, onD
                         val r = runCatching { container.backup.restore(uri) }.getOrNull()
                         AudioFx.load(context)
                         Words.load(context)
+                        com.bambook.app.data.Wishes.load(context)
                         Sayings.load(context)
                         Voices.load(context)
                         onBusy(false)

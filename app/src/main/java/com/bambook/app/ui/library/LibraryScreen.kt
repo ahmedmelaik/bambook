@@ -98,6 +98,7 @@ import com.bambook.app.ui.components.Cover
 import com.bambook.app.ui.components.EmptyState
 import com.bambook.app.ui.components.CoverFan
 import com.bambook.app.ui.components.RoundButton
+import androidx.compose.material.icons.rounded.Casino
 import com.bambook.app.ui.components.ScreenHeader
 import com.bambook.app.ui.components.SectionTitle
 import com.bambook.app.ui.components.Tone
@@ -164,6 +165,8 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     var confirmDelete by remember { mutableStateOf(false) }
     val selecting = selected.isNotEmpty()
     var bulkEdit by remember { mutableStateOf(false) }
+    var picking by remember { mutableStateOf(false) }
+    if (picking) com.bambook.app.ui.home.RandomPickDialog(container, nav) { picking = false }
 
     BackHandler(selecting) { selected = emptySet() }
     val opened = openSeries != null || openAuthor != null
@@ -229,6 +232,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                         return@Column
                     }
                     ScreenHeader(s.t("المكتبة", "Library"), s.books(books.size)) {
+                        RoundButton(Icons.Rounded.Casino, s.t("كتاب عشوائي", "A random book")) { picking = true }
                         RoundButton(if (searching) Icons.Rounded.Close else Icons.Rounded.Search, s.t("بحث", "Search")) {
                             searching = !searching
                             if (!searching) query = ""

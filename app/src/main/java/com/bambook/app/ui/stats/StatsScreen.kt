@@ -131,6 +131,7 @@ fun StatsScreen(container: AppContainer, nav: NavController) {
     }
     val years = remember(all, finished) { (all.map { LocalDate.ofEpochDay(it.day).year } + finished.map { dateOf(it.at).year } + today.year).distinct().sortedDescending() }
     var year by rememberSaveable { mutableIntStateOf(today.year) }
+    var card by remember { mutableStateOf<YearSummary?>(null) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 50.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -174,6 +175,16 @@ fun StatsScreen(container: AppContainer, nav: NavController) {
             val mine = all.filter { LocalDate.ofEpochDay(it.day).year == year }
             val done = finished.filter { dateOf(it.at).year == year }
             RoundButton(Icons.Rounded.Share, s.t("مشاركة التقرير", "Share the report")) {
+                val byDayYear = mine.perDay()
+                card = YearSummary(
+                    year, done.map { Triple(it.title, it.author, it.cover) }, mine.filter { it.kind == ReadingStats.READ }.sumOf { it.ms },
+                    mine.filter { it.kind == ReadingStats.LISTEN }.sumOf { it.ms }, byDayYear.count { it.value >= 60_000 }, StatsMath.longestStreak(byDayYear, goalMs),
+                    done.map { it.author }.mostUsed().firstOrNull(),
+                    StatsMath.months(all, year).withIndex().maxByOrNull { it.value.first + it.value.second }?.takeIf { it.value.first + it.value.second >= 60_000 }
+                        ?.let { Month.of(it.index + 1).getDisplayName(TextStyle.FULL, locale) },
+                )
+            }
+            card?.let { y -> YearCardSheet(y, onText = {
                 shareText(
                     context,
                     listOf(
@@ -183,7 +194,7 @@ fun StatsScreen(container: AppContainer, nav: NavController) {
                         s.t("وقت الاستماع: ", "Listening time: ") + spell(mine.filter { it.kind == ReadingStats.LISTEN }.sumOf { it.ms }, s),
                     ).plus(done.map { "• ${it.title}" + if (it.author.isBlank()) "" else " — ${it.author}" }).joinToString("\n"),
                 )
-            }
+            }) { card = null } }
         }
         if (years.size > 1) LazyRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { items(years) { y -> Chip("$y", y == year) { year = y } } }
         YearReport(all, finished.filter { dateOf(it.at).year == year }, year, goalMs, locale, s) { nav.navigate(if (it.audio) Routes.player(it.id) else Routes.reader(it.id)) }

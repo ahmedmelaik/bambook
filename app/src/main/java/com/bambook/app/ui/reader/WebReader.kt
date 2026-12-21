@@ -68,7 +68,14 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bambook.app.BambookApp
 import com.bambook.app.data.Highlight
+import com.bambook.app.data.AudioSync
+import com.bambook.app.data.SyncPoint
 import com.bambook.app.data.Words
+import com.bambook.app.formats.Sentence
+import com.bambook.app.playback.PlayerConnection
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Subtitles
+import kotlinx.coroutines.delay
 import com.bambook.app.formats.ChapterText
 import com.bambook.app.formats.ReflowBook
 import com.bambook.app.speech.Speech
@@ -299,6 +306,8 @@ document.addEventListener('click',function(e){
   // A tap that only closes a selection must not turn the page.
   var g=window.getSelection();if((g&&!g.isCollapsed)||selOn||Date.now()-selOff<350)return;
   var h=e.target.closest?e.target.closest('mark.bam-h'):null;if(h){BamApp.mark(h.getAttribute('data-id'));return;}
+  var c=document.caretRangeFromPoint(e.clientX,e.clientY);
+  R.tapAt=(c&&c.startContainer.nodeType===3&&document.body.contains(c.startContainer))?offset(c.startContainer,c.startOffset):-1;
   BamApp.tap(e.clientX/W());
 });
 window.addEventListener('resize',function(){if(R.paged){var f=(R.want!=null)?R.want:R.frac();R.restore(f,null);}});
@@ -321,6 +330,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     val highlights by host.highlights.collectAsStateWithLifecycle(emptyList())
     val speech by Speech.state.collectAsStateWithLifecycle()
     val speaking = speech.bookId == book.id
+    /** The text follows the linked audiobook. */
+    var following by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Selected?>(null) }
     var openMark by remember { mutableStateOf<Highlight?>(null) }
     var lastColor by remember { mutableIntStateOf(0) }
@@ -373,7 +384,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         if (font.css.isNotEmpty()) append("body,p,div,span,li,td,blockquote,h1,h2,h3,h4,h5,h6{font-family:${font.css} !important}")
         if (paged) {
             append("html{height:$vh !important;min-height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important}")
-            append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:54px 22px ${if (speaking) 88 else 54}px !important;")
+            append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:54px 22px ${if (speaking) 88 else if (following) 120 else 54}px !important;")
             append("column-width:auto !important;column-count:1 !important;column-gap:44px !important;column-fill:auto !important;overflow:visible !important;float:none !important;position:static !important}")
             append("img,svg,video{max-width:100% !important;max-height:calc($vh - 120px) !important;object-fit:contain;break-inside:avoid}")
         } else {
@@ -504,7 +515,100 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         val f = if (total > 1) k.toFloat() / (total - 1) else 0f
         host.save(overall(), "$chapter:$f")
     }
-    bridge.tap = { x ->
+    val titles = remember { List(n) { i -> reflow.toc.lastOrNull { it.chapterIndex <= i }?.title?.ifBlank { null } ?: reflow.chapters[i].title.ifBlank { s.part(i + 1) } } }
+    // ---- following the audiobook in the text
+    val player by PlayerConnection.state.collectAsStateWithLifecycle()
+    var sync by remember { mutableStateOf<AudioSync?>(null) }
+    /** Time in the whole audiobook when "Voice is here" was pressed; the next touch says where that is. */
+    var fixing by remember { mutableStateOf<Long?>(null) }
+    val files = remember { reflow.chapters.map { it.file } }
+    val lines = remember { HashMap<Int, Pair<Int, List<Sentence>>>() }
+    suspend fun linesOf(i: Int) = lines[i] ?: withContext(Dispatchers.IO) { ChapterText.withBreaks(files[i].readText()).let { (t, b) -> t.length to ChapterText.sentences(t, b) } }.also { lines[i] = it }
+    suspend fun makeSync(): AudioSync? {
+        val a = host.audio ?: return null
+        val tracks = container.audio.getTracks(a.id)
+        if (tracks.isEmpty()) return null
+        val link = runCatching { container.books.linkTo(book, tracks) }.getOrNull() ?: return null
+        val chars = (0 until n).map { linesOf(it).first }
+        return AudioSync(chars, tracks.map { it.durationMs }, link::toText, SyncPoints.load(context, book.fileName))
+    }
+    fun follow() {
+        val a = host.audio ?: return
+        chrome = false
+        Speech.stop(context)
+        webView.evaluateJavascript("BamR.first()") { raw ->
+            val first = raw?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+            container.appScope.launch {
+                val made = makeSync() ?: run { Toast.makeText(context, s.t("تعذّر فتح الكتاب الصوتي", "Could not open the audiobook"), Toast.LENGTH_SHORT).show(); return@launch }
+                sync = made
+                following = true
+                host.following = true
+                val st = PlayerConnection.state.value
+                if (st.bookId == a.id && st.isPlaying) return@launch
+                val tracks = container.audio.getTracks(a.id)
+                val (t, ms) = made.audioAt(chapter, first)
+                container.audio.getBook(a.id)?.let { PlayerConnection.play(context, it, tracks, t, ms) }
+            }
+        }
+    }
+    fun unfollow() { following = false; host.following = false; fixing = null; runJs("BamR.unshow()") }
+    LaunchedEffect(following, sync, fixing) {
+        val map = sync ?: return@LaunchedEffect
+        val a = host.audio ?: return@LaunchedEffect
+        if (!following || fixing != null) return@LaunchedEffect
+        var shown: Pair<Int, Int>? = null
+        while (true) {
+            val st = PlayerConnection.state.value
+            if (st.bookId == a.id) {
+                val (ch, at) = map.textAt(st.trackIndex, st.positionMs)
+                val line = linesOf(ch).second.let { all -> all.firstOrNull { it.end > at } ?: all.lastOrNull() }
+                if (line != null && shown != ch to line.start) {
+                    shown = ch to line.start
+                    host.touched()
+                    goTo(ch, "BamR.speak(${line.start},${line.end},${JSONObject.quote(line.text)})")
+                }
+            }
+            delay(400)
+        }
+    }
+
+    // ---- "where were you?"
+    var recap by remember { mutableStateOf<Recap?>(null) }
+    fun askRecap(days: Int) {
+        val share = if (paged) (if (pages > 1) page.toFloat() / (pages - 1) else 0f) else fraction
+        val ch = chapter
+        container.appScope.launch {
+            val r = withContext(Dispatchers.Default) { runCatching { recapOf(files, ch, share, titles[ch], days) }.getOrNull() }
+            if (r != null) recap = r else if (days == 0) Toast.makeText(context, s.t("لا يوجد نص قبل هذا الموضع", "There is no text before this place"), Toast.LENGTH_SHORT).show()
+        }
+    }
+    LaunchedEffect(Unit) {
+        val away = System.currentTimeMillis() - book.lastOpenedAt
+        if (host.openAt == null && book.lastOpenedAt > 0 && away > RECAP_AFTER_MS && book.progress in 0.01f..0.98f) {
+            val ch = (saved.getOrNull(0)?.toIntOrNull() ?: 0).coerceIn(0, n - 1)
+            val share = saved.getOrNull(1)?.toFloatOrNull() ?: 0f
+            recap = withContext(Dispatchers.Default) { runCatching { recapOf(files, ch, share, titles[ch], (away / 86_400_000L).toInt()) }.getOrNull() }
+        }
+    }
+    recap?.let { r -> RecapSheet(r) { recap = null } }
+
+    bridge.tap = tap@{ x ->
+        val at = fixing
+        if (at != null) {
+            webView.evaluateJavascript("BamR.tapAt") { raw ->
+                val off = raw?.toIntOrNull() ?: -1
+                val map = sync
+                if (off < 0 || map == null) return@evaluateJavascript
+                SyncPoints.add(context, book.fileName, SyncPoint(at, map.globalAt(chapter, off)))
+                container.appScope.launch {
+                    sync = makeSync()
+                    fixing = null
+                    if (!PlayerConnection.state.value.isPlaying) PlayerConnection.toggle()
+                    Toast.makeText(context, s.t("حُفظ. سيتبع النص الصوت من هنا.", "Saved. The text follows the voice from here."), Toast.LENGTH_SHORT).show()
+                }
+            }
+            return@tap
+        }
         if (!paged || x !in 0f..1f || x in 0.3f..0.7f) chrome = !chrome
         else if (chrome) chrome = false
         else if ((x < 0.3f) == pageRtl) nextPage() else prevPage()
@@ -546,7 +650,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
     }
 
     LaunchedEffect(chapter) { webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString()) }
-    LaunchedEffect(fontSize, themeId, lineHeight, fontId, paged, justify, userFonts, viewport, speaking) {
+    LaunchedEffect(fontSize, themeId, lineHeight, fontId, paged, justify, userFonts, viewport, speaking, following) {
         prefs.fontSize = fontSize; prefs.theme = themeId; prefs.lineHeight = lineHeight
         prefs.font = fontId; prefs.paged = paged; prefs.justify = justify
         webView.setBackgroundColor(theme.bg.toArgb())
@@ -562,7 +666,6 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
         host.touched()
         goTo(speech.chapter, "BamR.speak(${line.start},${line.end},${JSONObject.quote(line.text)})")
     }
-    val titles = remember { List(n) { i -> reflow.toc.lastOrNull { it.chapterIndex <= i }?.title?.ifBlank { null } ?: reflow.chapters[i].title.ifBlank { s.part(i + 1) } } }
     fun readAloud() {
         chrome = false
         webView.evaluateJavascript("BamR.first()") { at ->
@@ -611,12 +714,25 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                 if (v.width > 0 && v.height > 0 && v != viewport) viewport = v
             },
         )
-        if (paged && !chrome && !speaking) {
+        if (paged && !chrome && !speaking && !following) {
             Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 10.dp, start = 24.dp, end = 24.dp).fillMaxWidth()) {
                 Text(chTitle, color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f))
                 Text("${page + 1} / $pages  •  ${(overall() * 100).toInt()}%", color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
             }
         }
+        if (following && !chrome && selected == null) FollowBar(
+            player.isPlaying && player.bookId == host.audio?.id, fixing != null,
+            onPlay = { val a = host.audio; if (a != null && player.bookId == a.id) PlayerConnection.toggle() else follow() },
+            onFix = {
+                val map = sync
+                if (fixing != null) { fixing = null; PlayerConnection.toggle() } else if (map != null && player.bookId == host.audio?.id) {
+                    if (player.isPlaying) PlayerConnection.toggle()
+                    fixing = map.globalMs(player.trackIndex, player.positionMs)
+                }
+            },
+            onClose = { unfollow() },
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp, start = 12.dp, end = 12.dp),
+        )
         if (speaking && !chrome && selected == null) SpeechBar(speech, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp))
         selected?.let { sel ->
             fun mark(color: Int) = Highlight(
@@ -665,6 +781,10 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook) {
                 Chip(
                     if (speaking) s.t("إيقاف القراءة", "Stop reading") else s.t("اقرأ لي", "Read to me"), false, icon = Icons.AutoMirrored.Rounded.VolumeUp, tone = Tone.NIGHT,
                 ) { if (speaking) { chrome = false; Speech.stop(context) } else readAloud() }
+                if (host.audio != null) Chip(
+                    if (following) s.t("إيقاف المتابعة", "Stop following") else s.t("تابع مع الصوت", "Follow the audio"), false, icon = Icons.Rounded.Subtitles, tone = Tone.NIGHT,
+                ) { if (following) unfollow() else follow() }
+                Chip(s.t("أين توقفت؟", "Where was I?"), false, icon = Icons.Rounded.History, tone = Tone.NIGHT) { chrome = false; askRecap(0) }
                 if (host.audio != null) Chip(s.t("استماع", "Listen"), false, icon = Icons.Rounded.Headphones, tone = Tone.NIGHT) { host.listen(context, chapter, if (paged) (if (pages > 1) page.toFloat() / (pages - 1) else 0f) else fraction) }
             },
         )

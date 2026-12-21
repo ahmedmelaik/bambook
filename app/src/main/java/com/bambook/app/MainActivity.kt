@@ -6,7 +6,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
+import com.bambook.app.security.AppLock
 import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -21,7 +22,7 @@ import com.bambook.app.ui.theme.BambookTheme
 import com.bambook.app.ui.reader.PageKeys
 import com.bambook.app.widget.ContinueWidget
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     /** A book handed to us by another app ("Open with Bambook"). */
     val incomingUri = mutableStateOf<List<Uri>>(emptyList())
 
@@ -33,6 +34,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        AppLock.load(this)
+        AppLock.hideInRecents(this)
         handleIntent(intent)
         val container = (application as BambookApp).container
         setContent {
@@ -75,8 +78,14 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
     }
 
+    override fun onStart() {
+        super.onStart()
+        AppLock.back(this)
+    }
+
     override fun onStop() {
         super.onStop()
+        AppLock.left()
         ContinueWidget.refresh(this)
     }
 

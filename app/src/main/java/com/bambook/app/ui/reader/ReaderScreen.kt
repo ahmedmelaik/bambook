@@ -75,6 +75,9 @@ class ReaderHost(val book: Book, private val container: AppContainer, val openAt
 
     val bookmarks = container.books.observeBookmarks(book.id)
 
+    /** The text follows the linked audiobook; that time counts as listening only. */
+    @Volatile var following = false
+
     /** Last time the reader turned a page or touched the book; reading time stops counting a while after it. */
     @Volatile var touchedAt = SystemClock.elapsedRealtime()
     fun touched() { touchedAt = SystemClock.elapsedRealtime() }
@@ -84,7 +87,7 @@ class ReaderHost(val book: Book, private val container: AppContainer, val openAt
         while (true) {
             delay(10_000)
             val now = SystemClock.elapsedRealtime()
-            if (now - touchedAt < IDLE_MS && !Speech.state.value.playing) container.stats.add(ReadingStats.READ, (now - last).coerceAtMost(15_000))
+            if (now - touchedAt < IDLE_MS && !Speech.state.value.playing && !(following && PlayerConnection.state.value.isPlaying)) container.stats.add(ReadingStats.READ, (now - last).coerceAtMost(15_000))
             last = now
         }
     }
@@ -136,10 +139,13 @@ fun ReaderScreen(container: AppContainer, bookId: Long, markId: Long, onAudio: (
             val lifecycle = LocalLifecycleOwner.current
             LaunchedEffect(host) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { host.countTime() } }
             ReadingLight(host)
-            when (val p = st.prepared) {
-                is PreparedBook.Pdf -> PdfReader(host, p)
-                is PreparedBook.Reflow -> WebReader(host, p.book)
-                is PreparedBook.Comic -> ComicReader(host, p.pages)
+            Box(Modifier.fillMaxSize()) {
+                when (val p = st.prepared) {
+                    is PreparedBook.Pdf -> PdfReader(host, p)
+                    is PreparedBook.Reflow -> WebReader(host, p.book)
+                    is PreparedBook.Comic -> ComicReader(host, p.pages)
+                }
+                WarmLight()
             }
         }
     }

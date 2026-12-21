@@ -115,6 +115,7 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
             linking = false
             container.appScope.launch { container.books.setAudio(b.id, id) }
         }
+        com.bambook.app.ui.BookLockSwitch("b${b.id}")
         Text(tr("الملف: ", "File: ") + b.fileName, color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
         PillButton(tr("حفظ", "Save"), Icons.Rounded.Save, Modifier.fillMaxWidth()) {
             container.appScope.launch {

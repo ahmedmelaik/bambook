@@ -120,6 +120,8 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
 
         BackupSection(container)
 
+        com.bambook.app.ui.AppLockSection()
+
         Text(tr("ويدجت الشاشة الرئيسية", "Home screen widget"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         Text(tr("غلاف آخر كتاب وتقدّمك فيه، مع زر للمتابعة.", "The cover of your last book, your progress, and a button to go on."), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
         PillButton(tr("إضافة إلى الشاشة الرئيسية", "Add to home screen"), Icons.Rounded.Widgets, dark = false) {

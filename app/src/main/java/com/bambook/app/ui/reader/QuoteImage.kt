@@ -1,9 +1,6 @@
 package com.bambook.app.ui.reader
 
-import android.content.ClipData
-import android.content.ContentValues
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -11,7 +8,6 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
-import android.provider.MediaStore
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
@@ -56,8 +52,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import com.bambook.app.formats.HtmlUtil
+import com.bambook.app.ui.savePicture
+import com.bambook.app.ui.sharePicture
 import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.components.RoundButton
@@ -66,7 +63,6 @@ import com.bambook.app.ui.theme.Bam
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** What goes on the picture. */
 data class Quote(val text: String, val title: String, val author: String, val cover: String?)
@@ -128,8 +124,6 @@ private fun draw(context: Context, q: Quote, look: Look, face: String): Bitmap {
     return out
 }
 
-private fun png(b: Bitmap, f: File) = f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-
 /** Preview of the quote as a picture: pick the colours and the letters, then share or save it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,35 +135,11 @@ fun QuoteImageSheet(q: Quote, onText: () -> Unit, onDismiss: () -> Unit) {
     var look by remember { mutableStateOf(LOOKS.firstOrNull { it.id == prefs.getString("quoteLook", null) } ?: LOOKS[1]) }
     var face by remember { mutableStateOf(FACES.firstOrNull { it.first == prefs.getString("quoteFace", null) } ?: FACES[0]) }
     val picture by produceState<Bitmap?>(null, q, look, face) { value = withContext(Dispatchers.Default) { runCatching { draw(context, q, look, face.second) }.getOrNull() } }
-    fun share() {
-        val b = picture ?: return
-        scope.launch {
-            val uri = withContext(Dispatchers.IO) {
-                runCatching {
-                    val f = File(context.cacheDir, "share").apply { mkdirs() }.resolve("Bambook-quote.png")
-                    png(b, f)
-                    FileProvider.getUriForFile(context, context.packageName + ".files", f)
-                }.getOrNull()
-            } ?: return@launch
-            val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            send.clipData = ClipData.newRawUri("Bambook", uri)
-            runCatching { context.startActivity(Intent.createChooser(send, null)) }
-        }
-    }
+    fun share() { val b = picture ?: return; scope.launch { sharePicture(context, b, "Bambook-quote") } }
     fun save() {
         val b = picture ?: return
         scope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching {
-                    val v = ContentValues().apply {
-                        put(MediaStore.Images.Media.DISPLAY_NAME, "Bambook-${System.currentTimeMillis()}.png")
-                        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                        if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Bambook")
-                    }
-                    val u = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v)!!
-                    context.contentResolver.openOutputStream(u)!!.use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                }.getOrDefault(false)
-            }
+            val ok = savePicture(context, b)
             Toast.makeText(context, if (ok) s.t("حُفظت في صور هاتفك", "Saved to your pictures") else s.t("تعذّر حفظ الصورة", "Could not save the picture"), Toast.LENGTH_SHORT).show()
         }
     }

@@ -38,6 +38,9 @@ import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Spellcheck
+import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import com.bambook.app.data.Wishes
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import com.bambook.app.data.StatsMath
 import com.bambook.app.ui.stats.minutes
@@ -151,6 +154,8 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
     val lastAudio = audiobooks.firstOrNull { it.id == player.bookId } ?: audiobooks.firstOrNull()
     var menu by remember { mutableStateOf(false) }
     var heroBook by remember { mutableStateOf<Book?>(null) }
+    var picking by remember { mutableStateOf(false) }
+    if (picking) RandomPickDialog(container, nav) { picking = false }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 180.dp)) {
         // ================= hero on a calm, fixed backdrop
@@ -160,6 +165,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Bambook", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     val dark = Bam.palette.dark
+                    RoundIcon(Modifier.padding(end = 14.dp), onClick = { picking = true }) { Icon(Icons.Rounded.Casino, s.t("كتاب عشوائي", "A random book"), tint = Bam.Ink) }
                     RoundIcon(Modifier.padding(end = 14.dp), onClick = { container.settings.setThemeMode(if (dark) "light" else "dark") }) {
                         AnimatedContent(dark, label = "themeIcon") { d ->
                             Icon(if (d) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, s.t("الوضع الليلي", "Dark mode"), tint = if (d) Bam.Coral else Bam.Ink)
@@ -273,6 +279,10 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             WideCard(s.t("كلماتي", "My words"), if (due > 0) s.t("للمراجعة: $due", "To practise: $due") else s.t("الكلمات: ${words.size}", "Words: ${words.size}"), Icons.Rounded.Spellcheck, Modifier.padding(top = 14.dp)) {
                 nav.navigate(Routes.WORDS)
             }
+
+            val wishes by Wishes.all.collectAsStateWithLifecycle()
+            LaunchedEffect(Unit) { Wishes.load(context) }
+            WideCard(s.t("أريد قراءته", "Want to read"), s.books(wishes.size), Icons.Rounded.BookmarkAdd, Modifier.padding(top = 14.dp)) { nav.navigate(Routes.WISHES) }
 
             // ================= now playing
             NowPlayingCard(

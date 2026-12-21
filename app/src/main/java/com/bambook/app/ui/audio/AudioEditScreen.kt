@@ -99,6 +99,7 @@ fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit, onFol
             Column(Modifier.weight(0.6f)) { BamField(tr("السنة", "Year"), year) { year = it } }
         }
         BamField(tr("الوصف", "Description"), description, singleLine = false) { description = it }
+        com.bambook.app.ui.BookLockSwitch("a${b.id}")
         PillButton(tr("حفظ", "Save"), Icons.Rounded.Save, Modifier.fillMaxWidth()) {
             container.appScope.launch {
                 container.audio.updateBook(
