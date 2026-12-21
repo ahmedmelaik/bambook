@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.Share
@@ -95,6 +96,8 @@ import com.bambook.app.formats.ComicExtractor
 import com.bambook.app.ui.Routes
 import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.Cover
+import com.bambook.app.ui.components.ReadAloudBadge
+import com.bambook.app.ui.components.narrated
 import com.bambook.app.ui.components.EmptyState
 import com.bambook.app.ui.components.CoverFan
 import com.bambook.app.ui.components.RoundButton
@@ -247,6 +250,10 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                                 DropdownMenuItem(
                                     text = { Text(s.t("استيراد مجلد كتب", "Import a books folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
                                     onClick = { addMenu = false; pickFolder.launch(null) },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(s.t("كتب مجانية", "Free books")) }, leadingIcon = { Icon(Icons.Rounded.Public, null) },
+                                    onClick = { addMenu = false; nav.navigate(Routes.FREE) },
                                 )
                                 DropdownMenuItem(
                                     text = { Text(s.t("أغلفة وبيانات عبر الإنترنت", "Covers and details online")) }, leadingIcon = { Icon(Icons.Rounded.ImageSearch, null) },
@@ -469,6 +476,7 @@ private fun BookTile(b: Book, s: Strings, selected: Boolean, selecting: Boolean,
             if (b.audioId > 0 && !selecting) Box(
                 Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = 36.dp).size(26.dp).clip(CircleShape).background(Bam.Coral), contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.Headphones, s.t("له نسخة صوتية", "Has an audiobook"), tint = Color.White, modifier = Modifier.size(16.dp)) }
+            if (narrated(b.id) && !selecting) ReadAloudBadge(Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = if (b.audioId > 0) 66.dp else 36.dp))
             if (b.favorite) Icon(Icons.Rounded.Favorite, null, tint = Bam.Coral, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(18.dp))
         }
         Text(b.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))

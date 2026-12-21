@@ -19,7 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material3.Icon
+import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -204,3 +206,16 @@ fun formatHours(ms: Long, s: Strings): String {
         else -> s.t("$m دقيقة", "$m min")
     }
 }
+
+/** Small round mark on a cover: the EPUB 3 book has its own narration. */
+@Composable
+fun ReadAloudBadge(modifier: Modifier = Modifier) {
+    val s = com.bambook.app.ui.i18n.LocalStrings.current
+    Box(modifier.size(26.dp).clip(CircleShape).background(Bam.Forest), contentAlignment = Alignment.Center) {
+        Icon(androidx.compose.material.icons.Icons.Rounded.GraphicEq, s.t("كتاب مسموع مع النص", "Read-aloud book"), tint = Color.White, modifier = Modifier.size(16.dp))
+    }
+}
+
+/** Whether a book is in [com.bambook.app.data.ReadAloud]. */
+@Composable
+fun narrated(id: Long): Boolean = id in com.bambook.app.data.ReadAloud.ids.collectAsState().value

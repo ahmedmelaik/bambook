@@ -46,6 +46,9 @@ class ReaderPrefs(context: Context) {
     var brightness: Float get() = p.getFloat("brightness", -1f); set(v) = p.edit().putFloat("brightness", v).apply()
     var keepOn: Boolean get() = p.getBoolean("keepOn", true); set(v) = p.edit().putBoolean("keepOn", v).apply()
     var volumeKeys: Boolean get() = p.getBoolean("volumeKeys", true); set(v) = p.edit().putBoolean("volumeKeys", v).apply()
+
+    /** While any sound of the book plays, the volume keys change the volume instead of the page. */
+    var volumeKeysQuiet: Boolean get() = p.getBoolean("volumeKeysQuiet", true); set(v) = p.edit().putBoolean("volumeKeysQuiet", v).apply()
     var warm: Boolean get() = p.getBoolean("warm", false); set(v) = p.edit().putBoolean("warm", v).apply()
     var warmFrom: Int get() = p.getInt("warmFrom", 20); set(v) = p.edit().putInt("warmFrom", v).apply()
     var warmStrength: Float get() = p.getFloat("warmStrength", 0.5f); set(v) = p.edit().putFloat("warmStrength", v).apply()

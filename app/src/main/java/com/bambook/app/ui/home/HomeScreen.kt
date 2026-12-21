@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Spellcheck
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.BookmarkAdd
@@ -98,6 +99,8 @@ import com.bambook.app.formats.BookFormat
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.ui.Routes
 import com.bambook.app.ui.components.Cover
+import com.bambook.app.ui.components.ReadAloudBadge
+import com.bambook.app.ui.components.narrated
 import com.bambook.app.ui.components.LitDial
 import com.bambook.app.ui.components.ProgressLine
 import com.bambook.app.ui.components.RoundButton
@@ -283,6 +286,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             val wishes by Wishes.all.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) { Wishes.load(context) }
             WideCard(s.t("أريد قراءته", "Want to read"), s.books(wishes.size), Icons.Rounded.BookmarkAdd, Modifier.padding(top = 14.dp)) { nav.navigate(Routes.WISHES) }
+            WideCard(s.t("كتب مجانية", "Free books"), s.t("كلاسيكيات وكتب مفتوحة", "Classics and open books"), Icons.Rounded.Public, Modifier.padding(top = 14.dp)) { nav.navigate(Routes.FREE) }
 
             // ================= now playing
             NowPlayingCard(
@@ -309,7 +313,10 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(recent, key = { it.id }) { b ->
                     Column(Modifier.width(112.dp).clickable { nav.navigate(Routes.reader(b.id)) }) {
-                        Cover(b.coverPath, b.title, Modifier.fillMaxWidth().aspectRatio(0.68f).shadow(8.dp, RoundedCornerShape(16.dp)), radius = 16.dp)
+                        Box {
+                            Cover(b.coverPath, b.title, Modifier.fillMaxWidth().aspectRatio(0.68f).shadow(8.dp, RoundedCornerShape(16.dp)), radius = 16.dp)
+                            if (narrated(b.id)) ReadAloudBadge(Modifier.align(Alignment.BottomEnd).padding(6.dp))
+                        }
                         Text(b.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                         if (b.author.isNotBlank()) Text(b.author, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }

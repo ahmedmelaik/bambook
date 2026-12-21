@@ -51,7 +51,14 @@ object PageKeys {
     var turn: ((next: Boolean) -> Unit)? = null
 
     /** False when the keys must change the volume: no open book, switched off, or something is playing. */
-    fun wanted(context: Context) = turn != null && ReaderPrefs(context).volumeKeys && !Speech.state.value.playing && !PlayerConnection.state.value.isPlaying
+    fun wanted(context: Context): Boolean {
+        val prefs = ReaderPrefs(context)
+        if (turn == null || !prefs.volumeKeys) return false
+        return !prefs.volumeKeysQuiet || !soundOn()
+    }
+
+    /** Read to me, the audiobook player or the book's own narration. */
+    fun soundOn() = Speech.state.value.playing || PlayerConnection.state.value.isPlaying || ReadAlong.current?.playing?.value == true
 }
 
 @Composable
@@ -96,6 +103,7 @@ fun ComfortOptions() {
     var light by remember { mutableFloatStateOf(prefs.brightness) }
     var keepOn by remember { mutableStateOf(prefs.keepOn) }
     var keys by remember { mutableStateOf(prefs.volumeKeys) }
+    var quiet by remember { mutableStateOf(prefs.volumeKeysQuiet) }
     var warm by remember { mutableStateOf(prefs.warm) }
     var from by remember { mutableIntStateOf(prefs.warmFrom) }
     var strength by remember { mutableFloatStateOf(prefs.warmStrength) }
@@ -111,6 +119,7 @@ fun ComfortOptions() {
         }
         Toggle(s.t("إبقاء الشاشة مضاءة أثناء القراءة", "Keep the screen on while reading"), keepOn) { keepOn = it; prefs.keepOn = it }
         Toggle(s.t("تقليب الصفحات بأزرار الصوت", "Turn pages with the volume keys"), keys) { keys = it; prefs.volumeKeys = it }
+        if (keys) Toggle(s.t("إيقافه حين يعمل صوت في الكتاب، لضبط الصوت", "Off while the book plays sound, to set the volume"), quiet) { quiet = it; prefs.volumeKeysQuiet = it }
         Toggle(s.t("إضاءة دافئة ليلًا", "Warm light at night"), warm) { warm = it; prefs.warm = it }
         if (warm) {
             Text(s.t("تبدأ من الساعة، وتنتهي في السادسة صباحًا:", "Starts at, and ends at 6 in the morning:"), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
@@ -143,5 +152,24 @@ fun ComfortSheet(onDismiss: () -> Unit) {
             Text(s.t("راحة القراءة", "Reading comfort"), style = MaterialTheme.typography.headlineSmall)
             ComfortOptions()
         }
+    }
+}
+
+/** The volume key options again, in the app settings. */
+@Composable
+fun VolumeKeysSection() {
+    val s = LocalStrings.current
+    val context = LocalContext.current
+    val prefs = remember { ReaderPrefs(context) }
+    var keys by remember { mutableStateOf(prefs.volumeKeys) }
+    var quiet by remember { mutableStateOf(prefs.volumeKeysQuiet) }
+    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(s.t("أزرار الصوت", "Volume keys"), style = MaterialTheme.typography.titleLarge)
+        Text(
+            s.t("في الكتب النصية، يقلّب زر رفع الصوت إلى الصفحة السابقة وزر خفضه إلى التالية.", "In text books, volume up goes to the previous page and volume down to the next."),
+            color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
+        )
+        Toggle(s.t("تقليب الصفحات بأزرار الصوت", "Turn pages with the volume keys"), keys) { keys = it; prefs.volumeKeys = it }
+        if (keys) Toggle(s.t("إيقافه حين يعمل صوت في الكتاب، لضبط الصوت", "Off while the book plays sound, to set the volume"), quiet) { quiet = it; prefs.volumeKeysQuiet = it }
     }
 }

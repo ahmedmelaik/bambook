@@ -84,6 +84,7 @@ object Routes {
     const val STATS = "stats"
     const val WORDS = "words"
     const val WISHES = "wishes"
+    const val FREE = "free"
     fun reader(id: Long, mark: Long = 0) = "reader/$id?mark=$mark"
     fun bookEdit(id: Long) = "book/$id/edit"
     fun player(id: Long) = "player/$id"
@@ -121,6 +122,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
 
     LaunchedEffect(Unit) {
         runCatching { PlayerConnection.connect(context) }
+        com.bambook.app.data.ReadAloud.load(context)
         container.appScope.launch { container.books.detectSeries() }
         container.appScope.launch { container.audio.addChaptersOnce() }
     }
@@ -173,6 +175,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             composable(Routes.STATS) { StatsScreen(container, nav) }
             composable(Routes.WORDS) { WordsScreen(nav) }
             composable(Routes.WISHES) { WishScreen(container, nav) }
+            composable(Routes.FREE) { com.bambook.app.ui.library.FreeBooksScreen(container, nav) }
             composable(Routes.QUOTES) { QuotesScreen(container, nav) }
             composable(Routes.READER, arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("mark") { type = NavType.LongType; defaultValue = 0L })) {
                 val id = it.arguments!!.getLong("id")

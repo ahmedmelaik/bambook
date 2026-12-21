@@ -95,6 +95,7 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
         )
         if (id <= 0) return null
         refreshMetadata(id)
+        if (format == BookFormat.EPUB) ReadAloud.check(context, id, uri)
         return id
     }
 
@@ -132,6 +133,11 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
             // v0.2 unpacked every EPUB while looking for series; free that space once.
             File(context.cacheDir, "books").deleteRecursively()
             prefs.edit().putBoolean("cacheCleaned3", true).apply()
+        }
+        if (!prefs.getBoolean("narrationScanned", false)) {
+            // v0.21: find EPUB 3 books with their own narration that were added before the badge.
+            dao.getAll().filter { it.format == "EPUB" }.forEach { ReadAloud.check(context, it.id, Uri.parse(it.uri)) }
+            prefs.edit().putBoolean("narrationScanned", true).apply()
         }
         if (prefs.getBoolean("seriesScanned2", false)) return@withContext
         // Light pass: only reads the small OPF file inside each EPUB (no extraction).

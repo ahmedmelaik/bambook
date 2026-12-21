@@ -620,6 +620,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     LaunchedEffect(Unit) {
         val epub = dir?.resolve("epub")?.takeIf { it.isDirectory } ?: return@LaunchedEffect
         clips = withContext(Dispatchers.IO) { runCatching { MediaOverlay.read(epub, files) }.getOrDefault(emptyList()) }
+        com.bambook.app.data.ReadAloud.mark(context, book.id, clips.isNotEmpty())
     }
     DisposableEffect(Unit) { onDispose { along?.release() } }
     fun alongJs() = along?.let { a -> "BamR.along={" + a.clips.map { it.id }.distinct().joinToString(",") { JSONObject.quote(it) + ":1" } + "}" } ?: "BamR.along=null"

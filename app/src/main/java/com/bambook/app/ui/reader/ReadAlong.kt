@@ -63,7 +63,13 @@ class ReadAlong(context: Context, val clips: List<Clip>, private val scope: Coro
     val rate: StateFlow<Float> = _rate
     private var watch: Job? = null
 
+    companion object {
+        /** The book's own narration that is open now, so the volume keys can stay volume keys while it plays. */
+        @Volatile var current: ReadAlong? = null
+    }
+
     init {
+        current = this
         player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) { _playing.value = isPlaying || player.playWhenReady && player.playbackState == Player.STATE_BUFFERING }
             override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) { player.playWhenReady = false; _playing.value = false } }
@@ -90,7 +96,7 @@ class ReadAlong(context: Context, val clips: List<Clip>, private val scope: Coro
         player.playbackParameters = PlaybackParameters(next)
     }
 
-    fun release() { watch?.cancel(); player.release() }
+    fun release() { watch?.cancel(); player.release(); _playing.value = false; if (current === this) current = null }
 
     /** Moves [at] along with the sound, and skips the gaps the book leaves out. */
     private fun follow() {
