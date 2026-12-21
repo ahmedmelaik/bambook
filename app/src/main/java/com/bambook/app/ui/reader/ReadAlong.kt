@@ -63,11 +63,6 @@ class ReadAlong(context: Context, val clips: List<Clip>, private val scope: Coro
     val rate: StateFlow<Float> = _rate
     private var watch: Job? = null
 
-    companion object {
-        /** The book's own narration that is open now, so the volume keys can stay volume keys while it plays. */
-        @Volatile var current: ReadAlong? = null
-    }
-
     init {
         current = this
         player.addListener(object : Player.Listener {
@@ -130,6 +125,8 @@ class ReadAlong(context: Context, val clips: List<Clip>, private val scope: Coro
     }
 
     companion object {
+        /** The book's own narration that is open now, so the volume keys can stay volume keys while it plays. */
+        @Volatile var current: ReadAlong? = null
         private val RATES = listOf(0.8f, 1f, 1.25f, 1.5f, 1.75f, 2f)
         fun label(r: Float) = String.format(Locale.US, "%.2f", r).trimEnd('0').trimEnd('.') + "x"
     }
