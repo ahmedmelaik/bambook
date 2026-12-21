@@ -622,7 +622,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
         clips = withContext(Dispatchers.IO) { runCatching { MediaOverlay.read(epub, files) }.getOrDefault(emptyList()) }
     }
     DisposableEffect(Unit) { onDispose { along?.release() } }
-    fun alongJs() = along?.let { a -> "BamR.along={" + a.clips.map { it.id }.distinct().joinToString(",") { JSONObject.quote(it.id) + ":1" } + "}" } ?: "BamR.along=null"
+    fun alongJs() = along?.let { a -> "BamR.along={" + a.clips.map { it.id }.distinct().joinToString(",") { JSONObject.quote(it) + ":1" } + "}" } ?: "BamR.along=null"
     /** Starts the book's narration at the first sentence on the screen. */
     fun listenAlong() {
         chrome = false
