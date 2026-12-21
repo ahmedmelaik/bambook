@@ -77,17 +77,18 @@ fun BookLockSwitch(key: String) {
     if (!remember { AppLock.canUse(context) }) return
     val locked = AppLock.books.collectAsStateWithLifecycle().value
     val on = key in locked
-    androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+    fun flip(want: Boolean) {
+        if (want) AppLock.setBook(context, key, true)
+        else context.fragmentActivity()?.let { a -> AppLock.ask(a, s.t("إلغاء قفل الكتاب", "Unlock the book")) { AppLock.setBook(context, key, false) } }
+    }
+    androidx.compose.foundation.layout.Row(Modifier.clickable { flip(!on) }, verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(s.t("قفل هذا الكتاب", "Lock this book"), style = MaterialTheme.typography.titleMedium)
             Text(s.t("يُطلب قفل الهاتف عند فتحه.", "Your phone's lock is asked when it opens."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
         }
         androidx.compose.material3.Switch(
             on,
-            { want ->
-                if (want) AppLock.setBook(context, key, true)
-                else context.fragmentActivity()?.let { a -> AppLock.ask(a, s.t("إلغاء قفل الكتاب", "Unlock the book")) { AppLock.setBook(context, key, false) } }
-            },
+            ::flip,
             colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = Bam.Coral),
         )
     }
@@ -101,7 +102,10 @@ fun AppLockSection() {
     val on = AppLock.on.collectAsStateWithLifecycle().value
     val can = remember { AppLock.canUse(context) }
     Text(s.t("القفل", "Lock"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
-    androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+    fun flip(want: Boolean) {
+        context.fragmentActivity()?.let { a -> AppLock.ask(a, if (want) s.t("تفعيل القفل", "Turn on the lock") else s.t("إيقاف القفل", "Turn off the lock")) { AppLock.setOn(context, want); AppLock.hideInRecents(a) } }
+    }
+    androidx.compose.foundation.layout.Row(Modifier.clickable(enabled = can || on) { flip(!on) }, verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(s.t("قفل التطبيق", "Lock the app"), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -112,7 +116,7 @@ fun AppLockSection() {
         }
         androidx.compose.material3.Switch(
             on,
-            { want -> context.fragmentActivity()?.let { a -> AppLock.ask(a, if (want) s.t("تفعيل القفل", "Turn on the lock") else s.t("إيقاف القفل", "Turn off the lock")) { AppLock.setOn(context, want); AppLock.hideInRecents(a) } } },
+            ::flip,
             enabled = can || on,
             colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = Bam.Coral),
         )

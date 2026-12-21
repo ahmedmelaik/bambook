@@ -34,7 +34,7 @@ fun WarmLight() {
         }
     }
     if (strength <= 0f) return
-    val tint = Color(1f, 0.72f - 0.22f * strength, 0.42f - 0.3f * strength)
+    val tint = Color(1f, 0.86f - 0.24f * strength, 0.62f - 0.34f * strength)
     // Multiplied, so white paper turns amber and black text stays black.
-    Canvas(Modifier.fillMaxSize()) { drawRect(tint, blendMode = BlendMode.Multiply, alpha = 0.35f + 0.5f * strength) }
+    Canvas(Modifier.fillMaxSize()) { drawRect(tint, blendMode = BlendMode.Multiply, alpha = 0.5f + 0.4f * strength) }
 }
