@@ -777,9 +777,9 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     // Several entries can point into one chapter file: ask the page which of their anchors it has reached.
     val inChapter = remember(chapter) { reflow.toc.indices.filter { reflow.toc[it].chapterIndex == chapter } }
     var reached by remember(chapter) { mutableStateOf(-1) }
-    LaunchedEffect(chapter, page, (fraction * 40).toInt(), inChapter) {
+    LaunchedEffect(chapter, page, pages, (fraction * 40).toInt(), inChapter) {
         if (inChapter.size < 2) return@LaunchedEffect
-        delay(200)
+        delay(400)
         val ids = JSONArray(inChapter.map { reflow.toc[it].anchor.orEmpty() }).toString()
         webView.evaluateJavascript("BamR.tocAt($ids)") { raw -> reached = raw?.toIntOrNull() ?: -1 }
     }
