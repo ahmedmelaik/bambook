@@ -108,3 +108,11 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
   - `data/Words.kt` + `library/WordsScreen.kt`: looked-up words and practice cards (1, 3, 7, 16, 35 days).
   - `ui/reader/QuoteImage.kt`: quotes as pictures. `ui/reader/Comfort.kt`: brightness, screen on (10 minutes after the last page turn), volume keys (`PageKeys`, off while something plays).
   - `BamR.count` adds an empty box (`#bam-end`) after the last column; without it the last page of a chapter was 22 px off.
+- **v0.19:**
+  - `data/AudioSync.kt` (pure Kotlin) + `ui/reader/Follow.kt`: the text follows the linked audiobook. `BookLink` gives the first guess; the reader's "Voice is here" points (`reader` prefs, `sync:<file>`) pull it into place, each only within its own audio chapter. Not word-exact: no speech recognition.
+  - `ui/reader/Recap.kt`: "Where were you?" after 3 days away (EPUB-type books only), or by hand from the reader menu.
+  - `data/Wishes.kt` + `library/WishScreen.kt`: want-to-read shelf in `reader` prefs; covers come back from their links after a restore.
+  - `ui/stats/YearCard.kt`: the year report as a picture. `ui/Pictures.kt`: share/save helpers.
+  - `security/AppLock.kt` + `ui/LockGate.kt`: BiometricPrompt (weak biometrics or the phone's code). `MainActivity` is a `FragmentActivity` for it. Settings in the `lock` prefs, deliberately not in the backup. Book locks: "b<id>" / "a<id>". Widget and home cards still show locked books' titles.
+  - `ui/reader/Warmth.kt`: multiplied amber over every reader, from the chosen hour to 6 am.
+  - `ui/home/RandomPick.kt`: random unfinished book (home and library).
