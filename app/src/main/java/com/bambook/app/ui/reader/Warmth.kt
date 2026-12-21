@@ -24,7 +24,8 @@ fun isWarmHour(from: Int, time: LocalTime = LocalTime.now()) = time.hour >= from
 /** The warm colour over the page at night; it does not take touches. */
 @Composable
 fun WarmLight() {
-    val prefs = remember { ReaderPrefs(LocalContext.current) }
+    val context = LocalContext.current
+    val prefs = remember { ReaderPrefs(context) }
     var strength by remember { mutableStateOf(0f) }
     LaunchedEffect(Unit) {
         while (true) {
