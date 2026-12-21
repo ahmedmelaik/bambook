@@ -164,6 +164,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     var addMenu by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var selected by remember { mutableStateOf(setOf<Long>()) }
+    var bulkLink by remember { mutableStateOf(false) }
     var seriesDialog by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val selecting = selected.isNotEmpty()
@@ -383,6 +384,9 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                 IconButton({ selected = emptySet() }) { Icon(Icons.Rounded.Close, null, tint = Bam.OnDark) }
                 Text(s.t("المحدد: ${selected.size}", "${selected.size} selected"), color = Bam.OnDark, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 IconButton({ selected = shown.map { it.id }.toSet() }) { Icon(Icons.Rounded.SelectAll, s.t("تحديد الكل", "Select all"), tint = Bam.OnDark) }
+                if (com.bambook.app.Edition.PERSONAL && selected.size > 1) IconButton({ bulkLink = true }) {
+                    Icon(Icons.Rounded.Headphones, s.t("ربط بالنسخ الصوتية", "Link to audiobooks"), tint = Bam.OnDark)
+                }
                 IconButton({ seriesDialog = true }) { Icon(Icons.AutoMirrored.Rounded.LibraryBooks, s.t("إضافة إلى سلسلة", "Add to series"), tint = Bam.Coral) }
                 IconButton({
                     val ids = selected
@@ -417,6 +421,17 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                 seriesDialog = false; selected = emptySet()
             },
         )
+    }
+
+    if (bulkLink) {
+        val audio by container.audio.observeBooks().collectAsStateWithLifecycle(emptyList())
+        BulkLinkDialog(books.filter { it.id in selected }, audio, onDismiss = { bulkLink = false }) { plan ->
+            container.appScope.launch {
+                // Unlinks first, so an audiobook moved to another book is free to take.
+                plan.entries.sortedBy { it.value > 0 }.forEach { (id, a) -> container.books.setAudio(id, a) }
+            }
+            bulkLink = false; selected = emptySet()
+        }
     }
 
     if (bulkEdit) {

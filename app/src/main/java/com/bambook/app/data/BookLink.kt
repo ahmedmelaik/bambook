@@ -93,7 +93,28 @@ class BookLink(
         }
 
         /** Audiobooks that could be the same book, the most likely first. */
-        fun likely(title: String, author: String, books: List<AudioBook>): List<AudioBook> =
-            books.sortedByDescending { b -> MetaMatch.words(MetaMatch.cleanTitle(title)).let { w -> (w intersect MetaMatch.words(b.title)).size * 2f / (w.size + MetaMatch.words(b.title).size).coerceAtLeast(1) } + if (MetaMatch.sameAuthor(author, b.author)) 0.3f else 0f }
+        /** How alike a book and an audiobook are: shared title words (0..1), plus 0.3 for the same author. */
+        fun score(title: String, author: String, b: AudioBook): Float {
+            val w = MetaMatch.words(MetaMatch.cleanTitle(title))
+            val a = MetaMatch.words(MetaMatch.cleanTitle(b.title))
+            val shared = (w intersect a).size * 2f / (w.size + a.size).coerceAtLeast(1)
+            return shared + if (author.isNotBlank() && MetaMatch.sameAuthor(author, b.author)) 0.3f else 0f
+        }
+
+        fun likely(title: String, author: String, books: List<AudioBook>): List<AudioBook> = books.sortedByDescending { score(title, author, it) }
+
+        /**
+         * The audiobook for each book, for linking many at once. Best pairs go first and each audiobook is used once.
+         * A book with no good match (or with one already) keeps what it has.
+         */
+        fun pairs(books: List<Book>, audio: List<AudioBook>, min: Float = 0.6f): Map<Long, Long> {
+            val taken = books.map { it.audioId }.filter { it > 0 }.toMutableSet()
+            val out = mutableMapOf<Long, Long>()
+            books.filter { it.audioId <= 0 }
+                .flatMap { b -> audio.map { a -> Triple(b.id, a.id, score(b.title, b.author, a)) } }
+                .filter { it.third >= min }.sortedByDescending { it.third }
+                .forEach { (b, a) -> if (b !in out && a !in taken) { out[b] = a; taken += a } }
+            return out
+        }
     }
 }
