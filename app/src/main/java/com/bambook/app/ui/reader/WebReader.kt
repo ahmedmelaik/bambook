@@ -80,6 +80,7 @@ import com.bambook.app.playback.PlayerConnection
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Subtitles
 import kotlinx.coroutines.delay
+import org.json.JSONArray
 import com.bambook.app.formats.ChapterText
 import com.bambook.app.formats.ReflowBook
 import com.bambook.app.speech.Speech
@@ -251,6 +252,19 @@ R.show=function(s,e,cls){
   if(cls==='bam-f')setTimeout(function(){unwrap('mark.bam-f');},5000);
 };
 /* The first narrated element on the screen. */
+/* Of the table entries in this chapter (anchor ids, '' for its start), the last one already reached. */
+R.tocAt=function(ids){
+  var last=-1;
+  for(var i=0;i<ids.length;i++){
+    if(!ids[i]){last=i;continue;}
+    var e=document.getElementById(ids[i])||document.getElementsByName(ids[i])[0];if(!e)continue;
+    var b=e.getBoundingClientRect(),ok;
+    if(R.paged){var x=R.rtl?b.right-1+window.scrollX:b.left+window.scrollX;var k=R.rtl?-Math.floor(x/W()):Math.floor(x/W());ok=k<=R.page;}
+    else ok=b.top<window.innerHeight/3;
+    if(ok)last=i;
+  }
+  return last;
+};
 R.firstAlong=function(){
   if(!R.along)return '';
   for(var id in R.along){var el=document.getElementById(id);if(!el)continue;var b=el.getBoundingClientRect();
@@ -760,7 +774,17 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     }
     val search = remember { BookSearch(n, { i -> ChapterText.of(reflow.chapters[i].file.readText()) }, { titles[it] }) }
 
-    val tocIdx = reflow.toc.indexOfLast { it.chapterIndex <= chapter }.coerceAtLeast(0)
+    // Several entries can point into one chapter file: ask the page which of their anchors it has reached.
+    val inChapter = remember(chapter) { reflow.toc.indices.filter { reflow.toc[it].chapterIndex == chapter } }
+    var reached by remember(chapter) { mutableStateOf(-1) }
+    LaunchedEffect(chapter, page, (fraction * 40).toInt(), inChapter) {
+        if (inChapter.size < 2) return@LaunchedEffect
+        delay(200)
+        val ids = JSONArray(inChapter.map { reflow.toc[it].anchor.orEmpty() }).toString()
+        webView.evaluateJavascript("BamR.tocAt($ids)") { raw -> reached = raw?.toIntOrNull() ?: -1 }
+    }
+    val tocIdx = inChapter.getOrNull(reached) ?: inChapter.firstOrNull()?.takeIf { inChapter.size > 1 }
+        ?: reflow.toc.indexOfLast { it.chapterIndex <= chapter }.coerceAtLeast(0)
     val chTitle = reflow.toc.getOrNull(tocIdx)?.title?.ifBlank { null } ?: reflow.chapters[chapter].title.ifBlank { s.part(chapter + 1) }
     val position = "$chapter:${if (paged) (if (pages > 1) page.toFloat() / (pages - 1) else 0f) else fraction}"
     val marked = bookmarks.any { it.position.substringBefore(':') == chapter.toString() && abs(it.progress - overall()) < 0.002f }

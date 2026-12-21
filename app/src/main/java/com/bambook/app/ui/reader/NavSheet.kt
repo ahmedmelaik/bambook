@@ -63,7 +63,7 @@ fun NavSheet(
 ) {
     val s = LocalStrings.current
     var tab by remember { mutableIntStateOf(if (startOnBookmarks || toc.isNullOrEmpty()) 1 else 0) }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Bam.Paper) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Bam.Paper, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!toc.isNullOrEmpty()) Chip(s.t("الفصول (${toc.size})", "Chapters (${toc.size})"), tab == 0) { tab = 0 }
             Chip(s.t("العلامات (${bookmarks.size})", "Bookmarks (${bookmarks.size})"), tab == 1) { tab = 1 }
