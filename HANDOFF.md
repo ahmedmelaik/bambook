@@ -136,3 +136,4 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 - `formats/TxtChapters.kt`: headings in TXT books (الباب/الفصل/Part/Chapter, مقدمة/خاتمة…) become chapters and a two-level table. Old TXT books are prepared again (marker file "v2"); their saved place may move.
 - Two pages side by side (`ReaderPrefs.spread`, default on) when the WebView is wider than tall and ≥ 600 dp: `column-count:2`, side padding P and gap 2P so one turn is one screen.
 - Free books: Arabic Wikisource (`data/WikiSource.kt`, "wikisource:" pseudo addresses handled in `FreeBooks.page`): search API, hits in sub-pages stand for the whole work, magazines left out, EPUB made by ws-export.
+- v0.23.1: "Show more" in a catalog skips books already listed (Wikisource repeats a work for its chapters; duplicate LazyColumn keys closed the app).
