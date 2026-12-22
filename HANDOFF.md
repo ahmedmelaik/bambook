@@ -128,3 +128,11 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 ## v0.22
 - Table of contents (`ui/reader/TocTree.kt`): top entries are soft cards with a number; entries under them open in an inset panel, with "Start of the part" first. The part being read opens by itself. `tocGroups` groups the flat `TocEntry` list by depth. The sheet opens at full height.
 - The current entry is found by anchor: when several entries point into one chapter file, `BamR.tocAt(ids)` returns the last anchor already reached (paged: its page ≤ R.page; scrolling: top above a third of the screen).
+
+## v0.23
+- Read-along in the background: `ReadAlongService` (a second `MediaSessionService`, id "readalong") shows `ReadAlong.sessionPlayer` (a `ForwardingPlayer`: next/previous move by sentence). `ReadAlong` connects a `MediaController` on first play and calls `ReadAlongService.end()` on release. The follow loop now keeps running while paused, so play from the notification still moves the mark.
+- `widget/ContinueWidget.kt`: `BigWidget` (3×2, `layout/widget_big.xml`) adds the author and today's minutes against the daily goal.
+- `ui/reader/Lookup.kt`: "Define"/"Translate" in the selection bar open `LookupHost` (in `BambookRoot`) instead of leaving the app. Translation: ML Kit on-device (en↔ar, language file ~30 MB downloaded once). Meaning: en.wiktionary REST definitions (English text), Arabic tries without diacritics and prefixes. Almaany / Google Translate stay as buttons.
+- `formats/TxtChapters.kt`: headings in TXT books (الباب/الفصل/Part/Chapter, مقدمة/خاتمة…) become chapters and a two-level table. Old TXT books are prepared again (marker file "v2"); their saved place may move.
+- Two pages side by side (`ReaderPrefs.spread`, default on) when the WebView is wider than tall and ≥ 600 dp: `column-count:2`, side padding P and gap 2P so one turn is one screen.
+- Free books: Arabic Wikisource (`data/WikiSource.kt`, "wikisource:" pseudo addresses handled in `FreeBooks.page`): search API, hits in sub-pages stand for the whole work, magazines left out, EPUB made by ws-export.

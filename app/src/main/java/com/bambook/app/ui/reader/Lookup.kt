@@ -63,8 +63,22 @@ object Lookup {
     /** One sense: its part of speech and its definition. */
     data class Sense(val kind: String, val text: String)
 
+    /** Definitions from Wiktionary; for Arabic it also tries the word without diacritics and "ال" and its prefixes. */
+    suspend fun define(word: String): List<Sense> {
+        val plain = word.replace(Regex("[\u064B-\u0652\u0640]"), "")
+        val tries = linkedSetOf(word, plain)
+        if (HtmlUtil.looksRtl(plain)) listOf("وال", "فال", "بال", "كال", "لل", "ال", "و", "ف", "ب").forEach { p ->
+            if (plain.startsWith(p) && plain.length - p.length >= 2) tries += plain.removePrefix(p)
+        }
+        for (w in tries) {
+            val found = defineOne(w)
+            if (found.isNotEmpty()) return found
+        }
+        return emptyList()
+    }
+
     /** Definitions from Wiktionary (written in English, for Arabic words too). Needs the internet. */
-    suspend fun define(word: String): List<Sense> = withContext(Dispatchers.IO) {
+    private suspend fun defineOne(word: String): List<Sense> = withContext(Dispatchers.IO) {
         val c = URL("https://en.wiktionary.org/api/rest_v1/page/definition/" + URLEncoder.encode(word.replace(' ', '_'), "UTF-8").replace("+", "%20"))
             .openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
