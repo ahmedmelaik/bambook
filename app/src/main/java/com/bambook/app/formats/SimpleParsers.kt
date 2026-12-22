@@ -101,19 +101,31 @@ object TextParser {
         dir.mkdirs()
         val text = String(bytes, detectCharset(bytes)).removePrefix("\uFEFF")
         val rtl = HtmlUtil.looksRtl(text)
-        val paragraphs = text.split(Regex("\\r?\\n\\s*\\r?\\n|\\r?\\n"))
-        val chunks = mutableListOf<StringBuilder>(StringBuilder())
-        for (p in paragraphs) {
-            if (chunks.last().length > 60_000) chunks += StringBuilder()
-            val t = p.trim()
-            if (t.isNotEmpty()) chunks.last().append("<p>").append(HtmlUtil.escape(t)).append("</p>\n")
+        val paragraphs = text.split(Regex("\\r?\\n\\s*\\r?\\n|\\r?\\n")).map { it.trim() }.filter { it.isNotEmpty() }
+        val heads = TxtChapters.find(paragraphs).associateBy { it.at }
+        // One file per heading (long ones split, the table points at the first piece); no headings: pieces of ~60k.
+        class Piece(val title: String, val level: Int, val sb: StringBuilder = StringBuilder(), val first: Boolean = true)
+        val pieces = mutableListOf(Piece("", 1, first = heads.isEmpty() || 0 !in heads))
+        paragraphs.forEachIndexed { i, p ->
+            val h = heads[i]
+            if (h != null) {
+                if (pieces.last().sb.isEmpty() && pieces.size == 1) pieces.clear()
+                pieces += Piece(p.trim('*', '#', '=', '-', '_', '~', ' '), h.level)
+                val tag = if (h.level == 0) "h1" else "h2"
+                pieces.last().sb.append("<$tag>").append(HtmlUtil.escape(pieces.last().title)).append("</$tag>\n")
+            } else {
+                if (pieces.last().sb.length > 60_000) pieces += Piece(pieces.last().title, pieces.last().level, first = false)
+                pieces.last().sb.append("<p>").append(HtmlUtil.escape(p)).append("</p>\n")
+            }
         }
-        val chapters = chunks.mapIndexed { i, sb ->
+        val chapters = pieces.mapIndexed { i, pc ->
             val f = File(dir, "chapter_$i.html")
-            f.writeText(HtmlUtil.wrap(sb.toString(), name, if (rtl) "rtl" else null), Charsets.UTF_8)
-            Chapter(f, "")
+            f.writeText(HtmlUtil.wrap(pc.sb.toString(), name, if (rtl) "rtl" else null), Charsets.UTF_8)
+            Chapter(f, pc.title)
         }
-        return ReflowBook(name, "", chapters, chapters.mapIndexed { i, c -> TocEntry(c.title, i, null, 0) }, null, rtl)
+        val toc = if (heads.isEmpty()) chapters.mapIndexed { i, c -> TocEntry(c.title, i, null, 0) }
+        else pieces.mapIndexedNotNull { i, pc -> if (pc.first) TocEntry(pc.title, i, null, pc.level) else null }
+        return ReflowBook(name, "", chapters, toc, null, rtl)
     }
 
     fun parseHtml(bytes: ByteArray, name: String, dir: File): ReflowBook {

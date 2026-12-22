@@ -51,6 +51,9 @@ class BookPreparer(private val context: Context) {
             }
             else -> {
                 val index = File(dir, "book.idx")
+                // v0.23: plain text books now find their chapter headings; prepare old ones again.
+                val version = File(dir, "v2")
+                if (format == BookFormat.TXT && !version.exists()) ready.delete()
                 if (ready.exists() && index.exists()) {
                     runCatching { return PreparedBook.Reflow(BookIndex.read(index), dir) }
                 }
@@ -73,6 +76,7 @@ class BookPreparer(private val context: Context) {
                 }
                 BookIndex.write(book, index)
                 ready.createNewFile()
+                version.createNewFile()
                 PreparedBook.Reflow(book, dir)
             }
         }

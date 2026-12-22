@@ -399,6 +399,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     val font = allFonts.firstOrNull { it.id == fontId } ?: allFonts[0]
     val pickFont = rememberFontPicker(container)
 
+    val spread = remember { ReaderPrefs(context).spread }
     fun css(): String = buildString {
         // Real viewport size in CSS px. "100vh" is unreliable inside an embedded WebView and collapsed pages to one line.
         val vh = if (viewport.height > 0) "${viewport.height}px" else "100vh"
@@ -418,9 +419,12 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
         append("mark.bam-n{border-bottom:2px dotted #F06A4A}mark.bam-f{background:rgba(240,106,74,0.5) !important}mark.bam-s{background:rgba(240,106,74,0.22) !important}")
         if (font.css.isNotEmpty()) append("body,p,div,span,li,td,blockquote,h1,h2,h3,h4,h5,h6{font-family:${font.css} !important}")
         if (paged) {
+            // Two pages side by side on a wide screen. Side padding P and gap 2P keep one turn exactly one screen wide.
+            val two = spread && viewport.width > viewport.height && viewport.width >= 600
+            val side = if (two) 48 else 22
             append("html{height:$vh !important;min-height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important}")
-            append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:54px 22px ${if (speaking || along != null) 88 else if (following) 120 else 54}px !important;")
-            append("column-width:auto !important;column-count:1 !important;column-gap:44px !important;column-fill:auto !important;overflow:visible !important;float:none !important;position:static !important}")
+            append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:54px ${side}px ${if (speaking || along != null) 88 else if (following) 120 else 54}px !important;")
+            append("column-width:auto !important;column-count:${if (two) 2 else 1} !important;column-gap:${side * 2}px !important;column-fill:auto !important;overflow:visible !important;float:none !important;position:static !important}")
             append("img,svg,video{max-width:100% !important;max-height:calc($vh - 120px) !important;object-fit:contain;break-inside:avoid}")
         } else {
             append("body{margin:0 !important;padding:76px 22px 130px !important}")
@@ -644,7 +648,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
         Speech.stop(context)
         if (following) unfollow()
         if (PlayerConnection.state.value.isPlaying) PlayerConnection.toggle()
-        val a = along ?: ReadAlong(context, clips, container.appScope).also { along = it }
+        val a = along ?: ReadAlong(context, clips, container.appScope, book.title, book.author, book.coverPath).also { along = it }
         runJs(alongJs())
         webView.evaluateJavascript("BamR.firstAlong()") { raw ->
             val id = raw?.trim('"').orEmpty()

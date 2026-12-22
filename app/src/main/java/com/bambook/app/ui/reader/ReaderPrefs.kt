@@ -47,6 +47,9 @@ class ReaderPrefs(context: Context) {
     var keepOn: Boolean get() = p.getBoolean("keepOn", true); set(v) = p.edit().putBoolean("keepOn", v).apply()
     var volumeKeys: Boolean get() = p.getBoolean("volumeKeys", true); set(v) = p.edit().putBoolean("volumeKeys", v).apply()
 
+    /** Two pages side by side when the screen is wide (landscape, tablets). Takes effect when the book opens. */
+    var spread: Boolean get() = p.getBoolean("spread", true); set(v) = p.edit().putBoolean("spread", v).apply()
+
     /** While any sound of the book plays, the volume keys change the volume instead of the page. */
     var volumeKeysQuiet: Boolean get() = p.getBoolean("volumeKeysQuiet", true); set(v) = p.edit().putBoolean("volumeKeysQuiet", v).apply()
     var warm: Boolean get() = p.getBoolean("warm", false); set(v) = p.edit().putBoolean("warm", v).apply()

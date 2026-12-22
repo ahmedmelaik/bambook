@@ -219,5 +219,6 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
                 BottomBar(route, nav)
             }
         }
+        com.bambook.app.ui.reader.LookupHost()
     } }
 }

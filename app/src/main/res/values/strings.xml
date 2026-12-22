@@ -3,4 +3,6 @@
     <string name="app_name">Bambook</string>
     <string name="widget_name">متابعة القراءة</string>
     <string name="widget_about">آخر كتاب قرأته أو استمعت إليه، مع زر للمتابعة</string>
+    <string name="widget_big_name">متابعة القراءة (كبير)</string>
+    <string name="widget_big_about">غلاف كبير وتقدّم الكتاب ودقائق القراءة اليوم من هدفك</string>
 </resources>

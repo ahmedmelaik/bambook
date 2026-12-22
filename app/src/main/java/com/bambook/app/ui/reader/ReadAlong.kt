@@ -1,5 +1,6 @@
 package com.bambook.app.ui.reader
 
+import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -28,10 +29,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
 import com.bambook.app.formats.epub.Clip
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.theme.Bam
@@ -47,12 +54,34 @@ import java.util.Locale
  * Plays the narration that comes inside an EPUB 3 read-aloud book and tells which [Clip] is heard.
  * The book's own timing decides everything; nothing is guessed. Lives as long as the open book.
  */
-class ReadAlong(context: Context, val clips: List<Clip>, private val scope: CoroutineScope) {
+class ReadAlong(
+    private val context: Context, val clips: List<Clip>, private val scope: CoroutineScope,
+    title: String = "", author: String = "", cover: String? = null,
+) {
     private val files = clips.map { it.audio }.distinct()
-    private val player = ExoPlayer.Builder(context).build().apply {
-        setMediaItems(files.map { MediaItem.fromUri(Uri.fromFile(it)) })
-        prepare()
+    private val player = ExoPlayer.Builder(context)
+        .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
+        .setHandleAudioBecomingNoisy(true)
+        .setWakeMode(C.WAKE_MODE_LOCAL)
+        .build().apply {
+            val meta = MediaMetadata.Builder().setTitle(title).setArtist(author).apply { cover?.let { setArtworkUri(Uri.fromFile(java.io.File(it))) } }.build()
+            setMediaItems(files.map { MediaItem.Builder().setUri(Uri.fromFile(it)).setMediaMetadata(meta).build() })
+            prepare()
+        }
+
+    /** What the notification and the lock screen control: next and previous move by sentence. */
+    val sessionPlayer: Player = object : ForwardingPlayer(player) {
+        override fun seekToNext() = step(1)
+        override fun seekToPrevious() = step(-1)
+        override fun seekToNextMediaItem() = step(1)
+        override fun seekToPreviousMediaItem() = step(-1)
+        override fun play() { if (_at.value < 0) start(0) else super.play() }
+        override fun getAvailableCommands(): Player.Commands = super.getAvailableCommands().buildUpon()
+            .addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS).build()
+        override fun isCommandAvailable(command: Int) = command == Player.COMMAND_SEEK_TO_NEXT || command == Player.COMMAND_SEEK_TO_PREVIOUS || super.isCommandAvailable(command)
     }
+    private var controller: com.google.common.util.concurrent.ListenableFuture<MediaController>? = null
+
     private val _at = MutableStateFlow(-1)
 
     /** The clip heard now, -1 before the first start. */
@@ -66,7 +95,10 @@ class ReadAlong(context: Context, val clips: List<Clip>, private val scope: Coro
     init {
         current = this
         player.addListener(object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) { _playing.value = isPlaying || player.playWhenReady && player.playbackState == Player.STATE_BUFFERING }
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                _playing.value = isPlaying || player.playWhenReady && player.playbackState == Player.STATE_BUFFERING
+                if (isPlaying) { connect(); follow() }
+            }
             override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) { player.playWhenReady = false; _playing.value = false } }
         })
     }
@@ -82,7 +114,13 @@ class ReadAlong(context: Context, val clips: List<Clip>, private val scope: Coro
     }
 
     fun toggle() { if (player.playWhenReady) pause() else if (_at.value < 0) start(0) else { player.playWhenReady = true; follow() } }
-    fun pause() { player.playWhenReady = false; watch?.cancel() }
+    fun pause() { player.playWhenReady = false }
+
+    /** Keeps the sound going with the screen off: a media session in a foreground service, with its notification. */
+    private fun connect() {
+        if (controller != null) return
+        controller = MediaController.Builder(context, SessionToken(context, ComponentName(context, ReadAlongService::class.java))).buildAsync()
+    }
     fun step(by: Int) = start((_at.value + by).coerceIn(0, clips.size - 1))
 
     fun cycleRate() {
@@ -91,11 +129,19 @@ class ReadAlong(context: Context, val clips: List<Clip>, private val scope: Coro
         player.playbackParameters = PlaybackParameters(next)
     }
 
-    fun release() { watch?.cancel(); player.release(); _playing.value = false; if (current === this) current = null }
+    fun release() {
+        watch?.cancel()
+        controller?.let { MediaController.releaseFuture(it) }
+        controller = null
+        ReadAlongService.end()
+        player.release()
+        _playing.value = false
+        if (current === this) current = null
+    }
 
     /** Moves [at] along with the sound, and skips the gaps the book leaves out. */
     private fun follow() {
-        watch?.cancel()
+        if (watch?.isActive == true) return
         watch = scope.launch {
             while (true) {
                 delay(80)

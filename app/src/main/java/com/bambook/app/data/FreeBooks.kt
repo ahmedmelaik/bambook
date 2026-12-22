@@ -39,6 +39,7 @@ object FreeBooks {
         // The newest releases are open to all; search and the full catalog are for members.
         Catalog("Standard Ebooks", "https://standardebooks.org/feeds/atom/new-releases", "standard", true, canSearch = false),
         Catalog("Unglue.it", "https://unglue.it/api/opds/", "unglue", true),
+        Catalog("ويكي مصدر", WikiSource.HOME, "wikisource", true),
     )
 
     private val _mine = MutableStateFlow<List<Catalog>>(emptyList())
@@ -92,7 +93,7 @@ object FreeBooks {
         repeat(5) {
             val c = URL(url).openConnection() as HttpURLConnection
             c.connectTimeout = 15_000
-            c.readTimeout = 30_000
+            c.readTimeout = 90_000
             c.instanceFollowRedirects = false
             c.setRequestProperty("User-Agent", AGENT)
             c.setRequestProperty("Accept", accept)
@@ -129,6 +130,7 @@ object FreeBooks {
     } finally { c.disconnect() }
 
     suspend fun page(c: Context, url: String, cat: Catalog?): OpdsFeed = withContext(Dispatchers.IO) {
+        if (url.startsWith(WikiSource.SCHEME)) return@withContext WikiSource.page(url) { read(open(it, null, "application/json"), MAX_FEED) }
         val bytes = read(open(url, auth(c, cat), "application/atom+xml,application/xml;q=0.9,*/*;q=0.5"), MAX_FEED)
         Opds.parse(bytes.inputStream(), url)
     }
@@ -136,6 +138,7 @@ object FreeBooks {
     /** The address of a search in this catalog, or null when it has none. */
     suspend fun searchUrl(c: Context, feed: OpdsFeed, base: String, cat: Catalog?, words: String): String? = withContext(Dispatchers.IO) {
         val link = feed.search ?: return@withContext null
+        if (link.startsWith(WikiSource.SCHEME)) return@withContext link.replace("{searchTerms}", URLEncoder.encode(words.trim(), "UTF-8"))
         val template = if (feed.searchIsTemplate) link
         else runCatching { Opds.searchTemplate(read(open(link, auth(c, cat), "application/opensearchdescription+xml,*/*"), MAX_FEED).inputStream(), link) }.getOrNull()
         template?.replace("{searchTerms}", URLEncoder.encode(words.trim(), "UTF-8"))

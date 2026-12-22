@@ -279,6 +279,7 @@ private fun about(s: Strings, c: Catalog) = when (c.note) {
     "gutenberg" -> s.t("أكثر من ٧٠ ألف كتاب كلاسيكي، أغلبها بالإنجليزية", "Over 70,000 classics, mostly in English")
     "standard" -> if (c.user.isNotBlank()) s.t("الفهرس الكامل لعضويتك", "The full catalog for your membership")
     else s.t("أحدث الإصدارات بتنسيق أنيق. البحث والفهرس الكامل للأعضاء.", "The newest releases, beautifully made. Search and the full catalog are for members.")
+    "wikisource" -> s.t("نصوص عربية حرة من ويكي مصدر: أدب وشعر وتراث", "Free Arabic texts from Wikisource: literature, poetry and heritage")
     "unglue" -> s.t("كتب مجانية برخص مفتوحة مثل المشاع الإبداعي", "Free books under open licences such as Creative Commons")
     else -> c.url
 }

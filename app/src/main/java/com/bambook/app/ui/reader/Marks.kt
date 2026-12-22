@@ -114,8 +114,8 @@ fun SelectionBar(text: String, onColor: (Int) -> Unit, onNote: () -> Unit, onDon
         }
         FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally)) {
             BarItem(Icons.Rounded.EditNote, s.t("ملاحظة", "Note"), onNote)
-            BarItem(Icons.AutoMirrored.Rounded.MenuBook, s.t("معنى", "Define")) { onLookUp(); openDictionary(context, text); onDone() }
-            BarItem(Icons.Rounded.Translate, s.t("ترجمة", "Translate")) { onLookUp(); openTranslate(context, text); onDone() }
+            BarItem(Icons.AutoMirrored.Rounded.MenuBook, s.t("معنى", "Define")) { onLookUp(); Lookup.show(text); onDone() }
+            BarItem(Icons.Rounded.Translate, s.t("ترجمة", "Translate")) { onLookUp(); Lookup.show(text); onDone() }
             if (Wording.count(text) in 1..4) BarItem(Icons.Rounded.RecordVoiceOver, s.t("نطق", "Say"), onSay)
             BarItem(Icons.Rounded.ContentCopy, s.t("نسخ", "Copy")) { copyText(context, text); onDone() }
             BarItem(Icons.Rounded.Share, s.t("مشاركة", "Share"), onShare)

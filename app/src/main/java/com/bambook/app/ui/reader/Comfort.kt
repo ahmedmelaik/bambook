@@ -104,6 +104,7 @@ fun ComfortOptions() {
     var keepOn by remember { mutableStateOf(prefs.keepOn) }
     var keys by remember { mutableStateOf(prefs.volumeKeys) }
     var quiet by remember { mutableStateOf(prefs.volumeKeysQuiet) }
+    var spread by remember { mutableStateOf(prefs.spread) }
     var warm by remember { mutableStateOf(prefs.warm) }
     var from by remember { mutableIntStateOf(prefs.warmFrom) }
     var strength by remember { mutableFloatStateOf(prefs.warmStrength) }
@@ -120,6 +121,7 @@ fun ComfortOptions() {
         Toggle(s.t("إبقاء الشاشة مضاءة أثناء القراءة", "Keep the screen on while reading"), keepOn) { keepOn = it; prefs.keepOn = it }
         Toggle(s.t("تقليب الصفحات بأزرار الصوت", "Turn pages with the volume keys"), keys) { keys = it; prefs.volumeKeys = it }
         if (keys) Toggle(s.t("إيقافه حين يعمل صوت في الكتاب، لضبط الصوت", "Off while the book plays sound, to set the volume"), quiet) { quiet = it; prefs.volumeKeysQuiet = it }
+        Toggle(s.t("صفحتان متجاورتان في الوضع الأفقي", "Two pages side by side in landscape"), spread) { spread = it; prefs.spread = it }
         Toggle(s.t("إضاءة دافئة ليلًا", "Warm light at night"), warm) { warm = it; prefs.warm = it }
         if (warm) {
             Text(s.t("تبدأ من الساعة، وتنتهي في السادسة صباحًا:", "Starts at, and ends at 6 in the morning:"), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)

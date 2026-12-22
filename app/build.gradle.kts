@@ -117,6 +117,9 @@ dependencies {
 
     implementation(libs.coil.compose)
     implementation("androidx.biometric:biometric:1.1.0")
+    // On-device translation (the language file is downloaded once, then it works offline).
+    implementation("com.google.mlkit:translate:17.0.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:${libs.versions.coroutines.get()}")
     implementation(libs.junrar)
     implementation(libs.commons.compress)
     implementation(libs.xz)

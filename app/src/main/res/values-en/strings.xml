@@ -2,4 +2,6 @@
 <resources>
     <string name="widget_name">Continue reading</string>
     <string name="widget_about">The last book you read or heard, with a button to go on</string>
+    <string name="widget_big_name">Continue reading (large)</string>
+    <string name="widget_big_about">A large cover, the book’s progress and today’s reading against your goal</string>
 </resources>
