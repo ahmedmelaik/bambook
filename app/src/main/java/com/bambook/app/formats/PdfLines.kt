@@ -67,10 +67,23 @@ object PdfLines {
         return OTHER
     }
 
-    private const val JOINTS = ".,/:-٫٬%"
+    /** Signs that keep the numbers beside them in one piece; around any other sign Arabic text turns the numbers too. */
+    private const val JOINTS = ".,/:٫٬"
     private const val PAIRS = "()[]{}«»<>‹›"
 
-    private fun mirror(s: String) = if (s.length == 1 && s[0] in PAIRS) PAIRS[PAIRS.indexOf(s[0]) xor 1].toString() else s
+    /** Some files give brackets as they look and some as they were typed: a line that closes one before opening it has the first kind. */
+    private fun brackets(line: List<Glyph>): List<Glyph> {
+        var out = line
+        for (p in PAIRS.indices step 2) {
+            val first = out.firstOrNull { it.text == "${PAIRS[p]}" || it.text == "${PAIRS[p + 1]}" }?.text
+            val last = out.lastOrNull { it.text == "${PAIRS[p]}" || it.text == "${PAIRS[p + 1]}" }?.text
+            if (first == "${PAIRS[p + 1]}" && last == "${PAIRS[p]}") out = out.map { g ->
+                val k = if (g.text.length == 1) PAIRS.indexOf(g.text[0]) else -1
+                if (k == p || k == p + 1) Glyph("${PAIRS[k xor 1]}", g.x, g.y, g.w, g.size) else g
+            }
+        }
+        return out
+    }
 
     /** One line, from left to right on the page, to words in reading order. */
     private fun words(seen: List<Glyph>, fromRight: Boolean): List<PdfWord> {
@@ -83,7 +96,7 @@ object PdfLines {
             end = g.x + g.w
         }
         val kinds = line.map { kind(it.text) }
-        val order = if (fromRight) turned(line, kinds) else straight(line, kinds)
+        val order = brackets(if (fromRight) turned(line, kinds) else straight(line, kinds))
         val out = ArrayList<PdfWord>()
         var from = 0
         for (i in 0..order.size) if (i == order.size || order[i].text == " ") {
@@ -122,8 +135,7 @@ object PdfLines {
                 blocks += line.subList(i, e + 1)
                 i = e + 1
             } else {
-                val g = line[i++]
-                blocks += listOf(Glyph(mirror(g.text), g.x, g.y, g.w, g.size))
+                blocks += listOf(line[i++])
             }
         }
         return blocks.asReversed().flatten()

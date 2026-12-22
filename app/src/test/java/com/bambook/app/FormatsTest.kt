@@ -132,7 +132,8 @@ class FormatsTest {
 
     @Test fun arabicPdfLinesAreReadFromTheRight() {
         assertEquals(listOf("قال أحمد: نعم"), lines(drawn("معن :دمحأ لاق", 20f)))
-        assertEquals(listOf("عام 1925 مع Sir Tom (هنا)"), lines(drawn(")انه( Sir Tom عم 1925 ماع", 20f)))
+        assertEquals(listOf("عام 1925 مع Sir Tom (هنا)"), lines(drawn("(انه) Sir Tom عم 1925 ماع", 20f)))
+        assertEquals("as typed, not as drawn", listOf("(هنا) ص 45-50"), lines(drawn("50-45 ص )انه(", 20f)))
         assertEquals(listOf("في 12.5 و 7"), lines(drawn("7 و 12.5 يف", 20f)))
     }
 
