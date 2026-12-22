@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -165,7 +166,7 @@ fun MadeCover(title: String, author: String, modifier: Modifier = Modifier) {
             val stroke = androidx.compose.ui.graphics.drawscope.Stroke(maxOf(1f, size.width / 140f))
             val cell = size.width / 4.3f
             val top = size.height * 0.5f
-            androidx.compose.ui.graphics.drawscope.clipRect(bottom = top) {
+            clipRect(bottom = top) {
                 var y = 0f
                 while (y < top + cell) {
                     var x = 0f
