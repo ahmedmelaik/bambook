@@ -18,7 +18,11 @@ object Opds {
     private const val ACQ = "http://opds-spec.org/acquisition"
 
     @Suppress("DEPRECATION")
-    fun resolve(base: String, href: String): String = runCatching { URL(URL(base), href).toString() }.getOrDefault(href)
+    fun resolve(base: String, href: String): String {
+        // Java drops the last part of the address when only the query changes ("?page=2").
+        if (href.startsWith("?")) return base.substringBefore('#').substringBefore('?') + href
+        return runCatching { URL(URL(base), href).toString() }.getOrDefault(href)
+    }
 
     private fun links(e: org.w3c.dom.Element, base: String) = e.childElements("link").map {
         OpdsLink(resolve(base, it.attr("href").orEmpty()), it.attr("rel").orEmpty(), it.attr("type").orEmpty(), it.attr("title").orEmpty())
