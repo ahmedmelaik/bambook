@@ -382,7 +382,7 @@ private fun LiquidBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
                                 Color(0xFFFFF2A0).copy(alpha = l), Color.White.copy(alpha = 0.7f),
                             ),
                         )
-                        drawRoundRect(rim, cornerRadius = r, style = Stroke((1.2f + 1.3f * l) * density))
+                        drawRoundRect(rim, cornerRadius = r, style = androidx.compose.ui.graphics.drawscope.Stroke(width = (1.2f + 1.3f * l) * this.density))
                     },
             )
             Row(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
