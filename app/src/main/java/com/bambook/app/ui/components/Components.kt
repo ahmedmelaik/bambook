@@ -209,7 +209,7 @@ fun MadeCover(title: String, author: String, modifier: Modifier = Modifier) {
         ) {
             Text(
                 title, color = Color.White, fontFamily = SerifDisplay, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                fontSize = (w.value / 7.5f).coerceIn(9f, 26f).sp, lineHeight = (w.value / 5.6f).coerceIn(12f, 34f).sp,
+                fontSize = (w.value / 7.5f).coerceIn(9f, 26f).sp, lineHeight = ((w.value / 7.5f).coerceIn(9f, 26f) * 1.7f).sp,
                 maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
             )
             Spacer(Modifier.weight(1f))
