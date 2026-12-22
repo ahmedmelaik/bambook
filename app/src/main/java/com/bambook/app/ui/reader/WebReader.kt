@@ -334,6 +334,11 @@ function tell(){
 document.addEventListener('selectionchange',function(){clearTimeout(selTimer);selTimer=setTimeout(tell,200);});
 R.clear=function(){var g=window.getSelection();if(g)g.removeAllRanges();};
 var t=null;
+/* Dragging a selection handle past the page edge makes the WebView scroll to between two pages: keep the page put. */
+window.addEventListener('scroll',function(){
+  if(!R.paged)return;var s=window.getSelection();if(!s||s.isCollapsed)return;
+  var want=(R.rtl?-1:1)*R.page*W();if(Math.abs(window.scrollX-want)>1)window.scrollTo(want,0);
+});
 window.addEventListener('scroll',function(){if(R.paged||t)return;t=setTimeout(function(){t=null;BamApp.onScroll(R.frac());},250);});
 document.addEventListener('click',function(e){
   var a=e.target.closest?e.target.closest('a[href],button'):null;if(a)return;
