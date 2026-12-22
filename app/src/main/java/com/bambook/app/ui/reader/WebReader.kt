@@ -169,9 +169,9 @@ R.apply=function(css,paged,rtlHint,nextLabel){
   return keep;
 };
 R.restore=function(frac,anchor){
-  R.want=frac;
+  R.want=frac;R.wantAt=anchor;
   var go=function(){
-    R.want=null;
+    R.want=null;R.wantAt=null;
     if(anchor){var e=document.getElementById(anchor)||document.getElementsByName(anchor)[0];if(e){e.scrollIntoView();}}
     if(R.paged){
       R.pages=R.count();
@@ -396,7 +396,7 @@ document.addEventListener('click',function(e){
   R.tapAt=(c&&c.startContainer.nodeType===3&&document.body.contains(c.startContainer))?offset(c.startContainer,c.startOffset):-1;
   BamApp.tap(e.clientX/W());
 });
-window.addEventListener('resize',function(){if(R.paged){var f=(R.want!=null)?R.want:R.frac();R.restore(f,null);}});
+window.addEventListener('resize',function(){if(R.paged){var f=(R.want!=null)?R.want:R.frac();R.restore(f,R.wantAt||null);}});
 })();
 """
 

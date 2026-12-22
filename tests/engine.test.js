@@ -33,7 +33,8 @@ async function open(html, { paged = true, rtl = false, ext = 'html', frac = 0, a
   await p.goto('file://' + f);
   await p.evaluate(ENGINE);
   await p.evaluate((css, paged, rtl, frac, anchor) => { BamR.apply(css, paged, rtl, 'Next'); BamR.restore(frac, anchor); }, paged ? CSS : 'body{padding:76px 22px 130px}', paged, rtl, frac, anchor);
-  await new Promise((r) => setTimeout(r, 250));
+  await p.waitForFunction(() => window.BamR.want === null, { timeout: 10000 });
+  await new Promise((r) => setTimeout(r, 120));
   return p;
 }
 const calls = (p, name) => p.evaluate((n) => window.calls.filter((c) => c[0] === n), name);
@@ -63,6 +64,15 @@ const tests = {
     const seen = await q.evaluate(() => { const b = document.getElementById('p30').getClientRects()[0]; return b.left >= 0 && b.right <= innerWidth; });
     assert(seen, 'anchor on screen');
     await q.close();
+  },
+  async 'a screen that changes size while the book opens keeps the place'() {
+    const p = await open(page(true, paras(AR, 40)), { rtl: true });
+    await p.evaluate(() => { BamR.restore(0, 'p30'); window.dispatchEvent(new Event('resize')); });
+    await p.waitForFunction(() => window.BamR.want === null);
+    await new Promise((r) => setTimeout(r, 200));
+    const seen = await p.evaluate(() => { const b = document.getElementById('p30').getClientRects()[0]; return b.left >= 0 && b.right <= innerWidth; });
+    assert(seen, 'still on screen');
+    await p.close();
   },
   async 'scrolling shows a button for the next chapter'() {
     const p = await open(page(true, paras(AR, 10)), { rtl: true, paged: false });
