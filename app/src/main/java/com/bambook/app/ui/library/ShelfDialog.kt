@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bambook.app.data.ShelfList
 import com.bambook.app.data.Shelves
-import com.bambook.app.ui.components.BamField
 import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.theme.Bam
