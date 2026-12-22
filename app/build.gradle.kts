@@ -13,8 +13,8 @@ android {
         applicationId = "com.bambook.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 27
-        versionName = "0.23.1"
+        versionCode = 28
+        versionName = "0.24.0"
         // Phones; the emulator used for tests needs -PemulatorAbi.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") + if (project.hasProperty("emulatorAbi")) listOf("x86_64") else emptyList() }
     }
