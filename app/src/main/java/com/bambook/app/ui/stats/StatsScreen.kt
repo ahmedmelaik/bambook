@@ -75,7 +75,6 @@ import com.bambook.app.ui.components.LitDial
 import com.bambook.app.ui.components.RoundButton
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.components.soft
-import com.bambook.app.ui.i18n.AppLang
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.i18n.Strings
 import com.bambook.app.ui.reader.shareText
@@ -110,7 +109,7 @@ private class Finished(val id: Long, val title: String, val author: String, val 
 @Composable
 fun StatsScreen(container: AppContainer, nav: NavController) {
     val s = LocalStrings.current
-    val locale = if (s.lang == AppLang.AR) Locale("ar") else Locale.ENGLISH
+    val locale = s.locale
     val context = LocalContext.current
     val all by remember { container.stats.observe() }.collectAsStateWithLifecycle(emptyList())
     val books by remember { container.books.observeAll() }.collectAsStateWithLifecycle(emptyList())

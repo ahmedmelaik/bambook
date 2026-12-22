@@ -85,8 +85,8 @@ class ExportService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
     private var wake: PowerManager.WakeLock? = null
-    private val arabicUi by lazy { (application as com.bambook.app.BambookApp).container.settings.lang.value == com.bambook.app.ui.i18n.AppLang.AR }
-    private fun text(ar: String, en: String) = if (arabicUi) ar else en
+    private fun text(ar: String, en: String) =
+        com.bambook.app.ui.i18n.Strings((application as com.bambook.app.BambookApp).container.settings.lang.value).t(ar, en)
 
     override fun onBind(intent: Intent?): IBinder? = null
 

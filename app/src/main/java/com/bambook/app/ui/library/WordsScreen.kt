@@ -130,7 +130,7 @@ private fun WordSheet(w: SavedWord, onDismiss: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 PillButton(s.t("حفظ", "Save"), Icons.Rounded.Check, Modifier.weight(1f)) { Words.update(context, w.copy(meaning = meaning.trim())); onDismiss() }
                 RoundButton(Icons.AutoMirrored.Rounded.MenuBook, s.t("معنى", "Define"), size = 48.dp) { openDictionary(context, w.word) }
-                RoundButton(Icons.Rounded.Translate, s.t("ترجمة", "Translate"), size = 48.dp) { openTranslate(context, w.word) }
+                RoundButton(Icons.Rounded.Translate, s.t("ترجمة", "Translate"), size = 48.dp) { openTranslate(context, w.word, s.lang) }
                 RoundButton(Icons.Rounded.Delete, s.t("حذف", "Delete"), size = 48.dp, tint = Bam.Coral) { Words.delete(context, w); onDismiss() }
             }
         }
@@ -175,7 +175,7 @@ private fun Practice(deck: List<SavedWord>, onDone: () -> Unit) {
                     if (w.book.isNotBlank()) Text(w.book, color = Bam.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         RoundButton(Icons.AutoMirrored.Rounded.MenuBook, s.t("معنى", "Define"), size = 48.dp) { openDictionary(context, w.word) }
-                        RoundButton(Icons.Rounded.Translate, s.t("ترجمة", "Translate"), size = 48.dp) { openTranslate(context, w.word) }
+                        RoundButton(Icons.Rounded.Translate, s.t("ترجمة", "Translate"), size = 48.dp) { openTranslate(context, w.word, s.lang) }
                     }
                 }
             }

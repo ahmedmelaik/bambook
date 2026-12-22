@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">ادامهٔ مطالعه</string>
+    <string name="widget_about">آخرین کتابی که خواندید یا شنیدید، با دکمه‌ای برای ادامه</string>
+    <string name="widget_big_name">ادامهٔ مطالعه (بزرگ)</string>
+    <string name="widget_big_about">جلد بزرگ، پیشرفت کتاب و مطالعهٔ امروز نسبت به هدف</string>
+</resources>

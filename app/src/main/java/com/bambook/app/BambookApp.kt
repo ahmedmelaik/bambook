@@ -18,6 +18,7 @@ class BambookApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.bambook.app.ui.i18n.Translations.init(this)
         container = AppContainer(this)
         com.bambook.app.remind.Reminder.schedule(this, container.settings.remindAt.value)
     }

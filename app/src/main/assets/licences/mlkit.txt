@@ -1,0 +1,9 @@
+Translation and language recognition use Google's ML Kit.
+
+ML Kit is not open source. It is used under the ML Kit Terms of Service and the Google APIs Terms of Service:
+
+https://developers.google.com/ml-kit/terms
+
+https://developers.google.com/terms
+
+What ML Kit collects is described at https://developers.google.com/ml-kit/android-data-disclosure and in Bambook's privacy policy.

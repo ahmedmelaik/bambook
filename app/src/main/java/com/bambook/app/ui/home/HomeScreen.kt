@@ -218,7 +218,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 ) {
                     Text("🔥", fontSize = 15.sp)
                     Text(
-                        if (s.isAr) (if (row == 2) " يومان متتاليان" else if (row <= 10) " $row أيام متتالية" else " $row يومًا متتاليًا") else " $row days in a row",
+                        " " + s.t(if (row == 2) "يومان متتاليان" else if (row <= 10) "$row أيام متتالية" else "$row يومًا متتاليًا", "$row days in a row"),
                         color = Tone.CORAL.colors.fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
                     )
                 }

@@ -34,7 +34,6 @@ import com.bambook.app.ui.reader.Toggle
 import com.bambook.app.ui.theme.Bam
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 private const val DEFAULT_TIME = 21 * 60
 
@@ -64,7 +63,7 @@ fun ReminderSection(container: AppContainer) {
     )
     Toggle(s.t("ذكّرني كل يوم", "Remind me every day"), at >= 0) { set(if (it) last else -1) }
     if (at >= 0) {
-        val time = LocalTime.of(at / 60, at % 60).format(DateTimeFormatter.ofPattern(if (h24) "HH:mm" else "h:mm a", if (s.isAr) Locale("ar") else Locale.ENGLISH))
+        val time = LocalTime.of(at / 60, at % 60).format(DateTimeFormatter.ofPattern(if (h24) "HH:mm" else "h:mm a", s.locale))
         PillButton(s.t("الوقت: ", "Time: ") + time, Icons.Rounded.Schedule, dark = false) { picking = true }
         if (!allowed) {
             Text(s.t("إشعارات Bambook متوقفة في هاتفك، فلن يظهر التذكير.", "Notifications for Bambook are off on your phone, so the reminder cannot show."), color = Bam.Coral, style = MaterialTheme.typography.bodyMedium)

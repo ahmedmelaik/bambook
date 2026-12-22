@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Seguir leyendo</string>
+    <string name="widget_about">El último libro que leíste o escuchaste, con un botón para seguir</string>
+    <string name="widget_big_name">Seguir leyendo (grande)</string>
+    <string name="widget_big_about">Una portada grande, tu progreso y la lectura de hoy frente al objetivo</string>
+</resources>

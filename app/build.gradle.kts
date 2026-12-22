@@ -7,14 +7,14 @@ plugins {
 
 android {
     namespace = "com.bambook.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.bambook.app"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 31
-        versionName = "0.25.0"
+        targetSdk = 36
+        versionCode = 32
+        versionName = "0.26.0"
         // Phones; the emulator used for tests needs -PemulatorAbi.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") + if (project.hasProperty("emulatorAbi")) listOf("x86_64") else emptyList() }
     }
@@ -26,6 +26,16 @@ android {
             storePassword = "bambook"
             keyAlias = "bambook"
             keyPassword = "bambook"
+        }
+        // The key for Google Play. It must stay secret, so it is never in the repository: the build takes it from the
+        // UPLOAD_* secrets (see docs/play/PUBLISHING.md). Without them there is no bundle for the store.
+        System.getenv("UPLOAD_KEYSTORE")?.takeIf { it.isNotEmpty() }?.let { path ->
+            create("upload") {
+                storeFile = file(path)
+                storePassword = System.getenv("UPLOAD_PASSWORD")
+                keyAlias = System.getenv("UPLOAD_ALIAS") ?: "upload"
+                keyPassword = System.getenv("UPLOAD_PASSWORD")
+            }
         }
     }
 
@@ -48,7 +58,8 @@ android {
             // R8 + resource shrinking: a debug build of a Compose app is several times slower.
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            // The bundle for Google Play is signed with the upload key; the APK files keep the shared key.
+            signingConfig = signingConfigs.findByName("upload")?.takeIf { gradle.startParameter.taskNames.any { t -> "bundle" in t } } ?: signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -120,6 +131,7 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     // On-device translation (the language file is downloaded once, then it works offline).
     implementation("com.google.mlkit:translate:17.0.3")
+    implementation("com.google.mlkit:language-id:17.0.6")
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:${libs.versions.coroutines.get()}")
     implementation(libs.junrar)

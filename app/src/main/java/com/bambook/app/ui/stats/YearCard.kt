@@ -67,7 +67,7 @@ private const val SIDE = 84f
 
 /** The year as one picture: big numbers, then the covers of the finished books. */
 private fun draw(context: Context, y: YearSummary, s: Strings): Bitmap {
-    val rtl = s.lang == com.bambook.app.ui.i18n.AppLang.AR
+    val rtl = s.isRtl
     val kufi = Typeface.createFromAsset(context.assets, "fonts/NotoKufiArabic.ttf")
     val bold = Typeface.create(kufi, Typeface.BOLD)
     val out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)

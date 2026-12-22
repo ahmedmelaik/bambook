@@ -1,0 +1,775 @@
+Turning books into audio	کتابوں کو آڈیو میں بدلنا
+The audiobook is ready. Add its folder in Audio.	آڈیو بک تیار ہے۔ آڈیو میں اس کا فولڈر شامل کریں۔
+It stopped. Start it again to go on from there.	رک گیا۔ وہیں سے آگے بڑھنے کے لیے دوبارہ شروع کریں۔
+Turning the book into audio: {0}%	کتاب آڈیو میں بدل رہی ہے: {0}%
+Stop	روکیں
+Turn the book into an audiobook	کتاب کو آڈیو بک میں بدلیں
+{0}: chapter {1} of {2}. You can leave the app.	{0}: باب {1} از {2}۔ آپ ایپ سے باہر جا سکتے ہیں۔
+"{0}" is ready. Add its folder in Audio to listen.	”{0}“ تیار ہے۔ سننے کے لیے آڈیو میں اس کا فولڈر شامل کریں۔
+It stopped. Start again with the same folder to go on from there.	رک گیا۔ وہیں سے آگے بڑھنے کے لیے اسی فولڈر سے دوبارہ شروع کریں۔
+One M4A file per chapter, in the chosen voice and style, in a folder you pick. A long book can take hours.	ہر باب کے لیے ایک M4A فائل، منتخب آواز اور انداز میں، آپ کے چنے ہوئے فولڈر میں۔ لمبی کتاب میں گھنٹے لگ سکتے ہیں۔
+Pick a folder and start	فولڈر چنیں اور شروع کریں
+Download a voice and switch on Bambook's voices first.	پہلے ایک آواز ڈاؤن لوڈ کریں اور Bambook کی آوازیں چالو کریں۔
+Kareem • Arabic	Kareem • عربی
+Dii • Arabic, female	Dii • عربی، خاتون
+Ryan • English	Ryan • انگریزی
+Ryan Light • English	Ryan ہلکا • انگریزی
+Kristin • English, female	Kristin • انگریزی، خاتون
+Unknown Kindle format	نامعلوم Kindle فارمیٹ
+Unsupported format	یہ فارمیٹ معاون نہیں
+Could not open the file. It may have been moved or deleted.	فائل نہیں کھل سکی۔ شاید اسے منتقل یا حذف کر دیا گیا ہے۔
+KFX/KFLX is Amazon's closed format and no open library can read it on a phone. Convert the book to EPUB or AZW3 with Calibre and the KFX Input plugin, then open it here.	KFX/KFLX ایمیزون کا بند فارمیٹ ہے اور کوئی کھلی لائبریری اسے فون پر نہیں پڑھ سکتی۔ Calibre اور KFX Input پلگ ان سے کتاب کو EPUB یا AZW3 میں بدلیں، پھر یہاں کھولیں۔
+No images found in this comic	اس کامک میں کوئی تصویر نہیں ملی
+This RAR file is password protected	یہ RAR فائل پاس ورڈ سے محفوظ ہے
+RAR5 archives are not supported yet. Convert it to CBZ.	RAR5 فائلیں ابھی معاون نہیں۔ اسے CBZ میں بدلیں۔
+Empty FB2 file	FB2 فائل خالی ہے
+This book is DRM protected and cannot be opened	یہ کتاب DRM سے محفوظ ہے اور نہیں کھل سکتی
+Damaged EPUB file (no OPF)	EPUB فائل خراب ہے (OPF موجود نہیں)
+The book has no pages	کتاب میں کوئی صفحہ نہیں
+Not a valid Kindle/MOBI file	یہ درست Kindle/MOBI فائل نہیں
+Unsupported compression	یہ کمپریشن معاون نہیں
+Keep listening	سننا جاری رکھیں
+All audiobooks	تمام آڈیو بکس
+Reading reminder	مطالعے کی یاد دہانی
+One notification a day at the time you choose. It stays away when today's goal ({0} min) is already reached.	آپ کے چنے ہوئے وقت پر دن میں ایک اطلاع۔ آج کا ہدف ({0} منٹ) پورا ہو چکا ہو تو نہیں آتی۔
+Remind me every day	مجھے روزانہ یاد دلائیں
+Time: 	وقت: 
+Notifications for Bambook are off on your phone, so the reminder cannot show.	آپ کے فون پر Bambook کی اطلاعات بند ہیں، اس لیے یاد دہانی ظاہر نہیں ہو سکتی۔
+Allow notifications	اطلاعات کی اجازت دیں
+Reminder time	یاد دہانی کا وقت
+Save	محفوظ کریں
+Cancel	منسوخ کریں
+1 minute	1 منٹ
+{0} minutes	{0} منٹ
+Time to read	پڑھنے کا وقت
+Go on with “{0}”	”{0}“ آگے پڑھیں
+{0} left to reach today's goal	آج کے ہدف میں {0} باقی ہیں
+Today's goal: {0}	آج کا ہدف: {0}
+Reading aloud	بلند آواز میں پڑھنا
+Previous sentence	پچھلا جملہ
+Pause	وقفہ
+Play	چلائیں
+Next sentence	اگلا جملہ
+Close	بند کریں
+Use your phone's lock to come in.	اندر آنے کے لیے اپنے فون کا لاک استعمال کریں۔
+Home	ہوم
+Library	لائبریری
+Audio	آڈیو
+You finished “{0}”!	آپ نے ”{0}“ مکمل کر لی!
+Book number {0} this year. Well done!	اس سال کی کتاب نمبر {0}۔ شاباش!
+Today's goal reached!	آج کا ہدف پورا ہو گیا!
+You read {0} minutes today.	آپ نے آج {0} منٹ پڑھا۔
+Share	شیئر کریں
+I just finished “{0}” 📚	میں نے ابھی ”{0}“ مکمل کی 📚
+Great	بہت خوب
+Unlock	لاک کھولیں
+This book is locked	یہ کتاب لاک ہے
+Use your phone's lock to open it.	اسے کھولنے کے لیے اپنے فون کا لاک استعمال کریں۔
+Unlock the book	کتاب کا لاک کھولیں
+Lock this book	اس کتاب کو لاک کریں
+Your phone's lock is asked when it opens.	کھولنے پر آپ کے فون کا لاک پوچھا جاتا ہے۔
+Lock	لاک
+Turn on the lock	لاک چالو کریں
+Turn off the lock	لاک بند کریں
+Lock the app	ایپ لاک کریں
+With fingerprint, face or the phone's code, on opening and a minute after you leave. To lock one book, open its details.	فنگر پرنٹ، چہرے یا فون کے کوڈ سے، کھولنے پر اور باہر جانے کے ایک منٹ بعد۔ ایک کتاب لاک کرنے کے لیے اس کی تفصیلات کھولیں۔
+Set a screen lock on your phone first.	پہلے اپنے فون پر اسکرین لاک لگائیں۔
+Keep reading	پڑھنا جاری رکھیں
+A random book	کوئی بھی کتاب
+What's new	نیا کیا ہے
+Privacy policy	رازداری کی پالیسی
+Terms of use	استعمال کی شرائط
+Open-source licences	اوپن سورس لائسنس
+Sources and credits	ماخذ اور شکریہ
+Last updated: {0}	آخری تازہ کاری: {0}
+Read it on the web	ویب پر پڑھیں
+Bambook is built with open-source software and fonts. Tap one to read its licence.	Bambook اوپن سورس سافٹ ویئر اور فونٹس سے بنا ہے۔ لائسنس پڑھنے کے لیے کسی ایک پر ٹیپ کریں۔
+12 languages	12 زبانیں
+Choose the app's language in the settings.	ترتیبات میں ایپ کی زبان چنیں۔
+Notes in place	حواشی اپنی جگہ پر
+Touch a footnote's number and its words open over the page.	حاشیے کا نمبر چھوئیں، اس کا متن صفحے کے اوپر کھل جائے گا۔
+Your own shelves	آپ کے اپنے شیلف
+Arrange your books on shelves you name yourself.	کتابیں ان شیلفوں پر سجائیں جن کا نام آپ رکھیں۔
+One notification a day, at the time you choose.	آپ کے چنے ہوئے وقت پر دن میں ایک اطلاع۔
+In the car	گاڑی میں
+Your audiobooks in Android Auto.	آپ کی آڈیو بکس Android Auto میں۔
+Your quotes in a file	آپ کے اقتباسات ایک فائل میں
+Save highlights and notes as a text or Markdown file.	نشان زدہ متن اور نوٹس کو ٹیکسٹ یا Markdown فائل میں محفوظ کریں۔
+Search in PDF files	PDF فائلوں میں تلاش
+Search and read-aloud in PDF files, on every phone.	ہر فون پر PDF فائلوں میں تلاش اور بلند آواز میں پڑھنا۔
+The short version	مختصراً
+Your books, notes and reading history stay on your phone. Bambook needs no account, shows no ads, and none of your data reaches us.	آپ کی کتابیں، نوٹس اور مطالعے کی تاریخ آپ کے فون پر ہی رہتی ہے۔ Bambook کو کسی اکاؤنٹ کی ضرورت نہیں، یہ اشتہار نہیں دکھاتا، اور آپ کا کوئی ڈیٹا ہم تک نہیں پہنچتا۔
+When Bambook goes online	Bambook کب انٹرنیٹ سے جڑتا ہے
+Only when you ask for something that needs it. Every site it reaches sees your internet address, as with any visit to a site.	صرف تب جب آپ کوئی ایسی چیز مانگیں جسے اس کی ضرورت ہو۔ ہر سائٹ آپ کا انٹرنیٹ پتا دیکھتی ہے، جیسے کسی بھی سائٹ پر جانے سے ہوتا ہے۔
+Covers and book details	سرورق اور کتاب کی تفصیلات
+When you search for them, the book's title and author are sent to Google Books, Open Library and Apple. You can also open Google Images inside the app.	جب آپ انہیں تلاش کرتے ہیں تو کتاب کا عنوان اور مصنف Google Books، Open Library اور Apple کو بھیجے جاتے ہیں۔ آپ ایپ کے اندر Google Images بھی کھول سکتے ہیں۔
+Free books	مفت کتابیں
+The catalog you open receives your search words and the books you download. The password of a catalog you add is kept on your phone and sent only to that catalog.	جو فہرست آپ کھولتے ہیں اسے آپ کے تلاش کے الفاظ اور ڈاؤن لوڈ کی گئی کتابیں ملتی ہیں۔ آپ کی شامل کردہ فہرست کا پاس ورڈ آپ کے فون پر رہتا ہے اور صرف اسی فہرست کو بھیجا جاتا ہے۔
+Word meanings	الفاظ کے معنی
+The word you select is sent to Wiktionary. If you open another site, such as Almaany or Google Translate, it receives the text you selected.	آپ کا منتخب لفظ Wiktionary کو بھیجا جاتا ہے۔ اگر آپ Almaany یا Google Translate جیسی کوئی اور سائٹ کھولیں تو منتخب متن اسے ملتا ہے۔
+Translation	ترجمہ
+Texts are translated on your phone by Google's ML Kit and are not sent anywhere. From this tool Google may collect the phone's model, the app's version, an identifier and performance data, for diagnostics and usage analytics.	ترجمہ Google کے ML Kit سے آپ کے فون پر ہی ہوتا ہے اور متن کہیں نہیں بھیجا جاتا۔ اس ٹول سے Google خرابیوں کی جانچ اور استعمال کے تجزیے کے لیے فون کا ماڈل، ایپ کا ورژن، ایک شناخت کنندہ اور کارکردگی کا ڈیٹا لے سکتا ہے۔
+Bambook's voices	Bambook کی آوازیں
+Voices are downloaded from GitHub when you ask for them, and then run on your phone.	آوازیں آپ کے مانگنے پر GitHub سے ڈاؤن لوڈ ہوتی ہیں، پھر آپ کے فون پر چلتی ہیں۔
+Reading aloud with the phone's voice	فون کی آواز سے بلند پڑھنا
+This is done by the voice engine installed on your phone, which has its maker's own privacy policy.	یہ کام آپ کے فون میں نصب آواز کا انجن کرتا ہے، جس کی رازداری کی پالیسی اس کے بنانے والے کی ہے۔
+Permissions	اجازتیں
+Notifications for playback and reminders, only the folders you choose, the internet for what is written above, and starting after a restart to set the reminder. The fingerprint lock is your phone's own; Bambook never sees your fingerprint.	چلانے اور یاد دہانی کے لیے اطلاعات، صرف آپ کے چنے ہوئے فولڈر، اوپر لکھے کاموں کے لیے انٹرنیٹ، اور یاد دہانی لگانے کے لیے فون دوبارہ چلنے پر شروع ہونا۔ فنگر پرنٹ لاک آپ کے فون کا ہے؛ Bambook آپ کا فنگر پرنٹ کبھی نہیں دیکھتا۔
+Backups	بیک اپ
+The backup file is saved where you choose and never reaches us. If your phone's own backup is on, Android may keep the app's data in your Google account.	بیک اپ فائل آپ کی چنی ہوئی جگہ محفوظ ہوتی ہے اور ہم تک کبھی نہیں پہنچتی۔ اگر آپ کے فون کا اپنا بیک اپ چالو ہے تو Android ایپ کا ڈیٹا آپ کے Google اکاؤنٹ میں رکھ سکتا ہے۔
+Deleting your data	اپنا ڈیٹا حذف کرنا
+Remove a book from the library, clear the app's data, or uninstall it, and the data is gone from your phone. We hold no copy that you would need to ask us to delete.	لائبریری سے کتاب ہٹائیں، ایپ کا ڈیٹا صاف کریں یا ایپ ہٹا دیں، تو ڈیٹا آپ کے فون سے ختم ہو جاتا ہے۔ ہمارے پاس کوئی نقل نہیں جسے حذف کرنے کے لیے آپ کو کہنا پڑے۔
+Children	بچے
+Bambook is a general app, not directed to children, and we do not knowingly collect any data from them.	Bambook ایک عام ایپ ہے، بچوں کے لیے مخصوص نہیں، اور ہم جان بوجھ کر ان کا کوئی ڈیٹا نہیں لیتے۔
+Changes and contact	تبدیلیاں اور رابطہ
+If this policy changes, its new text appears here with its date. For any question, write to {0} at {1}.	اگر یہ پالیسی بدلی تو نیا متن تاریخ کے ساتھ یہاں ظاہر ہوگا۔ کسی بھی سوال کے لیے {0} کو {1} پر لکھیں۔
+Using Bambook	Bambook کا استعمال
+You may use Bambook to read and listen to your books. By using it you agree to these terms.	آپ اپنی کتابیں پڑھنے اور سننے کے لیے Bambook استعمال کر سکتے ہیں۔ اسے استعمال کر کے آپ ان شرائط سے اتفاق کرتے ہیں۔
+Your books	آپ کی کتابیں
+Add only books you have the right to use. Bambook does not open copy-protected books or help remove their protection.	صرف وہ کتابیں شامل کریں جن کے استعمال کا آپ کو حق ہے۔ Bambook نقل سے محفوظ کتابیں نہیں کھولتا اور نہ ان کا تحفظ ہٹانے میں مدد کرتا ہے۔
+Free books and other sites	مفت کتابیں اور دوسری سائٹیں
+Free books, covers and meanings come from sites we do not run. Copyright differs from country to country, so check the law where you live before you download.	مفت کتابیں، سرورق اور معنی ان سائٹوں سے آتے ہیں جنہیں ہم نہیں چلاتے۔ کاپی رائٹ ہر ملک میں مختلف ہوتا ہے، اس لیے ڈاؤن لوڈ سے پہلے اپنے ملک کا قانون دیکھ لیں۔
+Sharing quotes	اقتباسات شیئر کرنا
+You are responsible for what you share from books. Respect the rights of their authors.	کتابوں سے آپ جو کچھ شیئر کرتے ہیں اس کی ذمہ داری آپ کی ہے۔ مصنفین کے حقوق کا احترام کریں۔
+No warranty	کوئی ضمانت نہیں
+The app is provided as it is. We do our best to make it work well, but we do not promise that it is free of errors or that translations and meanings are right. Keep a copy of files that matter to you. This does not limit rights the law of your country gives you.	ایپ جیسی ہے ویسی ہی پیش کی جاتی ہے۔ ہم اسے اچھا چلانے کی پوری کوشش کرتے ہیں، مگر یہ وعدہ نہیں کرتے کہ اس میں غلطیاں نہیں ہوں گی یا ترجمے اور معنی درست ہوں گے۔ اپنی اہم فائلوں کی نقل رکھیں۔ اس سے وہ حقوق محدود نہیں ہوتے جو آپ کے ملک کا قانون دیتا ہے۔
+These terms may change with the app; the new text appears here with its date. For any question, write to {0}.	یہ شرائط ایپ کے ساتھ بدل سکتی ہیں؛ نیا متن تاریخ کے ساتھ یہاں ظاہر ہوگا۔ کسی بھی سوال کے لیے {0} پر لکھیں۔
+Word meanings, under CC BY-SA	الفاظ کے معنی، CC BY-SA کے تحت
+Free Arabic texts	آزاد عربی متون
+Classics, carefully made	احتیاط سے تیار کردہ کلاسیکی کتابیں
+Books under open licences	کھلے لائسنس والی کتابیں
+Over 70,000 classics	70,000 سے زیادہ کلاسیکی کتابیں
+Names and marks	نام اور نشانات
+The names and marks mentioned belong to their owners, who are not connected with Bambook.	مذکورہ نام اور نشانات ان کے مالکان کے ہیں، جن کا Bambook سے کوئی تعلق نہیں۔
+Write to us at {0}	ہمیں {0} پر لکھیں
+About Bambook	Bambook کے بارے میں
+Version {0}	ورژن {0}
+Your library for books you read and listen to.	پڑھنے اور سننے کی کتابوں کی آپ کی لائبریری۔
+Rate on Google Play	Google Play پر درجہ دیں
+Share Bambook	Bambook شیئر کریں
+I read and listen to my books in Bambook	میں اپنی کتابیں Bambook میں پڑھتا اور سنتا ہوں
+Contact us	ہم سے رابطہ کریں
+Audiobook details	آڈیو بک کی تفصیلات
+Search online	انٹرنیٹ پر تلاش کریں
+From phone	فون سے
+Title	عنوان
+Author	مصنف
+Narrator	قاری
+Series	سلسلہ
+No.	نمبر
+Genre	صنف
+Year	سال
+Description	تعارف
+Folder: one novel or more?	فولڈر: ایک ناول یا زیادہ؟
+Remove from library	لائبریری سے ہٹائیں
+Remove this audiobook?	یہ آڈیو بک ہٹائیں؟
+The files on your phone are not deleted. The book comes back when you refresh the folder.	آپ کے فون کی فائلیں حذف نہیں ہوتیں۔ فولڈر تازہ کرنے پر کتاب واپس آ جاتی ہے۔
+Remove	ہٹائیں
+Unknown author	نامعلوم مصنف
+Back	واپس
+Audiobooks	آڈیو بکس
+Series: {0}	سلسلہ: {0}
+Refresh	تازہ کریں
+Pick folder	فولڈر چنیں
+Looking for audiobooks…	آڈیو بکس تلاش ہو رہی ہیں…
+All	سب
+Authors	مصنفین
+Listening	زیرِ سماعت
+Finished	مکمل
+Covers, details	سرورق، تفصیلات
+Tap the folder's name to say if it is one novel or more. Long-press a book to make a series.	فولڈر کے نام پر ٹیپ کر کے بتائیں کہ اس میں ایک ناول ہے یا زیادہ۔ سلسلہ بنانے کے لیے کتاب کو دیر تک دبائیں۔
+No audiobooks yet	ابھی کوئی آڈیو بک نہیں
+Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details.	اوپر فولڈر کے بٹن پر ٹیپ کریں اور اپنا آڈیو بکس کا فولڈر چنیں۔ ہم پوچھیں گے کہ اس میں ایک ناول ہے یا زیادہ، اور آپ ہر کتاب کا سرورق اور تفصیلات بدل سکتے ہیں۔
+No series yet	ابھی کوئی سلسلہ نہیں
+Go to All, long-press the books, then choose "Add to series".	”سب“ میں جائیں، کتابوں کو دیر تک دبائیں، پھر ”سلسلے میں شامل کریں“ چنیں۔
+Nothing here yet	یہاں ابھی کچھ نہیں
+Try another filter	کوئی اور فلٹر آزمائیں
+Single books	الگ کتابیں
+Edit	ترمیم
+Folder type	فولڈر کی قسم
+Select all	سب منتخب کریں
+Add to series	سلسلے میں شامل کریں
+Remove this folder?	یہ فولڈر ہٹائیں؟
+Its books ({0}) and your positions in them leave the app. The files stay on the phone.	اس کی کتابیں ({0}) اور ان میں آپ کی جگہ ایپ سے ہٹ جائیں گی۔ فائلیں فون پر رہیں گی۔
+Heard {0} of {1}	{1} میں سے {0} سنیں
+Read by {0}	قاری: {0}
+File not found	فائل نہیں ملی
+Edit the note	نوٹ میں ترمیم
+Bookmark at {0}	{0} پر نشانی
+Note (optional)	نوٹ (اختیاری)
+Delete	حذف کریں
+Sound	آواز
+Skip silence	خاموشی چھوڑ دیں
+For all audiobooks	تمام آڈیو بکس کے لیے
+Volume boost	آواز بڑھائیں
+For this book only, for quiet recordings	صرف اس کتاب کے لیے، دھیمی ریکارڈنگ میں
+Off	بند
+Done	ہو گیا
+10 min	10 منٹ
+15 min	15 منٹ
+30 min	30 منٹ
+45 min	45 منٹ
+1 hour	1 گھنٹہ
+Now playing	ابھی چل رہا ہے
+Audiobook	آڈیو بک
+Chapter {0} of {1}	باب {0} از {1}
+Previous chapter	پچھلا باب
+Back 10 seconds	10 سیکنڈ پیچھے
+Forward 30 seconds	30 سیکنڈ آگے
+Next chapter	اگلا باب
+Left 	باقی 
+Sleep timer	نیند کا ٹائمر
+Bookmark	نشانی
+Opening the book…	کتاب کھل رہی ہے…
+Read on from here	یہاں سے آگے پڑھیں
+Bookmarks	نشانیاں
+Chapters	ابواب
+Audio series	آڈیو سلسلہ
+Edit details of all books	تمام کتابوں کی تفصیلات میں ترمیم
+Rename series	سلسلے کا نام بدلیں
+Pause book {0}	کتاب {0} روکیں
+Listen again	دوبارہ سنیں
+Continue book {0}	کتاب {0} جاری رکھیں
+Start book {0}	کتاب {0} شروع کریں
+Finished • 	مکمل • 
+Left: 	باقی: 
+One novel	ایک ناول
+Several novels	کئی ناول
+A series	ایک سلسلہ
+All the files inside are chapters of one novel	اندر کی تمام فائلیں ایک ناول کے ابواب ہیں
+Each file is a novel, and so is each folder inside	ہر فائل ایک ناول ہے، اور اندر کا ہر فولڈر بھی
+Like several novels, grouped in order under the folder's name	کئی ناولوں کی طرح، فولڈر کے نام کے نیچے ترتیب سے
+What is in this folder?	اس فولڈر میں کیا ہے؟
+Audio files: {0} • Folders: {1}	آڈیو فائلیں: {0} • فولڈر: {1}
+Apply	لاگو کریں
+Can't open the audio file: access was lost or it was moved	آڈیو فائل نہیں کھل سکتی: رسائی ختم ہو گئی یا فائل منتقل ہو گئی
+This phone can't play this file's format	یہ فون اس فائل کا فارمیٹ نہیں چلا سکتا
+Pick the audiobooks folder again. Your positions and covers stay.	آڈیو بکس کا فولڈر دوبارہ چنیں۔ آپ کی جگہ اور سرورق برقرار رہیں گے۔
+{0} hours	{0} گھنٹے
+ {0} min	 {0} منٹ
+{0} min	{0} منٹ
+Read-aloud book	اپنی آواز والی کتاب
+Dark mode	ڈارک موڈ
+Add book files	کتابوں کی فائلیں شامل کریں
+Import a books folder	کتابوں کا فولڈر درآمد کریں
+Settings & language	ترتیبات اور زبان
+What will you\nread today?	آج آپ کیا\nپڑھیں گے؟
+{0} days in a row	مسلسل {0} دن
+Importing: {0}	درآمد ہو رہا ہے: {0}
+Continue reading	پڑھنا جاری رکھیں
+Add your first book	اپنی پہلی کتاب شامل کریں
+Reading	زیرِ مطالعہ
+All books	تمام کتابیں
+Collections	مجموعے
+eBooks	ای بکس
+{0} series	{0} سلسلے
+Comics	کامکس
+My quotes	میرے اقتباسات
+Highlights and notes: {0}	نشان زدہ اور نوٹس: {0}
+My words	میرے الفاظ
+To practise: {0}	مشق کے لیے: {0}
+Words: {0}	الفاظ: {0}
+Want to read	پڑھنا چاہتا ہوں
+Classics and open books	کلاسیکی اور کھلی کتابیں
+Recently added	حال ہی میں شامل
+Import a whole folder	پورا فولڈر درآمد کریں
+We find every book inside it	ہم اس کے اندر ہر کتاب ڈھونڈ لیتے ہیں
+Today's goal is done	آج کا ہدف مکمل
+Today's goal	آج کا ہدف
+{0} of {1} min	{0} از {1} منٹ
+Day streak	مسلسل دن
+New	نئی
+Add books	کتابیں شامل کریں
+Pick your audiobooks folder	اپنا آڈیو بکس کا فولڈر چنیں
+How about this one?	یہ کیسی رہے گی؟
+Books	کتابیں
+No unfinished books here.	یہاں کوئی نامکمل کتاب نہیں۔
+Another	کوئی اور
+Listen	سنیں
+Read it	اسے پڑھیں
+Good morning	صبح بخیر
+Good afternoon	سہ پہر بخیر
+Good evening	شام بخیر
+Part {0}	حصہ {0}
+1 book	1 کتاب
+{0} books	{0} کتابیں
+Edit book	کتاب میں ترمیم
+From file	فائل سے
+Link an audiobook	آڈیو بک جوڑیں
+Audiobook: 	آڈیو بک: 
+File: 	فائل: 
+Share the book	کتاب شیئر کریں
+Could not share.	شیئر نہیں ہو سکا۔
+Edit details	تفصیلات میں ترمیم
+From the series “{0}”	سلسلہ ”{0}“ سے
+Read	پڑھا
+Last read	آخری مطالعہ
+Added	شامل کی
+Notes	نوٹس
+Highlights	نشان زدہ
+Add to a shelf	شیلف میں شامل کریں
+The audiobook	اس کی آڈیو بک
+Start reading	پڑھنا شروع کریں
+Today	آج
+Yesterday	کل
+{0} days ago	{0} دن پہلے
+{0} mo ago	{0} ماہ پہلے
+{0} y ago	{0} سال پہلے
+Edit details ({0} books)	تفصیلات میں ترمیم ({0} کتابیں)
+Only the fields you change are saved. The rest stay as they are in each book.	صرف وہی خانے محفوظ ہوتے ہیں جنہیں آپ بدلیں۔ باقی ہر کتاب میں جوں کے توں رہتے ہیں۔
+ (different values)	 (مختلف قدریں)
+Link to audiobooks	آڈیو بکس سے جوڑیں
+There are no audiobooks in the app yet.	ایپ میں ابھی کوئی آڈیو بک نہیں۔
+Each book has the closest audiobook. Touch a book to change it.	ہر کتاب کے ساتھ قریب ترین آڈیو بک ہے۔ بدلنے کے لیے کتاب کو چھوئیں۔
+No audiobook	کوئی آڈیو بک نہیں
+Link ({0})	جوڑیں ({0})
+Find a cover	سرورق تلاش کریں
+Book and author	کتاب اور مصنف
+Search	تلاش
+Book sites	کتابوں کی سائٹیں
+Google Images	Google Images
+Couldn't download this picture, try another	یہ تصویر ڈاؤن لوڈ نہیں ہو سکی، کوئی اور آزمائیں
+Long-press the picture you like. Open it first for better quality.	پسند کی تصویر کو دیر تک دبائیں۔ بہتر معیار کے لیے پہلے اسے کھولیں۔
+book cover	کتاب کا سرورق
+No connection	کنکشن نہیں
+Check the internet and try again	انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں
+Try again	دوبارہ کوشش کریں
+No cover found	کوئی سرورق نہیں ملا
+Try a shorter name, or Google Images	مختصر نام یا Google Images آزمائیں
+Cover	سرورق
+Use this	یہ استعمال کریں
+Covers and details online	انٹرنیٹ سے سرورق اور تفصیلات
+New search	نئی تلاش
+Checked {0} of {1}	{1} میں سے {0} دیکھی گئیں
+ • saved {0}	 • {0} محفوظ
+The connection dropped, refresh to try again	کنکشن ٹوٹ گیا، دوبارہ کوشش کے لیے تازہ کریں
+All done	سب مکمل
+Covers and details are saved	سرورق اور تفصیلات محفوظ ہو گئیں
+Nothing found	کچھ نہیں ملا
+Try each book on its own in Google Images	ہر کتاب کو الگ سے Google Images میں آزمائیں
+Nothing found for	ان کے لیے کچھ نہیں ملا
+Search yourself	خود تلاش کریں
+Saving…	محفوظ ہو رہا ہے…
+Save selected ({0})	منتخب محفوظ کریں ({0})
+Looks for the cover, author, description, genre and year. You review before saving.	سرورق، مصنف، تعارف، صنف اور سال تلاش کرتا ہے۔ محفوظ کرنے سے پہلے آپ جائزہ لیتے ہیں۔
+Details only go into empty fields. A series you made never changes.	تفصیلات صرف خالی خانوں میں جاتی ہیں۔ آپ کا بنایا ہوا سلسلہ کبھی نہیں بدلتا۔
+No cover	بغیر سرورق
+No author	بغیر مصنف
+Start	شروع کریں
+About 4 seconds per book. You can leave this screen; the search goes on while the app is open.	فی کتاب تقریباً 4 سیکنڈ۔ آپ اس اسکرین سے جا سکتے ہیں؛ ایپ کھلی رہنے تک تلاش جاری رہے گی۔
+No such books, all good	ایسی کوئی کتاب نہیں، سب ٹھیک ہے
+Match	مطابقت
+Not sure, check it	یقینی نہیں، دیکھ لیں
+Adds: 	شامل کرے گا: 
+Your series stays: 	آپ کا سلسلہ برقرار: 
+Details	تفصیلات
+Other cover	دوسرا سرورق
+This catalog needs a correct sign-in.	اس فہرست کے لیے درست لاگ اِن چاہیے۔
+Could not open the catalog. Check your internet connection.	فہرست نہیں کھل سکی۔ اپنا انٹرنیٹ کنکشن دیکھیں۔
+Could not search this catalog.	اس فہرست میں تلاش نہیں ہو سکی۔
+Bambook can't open this file.	Bambook یہ فائل نہیں کھول سکتا۔
+Could not download the book.	کتاب ڈاؤن لوڈ نہیں ہو سکی۔
+From public-domain and open-access libraries	عوامی ملکیت اور کھلی رسائی کی لائبریریوں سے
+Add a catalog	فہرست شامل کریں
+These books are in the public domain or published as open access. Copyright can differ from country to country.	یہ کتابیں عوامی ملکیت ہیں یا کھلی رسائی میں شائع ہوئی ہیں۔ کاپی رائٹ ہر ملک میں مختلف ہو سکتا ہے۔
+Standard Ebooks membership	Standard Ebooks کی رکنیت
+Your catalogs	آپ کی فہرستیں
+Remove the catalog	فہرست ہٹائیں
+Search title or author	عنوان یا مصنف تلاش کریں
+No books here.	یہاں کوئی کتاب نہیں۔
+Download to the library	لائبریری میں ڈاؤن لوڈ کریں
+Show more	مزید دکھائیں
+Over 70,000 classics, mostly in English	70,000 سے زیادہ کلاسیکی کتابیں، زیادہ تر انگریزی میں
+The full catalog for your membership	آپ کی رکنیت کی مکمل فہرست
+The newest releases, beautifully made. Search and the full catalog are for members.	تازہ ترین کتابیں، خوبصورتی سے تیار۔ تلاش اور مکمل فہرست اراکین کے لیے ہے۔
+Free Arabic texts from Wikisource: literature, poetry and heritage	Wikisource سے آزاد عربی متون: ادب، شاعری اور ورثہ
+Free books under open licences such as Creative Commons	Creative Commons جیسے کھلے لائسنس والی مفت کتابیں
+Read it now	ابھی پڑھیں
+There is no file in a format Bambook reads.	Bambook کے پڑھنے والے فارمیٹ میں کوئی فائل نہیں۔
+Add an OPDS catalog	OPDS فہرست شامل کریں
+Such as the Calibre server at home, or a library that offers an OPDS catalog.	جیسے گھر کا Calibre سرور، یا OPDS فہرست دینے والی کوئی لائبریری۔
+Name	نام
+Address	پتا
+User name (optional)	صارف نام (اختیاری)
+Password (optional)	پاس ورڈ (اختیاری)
+Add	شامل کریں
+New releases are open to everyone. The full catalog is for Patrons Circle members: enter the email you donated with, no password.	نئی کتابیں سب کے لیے کھلی ہیں۔ مکمل فہرست Patrons Circle کے اراکین کے لیے ہے: وہ ای میل لکھیں جس سے عطیہ دیا تھا، پاس ورڈ نہیں چاہیے۔
+Email	ای میل
+My shelves	میرے شیلف
+Favorites	پسندیدہ
+Shelf	شیلف
+Rename the shelf	شیلف کا نام بدلیں
+Delete the shelf	شیلف حذف کریں
+Grid view	خانوں میں دیکھیں
+Shelf view	شیلف میں دیکھیں
+Search title, author or series	عنوان، مصنف یا سلسلہ تلاش کریں
+Long-press a book to select several and add them to a series or a shelf	کئی کتابیں چن کر سلسلے یا شیلف میں شامل کرنے کے لیے کسی کتاب کو دیر تک دبائیں
+Long-press books and choose "Add to series". Series stored inside EPUB files appear automatically.	کتابوں کو دیر تک دبائیں اور ”سلسلے میں شامل کریں“ چنیں۔ EPUB فائلوں میں درج سلسلے خود ظاہر ہوتے ہیں۔
+No shelves yet	ابھی کوئی شیلف نہیں
+Long-press books, choose “Add to a shelf”, and name the shelf as you like.	کتابوں کو دیر تک دبائیں، ”شیلف میں شامل کریں“ چنیں اور شیلف کا من پسند نام رکھیں۔
+Your library is empty	آپ کی لائبریری خالی ہے
+The shelf is empty	شیلف خالی ہے
+No results	کوئی نتیجہ نہیں
+Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics	PDF، EPUB، AZW3، MOBI، FB2 کتابیں یا CBR/CBZ کامکس شامل کریں
+Long-press books in the library to add them.	شامل کرنے کے لیے لائبریری میں کتابوں کو دیر تک دبائیں۔
+Try another filter or search	کوئی اور فلٹر یا تلاش آزمائیں
+{0} selected	{0} منتخب
+Add to a series or shelf	سلسلے یا شیلف میں شامل کریں
+Favorite	پسندیدہ
+Share book	کتاب شیئر کریں
+Could not prepare the file	فائل تیار نہیں ہو سکی
+Delete the shelf “{0}”?	شیلف ”{0}“ حذف کریں؟
+The books themselves stay in the library.	کتابیں لائبریری میں ہی رہیں گی۔
+Delete {0} books?	{0} کتابیں حذف کریں؟
+They are removed from the library only; the files stay on your phone.	یہ صرف لائبریری سے ہٹیں گی؛ فائلیں آپ کے فون پر رہیں گی۔
+Has an audiobook	آڈیو بک موجود ہے
+Read {0} of {1}	{1} میں سے {0} پڑھیں
+Series name	سلسلے کا نام
+Existing series	موجودہ سلسلے
+Number books from the number in their name	کتابوں کو نام میں موجود نمبر سے ترتیب دیں
+Leave the name empty to remove books from their series.	کتابوں کو سلسلے سے نکالنے کے لیے نام خالی چھوڑ دیں۔
+Pick the audiobook	آڈیو بک چنیں
+Unlink	ربط ختم کریں
+Save all quotes to a file	تمام اقتباسات فائل میں محفوظ کریں
+Search your quotes	اپنے اقتباسات میں تلاش کریں
+No quotes yet	ابھی کوئی اقتباس نہیں
+Long-press a word in a book, then pick a colour to highlight it.	کتاب میں کسی لفظ کو دیر تک دبائیں، پھر نشان لگانے کے لیے رنگ چنیں۔
+Try another word	کوئی اور لفظ آزمائیں
+Save this book's quotes to a file	اس کتاب کے اقتباسات فائل میں محفوظ کریں
+Share all quotes of this book	اس کتاب کے تمام اقتباسات شیئر کریں
+Quotes from	اقتباسات
+Save to a file	فائل میں محفوظ کریں
+Text file	ٹیکسٹ فائل
+Markdown, for notes apps	Markdown، نوٹس کی ایپس کے لیے
+File saved	فائل محفوظ ہو گئی
+Could not save the file	فائل محفوظ نہیں ہو سکی
+New shelf	نیا شیلف
+For example: Travel, Reference, For the kids. A book can stand on several shelves.	مثلاً: سفر، حوالہ، بچوں کے لیے۔ ایک کتاب کئی شیلفوں پر رہ سکتی ہے۔
+Shelf name	شیلف کا نام
+Write a name no other shelf has	ایسا نام لکھیں جو کسی اور شیلف کا نہ ہو
+Add a book	کتاب شامل کریں
+Add books you want and don't have yet. Once their file is in your library, they get a ✓.	وہ کتابیں شامل کریں جو آپ چاہتے ہیں مگر ابھی آپ کے پاس نہیں۔ فائل لائبریری میں آتے ہی ان پر ✓ لگ جاتا ہے۔
+✓ In your library	✓ آپ کی لائبریری میں
+✓ In your audiobooks	✓ آپ کی آڈیو بکس میں
+Add a book you want to read	جو کتاب پڑھنا چاہتے ہیں اسے شامل کریں
+Search online by title	انٹرنیٹ پر عنوان سے تلاش کریں
+Could not reach the internet. You can type the details yourself.	انٹرنیٹ دستیاب نہیں۔ آپ تفصیلات خود لکھ سکتے ہیں۔
+No results. Type the details yourself.	کوئی نتیجہ نہیں۔ تفصیلات خود لکھیں۔
+Note (who suggested it, for example)	نوٹ (مثلاً کس نے تجویز کی)
+Add to the list	فہرست میں شامل کریں
+Note	نوٹ
+Remove from the list	فہرست سے ہٹائیں
+Words: {0} • learned: {1}	الفاظ: {0} • سیکھے: {1}
+No words yet	ابھی کوئی لفظ نہیں
+Select a word in a book and tap Define or Translate. It is kept here to practise.	کتاب میں لفظ چنیں اور ”معنی“ یا ”ترجمہ“ پر ٹیپ کریں۔ مشق کے لیے وہ یہاں رہے گا۔
+Practise all	سب کی مشق کریں
+Practise today ({0})	آج کی مشق ({0})
+ • learned ✓	 • سیکھ لیا ✓
+The meaning in your words	آپ کے الفاظ میں معنی
+Define	معنی
+Translate	ترجمہ
+words you knew. The others come back soon.	الفاظ آپ کو آتے تھے۔ باقی جلد لوٹیں گے۔
+Show the answer	جواب دکھائیں
+I didn't know	مجھے معلوم نہیں تھا
+I knew it	مجھے معلوم تھا
+Characters	کردار
+Who says this sentence?	یہ جملہ کون کہتا ہے؟
+Automatic	خودکار
+A man	ایک مرد
+A woman	ایک عورت
+Voices of the characters	کرداروں کی آوازیں
+Bambook found no speakers' names. Add a name as it appears in the book.	Bambook کو بولنے والوں کے نام نہیں ملے۔ نام ویسے ہی شامل کریں جیسے کتاب میں ہے۔
+Speaks {0} times	{0} بار بولتا ہے
+{0} deeper	{0}، بھاری
+{0} higher	{0}، باریک
+Add a character's name	کردار کا نام شامل کریں
+Last page of the chapter	باب کا آخری صفحہ
+Under a minute left in the chapter	باب میں ایک منٹ سے کم باقی
+1 minute left in the chapter	باب میں 1 منٹ باقی
+2 minutes left in the chapter	باب میں 2 منٹ باقی
+{0} minutes left in the chapter	باب میں {0} منٹ باقی
+Reading brightness	مطالعے کی روشنی
+Same as the phone	فون جیسی
+Phone brightness	فون کی روشنی
+Keep the screen on while reading	پڑھتے وقت اسکرین روشن رکھیں
+Turn pages with the volume keys	والیوم کے بٹنوں سے صفحے پلٹیں
+Off while the book plays sound, to set the volume	کتاب کی آواز چلتے وقت بند، تاکہ والیوم بدلا جا سکے
+Two pages side by side in landscape	افقی اسکرین میں دو صفحے ساتھ ساتھ
+Warm light at night	رات کو گرم روشنی
+Starts at, and ends at 6 in the morning:	شروع ہونے کا وقت (صبح 6 بجے ختم):
+{0} pm	رات {0} بجے
+Strength	شدت
+Reading comfort	مطالعے کی سہولت
+Volume keys	والیوم کے بٹن
+In text books, volume up goes to the previous page and volume down to the next.	متن والی کتابوں میں والیوم بڑھانا پچھلے صفحے پر اور گھٹانا اگلے صفحے پر لے جاتا ہے۔
+Page turn	صفحہ پلٹنا
+Slide	سرکنا
+Paper	کاغذ
+Fade	مدھم ہونا
+None	کوئی نہیں
+Page {0} of {1}	صفحہ {0} از {1}
+Drag to jump to a page	کسی صفحے پر جانے کے لیے کھینچیں
+Page {0}	صفحہ {0}
+Right to left	دائیں سے بائیں
+Left to right	بائیں سے دائیں
+Paused. Touch the word where the voice stopped.	وقفہ ہے۔ وہ لفظ چھوئیں جہاں آواز رکی تھی۔
+The mark is a guess. If it runs ahead or behind, tap "Voice is here".	نشان اندازے سے ہے۔ آگے یا پیچھے ہو جائے تو ”آواز یہاں ہے“ پر ٹیپ کریں۔
+Voice is here	آواز یہاں ہے
+Stop following	ساتھ چلنا بند کریں
+Could not translate. The first time needs the internet to download the language file.	ترجمہ نہیں ہو سکا۔ پہلی بار زبان کی فائل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ چاہیے۔
+Downloading the language file once (about 30 MB); then it works offline…	زبان کی فائل ایک بار ڈاؤن لوڈ ہو رہی ہے (تقریباً 30 MB)؛ پھر انٹرنیٹ کے بغیر چلے گا…
+Translating…	ترجمہ ہو رہا ہے…
+Meaning	مفہوم
+The meaning needs the internet.	معنی کے لیے انٹرنیٹ چاہیے۔
+No meaning in Wiktionary.	Wiktionary میں معنی نہیں ملا۔
+Meanings from Wiktionary.	معنی Wiktionary سے، انگریزی میں۔
+Almaany	Almaany
+Highlight	نشان لگائیں
+Say	تلفظ
+Copy	نقل کریں
+Chapters ({0})	ابواب ({0})
+Bookmarks ({0})	نشانیاں ({0})
+Notes ({0})	نوٹس ({0})
+No notes	کوئی نوٹ نہیں
+Long-press a word, then pick a colour to highlight it.	کسی لفظ کو دیر تک دبائیں، پھر نشان لگانے کے لیے رنگ چنیں۔
+Tap the note button at the top to write a note on the page.	صفحے پر نوٹ لکھنے کے لیے اوپر نوٹ کے بٹن پر ٹیپ کریں۔
+No bookmarks	کوئی نشانی نہیں
+Tap the bookmark icon at the top to save your place.	اپنی جگہ محفوظ کرنے کے لیے اوپر نشانی کے آئیکن پر ٹیپ کریں۔
+Go to its place	اس کی جگہ پر جائیں
+Note on this page	اس صفحے کا نوٹ
+Light	روشن
+Night	رات
+Stop reading	پڑھنا روکیں
+Read to me	مجھے پڑھ کر سنائیں
+Cream	کریم
+Green	سبز
+Coral	مرجانی
+Dark	گہرا
+Violet	بنفشی
+Teal	فیروزی
+Classic	کلاسیکی
+Cover behind	پیچھے سرورق
+Aurora	سحر
+Lotus	کنول
+Book page	کتاب کا صفحہ
+Ornate frame	آراستہ چوکھٹا
+Big mark	بڑا نشان
+Square	مربع
+Post 4:5	پوسٹ 4:5
+Story 9:16	اسٹوری 9:16
+Wide	چوڑا
+Saved to your pictures	آپ کی تصاویر میں محفوظ ہو گیا
+Could not save the picture	تصویر محفوظ نہیں ہو سکی
+Share picture	تصویر شیئر کریں
+Save to pictures	تصاویر میں محفوظ کریں
+Share as text	متن کے طور پر شیئر کریں
+Design	ڈیزائن
+Colours	رنگ
+From the cover	سرورق سے
+Size	سائز
+Text	متن
+Alignment	سیدھ
+Smaller	چھوٹا
+Larger	بڑا
+Show	دکھائیں
+Title and author	عنوان اور مصنف
+Bambook name	Bambook کا نام
+Speed	رفتار
+Close listening	سننا بند کریں
+Sepia	سیپیا
+Calm	پرسکون
+Mist	دھند
+Dusk	شام
+Black	سیاہ
+Book not found	کتاب نہیں ملی
+Could not open the book: {0}	کتاب نہیں کھل سکی: {0}
+Preparing the book…	کتاب تیار ہو رہی ہے…
+Can't open this book	یہ کتاب نہیں کھل سکتی
+Where were you?	آپ کہاں تھے؟
+Last read {0} days ago • 	آخری مطالعہ {0} دن پہلے • 
+About the last thing you read	جو آپ نے آخر میں پڑھا اس کے بارے میں
+Who speaks in this part	اس حصے میں کون بولتا ہے
+Read on	آگے پڑھیں
+Pronunciation	تلفظ
+Write the word the way it sounds. It is used in all your books and never changes their text.	لفظ ویسے لکھیں جیسے بولا جاتا ہے۔ یہ آپ کی تمام کتابوں میں استعمال ہوتا ہے اور ان کا متن کبھی نہیں بدلتا۔
+The word as in the book	لفظ جیسا کتاب میں ہے
+How to say it	اسے کیسے بولیں
+Select a word in a book and tap Say, or add it here.	کتاب میں لفظ چنیں اور ”تلفظ“ پر ٹیپ کریں، یا یہاں شامل کریں۔
+Add a pronunciation	تلفظ شامل کریں
+Search in the book	کتاب میں تلاش کریں
+Clear	صاف کریں
+First {0} results	پہلے {0} نتائج
+Results: {0}	نتائج: {0}
+20 min	20 منٹ
+End of chapter	باب کا اختتام
+Choose the voice	آواز چنیں
+ min	 منٹ
+Stop reading aloud	بلند پڑھنا بند کریں
+No voice engine	آواز کا انجن نہیں
+No voice for this language	اس زبان کی آواز نہیں
+Install a voice for the book's language in your phone's settings.	اپنے فون کی ترتیبات میں کتاب کی زبان کی آواز نصب کریں۔
+Download a Bambook voice from the voice button, or install one for the book's language in your phone's settings.	آواز کے بٹن سے Bambook کی آواز ڈاؤن لوڈ کریں، یا فون کی ترتیبات میں کتاب کی زبان کی آواز نصب کریں۔
+Open settings	ترتیبات کھولیں
+1 chapter	1 باب
+2 chapters	2 ابواب
+{0} chapters	{0} ابواب
+Start of the part	حصے کا آغاز
+Reading voice	پڑھنے کی آواز
+Reading style	پڑھنے کا انداز
+Plain	سادہ
+Story	کہانی
+Chat	گفتگو
+Even reading at a normal pace.	عام رفتار سے یکساں پڑھنا۔
+Calmer and slower, with longer pauses.	زیادہ پرسکون اور دھیما، لمبے وقفوں کے ساتھ۔
+Faster and livelier, with short pauses.	تیز اور جاندار، مختصر وقفوں کے ساتھ۔
+Dialogue is read in different voices. Bambook finds it by quotation marks or dashes, and the speaker by words like "he said", so it can be wrong.	مکالمے مختلف آوازوں میں پڑھے جاتے ہیں۔ Bambook انہیں واوین یا ڈیش سے، اور بولنے والے کو ”اس نے کہا“ جیسے الفاظ سے پہچانتا ہے، اس لیے غلطی ہو سکتی ہے۔
+ Download a man's and a woman's voice for the best result.	 بہترین نتیجے کے لیے ایک مردانہ اور ایک زنانہ آواز ڈاؤن لوڈ کریں۔
+Characters of the book	کتاب کے کردار
+Bambook's natural voices	Bambook کی قدرتی آوازیں
+They run on your phone, offline once downloaded. When off, the phone's voice is used.	یہ آپ کے فون پر چلتی ہیں، ڈاؤن لوڈ کے بعد انٹرنیٹ کے بغیر۔ بند ہوں تو فون کی آواز استعمال ہوتی ہے۔
+This voice cannot run on your phone; the phone's voice is used	یہ آواز آپ کے فون پر نہیں چل سکتی؛ فون کی آواز استعمال ہوگی
+Automatic vowel marks	خودکار اعراب
+Adds Arabic vowel marks before speaking. It can make mistakes, and never changes the book's text.	بولنے سے پہلے عربی اعراب لگاتا ہے۔ غلطی ہو سکتی ہے، اور کتاب کا متن کبھی نہیں بدلتا۔
+Voice sources: 	آوازوں کے ماخذ: 
+{0} MB	{0} MB
+ • for slower phones	 • سست فون کے لیے
+Getting it ready…	تیار ہو رہا ہے…
+Downloading {0}%, keep the app open	{0}% ڈاؤن لوڈ ہوا، ایپ کھلی رکھیں
+Slow on your phone, try the light one	آپ کے فون پر سست ہے، ہلکی والی آزمائیں
+Narrator ✓	قاری ✓
+Ready, tap to make it the narrator	تیار ہے، قاری بنانے کے لیے ٹیپ کریں
+Download failed. Check the connection and free space, then try again	ڈاؤن لوڈ ناکام۔ کنکشن اور خالی جگہ دیکھیں، پھر کوشش کریں
+Download {0}	{0} ڈاؤن لوڈ کریں
+Try {0}	{0} آزمائیں
+Delete {0}	{0} حذف کریں
+Could not open the audiobook	آڈیو بک نہیں کھل سکی
+There is no text before this place	اس جگہ سے پہلے کوئی متن نہیں
+Saved. The text follows the voice from here.	محفوظ ہو گیا۔ متن یہاں سے آواز کے ساتھ چلے گا۔
+Saved to My words	”میرے الفاظ“ میں محفوظ ہو گیا
+Page {0} of {1} • chapter {2} of {3}	صفحہ {0} از {1} • باب {2} از {3}
+Listen with the book's voice	کتاب کی آواز میں سنیں
+Follow the audio	آڈیو کے ساتھ چلیں
+Where was I?	میں کہاں تھا؟
+Reading settings	مطالعے کی ترتیبات
+Smaller text	چھوٹا متن
+Font size %	حروف کا سائز %
+Larger text	بڑا متن
+Scroll	اسکرول
+Tip: pinch the page with two fingers to resize text.	مشورہ: متن کا سائز بدلنے کے لیے صفحے پر دو انگلیاں پھیلائیں یا سمیٹیں۔
+Line spacing	سطروں کا فاصلہ
+Less	کم
+More	زیادہ
+Justify text	متن دونوں طرف برابر کریں
+Background	پس منظر
+Font	فونٹ
+Book font	کتاب کا فونٹ
+ Import font	 فونٹ درآمد کریں
+Backup saved ({0} books)	بیک اپ محفوظ ہو گیا ({0} کتابیں)
+Could not save the backup	بیک اپ محفوظ نہیں ہو سکا
+Backup	بیک اپ
+One file with your progress, series, covers, bookmarks and settings. The book files themselves are not inside.	ایک فائل جس میں آپ کی پیش رفت، سلسلے، سرورق، نشانیاں اور ترتیبات ہیں۔ کتابوں کی فائلیں اس میں نہیں۔
+Last backup: 	آخری بیک اپ: 
+Restore	بحال کریں
+Books waiting for their files: {0}. Add your books or audiobooks folder and their details come back by themselves.	اپنی فائل کی منتظر کتابیں: {0}۔ اپنا کتابوں یا آڈیو بکس کا فولڈر شامل کریں، تفصیلات خود لوٹ آئیں گی۔
+Stop waiting	انتظار بند کریں
+Restore this backup?	یہ بیک اپ بحال کریں؟
+The saved book details and settings replace the current ones. The newer reading progress is kept, and no book is deleted.	محفوظ شدہ تفصیلات اور ترتیبات موجودہ کی جگہ لے لیں گی۔ مطالعے کی تازہ پیش رفت برقرار رہے گی اور کوئی کتاب حذف نہیں ہوگی۔
+This file is not a Bambook backup	یہ فائل Bambook کا بیک اپ نہیں
+Restored ({0} books)	بحال ہو گیا ({0} کتابیں)
+{0} restored, {1} waiting for their files	{0} بحال ہوئیں، {1} اپنی فائل کی منتظر ہیں
+Settings	ترتیبات
+Your name (for the greeting on the home screen)	آپ کا نام (ہوم اسکرین پر سلام کے لیے)
+App language	ایپ کی زبان
+Appearance	ظاہری شکل
+Follow system	سسٹم کے مطابق
+App style	ایپ کا انداز
+Soft	نرم
+Matte	سپاٹ
+Aurora and Lotus are always dark; the light setting does not change them.	سحر اور کنول ہمیشہ گہرے رہتے ہیں؛ روشن موڈ انہیں نہیں بدلتا۔
+Your reading fonts	آپ کے مطالعے کے فونٹ
+Import a font file (TTF or OTF) and it shows up in the reader settings.	فونٹ فائل (TTF یا OTF) درآمد کریں، وہ مطالعے کی ترتیبات میں آ جائے گی۔
+Import font	فونٹ درآمد کریں
+Opening books	کتابیں کھولنا
+Go straight to reading instead of the book's page	کتاب کے صفحے کے بجائے سیدھا پڑھنا شروع کریں
+Home screen widget	ہوم اسکرین ویجیٹ
+The cover of your last book, your progress, and a button to go on.	آپ کی آخری کتاب کا سرورق، پیش رفت، اور آگے بڑھنے کا بٹن۔
+Add to home screen	ہوم اسکرین پر شامل کریں
+Long-press your home screen, then choose Widgets and Bambook	ہوم اسکرین کو دیر تک دبائیں، پھر ویجیٹس اور Bambook چنیں
+Voice of "Read to me"	”مجھے پڑھ کر سنائیں“ کی آواز
+Reading styles: story, chat and characters, and how words are said.	پڑھنے کے انداز: کہانی، گفتگو اور کردار، اور الفاظ کا تلفظ۔
+Natural voices that work offline once downloaded, and reading styles: story, chat and characters.	قدرتی آوازیں جو ڈاؤن لوڈ کے بعد انٹرنیٹ کے بغیر چلتی ہیں، اور پڑھنے کے انداز: کہانی، گفتگو اور کردار۔
+Series info is read from EPUB and FB2 files. To group any books, long-press a book in the library, select the others and choose "Add to series".	سلسلے کی معلومات EPUB اور FB2 فائلوں سے لی جاتی ہیں۔ کتابیں اکٹھی کرنے کے لیے لائبریری میں ایک کو دیر تک دبائیں، باقی چنیں اور ”سلسلے میں شامل کریں“ چنیں۔
+Font added	فونٹ شامل ہو گیا
+Not a font file (TTF/OTF)	یہ فونٹ فائل نہیں (TTF/OTF)
+{0} h {1} min	{0} گھنٹے {1} منٹ
+Reading time	مطالعے کا وقت
+of {0} min today	آج {0} منٹ میں سے
+Lower the goal	ہدف کم کریں
+Goal: {0} min a day	ہدف: دن میں {0} منٹ
+Raise the goal	ہدف بڑھائیں
+Read today	آج پڑھا
+Heard today	آج سنا
+Last 7 days	پچھلے 7 دن
+{0} report	{0} کی رپورٹ
+Share the report	رپورٹ شیئر کریں
+My reading in {0}	{0} میں میرا مطالعہ
+Books finished: {0}	مکمل کتابیں: {0}
+Reading time: 	مطالعے کا وقت: 
+Listening time: 	سننے کا وقت: 
+Books finished	مکمل کتابیں
+Total time	کل وقت
+Days with reading	مطالعے کے دن
+Longest streak	سب سے لمبا تسلسل
+Best day	بہترین دن
+Most finished author	سب سے زیادہ پڑھا گیا مصنف
+Books you finished	آپ کی مکمل کی ہوئی کتابیں
+read	پڑھا
+heard	سنا
+The dashed line is your daily goal	ٹوٹی لکیر آپ کا روزانہ ہدف ہے
+Tap a month to see its time	کسی مہینے کا وقت دیکھنے کے لیے اس پر ٹیپ کریں
+My year in reading	میرا مطالعے کا سال
+books finished	کتابیں مکمل
+hours reading and listening	گھنٹے پڑھا اور سنا
+days with reading	دن مطالعہ
+longest streak	سب سے لمبا تسلسل
+Top author: 	پسندیدہ مصنف: 
+Best month: 	بہترین مہینہ: 
+A new year, new books.	نیا سال، نئی کتابیں۔
+Your year in reading	آپ کا مطالعے کا سال
+Skip	چھوڑیں
+Next	آگے
+Welcome to Bambook	Bambook میں خوش آمدید
+I have a backup	میرے پاس بیک اپ ہے
+Read\nyour way	اپنے انداز سے\nپڑھیں
+Every kind of book	ہر قسم کی کتاب
+EPUB, PDF, Kindle and comics	EPUB، PDF، Kindle اور کامکس
+Pages as you like them	صفحے جیسے آپ کو پسند ہوں
+Fonts, colours, warm light and page turns	فونٹ، رنگ، گرم روشنی اور صفحہ پلٹنا
+Notes without losing your place	جگہ کھوئے بغیر نوٹس
+Footnotes, highlights and bookmarks	حواشی، نشان زدہ متن اور نشانیاں
+Meaning and translation	معنی اور ترجمہ
+Long-press any word	کسی بھی لفظ کو دیر تک دبائیں
+Listen\nanywhere	کہیں بھی\nسنیں
+Chapters, speed and a sleep timer	ابواب، رفتار اور نیند کا ٹائمر
+Any text book, read aloud	متن والی کوئی بھی کتاب، بلند آواز میں
+Book and audiobook together	کتاب اور آڈیو بک ایک ساتھ
+Go from the page to the voice	صفحے سے آواز پر جائیں
+Android Auto and your lock screen	Android Auto اور آپ کی لاک اسکرین
+Keep\nreading	پڑھتے\nرہیں
+Shelves and series	شیلف اور سلسلے
+Your library, arranged your way	آپ کی لائبریری، آپ کی ترتیب سے
+Daily goal and reminder	روزانہ ہدف اور یاد دہانی
+And see your days in a row	اور اپنے مسلسل دن دیکھیں
+Quotes as pictures	تصویروں میں اقتباسات
+Share them or save them to a file	شیئر کریں یا فائل میں محفوظ کریں
+Yours alone	صرف آپ کا
+No account. Your books stay on your phone	کوئی اکاؤنٹ نہیں۔ کتابیں آپ کے فون پر رہتی ہیں
+What is your name?	آپ کا نام کیا ہے؟
+Only used to greet you. It stays on your phone.	صرف سلام کے لیے۔ یہ آپ کے فون پر رہتا ہے۔
+Type your name	اپنا نام لکھیں
+Make it yours	اسے اپنا بنائیں
+You can change this later in the settings.	آپ اسے بعد میں ترتیبات میں بدل سکتے ہیں۔
+Style	انداز
+Pick a book to start	شروع کرنے کے لیے کتاب چنیں
+Today's goal done: {0} min	آج کا ہدف مکمل: {0} منٹ
+Today: {0} of {1} min	آج: {0} از {1} منٹ

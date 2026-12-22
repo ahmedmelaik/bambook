@@ -12,7 +12,7 @@ import com.bambook.app.BambookApp
 import com.bambook.app.MainActivity
 import com.bambook.app.R
 import com.bambook.app.security.AppLock
-import com.bambook.app.ui.i18n.AppLang
+import com.bambook.app.ui.i18n.Strings
 import com.bambook.app.widget.ContinueWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -59,10 +59,10 @@ object Reminder {
         AppLock.load(c)
         val book = box.database.bookDao().getAll().filter { it.lastOpenedAt > 0 && it.finishedAt == 0L }.maxByOrNull { it.lastOpenedAt }
         val named = book?.takeIf { !AppLock.on.value && !AppLock.isLocked("b${it.id}") }?.title
-        val ar = box.settings.lang.value == AppLang.AR
-        val (title, text) = ReminderTime.words(named, done, goal, ar)
+        val s = Strings(box.settings.lang.value)
+        val (title, text) = ReminderTime.words(named, done, goal, s)
         val m = c.getSystemService(NotificationManager::class.java) ?: return
-        m.createNotificationChannel(NotificationChannel(CHANNEL, if (ar) "التذكير بالقراءة" else "Reading reminder", NotificationManager.IMPORTANCE_DEFAULT))
+        m.createNotificationChannel(NotificationChannel(CHANNEL, s.t("التذكير بالقراءة", "Reading reminder"), NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(
             c, 12, Intent(c, MainActivity::class.java).setAction(ContinueWidget.ACTION).putExtra(ContinueWidget.TARGET, book?.let { "book:${it.id}" } ?: "continue")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),

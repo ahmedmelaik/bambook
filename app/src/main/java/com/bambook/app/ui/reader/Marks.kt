@@ -87,11 +87,11 @@ fun openDictionary(context: Context, text: String) {
 }
 
 /** Google Translate when it is installed (it opens over the book), else its web page. */
-fun openTranslate(context: Context, text: String) {
+fun openTranslate(context: Context, text: String, app: com.bambook.app.ui.i18n.AppLang) {
     val app = Intent(Intent.ACTION_PROCESS_TEXT).setType("text/plain").setPackage("com.google.android.apps.translate")
         .putExtra(Intent.EXTRA_PROCESS_TEXT, text).putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
     if (runCatching { context.startActivity(app) }.isSuccess) return
-    val to = if (HtmlUtil.looksRtl(text)) "en" else "ar"
+    val to = Lookup.target(if (HtmlUtil.looksRtl(text)) "ar" else "en", app)
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://translate.google.com/?sl=auto&tl=$to&op=translate&text=${Uri.encode(text.take(1500))}"))) }
 }
 

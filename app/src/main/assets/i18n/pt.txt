@@ -1,0 +1,775 @@
+Turning books into audio	Transformar livros em áudio
+The audiobook is ready. Add its folder in Audio.	O audiolivro está pronto. Adicione a pasta dele em Áudio.
+It stopped. Start it again to go on from there.	Parou. Inicie de novo para continuar de onde parou.
+Turning the book into audio: {0}%	Transformando o livro em áudio: {0}%
+Stop	Parar
+Turn the book into an audiobook	Transformar o livro em audiolivro
+{0}: chapter {1} of {2}. You can leave the app.	{0}: capítulo {1} de {2}. Você pode sair do aplicativo.
+"{0}" is ready. Add its folder in Audio to listen.	"{0}" está pronto. Adicione a pasta dele em Áudio para ouvir.
+It stopped. Start again with the same folder to go on from there.	Parou. Inicie de novo com a mesma pasta para continuar de onde parou.
+One M4A file per chapter, in the chosen voice and style, in a folder you pick. A long book can take hours.	Um arquivo M4A por capítulo, com a voz e o estilo escolhidos, na pasta que você escolher. Um livro longo pode levar horas.
+Pick a folder and start	Escolher uma pasta e começar
+Download a voice and switch on Bambook's voices first.	Primeiro baixe uma voz e ative as vozes do Bambook.
+Kareem • Arabic	Kareem • árabe
+Dii • Arabic, female	Dii • árabe, voz feminina
+Ryan • English	Ryan • inglês
+Ryan Light • English	Ryan leve • inglês
+Kristin • English, female	Kristin • inglês, voz feminina
+Unknown Kindle format	Formato Kindle desconhecido
+Unsupported format	Formato não compatível
+Could not open the file. It may have been moved or deleted.	Não foi possível abrir o arquivo. Ele pode ter sido movido ou apagado.
+KFX/KFLX is Amazon's closed format and no open library can read it on a phone. Convert the book to EPUB or AZW3 with Calibre and the KFX Input plugin, then open it here.	KFX/KFLX é o formato fechado da Amazon e nenhuma biblioteca livre consegue lê-lo no celular. Converta o livro para EPUB ou AZW3 com o Calibre e o plugin KFX Input e abra-o aqui.
+No images found in this comic	Nenhuma imagem neste quadrinho
+This RAR file is password protected	Este arquivo RAR é protegido por senha
+RAR5 archives are not supported yet. Convert it to CBZ.	Arquivos RAR5 ainda não são compatíveis. Converta para CBZ.
+Empty FB2 file	Arquivo FB2 vazio
+This book is DRM protected and cannot be opened	Este livro é protegido por DRM e não pode ser aberto
+Damaged EPUB file (no OPF)	Arquivo EPUB danificado (sem OPF)
+The book has no pages	O livro não tem páginas
+Not a valid Kindle/MOBI file	Não é um arquivo Kindle/MOBI válido
+Unsupported compression	Compressão não compatível
+Keep listening	Continuar ouvindo
+All audiobooks	Todos os audiolivros
+Reading reminder	Lembrete de leitura
+One notification a day at the time you choose. It stays away when today's goal ({0} min) is already reached.	Uma notificação por dia no horário que você escolher. Ela não aparece se a meta de hoje ({0} min) já foi atingida.
+Remind me every day	Lembrar todos os dias
+Time: 	Horário: 
+Notifications for Bambook are off on your phone, so the reminder cannot show.	As notificações do Bambook estão desativadas no seu celular, então o lembrete não pode aparecer.
+Allow notifications	Permitir notificações
+Reminder time	Horário do lembrete
+Save	Salvar
+Cancel	Cancelar
+1 minute	1 minuto
+{0} minutes	{0} minutos
+Time to read	Hora de ler
+Go on with “{0}”	Continue "{0}"
+{0} left to reach today's goal	Faltam {0} para a meta de hoje
+Today's goal: {0}	Meta de hoje: {0}
+Reading aloud	Leitura em voz alta
+Previous sentence	Frase anterior
+Pause	Pausar
+Play	Reproduzir
+Next sentence	Próxima frase
+Close	Fechar
+Use your phone's lock to come in.	Use o bloqueio do seu celular para entrar.
+Home	Início
+Library	Biblioteca
+Audio	Áudio
+You finished “{0}”!	Você terminou "{0}"!
+Book number {0} this year. Well done!	Livro número {0} deste ano. Muito bem!
+Today's goal reached!	Meta de hoje atingida!
+You read {0} minutes today.	Você leu {0} minutos hoje.
+Share	Compartilhar
+I just finished “{0}” 📚	Acabei de terminar "{0}" 📚
+Great	Ótimo
+Unlock	Desbloquear
+This book is locked	Este livro está bloqueado
+Use your phone's lock to open it.	Use o bloqueio do seu celular para abri-lo.
+Unlock the book	Desbloquear o livro
+Lock this book	Bloquear este livro
+Your phone's lock is asked when it opens.	O bloqueio do celular é pedido ao abrir.
+Lock	Bloqueio
+Turn on the lock	Ativar o bloqueio
+Turn off the lock	Desativar o bloqueio
+Lock the app	Bloquear o aplicativo
+With fingerprint, face or the phone's code, on opening and a minute after you leave. To lock one book, open its details.	Com digital, rosto ou código do celular, ao abrir e um minuto depois de sair. Para bloquear só um livro, abra os detalhes dele.
+Set a screen lock on your phone first.	Primeiro defina um bloqueio de tela no seu celular.
+Keep reading	Continuar lendo
+A random book	Um livro ao acaso
+What's new	Novidades
+Privacy policy	Política de privacidade
+Terms of use	Termos de uso
+Open-source licences	Licenças de código aberto
+Sources and credits	Fontes e créditos
+Last updated: {0}	Última atualização: {0}
+Read it on the web	Ler na web
+Bambook is built with open-source software and fonts. Tap one to read its licence.	O Bambook usa programas e fontes de código aberto. Toque em um para ler a licença.
+12 languages	12 idiomas
+Choose the app's language in the settings.	Escolha o idioma do aplicativo nas configurações.
+Notes in place	Notas sem sair da página
+Touch a footnote's number and its words open over the page.	Toque no número de uma nota e o texto dela abre sobre a página.
+Your own shelves	Suas próprias estantes
+Arrange your books on shelves you name yourself.	Organize seus livros em estantes com o nome que quiser.
+One notification a day, at the time you choose.	Uma notificação por dia, no horário que você escolher.
+In the car	No carro
+Your audiobooks in Android Auto.	Seus audiolivros no Android Auto.
+Your quotes in a file	Suas citações em um arquivo
+Save highlights and notes as a text or Markdown file.	Salve destaques e notas em arquivo de texto ou Markdown.
+Search in PDF files	Busca em arquivos PDF
+Search and read-aloud in PDF files, on every phone.	Busca e leitura em voz alta de PDFs, em qualquer celular.
+The short version	Em resumo
+Your books, notes and reading history stay on your phone. Bambook needs no account, shows no ads, and none of your data reaches us.	Seus livros, notas e histórico de leitura ficam no seu celular. O Bambook não exige conta, não mostra anúncios e nenhum dado seu chega até nós.
+When Bambook goes online	Quando o Bambook usa a internet
+Only when you ask for something that needs it. Every site it reaches sees your internet address, as with any visit to a site.	Só quando você pede algo que precisa dela. Cada site acessado vê o seu endereço de internet, como em qualquer visita a um site.
+Covers and book details	Capas e dados dos livros
+When you search for them, the book's title and author are sent to Google Books, Open Library and Apple. You can also open Google Images inside the app.	Quando você os procura, o título e o autor do livro são enviados ao Google Livros, à Open Library e à Apple. Você também pode abrir o Google Imagens dentro do aplicativo.
+Free books	Livros grátis
+The catalog you open receives your search words and the books you download. The password of a catalog you add is kept on your phone and sent only to that catalog.	O catálogo que você abre recebe suas palavras de busca e os livros que você baixa. A senha de um catálogo que você adiciona fica no seu celular e é enviada só a esse catálogo.
+Word meanings	Significado das palavras
+The word you select is sent to Wiktionary. If you open another site, such as Almaany or Google Translate, it receives the text you selected.	A palavra selecionada é enviada ao Wikcionário. Se você abrir outro site, como o Almaany ou o Google Tradutor, ele recebe o texto selecionado.
+Translation	Tradução
+Texts are translated on your phone by Google's ML Kit and are not sent anywhere. From this tool Google may collect the phone's model, the app's version, an identifier and performance data, for diagnostics and usage analytics.	Os textos são traduzidos no seu celular pelo ML Kit do Google e não são enviados a lugar nenhum. Por essa ferramenta, o Google pode coletar o modelo do celular, a versão do aplicativo, um identificador e dados de desempenho, para diagnóstico e análise de uso.
+Bambook's voices	Vozes do Bambook
+Voices are downloaded from GitHub when you ask for them, and then run on your phone.	As vozes são baixadas do GitHub quando você pede e depois funcionam no seu celular.
+Reading aloud with the phone's voice	Leitura com a voz do celular
+This is done by the voice engine installed on your phone, which has its maker's own privacy policy.	É feita pelo mecanismo de voz instalado no seu celular, que segue a política de privacidade do fabricante.
+Permissions	Permissões
+Notifications for playback and reminders, only the folders you choose, the internet for what is written above, and starting after a restart to set the reminder. The fingerprint lock is your phone's own; Bambook never sees your fingerprint.	Notificações para reprodução e lembretes, somente as pastas que você escolher, internet para o que está descrito acima e iniciar após reiniciar o celular para programar o lembrete. O bloqueio por digital é do seu celular; o Bambook nunca vê a sua digital.
+Backups	Backups
+The backup file is saved where you choose and never reaches us. If your phone's own backup is on, Android may keep the app's data in your Google account.	O arquivo de backup é salvo onde você escolher e nunca chega até nós. Se o backup do próprio celular estiver ativado, o Android pode guardar os dados do aplicativo na sua Conta do Google.
+Deleting your data	Apagar seus dados
+Remove a book from the library, clear the app's data, or uninstall it, and the data is gone from your phone. We hold no copy that you would need to ask us to delete.	Remova um livro da biblioteca, limpe os dados do aplicativo ou desinstale-o, e os dados somem do seu celular. Não guardamos nenhuma cópia que você precise nos pedir para apagar.
+Children	Crianças
+Bambook is a general app, not directed to children, and we do not knowingly collect any data from them.	O Bambook é um aplicativo geral, não dirigido a crianças, e não coletamos conscientemente nenhum dado delas.
+Changes and contact	Mudanças e contato
+If this policy changes, its new text appears here with its date. For any question, write to {0} at {1}.	Se esta política mudar, o novo texto aparece aqui com a data. Para qualquer pergunta, escreva para {0}, {1}.
+Using Bambook	Usar o Bambook
+You may use Bambook to read and listen to your books. By using it you agree to these terms.	Você pode usar o Bambook para ler e ouvir seus livros. Ao usá-lo, você concorda com estes termos.
+Your books	Seus livros
+Add only books you have the right to use. Bambook does not open copy-protected books or help remove their protection.	Adicione apenas livros que você tem o direito de usar. O Bambook não abre livros protegidos contra cópia nem ajuda a remover a proteção.
+Free books and other sites	Livros grátis e outros sites
+Free books, covers and meanings come from sites we do not run. Copyright differs from country to country, so check the law where you live before you download.	Livros grátis, capas e significados vêm de sites que não administramos. O direito autoral varia de país para país; verifique a lei do seu país antes de baixar.
+Sharing quotes	Compartilhar citações
+You are responsible for what you share from books. Respect the rights of their authors.	Você é responsável pelo que compartilha dos livros. Respeite os direitos dos autores.
+No warranty	Sem garantia
+The app is provided as it is. We do our best to make it work well, but we do not promise that it is free of errors or that translations and meanings are right. Keep a copy of files that matter to you. This does not limit rights the law of your country gives you.	O aplicativo é oferecido como está. Fazemos o possível para que funcione bem, mas não prometemos que não tenha erros nem que traduções e significados estejam certos. Guarde uma cópia dos arquivos importantes. Isto não limita os direitos que a lei do seu país lhe dá.
+These terms may change with the app; the new text appears here with its date. For any question, write to {0}.	Estes termos podem mudar com o aplicativo; o novo texto aparece aqui com a data. Para qualquer pergunta, escreva para {0}.
+Word meanings, under CC BY-SA	Significado das palavras, sob CC BY-SA
+Free Arabic texts	Textos árabes livres
+Classics, carefully made	Clássicos feitos com cuidado
+Books under open licences	Livros com licenças abertas
+Over 70,000 classics	Mais de 70 mil clássicos
+Names and marks	Nomes e marcas
+The names and marks mentioned belong to their owners, who are not connected with Bambook.	Os nomes e marcas citados pertencem aos seus donos, que não têm ligação com o Bambook.
+Write to us at {0}	Escreva para {0}
+About Bambook	Sobre o Bambook
+Version {0}	Versão {0}
+Your library for books you read and listen to.	Sua biblioteca de livros para ler e ouvir.
+Rate on Google Play	Avaliar no Google Play
+Share Bambook	Compartilhar o Bambook
+I read and listen to my books in Bambook	Leio e ouço meus livros no Bambook
+Contact us	Fale conosco
+Audiobook details	Detalhes do audiolivro
+Search online	Buscar na internet
+From phone	Do celular
+Title	Título
+Author	Autor
+Narrator	Narrador
+Series	Série
+No.	Nº
+Genre	Gênero
+Year	Ano
+Description	Descrição
+Folder: one novel or more?	Pasta: um romance ou mais?
+Remove from library	Remover da biblioteca
+Remove this audiobook?	Remover este audiolivro?
+The files on your phone are not deleted. The book comes back when you refresh the folder.	Os arquivos do celular não são apagados. O livro volta quando você atualiza a pasta.
+Remove	Remover
+Unknown author	Autor desconhecido
+Back	Voltar
+Audiobooks	Audiolivros
+Series: {0}	Série: {0}
+Refresh	Atualizar
+Pick folder	Escolher pasta
+Looking for audiobooks…	Procurando audiolivros…
+All	Todos
+Authors	Autores
+Listening	Ouvindo
+Finished	Terminados
+Covers, details	Capas, detalhes
+Tap the folder's name to say if it is one novel or more. Long-press a book to make a series.	Toque no nome da pasta para dizer se é um romance ou mais. Segure um livro para criar uma série.
+No audiobooks yet	Ainda não há audiolivros
+Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details.	Toque no botão de pasta acima e escolha sua pasta de audiolivros. Perguntamos se é um romance ou mais, e você pode mudar a capa e os detalhes de cada livro.
+No series yet	Ainda não há séries
+Go to All, long-press the books, then choose "Add to series".	Vá em Todos, segure os livros e escolha "Adicionar a uma série".
+Nothing here yet	Ainda não há nada aqui
+Try another filter	Tente outro filtro
+Single books	Livros avulsos
+Edit	Editar
+Folder type	Tipo de pasta
+Select all	Selecionar tudo
+Add to series	Adicionar a uma série
+Remove this folder?	Remover esta pasta?
+Its books ({0}) and your positions in them leave the app. The files stay on the phone.	Os livros dela ({0}) e suas posições neles saem do aplicativo. Os arquivos ficam no celular.
+Heard {0} of {1}	Ouvidos {0} de {1}
+Read by {0}	Lido por {0}
+File not found	Arquivo não encontrado
+Edit the note	Editar a nota
+Bookmark at {0}	Marcador em {0}
+Note (optional)	Nota (opcional)
+Delete	Excluir
+Sound	Som
+Skip silence	Pular silêncios
+For all audiobooks	Para todos os audiolivros
+Volume boost	Aumentar o volume
+For this book only, for quiet recordings	Só para este livro, em gravações baixas
+Off	Desativado
+Done	Concluído
+10 min	10 min
+15 min	15 min
+30 min	30 min
+45 min	45 min
+1 hour	1 hora
+Now playing	Tocando agora
+Audiobook	Audiolivro
+Chapter {0} of {1}	Capítulo {0} de {1}
+Previous chapter	Capítulo anterior
+Back 10 seconds	Voltar 10 segundos
+Forward 30 seconds	Avançar 30 segundos
+Next chapter	Próximo capítulo
+Left 	Restam 
+Sleep timer	Temporizador
+Bookmark	Marcador
+Opening the book…	Abrindo o livro…
+Read on from here	Continuar lendo daqui
+Bookmarks	Marcadores
+Chapters	Capítulos
+Audio series	Série de áudio
+Edit details of all books	Editar os detalhes de todos os livros
+Rename series	Renomear a série
+Pause book {0}	Pausar o livro {0}
+Listen again	Ouvir de novo
+Continue book {0}	Continuar o livro {0}
+Start book {0}	Começar o livro {0}
+Finished • 	Terminado • 
+Left: 	Restam: 
+One novel	Um romance
+Several novels	Vários romances
+A series	Uma série
+All the files inside are chapters of one novel	Todos os arquivos são capítulos de um romance
+Each file is a novel, and so is each folder inside	Cada arquivo é um romance, e cada subpasta também
+Like several novels, grouped in order under the folder's name	Como vários romances, agrupados em ordem com o nome da pasta
+What is in this folder?	O que há nesta pasta?
+Audio files: {0} • Folders: {1}	Arquivos de áudio: {0} • Pastas: {1}
+Apply	Aplicar
+Can't open the audio file: access was lost or it was moved	Não foi possível abrir o arquivo de áudio: o acesso foi perdido ou ele foi movido
+This phone can't play this file's format	Este celular não reproduz o formato deste arquivo
+Pick the audiobooks folder again. Your positions and covers stay.	Escolha a pasta de audiolivros de novo. Suas posições e capas continuam.
+{0} hours	{0} horas
+ {0} min	 {0} min
+{0} min	{0} min
+Read-aloud book	Livro com narração incluída
+Dark mode	Modo escuro
+Add book files	Adicionar arquivos de livros
+Import a books folder	Importar uma pasta de livros
+Settings & language	Configurações e idioma
+What will you\nread today?	O que você vai ler\nhoje?
+{0} days in a row	{0} dias seguidos
+Importing: {0}	Importando: {0}
+Continue reading	Continuar lendo
+Add your first book	Adicione seu primeiro livro
+Reading	Lendo
+All books	Todos os livros
+Collections	Coleções
+eBooks	Livros digitais
+{0} series	{0} séries
+Comics	Quadrinhos
+My quotes	Minhas citações
+Highlights and notes: {0}	Destaques e notas: {0}
+My words	Minhas palavras
+To practise: {0}	Para praticar: {0}
+Words: {0}	Palavras: {0}
+Want to read	Quero ler
+Classics and open books	Clássicos e livros abertos
+Recently added	Adicionados há pouco
+Import a whole folder	Importar uma pasta inteira
+We find every book inside it	Encontramos todos os livros dentro dela
+Today's goal is done	Meta de hoje cumprida
+Today's goal	Meta de hoje
+{0} of {1} min	{0} de {1} min
+Day streak	Dias seguidos
+New	Novo
+Add books	Adicionar livros
+Pick your audiobooks folder	Escolha sua pasta de audiolivros
+How about this one?	Que tal este?
+Books	Livros
+No unfinished books here.	Nenhum livro por terminar aqui.
+Another	Outro
+Listen	Ouvir
+Read it	Ler este
+Good morning	Bom dia
+Good afternoon	Boa tarde
+Good evening	Boa noite
+Part {0}	Parte {0}
+1 book	1 livro
+{0} books	{0} livros
+Edit book	Editar livro
+From file	Do arquivo
+Link an audiobook	Vincular um audiolivro
+Audiobook: 	Audiolivro: 
+File: 	Arquivo: 
+Share the book	Compartilhar o livro
+Could not share.	Não foi possível compartilhar.
+Edit details	Editar detalhes
+From the series “{0}”	Da série "{0}"
+Read	Lido
+Last read	Última leitura
+Added	Adicionado
+Notes	Notas
+Highlights	Destaques
+Add to a shelf	Adicionar a uma estante
+The audiobook	O audiolivro
+Start reading	Começar a ler
+Today	Hoje
+Yesterday	Ontem
+{0} days ago	Há {0} dias
+{0} mo ago	Há {0} meses
+{0} y ago	Há {0} anos
+Edit details ({0} books)	Editar detalhes ({0} livros)
+Only the fields you change are saved. The rest stay as they are in each book.	Só os campos que você mudar são salvos. O resto fica como está em cada livro.
+ (different values)	 (valores diferentes)
+Link to audiobooks	Vincular a audiolivros
+There are no audiobooks in the app yet.	Ainda não há audiolivros no aplicativo.
+Each book has the closest audiobook. Touch a book to change it.	Cada livro tem o audiolivro mais parecido. Toque em um livro para mudar.
+No audiobook	Sem audiolivro
+Link ({0})	Vincular ({0})
+Find a cover	Encontrar uma capa
+Book and author	Livro e autor
+Search	Buscar
+Book sites	Sites de livros
+Google Images	Google Imagens
+Couldn't download this picture, try another	Não foi possível baixar esta imagem, tente outra
+Long-press the picture you like. Open it first for better quality.	Segure a imagem de que gostar. Abra-a antes para melhor qualidade.
+book cover	capa de livro
+No connection	Sem conexão
+Check the internet and try again	Verifique a internet e tente de novo
+Try again	Tentar de novo
+No cover found	Nenhuma capa encontrada
+Try a shorter name, or Google Images	Tente um nome mais curto, ou o Google Imagens
+Cover	Capa
+Use this	Usar esta
+Covers and details online	Capas e detalhes na internet
+New search	Nova busca
+Checked {0} of {1}	Verificados {0} de {1}
+ • saved {0}	 • {0} salvos
+The connection dropped, refresh to try again	A conexão caiu, atualize para tentar de novo
+All done	Tudo pronto
+Covers and details are saved	Capas e detalhes salvos
+Nothing found	Nada encontrado
+Try each book on its own in Google Images	Tente cada livro separadamente no Google Imagens
+Nothing found for	Sem resultados para
+Search yourself	Buscar por conta própria
+Saving…	Salvando…
+Save selected ({0})	Salvar selecionados ({0})
+Looks for the cover, author, description, genre and year. You review before saving.	Procura a capa, o autor, a descrição, o gênero e o ano. Você confere antes de salvar.
+Details only go into empty fields. A series you made never changes.	Os detalhes só preenchem campos vazios. Uma série criada por você nunca muda.
+No cover	Sem capa
+No author	Sem autor
+Start	Começar
+About 4 seconds per book. You can leave this screen; the search goes on while the app is open.	Cerca de 4 segundos por livro. Você pode sair desta tela; a busca continua enquanto o aplicativo estiver aberto.
+No such books, all good	Nenhum livro assim, tudo certo
+Match	Confere
+Not sure, check it	Incerto, verifique
+Adds: 	Adiciona: 
+Your series stays: 	Sua série continua: 
+Details	Detalhes
+Other cover	Outra capa
+This catalog needs a correct sign-in.	Este catálogo precisa de um login correto.
+Could not open the catalog. Check your internet connection.	Não foi possível abrir o catálogo. Verifique sua conexão com a internet.
+Could not search this catalog.	Não foi possível buscar neste catálogo.
+Bambook can't open this file.	O Bambook não consegue abrir este arquivo.
+Could not download the book.	Não foi possível baixar o livro.
+From public-domain and open-access libraries	De bibliotecas de domínio público e acesso aberto
+Add a catalog	Adicionar um catálogo
+These books are in the public domain or published as open access. Copyright can differ from country to country.	Estes livros são de domínio público ou de acesso aberto. O direito autoral pode variar de país para país.
+Standard Ebooks membership	Assinatura do Standard Ebooks
+Your catalogs	Seus catálogos
+Remove the catalog	Remover o catálogo
+Search title or author	Buscar título ou autor
+No books here.	Nenhum livro aqui.
+Download to the library	Baixar para a biblioteca
+Show more	Mostrar mais
+Over 70,000 classics, mostly in English	Mais de 70 mil clássicos, a maioria em inglês
+The full catalog for your membership	O catálogo completo da sua assinatura
+The newest releases, beautifully made. Search and the full catalog are for members.	Os lançamentos mais recentes, muito bem feitos. A busca e o catálogo completo são para membros.
+Free Arabic texts from Wikisource: literature, poetry and heritage	Textos árabes livres do Wikisource: literatura, poesia e patrimônio
+Free books under open licences such as Creative Commons	Livros grátis com licenças abertas como Creative Commons
+Read it now	Ler agora
+There is no file in a format Bambook reads.	Não há arquivo em um formato que o Bambook leia.
+Add an OPDS catalog	Adicionar um catálogo OPDS
+Such as the Calibre server at home, or a library that offers an OPDS catalog.	Como o servidor Calibre em casa, ou uma biblioteca que ofereça um catálogo OPDS.
+Name	Nome
+Address	Endereço
+User name (optional)	Usuário (opcional)
+Password (optional)	Senha (opcional)
+Add	Adicionar
+New releases are open to everyone. The full catalog is for Patrons Circle members: enter the email you donated with, no password.	Os lançamentos são abertos a todos. O catálogo completo é para membros do Patrons Circle: digite o e-mail usado na doação, sem senha.
+Email	E-mail
+My shelves	Minhas estantes
+Favorites	Favoritos
+Shelf	Estante
+Rename the shelf	Renomear a estante
+Delete the shelf	Excluir a estante
+Grid view	Ver em grade
+Shelf view	Ver em estantes
+Search title, author or series	Buscar título, autor ou série
+Long-press a book to select several and add them to a series or a shelf	Segure um livro para selecionar vários e adicioná-los a uma série ou estante
+Long-press books and choose "Add to series". Series stored inside EPUB files appear automatically.	Segure os livros e escolha "Adicionar a uma série". Séries gravadas nos arquivos EPUB aparecem sozinhas.
+No shelves yet	Ainda não há estantes
+Long-press books, choose “Add to a shelf”, and name the shelf as you like.	Segure os livros, escolha "Adicionar a uma estante" e dê a ela o nome que quiser.
+Your library is empty	Sua biblioteca está vazia
+The shelf is empty	A estante está vazia
+No results	Sem resultados
+Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics	Adicione livros PDF, EPUB, AZW3, MOBI, FB2 ou quadrinhos CBR/CBZ
+Long-press books in the library to add them.	Segure livros na biblioteca para adicioná-los.
+Try another filter or search	Tente outro filtro ou outra busca
+{0} selected	{0} selecionados
+Add to a series or shelf	Adicionar a uma série ou estante
+Favorite	Favorito
+Share book	Compartilhar livro
+Could not prepare the file	Não foi possível preparar o arquivo
+Delete the shelf “{0}”?	Excluir a estante "{0}"?
+The books themselves stay in the library.	Os livros continuam na biblioteca.
+Delete {0} books?	Excluir {0} livros?
+They are removed from the library only; the files stay on your phone.	Eles saem apenas da biblioteca; os arquivos ficam no seu celular.
+Has an audiobook	Tem audiolivro
+Read {0} of {1}	Lidos {0} de {1}
+Series name	Nome da série
+Existing series	Séries existentes
+Number books from the number in their name	Numerar os livros pelo número no nome deles
+Leave the name empty to remove books from their series.	Deixe o nome vazio para tirar os livros da série.
+Pick the audiobook	Escolher o audiolivro
+Unlink	Desvincular
+Save all quotes to a file	Salvar todas as citações em um arquivo
+Search your quotes	Buscar nas suas citações
+No quotes yet	Ainda não há citações
+Long-press a word in a book, then pick a colour to highlight it.	Segure uma palavra em um livro e escolha uma cor para destacá-la.
+Try another word	Tente outra palavra
+Save this book's quotes to a file	Salvar as citações deste livro em um arquivo
+Share all quotes of this book	Compartilhar todas as citações deste livro
+Quotes from	Citações de
+Save to a file	Salvar em um arquivo
+Text file	Arquivo de texto
+Markdown, for notes apps	Markdown, para aplicativos de notas
+File saved	Arquivo salvo
+Could not save the file	Não foi possível salvar o arquivo
+New shelf	Nova estante
+For example: Travel, Reference, For the kids. A book can stand on several shelves.	Por exemplo: Viagem, Consulta, Para as crianças. Um livro pode ficar em várias estantes.
+Shelf name	Nome da estante
+Write a name no other shelf has	Escreva um nome que nenhuma outra estante tenha
+Add a book	Adicionar um livro
+Add books you want and don't have yet. Once their file is in your library, they get a ✓.	Adicione livros que você quer e ainda não tem. Quando o arquivo estiver na biblioteca, eles ganham um ✓.
+✓ In your library	✓ Na sua biblioteca
+✓ In your audiobooks	✓ Nos seus audiolivros
+Add a book you want to read	Adicionar um livro que você quer ler
+Search online by title	Buscar pelo título na internet
+Could not reach the internet. You can type the details yourself.	Sem acesso à internet. Você pode digitar os detalhes.
+No results. Type the details yourself.	Sem resultados. Digite os detalhes.
+Note (who suggested it, for example)	Nota (quem indicou, por exemplo)
+Add to the list	Adicionar à lista
+Note	Nota
+Remove from the list	Remover da lista
+Words: {0} • learned: {1}	Palavras: {0} • aprendidas: {1}
+No words yet	Ainda não há palavras
+Select a word in a book and tap Define or Translate. It is kept here to practise.	Selecione uma palavra em um livro e toque em Definir ou Traduzir. Ela fica guardada aqui para praticar.
+Practise all	Praticar todas
+Practise today ({0})	Praticar hoje ({0})
+ • learned ✓	 • aprendida ✓
+The meaning in your words	O significado nas suas palavras
+Define	Definir
+Translate	Traduzir
+words you knew. The others come back soon.	palavras que você sabia. As outras voltam em breve.
+Show the answer	Mostrar a resposta
+I didn't know	Eu não sabia
+I knew it	Eu sabia
+Characters	Personagens
+Who says this sentence?	Quem diz esta frase?
+Automatic	Automático
+A man	Um homem
+A woman	Uma mulher
+Voices of the characters	Vozes dos personagens
+Bambook found no speakers' names. Add a name as it appears in the book.	O Bambook não encontrou nomes de quem fala. Adicione um nome como aparece no livro.
+Speaks {0} times	Fala {0} vezes
+{0} deeper	{0} mais grave
+{0} higher	{0} mais aguda
+Add a character's name	Adicionar o nome de um personagem
+Last page of the chapter	Última página do capítulo
+Under a minute left in the chapter	Menos de um minuto para o fim do capítulo
+1 minute left in the chapter	1 minuto para o fim do capítulo
+2 minutes left in the chapter	2 minutos para o fim do capítulo
+{0} minutes left in the chapter	{0} minutos para o fim do capítulo
+Reading brightness	Brilho da leitura
+Same as the phone	Igual ao do celular
+Phone brightness	Brilho do celular
+Keep the screen on while reading	Manter a tela ligada durante a leitura
+Turn pages with the volume keys	Virar páginas com as teclas de volume
+Off while the book plays sound, to set the volume	Desativado enquanto o livro toca, para ajustar o volume
+Two pages side by side in landscape	Duas páginas lado a lado na horizontal
+Warm light at night	Luz quente à noite
+Starts at, and ends at 6 in the morning:	Começa às, e termina às 6 da manhã:
+{0} pm	{0} h da noite
+Strength	Intensidade
+Reading comfort	Conforto de leitura
+Volume keys	Teclas de volume
+In text books, volume up goes to the previous page and volume down to the next.	Nos livros de texto, aumentar o volume volta uma página e diminuir avança uma página.
+Page turn	Virada de página
+Slide	Deslizar
+Paper	Papel
+Fade	Esmaecer
+None	Nenhuma
+Page {0} of {1}	Página {0} de {1}
+Drag to jump to a page	Arraste para ir a uma página
+Page {0}	Página {0}
+Right to left	Da direita para a esquerda
+Left to right	Da esquerda para a direita
+Paused. Touch the word where the voice stopped.	Em pausa. Toque na palavra em que a voz parou.
+The mark is a guess. If it runs ahead or behind, tap "Voice is here".	A marca é uma estimativa. Se ela adiantar ou atrasar, toque em "A voz está aqui".
+Voice is here	A voz está aqui
+Stop following	Parar de seguir
+Could not translate. The first time needs the internet to download the language file.	Não foi possível traduzir. Na primeira vez é preciso internet para baixar o arquivo do idioma.
+Downloading the language file once (about 30 MB); then it works offline…	Baixando o arquivo do idioma uma única vez (cerca de 30 MB); depois funciona sem internet…
+Translating…	Traduzindo…
+Meaning	Significado
+The meaning needs the internet.	O significado precisa de internet.
+No meaning in Wiktionary.	Nenhum significado no Wikcionário.
+Meanings from Wiktionary.	Significados do Wikcionário, em inglês.
+Almaany	Almaany
+Highlight	Destacar
+Say	Pronúncia
+Copy	Copiar
+Chapters ({0})	Capítulos ({0})
+Bookmarks ({0})	Marcadores ({0})
+Notes ({0})	Notas ({0})
+No notes	Sem notas
+Long-press a word, then pick a colour to highlight it.	Segure uma palavra e escolha uma cor para destacá-la.
+Tap the note button at the top to write a note on the page.	Toque no botão de nota no alto para escrever uma nota na página.
+No bookmarks	Sem marcadores
+Tap the bookmark icon at the top to save your place.	Toque no ícone de marcador no alto para guardar o seu lugar.
+Go to its place	Ir para o lugar dela
+Note on this page	Nota nesta página
+Light	Claro
+Night	Noite
+Stop reading	Parar de ler
+Read to me	Leia para mim
+Cream	Creme
+Green	Verde
+Coral	Coral
+Dark	Escuro
+Violet	Violeta
+Teal	Turquesa
+Classic	Clássico
+Cover behind	Capa ao fundo
+Aurora	Aurora
+Lotus	Lótus
+Book page	Página de livro
+Ornate frame	Moldura ornada
+Big mark	Aspas grandes
+Square	Quadrado
+Post 4:5	Publicação 4:5
+Story 9:16	Story 9:16
+Wide	Largo
+Saved to your pictures	Salvo nas suas imagens
+Could not save the picture	Não foi possível salvar a imagem
+Share picture	Compartilhar imagem
+Save to pictures	Salvar nas imagens
+Share as text	Compartilhar como texto
+Design	Modelo
+Colours	Cores
+From the cover	Da capa
+Size	Tamanho
+Text	Texto
+Alignment	Alinhamento
+Smaller	Menor
+Larger	Maior
+Show	Mostrar
+Title and author	Título e autor
+Bambook name	Nome do Bambook
+Speed	Velocidade
+Close listening	Fechar a escuta
+Sepia	Sépia
+Calm	Calmo
+Mist	Névoa
+Dusk	Crepúsculo
+Black	Preto
+Book not found	Livro não encontrado
+Could not open the book: {0}	Não foi possível abrir o livro: {0}
+Preparing the book…	Preparando o livro…
+Can't open this book	Não foi possível abrir este livro
+Where were you?	Onde você estava?
+Last read {0} days ago • 	Última leitura há {0} dias • 
+About the last thing you read	Sobre o que você leu por último
+Who speaks in this part	Quem fala nesta parte
+Read on	Continuar lendo
+Pronunciation	Pronúncia
+Write the word the way it sounds. It is used in all your books and never changes their text.	Escreva a palavra do jeito que ela soa. Vale para todos os seus livros e nunca muda o texto deles.
+The word as in the book	A palavra como está no livro
+How to say it	Como se fala
+Select a word in a book and tap Say, or add it here.	Selecione uma palavra em um livro e toque em Pronúncia, ou adicione-a aqui.
+Add a pronunciation	Adicionar uma pronúncia
+Search in the book	Buscar no livro
+Clear	Limpar
+First {0} results	Primeiros {0} resultados
+Results: {0}	Resultados: {0}
+20 min	20 min
+End of chapter	Fim do capítulo
+Choose the voice	Escolher a voz
+ min	 min
+Stop reading aloud	Parar a leitura em voz alta
+No voice engine	Nenhum mecanismo de voz
+No voice for this language	Nenhuma voz para este idioma
+Install a voice for the book's language in your phone's settings.	Instale uma voz para o idioma do livro nas configurações do celular.
+Download a Bambook voice from the voice button, or install one for the book's language in your phone's settings.	Baixe uma voz do Bambook pelo botão de voz, ou instale uma para o idioma do livro nas configurações do celular.
+Open settings	Abrir configurações
+1 chapter	1 capítulo
+2 chapters	2 capítulos
+{0} chapters	{0} capítulos
+Start of the part	Início da parte
+Reading voice	Voz de leitura
+Reading style	Estilo de leitura
+Plain	Simples
+Story	História
+Chat	Conversa
+Even reading at a normal pace.	Leitura uniforme em ritmo normal.
+Calmer and slower, with longer pauses.	Mais calma e lenta, com pausas longas.
+Faster and livelier, with short pauses.	Mais rápida e viva, com pausas curtas.
+Dialogue is read in different voices. Bambook finds it by quotation marks or dashes, and the speaker by words like "he said", so it can be wrong.	Os diálogos são lidos com vozes diferentes. O Bambook os encontra pelas aspas ou travessões, e quem fala por palavras como "disse ele", então pode errar.
+ Download a man's and a woman's voice for the best result.	 Baixe uma voz de homem e uma de mulher para o melhor resultado.
+Characters of the book	Personagens do livro
+Bambook's natural voices	Vozes naturais do Bambook
+They run on your phone, offline once downloaded. When off, the phone's voice is used.	Funcionam no seu celular, sem internet depois de baixadas. Desativadas, a voz do celular é usada.
+This voice cannot run on your phone; the phone's voice is used	Esta voz não funciona no seu celular; a voz do celular é usada
+Automatic vowel marks	Vogais árabes automáticas
+Adds Arabic vowel marks before speaking. It can make mistakes, and never changes the book's text.	Adiciona as vogais árabes antes de falar. Pode errar, e nunca muda o texto do livro.
+Voice sources: 	Fontes das vozes: 
+{0} MB	{0} MB
+ • for slower phones	 • para celulares mais lentos
+Getting it ready…	Preparando…
+Downloading {0}%, keep the app open	Baixando {0}%, mantenha o aplicativo aberto
+Slow on your phone, try the light one	Lenta no seu celular, tente a leve
+Narrator ✓	Narrador ✓
+Ready, tap to make it the narrator	Pronta, toque para torná-la o narrador
+Download failed. Check the connection and free space, then try again	Falha ao baixar. Verifique a conexão e o espaço livre e tente de novo
+Download {0}	Baixar {0}
+Try {0}	Testar {0}
+Delete {0}	Excluir {0}
+Could not open the audiobook	Não foi possível abrir o audiolivro
+There is no text before this place	Não há texto antes deste lugar
+Saved. The text follows the voice from here.	Salvo. O texto segue a voz a partir daqui.
+Saved to My words	Salvo em Minhas palavras
+Page {0} of {1} • chapter {2} of {3}	Página {0} de {1} • capítulo {2} de {3}
+Listen with the book's voice	Ouvir com a voz do livro
+Follow the audio	Seguir o áudio
+Where was I?	Onde eu estava?
+Reading settings	Configurações de leitura
+Smaller text	Texto menor
+Font size %	Tamanho do texto %
+Larger text	Texto maior
+Scroll	Rolagem
+Tip: pinch the page with two fingers to resize text.	Dica: use dois dedos na página para mudar o tamanho do texto.
+Line spacing	Espaço entre linhas
+Less	Menos
+More	Mais
+Justify text	Justificar o texto
+Background	Fundo
+Font	Fonte
+Book font	Fonte do livro
+ Import font	 Importar fonte
+Backup saved ({0} books)	Backup salvo ({0} livros)
+Could not save the backup	Não foi possível salvar o backup
+Backup	Backup
+One file with your progress, series, covers, bookmarks and settings. The book files themselves are not inside.	Um arquivo com seu progresso, séries, capas, marcadores e configurações. Os arquivos dos livros não estão nele.
+Last backup: 	Último backup: 
+Restore	Restaurar
+Books waiting for their files: {0}. Add your books or audiobooks folder and their details come back by themselves.	Livros à espera do arquivo: {0}. Adicione sua pasta de livros ou audiolivros e os detalhes voltam sozinhos.
+Stop waiting	Parar de esperar
+Restore this backup?	Restaurar este backup?
+The saved book details and settings replace the current ones. The newer reading progress is kept, and no book is deleted.	Os detalhes e as configurações salvos substituem os atuais. O progresso mais recente é mantido e nenhum livro é apagado.
+This file is not a Bambook backup	Este arquivo não é um backup do Bambook
+Restored ({0} books)	Restaurado ({0} livros)
+{0} restored, {1} waiting for their files	{0} restaurados, {1} à espera do arquivo
+Settings	Configurações
+Your name (for the greeting on the home screen)	Seu nome (para a saudação na tela inicial)
+App language	Idioma do aplicativo
+Appearance	Aparência
+Follow system	Seguir o sistema
+App style	Estilo do aplicativo
+Soft	Suave
+Matte	Fosco
+Aurora and Lotus are always dark; the light setting does not change them.	Aurora e Lótus são sempre escuros; o modo claro não os altera.
+Your reading fonts	Suas fontes de leitura
+Import a font file (TTF or OTF) and it shows up in the reader settings.	Importe um arquivo de fonte (TTF ou OTF) e ele aparece nas configurações de leitura.
+Import font	Importar fonte
+Opening books	Abrir livros
+Go straight to reading instead of the book's page	Ir direto para a leitura em vez da página do livro
+Home screen widget	Widget da tela inicial
+The cover of your last book, your progress, and a button to go on.	A capa do seu último livro, o seu progresso e um botão para continuar.
+Add to home screen	Adicionar à tela inicial
+Long-press your home screen, then choose Widgets and Bambook	Segure a tela inicial e escolha Widgets e Bambook
+Voice of "Read to me"	Voz do "Leia para mim"
+Reading styles: story, chat and characters, and how words are said.	Estilos de leitura: história, conversa e personagens, e como as palavras são ditas.
+Natural voices that work offline once downloaded, and reading styles: story, chat and characters.	Vozes naturais que funcionam sem internet depois de baixadas, e estilos de leitura: história, conversa e personagens.
+Series info is read from EPUB and FB2 files. To group any books, long-press a book in the library, select the others and choose "Add to series".	As séries são lidas dos arquivos EPUB e FB2. Para agrupar livros, segure um na biblioteca, selecione os outros e escolha "Adicionar a uma série".
+Font added	Fonte adicionada
+Not a font file (TTF/OTF)	Não é um arquivo de fonte (TTF/OTF)
+{0} h {1} min	{0} h {1} min
+Reading time	Tempo de leitura
+of {0} min today	de {0} min hoje
+Lower the goal	Diminuir a meta
+Goal: {0} min a day	Meta: {0} min por dia
+Raise the goal	Aumentar a meta
+Read today	Lido hoje
+Heard today	Ouvido hoje
+Last 7 days	Últimos 7 dias
+{0} report	Relatório de {0}
+Share the report	Compartilhar o relatório
+My reading in {0}	Minha leitura em {0}
+Books finished: {0}	Livros terminados: {0}
+Reading time: 	Tempo de leitura: 
+Listening time: 	Tempo de escuta: 
+Books finished	Livros terminados
+Total time	Tempo total
+Days with reading	Dias com leitura
+Longest streak	Maior sequência
+Best day	Melhor dia
+Most finished author	Autor mais lido
+Books you finished	Livros que você terminou
+read	lido
+heard	ouvido
+The dashed line is your daily goal	A linha tracejada é a sua meta diária
+Tap a month to see its time	Toque em um mês para ver o tempo dele
+My year in reading	Meu ano de leitura
+books finished	livros terminados
+hours reading and listening	horas lendo e ouvindo
+days with reading	dias com leitura
+longest streak	maior sequência
+Top author: 	Autor favorito: 
+Best month: 	Melhor mês: 
+A new year, new books.	Ano novo, livros novos.
+Your year in reading	Seu ano de leitura
+Skip	Pular
+Next	Próximo
+Welcome to Bambook	Boas-vindas ao Bambook
+I have a backup	Tenho um backup
+Read\nyour way	Leia\ndo seu jeito
+Every kind of book	Todo tipo de livro
+EPUB, PDF, Kindle and comics	EPUB, PDF, Kindle e quadrinhos
+Pages as you like them	Páginas do seu gosto
+Fonts, colours, warm light and page turns	Fontes, cores, luz quente e virada de página
+Notes without losing your place	Notas sem perder o lugar
+Footnotes, highlights and bookmarks	Notas de rodapé, destaques e marcadores
+Meaning and translation	Significado e tradução
+Long-press any word	Segure qualquer palavra
+Listen\nanywhere	Ouça\nonde quiser
+Chapters, speed and a sleep timer	Capítulos, velocidade e temporizador
+Any text book, read aloud	Qualquer livro de texto, em voz alta
+Book and audiobook together	Livro e audiolivro juntos
+Go from the page to the voice	Vá da página para a voz
+Android Auto and your lock screen	Android Auto e a tela de bloqueio
+Keep\nreading	Continue\nlendo
+Shelves and series	Estantes e séries
+Your library, arranged your way	Sua biblioteca, organizada do seu jeito
+Daily goal and reminder	Meta diária e lembrete
+And see your days in a row	E veja seus dias seguidos
+Quotes as pictures	Citações em imagens
+Share them or save them to a file	Compartilhe ou salve em um arquivo
+Yours alone	Só seu
+No account. Your books stay on your phone	Sem conta. Seus livros ficam no seu celular
+What is your name?	Qual é o seu nome?
+Only used to greet you. It stays on your phone.	Só para saudar você. Ele fica no seu celular.
+Type your name	Digite seu nome
+Make it yours	Deixe com a sua cara
+You can change this later in the settings.	Você pode mudar isso depois nas configurações.
+Style	Estilo
+Pick a book to start	Escolha um livro para começar
+Today's goal done: {0} min	Meta de hoje cumprida: {0} min
+Today: {0} of {1} min	Hoje: {0} de {1} min
