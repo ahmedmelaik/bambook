@@ -13,8 +13,8 @@ android {
         applicationId = "com.bambook.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 30
-        versionName = "0.24.2"
+        versionCode = 31
+        versionName = "0.25.0"
         // Phones; the emulator used for tests needs -PemulatorAbi.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") + if (project.hasProperty("emulatorAbi")) listOf("x86_64") else emptyList() }
     }
@@ -62,6 +62,7 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions { unitTests.isReturnDefaultValues = true }
     packaging {
         jniLibs {
             // Compressed libraries: a much smaller download.
@@ -130,5 +131,9 @@ dependencies {
     "fullImplementation"("k2fsa:sherpa-onnx:1.12.26@aar")
     "fullImplementation"("com.microsoft.onnxruntime:onnxruntime-android:1.17.1")
 
+    // Text of PDF files before Android 15 (Apache-2.0).
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20240303")
 }

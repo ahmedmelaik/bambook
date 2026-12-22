@@ -9,8 +9,8 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
 import com.bambook.app.BambookApp
 import com.bambook.app.MainActivity
 import com.bambook.app.data.ReadingStats
@@ -23,9 +23,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-/** Background audiobook playback with lock-screen / notification controls. */
-class PlaybackService : MediaSessionService() {
-    private var session: MediaSession? = null
+/** Background audiobook playback with lock-screen / notification controls, and the list of audiobooks for Android Auto. */
+class PlaybackService : MediaLibraryService() {
+    private var session: MediaLibrarySession? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     override fun onCreate() {
@@ -45,7 +45,7 @@ class PlaybackService : MediaSessionService() {
 
         val intent = Intent(this, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_SINGLE_TOP }
         val pending = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        session = MediaSession.Builder(this, player).setSessionActivity(pending).build()
+        session = MediaLibrarySession.Builder(this, player, CarLibrary(this, scope)).setSessionActivity(pending).build()
 
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) = savePosition()
@@ -106,7 +106,7 @@ class PlaybackService : MediaSessionService() {
         scope.launch(Dispatchers.IO) { repo.savePosition(bookId, track, pos) }
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         val player = session?.player

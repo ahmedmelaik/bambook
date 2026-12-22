@@ -19,6 +19,13 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      # Nothing is published when a test fails.
+      - name: Test the page engine in Chrome
+        run: |
+          npm install --no-save --no-package-lock --silent puppeteer-core@23
+          node tests/engine.test.js
+      - name: Unit tests
+        run: ./gradlew --no-daemon testFullReleaseUnitTest
       - name: Build both editions
         run: ./gradlew --no-daemon assembleFullRelease assembleStoreRelease
       - name: Rename APK

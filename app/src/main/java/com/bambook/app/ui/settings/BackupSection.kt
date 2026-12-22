@@ -119,6 +119,7 @@ fun rememberRestore(container: AppContainer, onBusy: (Boolean) -> Unit = {}, onD
                         AudioFx.load(context)
                         Words.load(context)
                         com.bambook.app.data.Wishes.load(context)
+                        com.bambook.app.data.Shelves.load(context)
                         Sayings.load(context)
                         Voices.load(context)
                         onBusy(false)

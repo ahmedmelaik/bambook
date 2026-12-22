@@ -45,6 +45,33 @@ data class PlayerState(
     val error: PlayError? = null,
 )
 
+/** The chapters of an audiobook as the player takes them. */
+internal fun bookItems(book: AudioBook, tracks: List<AudioTrack>): List<MediaItem> {
+    val art = book.coverPath?.let { Uri.fromFile(File(it)) }
+    return tracks.map { t ->
+        MediaItem.Builder()
+            .setUri(t.uri)
+            .setMediaId("${t.uri}#${t.startMs}")
+            .setClippingConfiguration(
+                MediaItem.ClippingConfiguration.Builder().setStartPositionMs(t.startMs)
+                    .setEndPositionMs(if (t.endMs > 0) t.endMs else C.TIME_END_OF_SOURCE).build(),
+            )
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(t.title)
+                    .setAlbumTitle(book.title)
+                    .setArtist(book.author.ifBlank { book.narrator })
+                    .setArtworkUri(art)
+                    .setExtras(Bundle().apply { putLong(PlaybackService.EXTRA_BOOK_ID, book.id) })
+                    .build(),
+            ).build()
+    }
+}
+
+/** Chapter and time to go on from. A finished book starts over instead of stopping at once. */
+internal fun placeIn(book: AudioBook, count: Int): Pair<Int, Long> =
+    if (book.progress >= 0.999f) 0 to 0L else book.currentTrack.coerceIn(0, (count - 1).coerceAtLeast(0)) to book.positionMs
+
 /** App-wide connection to [PlaybackService]. */
 object PlayerConnection {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -90,7 +117,7 @@ object PlayerConnection {
             title = md?.title?.toString().orEmpty(),
             bookTitle = md?.albumTitle?.toString() ?: bookTitle,
             artist = md?.artist?.toString().orEmpty(),
-            artworkPath = artwork,
+            artworkPath = md?.artworkUri?.takeIf { it.scheme == "file" }?.path ?: artwork,
             isPlaying = c.isPlaying,
             trackIndex = c.currentMediaItemIndex,
             trackCount = c.mediaItemCount,
@@ -113,32 +140,11 @@ object PlayerConnection {
             if (ready && startTrack == null) { resume(c); return@launch }
             artwork = book.coverPath
             bookTitle = book.title
-            val art = book.coverPath?.let { Uri.fromFile(File(it)) }
-            val items = tracks.map { t ->
-                MediaItem.Builder()
-                    .setUri(t.uri)
-                    .setMediaId("${t.uri}#${t.startMs}")
-                    .setClippingConfiguration(
-                        MediaItem.ClippingConfiguration.Builder().setStartPositionMs(t.startMs)
-                            .setEndPositionMs(if (t.endMs > 0) t.endMs else C.TIME_END_OF_SOURCE).build(),
-                    )
-                    .setMediaMetadata(
-                        MediaMetadata.Builder()
-                            .setTitle(t.title)
-                            .setAlbumTitle(book.title)
-                            .setArtist(book.author.ifBlank { book.narrator })
-                            .setArtworkUri(art)
-                            .setExtras(Bundle().apply { putLong(PlaybackService.EXTRA_BOOK_ID, book.id) })
-                            .build(),
-                    ).build()
-            }
+            val items = bookItems(book, tracks)
             if (ready && startTrack != null) {
                 c.seekTo(startTrack, startMs); c.play(); return@launch
             }
-            // A finished book starts over instead of stopping at once.
-            val atEnd = book.progress >= 0.999f
-            val idx = (startTrack ?: if (atEnd) 0 else book.currentTrack).coerceIn(0, items.size - 1)
-            val pos = if (startTrack != null) startMs else if (!atEnd) book.positionMs else 0L
+            val (idx, pos) = if (startTrack != null) startTrack.coerceIn(0, items.size - 1) to startMs else placeIn(book, items.size)
             AudioFx.boostDb.value = book.boostDb
             c.setMediaItems(items, idx, pos)
             c.playbackParameters = PlaybackParameters(book.playbackSpeed)

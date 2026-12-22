@@ -126,6 +126,8 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
         }
         PillButton(tr("استيراد خط", "Import font"), Icons.Rounded.Add, dark = false) { pickFont() }
 
+        com.bambook.app.remind.ReminderSection(container)
+
         BackupSection(container)
 
         com.bambook.app.ui.AppLockSection()

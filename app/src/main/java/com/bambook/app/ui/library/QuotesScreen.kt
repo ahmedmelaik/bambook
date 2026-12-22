@@ -1,5 +1,18 @@
 package com.bambook.app.ui.library
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import com.bambook.app.ui.components.PillButton
+import com.bambook.app.data.QuotesFile
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.SaveAlt
+import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.foundation.layout.Box
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.widget.Toast
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,6 +77,9 @@ fun QuotesScreen(container: AppContainer, nav: NavController) {
     var query by rememberSaveable { mutableStateOf("") }
     var open by remember { mutableStateOf<Highlight?>(null) }
     val byId = remember(books) { books.associateBy { it.id } }
+    /** What the format question is about: one book, or 0 for all of them. */
+    var saving by remember { mutableStateOf<Long?>(null) }
+    val save = rememberQuotesSaver(container)
     val q = ChapterText.fold(query.trim()).first
     val shown = all.orEmpty().filter { h ->
         val b = byId[h.bookId] ?: return@filter false
@@ -80,6 +96,7 @@ fun QuotesScreen(container: AppContainer, nav: NavController) {
                     Text(s.t("اقتباساتي", "My quotes"), style = MaterialTheme.typography.headlineMedium)
                     Text(s.t("التظليل والملاحظات: ${all?.size ?: 0}", "Highlights and notes: ${all?.size ?: 0}"), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
                 }
+                if (!all.isNullOrEmpty()) RoundButton(Icons.Rounded.SaveAlt, s.t("حفظ كل الاقتباسات في ملف", "Save all quotes to a file")) { saving = 0L }
             }
         }
         if (!all.isNullOrEmpty()) item {
@@ -104,6 +121,8 @@ fun QuotesScreen(container: AppContainer, nav: NavController) {
                         Text(b.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (b.author.isNotBlank()) Text(b.author, color = Bam.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
+                    RoundButton(Icons.Rounded.SaveAlt, s.t("حفظ اقتباسات الكتاب في ملف", "Save this book's quotes to a file")) { saving = id }
+                    Box(Modifier.size(8.dp))
                     RoundButton(Icons.Rounded.Share, s.t("مشاركة كل اقتباسات الكتاب", "Share all quotes of this book")) {
                         shareText(context, list.sortedWith(compareBy({ it.chapter }, { it.start })).joinToString("\n\n") { it.asText(b.title) })
                     }
@@ -121,10 +140,55 @@ fun QuotesScreen(container: AppContainer, nav: NavController) {
             }
         }
     }
+    saving?.let { id ->
+        val groups = all.orEmpty().filter { id == 0L || it.bookId == id }.groupBy { it.bookId }.mapNotNull { (b, marks) -> byId[b]?.let { QuotesFile.Part(it.title, it.author, marks) } }
+        val heading = if (id == 0L) s.t("اقتباساتي", "My quotes") else byId[id]?.title.orEmpty()
+        SaveQuotesDialog(heading, onDismiss = { saving = null }) { md ->
+            saving = null
+            save(QuotesFile.fileName(if (id == 0L) heading else s.t("اقتباسات", "Quotes from") + " " + heading, if (md) "md" else "txt"), if (md) QuotesFile.markdown(heading, groups) else QuotesFile.text(heading, groups), md)
+        }
+    }
     open?.let { h ->
         HighlightSheet(
             h, byId[h.bookId]?.title.orEmpty(), byId[h.bookId]?.author.orEmpty(), byId[h.bookId]?.coverPath, onSave = { open = null; container.appScope.launch { container.books.saveHighlight(it) } },
             onDelete = { open = null; container.appScope.launch { container.books.deleteHighlight(h) } }, onDismiss = { open = null },
         )
     }
+}
+
+/** Asks which kind of file to write. */
+@Composable
+private fun SaveQuotesDialog(title: String, onDismiss: () -> Unit, onPick: (Boolean) -> Unit) {
+    val s = LocalStrings.current
+    AlertDialog(
+        onDismissRequest = onDismiss, containerColor = Bam.Paper,
+        title = { Text(s.t("حفظ في ملف", "Save to a file")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(title, color = Bam.Muted, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                PillButton(s.t("ملف نصي", "Text file"), Icons.AutoMirrored.Rounded.Notes, Modifier.fillMaxWidth()) { onPick(false) }
+                PillButton(s.t("Markdown لتطبيقات الملاحظات", "Markdown, for notes apps"), Icons.Rounded.FormatQuote, Modifier.fillMaxWidth(), dark = false) { onPick(true) }
+            }
+        },
+        confirmButton = {}, dismissButton = { TextButton(onDismiss) { Text(s.t("إلغاء", "Cancel")) } },
+    )
+}
+
+/** Returns a function that asks where to put a file, then writes it: name, content, and true for Markdown. */
+@Composable
+private fun rememberQuotesSaver(container: AppContainer): (String, String, Boolean) -> Unit {
+    val s = LocalStrings.current
+    val context = LocalContext.current
+    var body by remember { mutableStateOf("") }
+    fun write(uri: Uri?) {
+        if (uri == null) return
+        val text = body
+        container.appScope.launch {
+            val ok = withContext(Dispatchers.IO) { runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) } }.isSuccess }
+            Toast.makeText(context, if (ok) s.t("حُفظ الملف", "File saved") else s.t("تعذّر حفظ الملف", "Could not save the file"), Toast.LENGTH_SHORT).show()
+        }
+    }
+    val asText = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { write(it) }
+    val asMarkdown = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { write(it) }
+    return { name, text, md -> body = text; (if (md) asMarkdown else asText).launch(name) }
 }

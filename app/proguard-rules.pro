@@ -5,6 +5,8 @@
 -dontwarn org.brotli.**
 -dontwarn com.github.luben.zstd.**
 -dontwarn org.objectweb.asm.**
+# JPEG 2000 pictures in PDF files; only their text is read here.
+-dontwarn com.gemalto.jp2.**
 
 # WebView bridge: methods called from JavaScript by name.
 -keepclassmembers class * {

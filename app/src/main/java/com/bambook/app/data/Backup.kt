@@ -306,7 +306,7 @@ class Backup(private val context: Context, private val db: AppDatabase, private 
 
         /** Settings files and the keys worth keeping. */
         val PREFS: List<Pair<String, (String) -> Boolean>> = listOf(
-            "app" to { k: String -> k in setOf("lang", "userName", "themeMode", "style", "goalMin") },
+            "app" to { k: String -> k in setOf("lang", "userName", "themeMode", "style", "goalMin", "openDirect", "turn", "shelves", "remindAt") },
             "reader" to { _: String -> true },
             "audio" to { k: String -> k.startsWith("kind:") || k == "skipSilence" },
         )

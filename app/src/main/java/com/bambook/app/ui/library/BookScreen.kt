@@ -1,5 +1,12 @@
 package com.bambook.app.ui.library
 
+import com.bambook.app.ui.components.Chip
+import com.bambook.app.data.Shelves
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.rounded.CollectionsBookmark
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +70,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 /** A book's own page: its cover on its colour, how far you are, its marks, and the button to go on reading. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BookScreen(container: AppContainer, nav: NavController, id: Long) {
     val s = LocalStrings.current
@@ -127,6 +135,18 @@ fun BookScreen(container: AppContainer, nav: NavController, id: Long) {
                 Count(Icons.Rounded.EditNote, "${highs.count { it.note.isNotBlank() }}", s.t("ملاحظات", "Notes"), color, Modifier.weight(1f)) { nav.navigate(Routes.reader(b.id)) }
                 Count(Icons.Rounded.FormatQuote, "${highs.size}", s.t("تظليلات", "Highlights"), color, Modifier.weight(1f)) { nav.navigate(Routes.QUOTES) }
             }
+
+            // The shelves this book stands on, and the way to put it on another.
+            LaunchedEffect(Unit) { Shelves.load(context) }
+            val shelves by Shelves.all.collectAsStateWithLifecycle()
+            var shelving by remember { mutableStateOf(false) }
+            FlowRow(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                shelves.filter { b.fileName in it.books }.forEach { Chip(it.name, false, icon = Icons.Rounded.CollectionsBookmark) { shelving = true } }
+                Chip(s.t("إضافة إلى رف", "Add to a shelf"), false, icon = Icons.Rounded.Add) { shelving = true }
+            }
+            if (shelving) ShelfDialog(setOf(b.fileName), onDismiss = { shelving = false })
 
             if (b.description.isNotBlank()) Text(
                 b.description, style = MaterialTheme.typography.bodyMedium, color = Bam.Ink.copy(alpha = 0.85f),

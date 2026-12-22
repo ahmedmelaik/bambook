@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
+    <!-- Audiobook covers, shown by Android Auto through a link granted to it alone -->
+    <files-path name="covers" path="covers/" />
     <cache-path name="share" path="share/" />
 </paths>

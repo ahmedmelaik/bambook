@@ -268,6 +268,50 @@ R.tocAt=function(ids){
   }
   return last;
 };
+/* A link that points at a note: marked so by the book, or a short number or sign in the middle of the text. */
+R.isNote=function(a){
+  var h=a.getAttribute('href')||'';if(h.indexOf('#')<0||/^(https?|mailto):/i.test(h))return false;
+  var ty=((a.getAttribute('epub:type')||'')+' '+(a.getAttribute('role')||'')).toLowerCase();
+  if(/backlink|referrer/.test(ty))return false;
+  if(/noteref/.test(ty))return true;
+  var t=(a.textContent||'').replace(/\s+/g,'');
+  if(!/^[\[({]?([0-9\u0660-\u0669\u06F0-\u06F9]{1,4}|[ivxlc]{1,6}|[a-z]|[*\u2020\u2021\u00A7\u00B6]{1,4})[\])}.]?$/i.test(t))return false;
+  // A number that opens its own paragraph is the note pointing back, or a line of a contents list.
+  var b=a.closest('p,li,dd,dt,td,aside,div,h1,h2,h3,h4,h5,h6');
+  if(b){var r=document.createRange();r.setStart(b,0);r.setEndBefore(a);if(!r.toString().trim())return false;}
+  return true;
+};
+/* The words of note [id], from another file of the book ([html]) or from this page ('' ). Empty when there are none. */
+R.noteOf=function(html,id){
+  var d=document;
+  if(html){
+    d=new DOMParser().parseFromString(html,'application/xhtml+xml');
+    if(d.getElementsByTagName('parsererror').length)d=new DOMParser().parseFromString(html,'text/html');
+  }
+  var el=d.getElementById(id)||d.querySelector('[name="'+id.replace(/["\\]/g,'\\$&')+'"]');if(!el)return '';
+  // A heading is a chapter, not a note.
+  if(el.closest('h1,h2,h3,h4,h5,h6')||/^H[1-6]$/.test((el.firstElementChild||el).tagName.toUpperCase()))return '';
+  var BLOCK='aside,li,dd,p,td,blockquote,div,section';
+  var b=el.matches(BLOCK)?el:(el.closest(BLOCK)||el);
+  function words(node){
+    var c=node.cloneNode(true),i,all=c.querySelectorAll('script,style,#bam-nav');
+    for(i=0;i<all.length;i++)all[i].remove();
+    all=c.querySelectorAll('a[href]');
+    for(i=0;i<all.length;i++)if(/^[\[({]?([0-9\u0660-\u0669\u06F0-\u06F9]{1,4}|[*\u2020\u2021]{1,3}|[\u21A9\u2191\u2190\u2934\u21B5^]+\uFE0E?)[\])}.]?$/.test((all[i].textContent||'').replace(/\s+/g,'')))all[i].remove();
+    all=c.querySelectorAll('p,br,li,div,dd');
+    for(i=0;i<all.length;i++)all[i].parentNode.insertBefore(c.ownerDocument.createTextNode('\n'),all[i].nextSibling);
+    return (c.textContent||'').replace(/[ \t\r\f\u00A0]+/g,' ').replace(/ *\n[\s]*/g,'\n').trim();
+  }
+  var t=words(b);
+  if(t.length>6000&&b===el)return '';
+  if(t.length>3000&&b!==el){
+    // Many notes in one block: from this one's place on.
+    var r=d.createRange();r.setStartBefore(el);r.setEndAfter(b.lastChild);t=r.toString().replace(/\s+/g,' ').trim().slice(0,900);
+  }
+  // Only the number: the words are in the next paragraph.
+  if(t.replace(/[\s\d\u0660-\u0669\[\]().:*-]/g,'').length<2&&b.nextElementSibling)t=words(b.nextElementSibling);
+  return t.replace(/^[\[({]?[0-9\u0660-\u0669]{1,3}[\])}.]\s*/,'').replace(/^[\s.:)\]\u2013-]+/,'').slice(0,3000);
+};
 R.firstAlong=function(){
   if(!R.along)return '';
   for(var id in R.along){var el=document.getElementById(id);if(!el)continue;var b=el.getBoundingClientRect();
@@ -341,7 +385,8 @@ window.addEventListener('scroll',function(){
 });
 window.addEventListener('scroll',function(){if(R.paged||t)return;t=setTimeout(function(){t=null;BamApp.onScroll(R.frac());},250);});
 document.addEventListener('click',function(e){
-  var a=e.target.closest?e.target.closest('a[href],button'):null;if(a)return;
+  var a=e.target.closest?e.target.closest('a[href],button'):null;
+  if(a){if(a.hasAttribute('href')&&R.isNote(a)){e.preventDefault();BamApp.note(a.href);}return;}
   // A tap that only closes a selection must not turn the page.
   var g=window.getSelection();if((g&&!g.isCollapsed)||selOn||Date.now()-selOff<350)return;
   var h=e.target.closest?e.target.closest('mark.bam-h'):null;if(h){BamApp.mark(h.getAttribute('data-id'));return;}
@@ -464,6 +509,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
             var along: (String) -> Unit = {}
             var finished: (WebView) -> Unit = {}
             var link: (Uri) -> Boolean = { false }
+            var note: (Uri) -> Unit = {}
             var swipe: (Float) -> Unit = {}
             var pinch: (Float, Boolean) -> Unit = { _, _ -> }
             var isPaged: () -> Boolean = { false }
@@ -498,6 +544,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
                 @JavascriptInterface fun tap(x: Float) { post { bridge.tap(x) } }
                 @JavascriptInterface fun next() { post { bridge.next() } }
                 @JavascriptInterface fun along(id: String) { post { bridge.along(id) } }
+                @JavascriptInterface fun note(href: String) { post { bridge.note(Uri.parse(href)) } }
                 @JavascriptInterface fun mark(id: String) { post { id.toLongOrNull()?.let { bridge.mark(it) } } }
                 @JavascriptInterface fun select(text: String, start: Int, end: Int, middle: Float) {
                     post { bridge.selecting = text.isNotEmpty(); bridge.select(if (text.isEmpty()) null else Selected(text, start, end, middle)) }
@@ -759,6 +806,26 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
             else -> true
         }
     }
+
+    // ---- notes open over the page instead of leaving it
+    var note by remember { mutableStateOf<BookNote?>(null) }
+    bridge.note = { uri ->
+        val id = uri.fragment.orEmpty()
+        val file = runCatching { File(uri.path ?: "").canonicalFile }.getOrNull()
+        val here = file?.path == reflow.chapters[chapter].file.canonicalPath
+        // Only files of this book are read.
+        val mine = file != null && (reflow.chapters.any { it.file.canonicalPath == file.path } || dir != null && file.path.startsWith(dir.canonicalPath + "/"))
+        container.appScope.launch {
+            val html = if (here || !mine) "" else withContext(Dispatchers.IO) { runCatching { file!!.takeIf { it.length() < 4_000_000 }?.readText() }.getOrNull().orEmpty() }
+            if (id.isEmpty() || !here && html.isEmpty()) { bridge.link(uri); return@launch }
+            webView.evaluateJavascript("BamR.noteOf(${JSONObject.quote(html)},${JSONObject.quote(id)})") { raw ->
+                val text = runCatching { JSONObject("{\"v\":$raw}").getString("v") }.getOrDefault("").trim()
+                // A note we cannot read still opens the old way, at its own place.
+                if (text.isEmpty()) bridge.link(uri) else note = BookNote(text, uri)
+            }
+        }
+    }
+    note?.let { x -> NoteSheet(x, onGo = { note = null; chrome = false; bridge.link(x.uri) }, onDismiss = { note = null }) }
 
     LaunchedEffect(chapter) { webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString()) }
     LaunchedEffect(fontSize, themeId, lineHeight, fontId, paged, justify, userFonts, viewport, speaking, following, along != null) {

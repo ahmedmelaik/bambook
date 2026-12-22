@@ -1,5 +1,7 @@
 package com.bambook.app.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -122,6 +124,13 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
     val route = backStack?.destination?.route.orEmpty()
     val player by PlayerConnection.state.collectAsStateWithLifecycle()
 
+    val words = LocalStrings.current
+    LaunchedEffect(words) { setShortcuts(context, words) }
+    // "A random book" from the app icon. Never over the lock: it shows titles.
+    var picking by remember { mutableStateOf(false) }
+    val locked by AppLock.locked.collectAsStateWithLifecycle()
+    if (picking && !locked) com.bambook.app.ui.home.RandomPickDialog(container, nav) { picking = false }
+
     LaunchedEffect(Unit) {
         runCatching { PlayerConnection.connect(context) }
         com.bambook.app.data.ReadAloud.load(context)
@@ -147,19 +156,33 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
         }
     }
 
-    // The home screen widget.
+    // The home screen widget, the reminder and the shortcuts of the app icon.
     val target = incomingTarget.value
     LaunchedEffect(target) {
         if (target.isEmpty()) return@LaunchedEffect
         incomingTarget.value = ""
         val part = target.split(':')
-        val id = part.getOrNull(1)?.toLongOrNull() ?: return@LaunchedEffect
         // Runs on its own: clearing the target ends this effect.
         scope.launch {
-            if (part[0] == "book") container.books.get(id)?.let { nav.navigate(Routes.reader(id)) { launchSingleTop = true } }
-            else container.audio.getBook(id)?.let { b ->
+            val listening = PlayerConnection.state.value
+            suspend fun listen(id: Long, play: Boolean) {
+                val b = container.audio.getBook(id) ?: return
                 nav.navigate(Routes.player(id)) { launchSingleTop = true }
-                if (part.getOrNull(2) == "play" && !(PlayerConnection.state.value.bookId == id && PlayerConnection.state.value.isPlaying)) PlayerConnection.play(context, b, container.audio.getTracks(id))
+                if (play && !(listening.bookId == id && listening.isPlaying)) PlayerConnection.play(context, b, container.audio.getTracks(id))
+            }
+            when (part[0]) {
+                "random" -> picking = true
+                "continue" -> {
+                    com.bambook.app.remind.Reminder.dismiss(context)
+                    val last = container.database.bookDao().getAll().filter { it.lastOpenedAt > 0 }.maxByOrNull { it.lastOpenedAt }
+                    if (last != null) nav.navigate(Routes.reader(last.id)) { launchSingleTop = true } else nav.openTab(Routes.library())
+                }
+                "listen" -> {
+                    val last = container.database.audioDao().allBooks().filter { it.lastPlayedAt > 0 }.maxByOrNull { it.lastPlayedAt }
+                    if (last != null) listen(last.id, true) else nav.openTab(Routes.AUDIO)
+                }
+                "book" -> part.getOrNull(1)?.toLongOrNull()?.let { container.books.get(it) }?.let { nav.navigate(Routes.reader(it.id)) { launchSingleTop = true } }
+                else -> part.getOrNull(1)?.toLongOrNull()?.let { listen(it, part.getOrNull(2) == "play") }
             }
         }
     }

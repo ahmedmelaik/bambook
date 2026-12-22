@@ -122,7 +122,8 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
     val bookmarks by host.bookmarks.collectAsStateWithLifecycle(emptyList())
     var navSheet by remember { mutableStateOf(false) }
     val doc = remember { PdfDoc(pdf.file.open()) }
-    DisposableEffect(Unit) { onDispose { doc.close() } }
+    remember { PdfText.load(context) }
+    DisposableEffect(Unit) { onDispose { doc.close(); PdfText.close(pdf) } }
     val count = doc.pageCount
     val highlights by host.highlights.collectAsStateWithLifecycle(emptyList())
     val speech by Speech.state.collectAsStateWithLifecycle()
@@ -251,9 +252,8 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                 ) { night = !night }
                 RoundButton(Icons.Rounded.BrightnessMedium, s.t("راحة القراءة", "Reading comfort"), tone = Tone.NIGHT) { comfort = true }
             },
-            more = if (!PdfText.available && host.audio == null) null else ({
+            more = {
                 if (host.audio != null) Chip(s.t("استماع", "Listen"), false, icon = Icons.Rounded.Headphones, tone = Tone.NIGHT) { host.listen(context, current, 0f) }
-                if (PdfText.available) {
                 Chip(s.t("بحث", "Search"), false, icon = Icons.Rounded.Search, tone = Tone.NIGHT) { searching = true }
                 Chip(
                     if (speaking) s.t("إيقاف القراءة", "Stop reading") else s.t("اقرأ لي", "Read to me"), false, icon = Icons.AutoMirrored.Rounded.VolumeUp, tone = Tone.NIGHT,
@@ -262,8 +262,7 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                     if (speaking) Speech.stop(context)
                     else Speech.start(context, SpeechBook(book.id, book.title, count, book.fileName, book.coverPath, { s.t("صفحة ${it + 1}", "Page ${it + 1}") }) { i -> ChapterText.sentences(PdfText.of(pdf, i).replace(Regex("\\s*\\R\\s*"), " ")) }, current, 0)
                 }
-                }
-            }),
+            },
         )
     }
     if (navSheet) {

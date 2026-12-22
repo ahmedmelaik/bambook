@@ -91,6 +91,14 @@ class AppSettings(private val context: Context) {
         prefs.edit().putInt("goalMin", _goal.value).apply()
     }
 
+    /** Time of the daily reading reminder in minutes after midnight, -1 when it is off. */
+    private val _remind = MutableStateFlow(prefs.getInt("remindAt", -1))
+    val remindAt: StateFlow<Int> = _remind
+    fun setRemindAt(minute: Int) {
+        _remind.value = minute.coerceIn(-1, 24 * 60 - 1)
+        prefs.edit().putInt("remindAt", _remind.value).apply()
+    }
+
     /** Read everything again after a backup was restored. */
     fun reload() {
         _lang.value = prefs.getString("lang", null)?.let { runCatching { AppLang.valueOf(it) }.getOrNull() } ?: _lang.value
@@ -98,6 +106,11 @@ class AppSettings(private val context: Context) {
         _theme.value = prefs.getString("themeMode", "system")!!
         _style.value = prefs.getString("style", null)?.let { runCatching { AppStyle.valueOf(it) }.getOrNull() } ?: _style.value
         _goal.value = prefs.getInt("goalMin", 20)
+        _openDirect.value = prefs.getBoolean("openDirect", false)
+        _turn.value = prefs.getString("turn", "slide")!!
+        _shelves.value = prefs.getBoolean("shelves", false)
+        _remind.value = prefs.getInt("remindAt", -1)
+        com.bambook.app.remind.Reminder.schedule(context, _remind.value)
         _fonts.value = listUserFonts()
     }
 

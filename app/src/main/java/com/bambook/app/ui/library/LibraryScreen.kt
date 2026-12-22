@@ -44,6 +44,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -93,6 +94,7 @@ import com.bambook.app.data.Authors
 import com.bambook.app.data.Book
 import com.bambook.app.data.MetaMatch
 import com.bambook.app.data.SharedField
+import com.bambook.app.data.Shelves
 import com.bambook.app.data.mostUsed
 import com.bambook.app.data.shared
 import com.bambook.app.formats.BookFormat
@@ -124,6 +126,7 @@ private fun filters(s: Strings) = listOf(
     "" to s.t("الكل", "All"),
     "series" to s.t("السلاسل", "Series"),
     "author" to s.t("المؤلفون", "Authors"),
+    "mine" to s.t("رفوفي", "My shelves"),
     "reading" to s.t("قيد القراءة", "Reading"),
     "ebook" to s.t("كتب إلكترونية", "eBooks"),
     "pdf" to "PDF",
@@ -165,6 +168,14 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     var filter by rememberSaveable { mutableStateOf(initialFilter) }
     var openSeries by rememberSaveable { mutableStateOf<String?>(null) }
     var openAuthor by rememberSaveable { mutableStateOf<String?>(null) }
+    /** A shelf the reader made, by its name. */
+    var openShelf by rememberSaveable { mutableStateOf<String?>(null) }
+    val myShelves by Shelves.all.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { Shelves.load(context) }
+    var shelfDialog by remember { mutableStateOf(false) }
+    var groupMenu by remember { mutableStateOf(false) }
+    var renameShelf by remember { mutableStateOf(false) }
+    var deleteShelf by remember { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
     var addMenu by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -178,8 +189,8 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     if (picking) com.bambook.app.ui.home.RandomPickDialog(container, nav) { picking = false }
 
     BackHandler(selecting) { selected = emptySet() }
-    val opened = openSeries != null || openAuthor != null
-    fun closeGroup() { openSeries = null; openAuthor = null }
+    val opened = openSeries != null || openAuthor != null || openShelf != null
+    fun closeGroup() { openSeries = null; openAuthor = null; openShelf = null }
     BackHandler(!selecting && opened) { closeGroup() }
     BackHandler(!selecting && !opened && searching) { searching = false; query = "" }
 
@@ -205,12 +216,15 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     // Editing the name can empty the open author; go back to the list then.
     LaunchedEffect(books, openAuthor) { if (books.isNotEmpty() && openAuthor != null && author == null) openAuthor = null }
 
+    val shelfGroups = remember(myShelves, books) { myShelves.map { sh -> sh.name to books.filter { it.fileName in sh.books } } }
+
     val seriesCount = books.map { it.series.trim() }.filter { it.isNotEmpty() }.distinct().size
 
     val shown: List<Book> = when {
         openSeries != null -> books.filter { it.series.trim() == openSeries }.sortedWith(seriesOrder)
         openAuthor != null -> author?.books.orEmpty().sortedWith(authorOrder)
-        filter == "series" || filter == "author" -> emptyList()
+        openShelf != null -> shelfGroups.firstOrNull { it.first == openShelf }?.second.orEmpty()
+        filter == "series" || filter == "author" || filter == "mine" -> emptyList()
         else -> books.filter { it.matches(filter) && it.matchesQuery() }
     }
     // "All" without a search shows shelves first, then every book.
@@ -235,8 +249,12 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton({ closeGroup() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, s.t("رجوع", "Back")) }
                             Column(Modifier.weight(1f)) {
-                                Text(openSeries ?: author?.name.orEmpty().ifEmpty { s.t("مؤلف غير معروف", "Unknown author") }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text((if (openSeries != null) s.t("سلسلة", "Series") else s.t("مؤلف", "Author")) + " • " + s.books(shown.size), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+                                Text(openSeries ?: openShelf ?: author?.name.orEmpty().ifEmpty { s.t("مؤلف غير معروف", "Unknown author") }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text((if (openSeries != null) s.t("سلسلة", "Series") else if (openShelf != null) s.t("رف", "Shelf") else s.t("مؤلف", "Author")) + " • " + s.books(shown.size), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+                            }
+                            if (openShelf != null) {
+                                IconButton({ renameShelf = true }) { Icon(Icons.Rounded.Edit, s.t("تغيير اسم الرف", "Rename the shelf")) }
+                                IconButton({ deleteShelf = true }) { Icon(Icons.Rounded.Delete, s.t("حذف الرف", "Delete the shelf")) }
                             }
                         }
                         return@Column
@@ -300,6 +318,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                             val n = when (key) {
                                 "series" -> seriesCount
                                 "author" -> allAuthors.count { it.name.isNotEmpty() }
+                                "mine" -> myShelves.size
                                 else -> books.count { it.matches(key) }
                             }
                             Chip(label, filter == key, count = n) { filter = key }
@@ -307,7 +326,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                     }
                     if (!selecting && books.isNotEmpty()) {
                         Text(
-                            s.t("اضغط مطولًا على كتاب لتحديد عدة كتب وإضافتها إلى سلسلة", "Long-press a book to select several and add them to a series"),
+                            s.t("اضغط مطولًا على كتاب لتحديد عدة كتب وإضافتها إلى سلسلة أو رف", "Long-press a book to select several and add them to a series or a shelf"),
                             color = Bam.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp),
                         )
                     }
@@ -330,6 +349,13 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                     Shelf(s.t("السلاسل", "Series"), s.t("الكل", "All"), onAction = { filter = "series" }) {
                         items(seriesGroups.take(12), key = { it.first }) { (name, list) ->
                             SeriesTile(name, list, s, Modifier.width(128.dp)) { openSeries = name }
+                        }
+                    }
+                }
+                if (shelfGroups.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                    Shelf(s.t("رفوفي", "My shelves"), s.t("الكل", "All"), onAction = { filter = "mine" }) {
+                        items(shelfGroups.take(12), key = { "m:" + it.first }) { (name, list) ->
+                            SeriesTile(name, list, s, Modifier.width(128.dp)) { openShelf = name }
                         }
                     }
                 }
@@ -356,6 +382,16 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                 items(seriesGroups, key = { "s:" + it.first }) { (name, list) ->
                     SeriesTile(name, list, s) { openSeries = name }
                 }
+            } else if (!opened && filter == "mine") {
+                if (shelfGroups.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                    EmptyState(
+                        Icons.Rounded.CollectionsBookmark, s.t("لا توجد رفوف بعد", "No shelves yet"),
+                        s.t("حدد الكتب بالضغط المطول ثم اختر «إضافة إلى رف»، وسمِّ الرف كما تحب.", "Long-press books, choose “Add to a shelf”, and name the shelf as you like."),
+                    )
+                }
+                items(shelfGroups.filter { (n, l) -> q.isEmpty() || n.contains(q, true) || l.any { it.matchesQuery() } }, key = { "m:" + it.first }) { (name, list) ->
+                    SeriesTile(name, list, s) { openShelf = name }
+                }
             } else if (showAuthorGrid) {
                 items(authorGroups, key = { "a:" + it.key }) { g ->
                     SeriesTile(g.name.ifEmpty { s.t("مؤلف غير معروف", "Unknown author") }, g.books, s) { openAuthor = g.key }
@@ -365,8 +401,9 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         EmptyState(
                             Icons.Rounded.AutoStories,
-                            if (books.isEmpty()) s.t("المكتبة فارغة", "Your library is empty") else s.t("لا نتائج", "No results"),
+                            if (books.isEmpty()) s.t("المكتبة فارغة", "Your library is empty") else if (openShelf != null) s.t("الرف فارغ", "The shelf is empty") else s.t("لا نتائج", "No results"),
                             if (books.isEmpty()) s.t("أضف كتبًا بصيغة PDF أو EPUB أو AZW3 أو MOBI أو FB2 أو كوميكس CBR/CBZ", "Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics")
+                            else if (openShelf != null) s.t("أضف إليه كتبًا من المكتبة بالضغط المطول.", "Long-press books in the library to add them.")
                             else s.t("جرّب تصفية أو بحثًا مختلفًا", "Try another filter or search"),
                         )
                     }
@@ -410,7 +447,19 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                 if (com.bambook.app.Edition.PERSONAL && selected.size > 1) IconButton({ bulkLink = true }) {
                     Icon(Icons.Rounded.Headphones, s.t("ربط بالنسخ الصوتية", "Link to audiobooks"), tint = Bam.OnDark)
                 }
-                IconButton({ seriesDialog = true }) { Icon(Icons.AutoMirrored.Rounded.LibraryBooks, s.t("إضافة إلى سلسلة", "Add to series"), tint = Bam.Coral) }
+                Box {
+                    IconButton({ groupMenu = true }) { Icon(Icons.AutoMirrored.Rounded.LibraryBooks, s.t("إضافة إلى سلسلة أو رف", "Add to a series or shelf"), tint = Bam.Coral) }
+                    DropdownMenu(groupMenu, onDismissRequest = { groupMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(s.t("إضافة إلى رف", "Add to a shelf")) }, leadingIcon = { Icon(Icons.Rounded.CollectionsBookmark, null) },
+                            onClick = { groupMenu = false; shelfDialog = true },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(s.t("إضافة إلى سلسلة", "Add to series")) }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.LibraryBooks, null) },
+                            onClick = { groupMenu = false; seriesDialog = true },
+                        )
+                    }
+                }
                 IconButton({
                     val ids = selected
                     container.appScope.launch { ids.forEach { id -> books.firstOrNull { it.id == id }?.let { container.books.update(it.copy(favorite = !it.favorite)) } } }
@@ -431,6 +480,18 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                 IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.Delete, s.t("حذف", "Delete"), tint = Bam.OnDark) }
             }
         }
+    }
+
+    if (shelfDialog) ShelfDialog(books.filter { it.id in selected }.map { it.fileName }.toSet(), onDismiss = { shelfDialog = false }) { shelfDialog = false; selected = emptySet() }
+    openShelf?.let { name ->
+        if (renameShelf) RenameShelfDialog(name, onDismiss = { renameShelf = false }) { renameShelf = false; openShelf = it }
+        if (deleteShelf) AlertDialog(
+            onDismissRequest = { deleteShelf = false }, containerColor = Bam.Paper,
+            title = { Text(s.t("حذف رف «$name»؟", "Delete the shelf “$name”?")) },
+            text = { Text(s.t("ستبقى الكتب نفسها في المكتبة.", "The books themselves stay in the library.")) },
+            confirmButton = { TextButton({ deleteShelf = false; openShelf = null; Shelves.delete(context, name) }) { Text(s.t("حذف", "Delete")) } },
+            dismissButton = { TextButton({ deleteShelf = false }) { Text(s.t("إلغاء", "Cancel")) } },
+        )
     }
 
     if (seriesDialog) {

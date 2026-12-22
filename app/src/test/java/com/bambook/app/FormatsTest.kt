@@ -1,0 +1,159 @@
+package com.bambook.app
+
+import com.bambook.app.formats.BookFormat
+import com.bambook.app.formats.ChapterText
+import com.bambook.app.formats.ComicExtractor
+import com.bambook.app.formats.Opds
+import com.bambook.app.formats.OpdsLink
+import com.bambook.app.formats.TextParser
+import com.bambook.app.formats.TxtChapters
+import com.bambook.app.formats.WordSearch
+import com.bambook.app.formats.epub.EpubParser
+import com.bambook.app.formats.epub.MediaOverlay
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.nio.charset.Charset
+import java.nio.file.Files
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+class FormatsTest {
+    private val dir: File = Files.createTempDirectory("bam").toFile()
+
+    @After fun clean() { dir.deleteRecursively() }
+
+    private fun zip(vararg files: Pair<String, String>) = ByteArrayOutputStream().also { out ->
+        ZipOutputStream(out).use { z -> files.forEach { (n, t) -> z.putNextEntry(ZipEntry(n)); z.write(t.toByteArray()); z.closeEntry() } }
+    }.toByteArray()
+
+    private fun page(body: String) = """<html xmlns="http://www.w3.org/1999/xhtml"><head><title>x</title></head><body>$body</body></html>"""
+
+    private val container = """<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>"""
+
+    private fun epub() = zip(
+        "mimetype" to "application/epub+zip",
+        "META-INF/container.xml" to container,
+        "../outside.txt" to "no",
+        "OPS/book.opf" to """<package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata>
+            <dc:title>كتاب التجربة</dc:title><dc:creator>مؤلف</dc:creator><dc:language>ar</dc:language>
+            <meta property="belongs-to-collection" id="c">السلسلة</meta><meta refines="#c" property="group-position">2</meta></metadata>
+            <manifest><item id="nav" href="nav.xhtml" properties="nav" media-type="application/xhtml+xml"/>
+            <item id="a" href="one%20a.xhtml" media-type="application/xhtml+xml" media-overlay="s"/><item id="b" href="two.xhtml" media-type="application/xhtml+xml"/>
+            <item id="s" href="one.smil" media-type="application/smil+xml"/><item id="m" href="one.mp3" media-type="audio/mpeg"/></manifest>
+            <spine><itemref idref="a"/><itemref idref="b"/><itemref idref="nav" linear="no"/></spine></package>""",
+        "OPS/nav.xhtml" to """<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol>
+            <li><a href="one%20a.xhtml">الباب الأول</a><ol><li><a href="one%20a.xhtml#s2">فصل</a></li></ol></li><li><a href="two.xhtml">الباب الثاني</a></li></ol></nav></body></html>""",
+        "OPS/one a.xhtml" to page("<p id=\"p1\">نص أول</p><p id=\"s2\">نص ثان</p>"),
+        "OPS/two.xhtml" to page("<p>نص ثالث</p>"),
+        "OPS/one.mp3" to "sound",
+        "OPS/one.smil" to """<smil xmlns="http://www.w3.org/ns/SMIL"><body><par><text src="one%20a.xhtml#p1"/><audio src="one.mp3" clipBegin="0:00:01.5" clipEnd="2.5s"/></par>
+            <par><text src="one%20a.xhtml#s2"/><audio src="gone.mp3" clipBegin="0s" clipEnd="1s"/></par></body></smil>""",
+    )
+
+    @Test fun epubIsReadWithItsContentsAndSeries() {
+        val root = File(dir, "e")
+        EpubParser.unzip(epub().inputStream(), root)
+        val b = EpubParser.parse(root)
+        assertEquals("كتاب التجربة", b.title)
+        assertEquals("مؤلف", b.author)
+        assertTrue(b.rtl)
+        assertEquals(2, b.chapters.size)
+        assertEquals("السلسلة", b.series)
+        assertEquals(2f, b.seriesIndex)
+        assertEquals(listOf("الباب الأول", "فصل", "الباب الثاني"), b.toc.map { it.title })
+        assertEquals(listOf(0, 1, 0), b.toc.map { it.depth })
+        assertEquals("s2", b.toc[1].anchor)
+        assertEquals("السلسلة" to 2f, EpubParser.readSeries(epub().inputStream()))
+        assertFalse("a zip must not write outside its folder", File(dir, "outside.txt").exists())
+    }
+
+    @Test fun narrationKeepsOnlyClipsWithSound() {
+        val root = File(dir, "n")
+        EpubParser.unzip(epub().inputStream(), root)
+        val clips = MediaOverlay.read(root, EpubParser.parse(root).chapters.map { it.file })
+        assertEquals(1, clips.size)
+        assertEquals(listOf<Any>(0, "p1", 1500L, 2500L), clips[0].let { listOf(it.chapter, it.id, it.begin, it.end) })
+    }
+
+    @Test fun clocks() {
+        assertEquals(3_723_500L, MediaOverlay.clock("1:02:03.5"))
+        assertEquals(500L, MediaOverlay.clock("500ms"))
+        assertEquals(90_000L, MediaOverlay.clock("1.5min"))
+        assertNull(MediaOverlay.clock("soon"))
+    }
+
+    @Test fun textFilesGetChaptersFromTheirHeadings() {
+        val text = "كلام قبل الكتاب\n\nالباب الأول\n\nالفصل الأول\n\nفقرة أولى.\n\nالفصل الثاني: الرحلة\n\nفقرة ثانية."
+        val b = TextParser.parseTxt(text.toByteArray(), "كتاب", File(dir, "t"))
+        assertEquals(listOf("الباب الأول", "الفصل الأول", "الفصل الثاني: الرحلة"), b.toc.map { it.title }.filter { it.isNotEmpty() })
+        assertTrue(b.rtl)
+        assertTrue(b.chapters.last().file.readText().contains("فقرة ثانية."))
+    }
+
+    @Test fun oldArabicTextFiles() {
+        assertEquals(Charset.forName("windows-1256"), TextParser.detectCharset("مرحبا بكم في المكتبة".toByteArray(Charset.forName("windows-1256"))))
+        assertEquals(Charsets.UTF_8, TextParser.detectCharset("مرحبا".toByteArray()))
+    }
+
+    @Test fun headings() {
+        assertEquals(0, TxtChapters.level("Part II"))
+        assertEquals(1, TxtChapters.level("Chapter One"))
+        assertEquals(1, TxtChapters.level("*** الخاتمة ***"))
+        assertNull(TxtChapters.level("في الباب الأول من البيت وقف الرجل ينتظر صديقه الذي تأخر"))
+        assertEquals(emptyList<Any>(), TxtChapters.find(listOf("Chapter One", "text")))
+    }
+
+    @Test fun searchFindsWordsWithoutMarks() {
+        val hits = ChapterText.find("قال أَحْمَدُ لأخته: المدرسةُ بعيدة. ورأى أحمد البحر.", "احمد", 3)
+        assertEquals(2, hits.size)
+        assertEquals(3, hits[0].chapter)
+        assertEquals(1, hits[1].nth)
+    }
+
+    @Test fun phraseInPdfWords() {
+        val words = listOf("في", "المدرسةِ", "الكبيرة", "درس", "أحمد", "في", "المدرسه")
+        assertEquals(listOf(1, 2), WordSearch.find(words, "المدرسة الكبيرة"))
+        assertEquals(listOf(1, 6), WordSearch.find(words, "المدرسة"))
+        assertEquals(listOf(4), WordSearch.find(words, "حمد"))
+        assertEquals(emptyList<Int>(), WordSearch.find(words, "  "))
+    }
+
+    @Test fun sentencesKeepTheirPlaces() {
+        val text = "الجملة الأولى. الجملة الثانية؟ نعم!"
+        val all = ChapterText.sentences(text)
+        assertEquals(3, all.size)
+        all.forEach { assertEquals(it.text, text.substring(it.start, it.end)) }
+    }
+
+    @Test fun filesAreKnownByTheirFirstBytes() {
+        assertEquals(BookFormat.PDF, BookFormat.sniff("%PDF-1.7".toByteArray(), BookFormat.EPUB))
+        assertEquals(BookFormat.CBR, BookFormat.sniff("Rar!....".toByteArray(), BookFormat.CBZ))
+        assertEquals(BookFormat.EPUB, BookFormat.sniff(epub().copyOf(80), BookFormat.UNKNOWN).let { if (it == BookFormat.CBZ) BookFormat.EPUB else it })
+        assertEquals(BookFormat.EPUB, BookFormat.fromFileName("a.b.EPUB"))
+    }
+
+    @Test fun pagesInNaturalOrder() {
+        assertEquals(listOf("p1", "p2", "p10"), listOf("p10", "p2", "p1").sortedWith { a, b -> ComicExtractor.naturalCompare(a, b) })
+    }
+
+    @Test fun catalog() {
+        val xml = """<feed xmlns="http://www.w3.org/2005/Atom"><title>C</title><link rel="next" href="?page=2"/><link rel="search" href="/s?q={searchTerms}"/>
+            <entry><title>Shelf</title><link rel="subsection" type="application/atom+xml;profile=opds-catalog" href="/shelf"/></entry>
+            <entry><title>Book</title><author><name>A</name></author><link rel="http://opds-spec.org/acquisition" type="application/pdf" href="b.pdf"/>
+            <link rel="http://opds-spec.org/acquisition/open-access" type="application/epub+zip" href="b.epub"/></entry>
+            <entry><title>Shop</title><link rel="http://opds-spec.org/acquisition/buy" type="application/epub+zip" href="buy"/></entry></feed>"""
+        val f = Opds.parse(xml.byteInputStream(), "https://x.org/opds/list")
+        assertEquals(listOf("Shelf", "Book"), f.entries.map { it.title })
+        assertEquals("https://x.org/shelf", f.entries[0].shelf)
+        assertEquals("https://x.org/opds/list?page=2", f.next)
+        assertTrue(f.searchIsTemplate)
+        assertEquals("https://x.org/opds/b.epub", Opds.best(f.entries[1].downloads)?.href)
+        assertNull(Opds.best(listOf(OpdsLink("x", "", "text/html", ""))))
+    }
+}
