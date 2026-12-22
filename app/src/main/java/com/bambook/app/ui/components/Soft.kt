@@ -125,9 +125,8 @@ private fun Modifier.glassy(shape: Shape, elevation: Dp) = drawWithCache {
     val path = outline.toPath()
     val fill = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.04f)))
     val edge = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.08f)))
-    val shadow = shadowPaint(Color(0x22000000), Color(0x66000000), elevation.toPx() * 2.4f, elevation.toPx() * 0.6f)
+    // No blurred shadow: on the dark pictures it hardly shows and it is costly to draw while scrolling.
     onDrawBehind {
-        if (elevation > 0.dp) drawIntoCanvas { it.nativeCanvas.drawPath(path.asAndroidPath(), shadow) }
         drawPath(path, fill)
         drawPath(path, edge, style = Stroke(1.dp.toPx()))
     }

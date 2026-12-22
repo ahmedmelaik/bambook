@@ -47,6 +47,8 @@ import com.bambook.app.AppContainer
 import com.bambook.app.data.DailyTime
 import com.bambook.app.ui.i18n.LocalStrings
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.random.Random
@@ -75,8 +77,12 @@ fun CelebrationHost(container: AppContainer) {
     val s = LocalStrings.current
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("app", android.content.Context.MODE_PRIVATE) }
-    val books by container.books.observeAll().collectAsStateWithLifecycle(emptyList())
-    val days by container.stats.observe().collectAsStateWithLifecycle(emptyList())
+    // Only finished books matter here; progress saved every few seconds while reading must not wake this up.
+    val books by remember {
+        container.books.observeAll().map { all -> all.filter { it.finishedAt > 0 } }.distinctUntilChanged { a, b -> a.map { it.id to it.finishedAt } == b.map { it.id to it.finishedAt } }
+    }.collectAsStateWithLifecycle(emptyList())
+    val days by remember { container.stats.observe().map { d -> d.filter { it.day >= LocalDate.now().toEpochDay() } }.distinctUntilChanged() }
+        .collectAsStateWithLifecycle(emptyList())
     val goal by container.settings.goalMin.collectAsStateWithLifecycle()
     var moment by remember { mutableStateOf<Moment?>(null) }
 

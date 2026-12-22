@@ -112,9 +112,9 @@ fun StatsScreen(container: AppContainer, nav: NavController) {
     val s = LocalStrings.current
     val locale = if (s.lang == AppLang.AR) Locale("ar") else Locale.ENGLISH
     val context = LocalContext.current
-    val all by container.stats.observe().collectAsStateWithLifecycle(emptyList())
-    val books by container.books.observeAll().collectAsStateWithLifecycle(emptyList())
-    val audio by container.audio.observeBooks().collectAsStateWithLifecycle(emptyList())
+    val all by remember { container.stats.observe() }.collectAsStateWithLifecycle(emptyList())
+    val books by remember { container.books.observeAll() }.collectAsStateWithLifecycle(emptyList())
+    val audio by remember { container.audio.observeBooks() }.collectAsStateWithLifecycle(emptyList())
     val goal by container.settings.goalMin.collectAsStateWithLifecycle()
     val today = LocalDate.now()
     val byDay = remember(all) { all.perDay() }

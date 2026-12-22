@@ -160,7 +160,7 @@ private val authorOrder = compareBy<Book>({ it.series.isBlank() }, { it.series.t
 fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: String) {
     val s = LocalStrings.current
     val context = LocalContext.current
-    val books by container.books.observeAll().collectAsStateWithLifecycle(emptyList())
+    val books by remember { container.books.observeAll() }.collectAsStateWithLifecycle(emptyList())
     val importing by container.books.importing.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf(initialFilter) }
     var openSeries by rememberSaveable { mutableStateOf<String?>(null) }
@@ -447,7 +447,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     }
 
     if (bulkLink) {
-        val audio by container.audio.observeBooks().collectAsStateWithLifecycle(emptyList())
+        val audio by remember { container.audio.observeBooks() }.collectAsStateWithLifecycle(emptyList())
         BulkLinkDialog(books.filter { it.id in selected }, audio, onDismiss = { bulkLink = false }) { plan ->
             container.appScope.launch {
                 // Unlinks first, so an audiobook moved to another book is free to take.

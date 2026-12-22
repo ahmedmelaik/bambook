@@ -92,7 +92,7 @@ fun FreeBooksScreen(container: AppContainer, nav: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val mine by FreeBooks.mine.collectAsStateWithLifecycle()
-    val books by container.books.observeAll().collectAsStateWithLifecycle(emptyList())
+    val books by remember { container.books.observeAll() }.collectAsStateWithLifecycle(emptyList())
     LaunchedEffect(Unit) { FreeBooks.load(context) }
 
     val stack = remember { mutableStateListOf<Page>() }

@@ -70,7 +70,7 @@ import kotlinx.coroutines.launch
 fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController) {
     val s = LocalStrings.current
     val context = LocalContext.current
-    val all by container.audio.observeBooks().collectAsStateWithLifecycle(emptyList())
+    val all by remember { container.audio.observeBooks() }.collectAsStateWithLifecycle(emptyList())
     val player by PlayerConnection.state.collectAsStateWithLifecycle()
     var renaming by remember { mutableStateOf(false) }
     var bulkEdit by remember { mutableStateOf(false) }

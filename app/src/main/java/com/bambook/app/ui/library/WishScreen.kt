@@ -76,8 +76,8 @@ fun WishScreen(container: AppContainer, nav: NavController) {
     val s = LocalStrings.current
     val context = LocalContext.current
     val all by Wishes.all.collectAsStateWithLifecycle()
-    val books by container.books.observeAll().collectAsStateWithLifecycle(emptyList())
-    val audio by container.audio.observeBooks().collectAsStateWithLifecycle(emptyList())
+    val books by remember { container.books.observeAll() }.collectAsStateWithLifecycle(emptyList())
+    val audio by remember { container.audio.observeBooks() }.collectAsStateWithLifecycle(emptyList())
     var adding by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<Wish?>(null) }
     LaunchedEffect(Unit) { Wishes.load(context) }

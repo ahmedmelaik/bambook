@@ -42,14 +42,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.drawscope.Stroke
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
@@ -135,7 +130,7 @@ fun BottomBar(route: String, nav: NavHostController) {
     Box(Modifier.padding(start = 20.dp, end = 20.dp, bottom = inset + 10.dp)) {
         when {
             Bam.style == AppStyle.SOFT -> BallBar(tabs, last, open)
-            Bam.style.glass -> LiquidBar(tabs, last, open)
+            Bam.style.glass -> CapsuleBar(tabs, last, open)
             else -> SlideBar(tabs, last, open)
         }
     }
@@ -301,106 +296,35 @@ fun NavController.openBook(container: com.bambook.app.AppContainer, id: Long) {
 
 
 /**
- * The glass styles' bar, like the liquid glass of new phones: a clear lens sits on the chosen tab. Drag it with a finger
- * and it swells, its rim catches rainbow light and the icon under it grows; let go and it settles on the nearest tab.
+ * The glass styles' bar: a solid night bar; the chosen tab becomes a coloured capsule that widens and shows its name,
+ * the others are icons only. The change slides smoothly.
  */
 @Composable
-private fun LiquidBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val density = LocalDensity.current
-    val shape = RoundedCornerShape(32.dp)
-    // Lens place in tab units (0 = first tab), and how much it is lifted (0..1) while a finger holds it.
-    val at = remember { Animatable(selected.toFloat()) }
-    val lift = remember { Animatable(0f) }
-    var dragging by remember { mutableStateOf(false) }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    LaunchedEffect(selected) { if (!dragging) at.animateTo(selected.toFloat(), spring(dampingRatio = 0.62f, stiffness = 380f)) }
-    BoxWithConstraints(
-        Modifier.fillMaxWidth().height(72.dp).soft(Tone.DEEP, shape, 12.dp).border(1.dp, Color.White.copy(alpha = 0.16f), shape),
+private fun CapsuleBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
+    val aurora = Bam.style == AppStyle.AURORA
+    val fill = if (aurora) Brush.horizontalGradient(listOf(Color(0xFFFFB070), Color(0xFFFF7B2C)))
+    else Brush.horizontalGradient(listOf(Color(0xFF7FD8C8), Color(0xFFA58AD8)))
+    val onFill = if (aurora) Color(0xFF1A1030) else Color(0xFF06181C)
+    Row(
+        Modifier.fillMaxWidth().height(68.dp).soft(Tone.DEEP, RoundedCornerShape(50), 12.dp).padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        val pad = with(density) { 6.dp.toPx() }
-        val cell = (constraints.maxWidth - 2 * pad) / tabs.size
-        // Screen x of a place, and the place under a screen x.
-        fun xOf(i: Float) = pad + cell * (if (rtl) tabs.size - 1 - i else i)
-        fun placeAt(x: Float): Float {
-            val u = ((x - pad) / cell - 0.5f).coerceIn(0f, tabs.size - 1f)
-            return if (rtl) tabs.size - 1 - u else u
-        }
-        val lensW = with(density) { cell.toDp() }
-        Box(
-            Modifier.fillMaxSize().pointerInput(rtl, tabs.size) {
-                detectHorizontalDragGestures(
-                    onDragStart = { o ->
-                        dragging = true
-                        scope.launch { lift.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 500f)) }
-                        scope.launch { at.animateTo(placeAt(o.x), spring(stiffness = 900f)) }
-                    },
-                    onDragEnd = {
-                        val i = at.value.roundToInt().coerceIn(0, tabs.size - 1)
-                        dragging = false
-                        scope.launch { lift.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 300f)) }
-                        scope.launch { at.animateTo(i.toFloat(), spring(dampingRatio = 0.6f, stiffness = 420f)) }
-                        onOpen(i)
-                    },
-                    onDragCancel = {
-                        dragging = false
-                        scope.launch { lift.animateTo(0f) }
-                        scope.launch { at.animateTo(selected.toFloat(), spring(dampingRatio = 0.6f)) }
-                    },
-                ) { change, _ -> scope.launch { at.snapTo(placeAt(change.position.x)) } }
-            }.pointerInput(rtl, tabs.size) {
-                detectTapGestures { o -> onOpen(placeAt(o.x).roundToInt().coerceIn(0, tabs.size - 1)) }
-            },
-        ) {
-            // The lens: clear glass with a bright rim; held, it grows and the rim turns to rainbow.
-            Box(
-                Modifier.align(AbsoluteAlignment.CenterLeft)
-                    .absoluteOffset { IntOffset(xOf(at.value).roundToInt(), 0) }
-                    .width(lensW).fillMaxHeight().padding(vertical = 5.dp)
-                    .graphicsLayer {
-                        val l = lift.value
-                        scaleX = 1f + 0.22f * l
-                        scaleY = 1f + 0.30f * l
-                        translationY = -6.dp.toPx() * l
-                    }
-                    .drawBehind {
-                        val l = lift.value
-                        val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
-                        drawRoundRect(
-                            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.26f + 0.1f * l), Color.White.copy(alpha = 0.06f))),
-                            cornerRadius = r,
-                        )
-                        // Light caught on the top edge, like curved glass.
-                        drawRoundRect(
-                            Brush.verticalGradient(0f to Color.White.copy(alpha = 0.55f), 0.35f to Color.Transparent),
-                            topLeft = androidx.compose.ui.geometry.Offset(size.width * 0.12f, 2.dp.toPx()),
-                            size = androidx.compose.ui.geometry.Size(size.width * 0.76f, size.height * 0.4f), cornerRadius = r,
-                        )
-                        val rim = Brush.sweepGradient(
-                            listOf(
-                                Color.White.copy(alpha = 0.7f), Color(0xFFFF9EC8).copy(alpha = l), Color(0xFF9EE7FF).copy(alpha = l),
-                                Color(0xFFFFF2A0).copy(alpha = l), Color.White.copy(alpha = 0.7f),
-                            ),
-                        )
-                        drawRoundRect(rim, cornerRadius = r, style = androidx.compose.ui.graphics.drawscope.Stroke(width = (1.2f + 1.3f * l) * this.density))
-                    },
-            )
-            Row(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
-                tabs.forEachIndexed { i, t ->
-                    // Icons near the lens grow as if seen through it.
-                    val near = (1f - abs(at.value - i)).coerceIn(0f, 1f)
-                    val on = i == selected
-                    val tint = if (near > 0.5f || on && !dragging) Tone.SELECTED.colors.fg else Bam.Ink.copy(alpha = 0.72f)
-                    Column(
-                        Modifier.weight(1f).fillMaxHeight().graphicsLayer {
-                            val g = 1f + near * (0.08f + 0.22f * lift.value)
-                            scaleX = g; scaleY = g
-                        },
-                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                    ) {
-                        Icon(t.icon, t.label, tint = tint, modifier = Modifier.size(23.dp))
-                        Text(t.label, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                    }
+        tabs.forEachIndexed { i, t ->
+            val on = i == selected
+            val grow by animateFloatAsState(if (on) 2.3f else 1f, spring(dampingRatio = 0.7f, stiffness = 420f), label = "tab")
+            val show by animateFloatAsState(if (on) 1f else 0f, tween(220), label = "fill")
+            Row(
+                Modifier.weight(grow).fillMaxHeight().clip(RoundedCornerShape(50))
+                    .drawBehind { if (show > 0f) drawRect(fill, alpha = show) }
+                    .clickable(onClickLabel = t.label) { onOpen(i) },
+                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(t.icon, t.label, tint = if (on) onFill else Bam.Ink.copy(alpha = 0.7f), modifier = Modifier.size(24.dp))
+                AnimatedVisibility(on, enter = fadeIn(tween(200, 80)) + expandHorizontally(), exit = fadeOut(tween(90)) + shrinkHorizontally()) {
+                    Text(
+                        t.label, color = onFill, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                        maxLines = 1, modifier = Modifier.padding(start = 8.dp),
+                    )
                 }
             }
         }

@@ -59,8 +59,8 @@ import kotlinx.coroutines.launch
 fun QuotesScreen(container: AppContainer, nav: NavController) {
     val s = LocalStrings.current
     val context = LocalContext.current
-    val all by container.books.observeAllHighlights().collectAsStateWithLifecycle(null)
-    val books by container.books.observeAll().collectAsStateWithLifecycle(emptyList())
+    val all by remember { container.books.observeAllHighlights() }.collectAsStateWithLifecycle(null)
+    val books by remember { container.books.observeAll() }.collectAsStateWithLifecycle(emptyList())
     var query by rememberSaveable { mutableStateOf("") }
     var open by remember { mutableStateOf<Highlight?>(null) }
     val byId = remember(books) { books.associateBy { it.id } }

@@ -87,8 +87,8 @@ private val SLEEP = listOf(Triple(0, "إيقاف المؤقت", "Off"), Triple(1
 
 @Composable
 fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController) {
-    val book by container.audio.observeBook(bookId).collectAsStateWithLifecycle(null)
-    val tracks by container.audio.observeTracks(bookId).collectAsStateWithLifecycle(emptyList())
+    val book by remember(bookId) { container.audio.observeBook(bookId) }.collectAsStateWithLifecycle(null)
+    val tracks by remember(bookId) { container.audio.observeTracks(bookId) }.collectAsStateWithLifecycle(emptyList())
     val st by PlayerConnection.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val b = book ?: return
@@ -107,7 +107,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
 
     fun playFrom(track: Int?, ms: Long = 0) = container.appScope.launch { container.audio.getBook(b.id)?.let { PlayerConnection.play(context, it, container.audio.getTracks(it.id), track, ms) } }
 
-    val marks by container.audio.observeMarks(bookId).collectAsStateWithLifecycle(emptyList())
+    val marks by remember(bookId) { container.audio.observeMarks(bookId) }.collectAsStateWithLifecycle(emptyList())
     val skipSilence by AudioFx.skipSilence.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { AudioFx.load(context) }
     var newMark by remember { mutableStateOf<Pair<Int, Long>?>(null) }

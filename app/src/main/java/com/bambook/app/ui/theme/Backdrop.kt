@@ -1,15 +1,10 @@
 package com.bambook.app.ui.theme
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -30,11 +25,12 @@ import kotlin.random.Random
 fun Backdrop(style: AppStyle, modifier: Modifier = Modifier.fillMaxSize()) {
     val stars = remember { Random(7).let { r -> List(110) { Triple(r.nextFloat(), r.nextFloat() * 0.75f, r.nextFloat()) } } }
     val bokeh = remember { Random(11).let { r -> List(14) { floatArrayOf(r.nextFloat(), r.nextFloat(), 0.02f + r.nextFloat() * 0.07f, r.nextFloat()) } } }
-    // A slow breath: stars twinkle, lights drift a little.
-    val t by rememberInfiniteTransition(label = "sky").animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Reverse), label = "sky")
-    Canvas(modifier) {
-        if (style == AppStyle.AURORA) aurora(stars, t) else lotus(bokeh, t)
-    }
+    // Still, and kept in its own layer: drawn once for the screen's size, never again while you scroll or move.
+    Spacer(
+        modifier.graphicsLayer().drawWithCache {
+            onDrawBehind { if (style == AppStyle.AURORA) aurora(stars, 0.5f) else lotus(bokeh, 0.5f) }
+        },
+    )
 }
 
 private fun DrawScope.glow(c: Offset, r: Float, color: Color) =

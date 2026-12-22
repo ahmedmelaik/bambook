@@ -125,8 +125,8 @@ private val authorOrder = compareBy<AudioBook>({ it.series.isBlank() }, { it.ser
 @Composable
 fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
     val s = LocalStrings.current
-    val books by container.audio.observeBooks().collectAsStateWithLifecycle(emptyList())
-    val roots by container.audio.observeRoots().collectAsStateWithLifecycle(emptyList())
+    val books by remember { container.audio.observeBooks() }.collectAsStateWithLifecycle(emptyList())
+    val roots by remember { container.audio.observeRoots() }.collectAsStateWithLifecycle(emptyList())
     val scanning by container.audio.scanning.collectAsStateWithLifecycle()
     val player by PlayerConnection.state.collectAsStateWithLifecycle()
     val context = LocalContext.current

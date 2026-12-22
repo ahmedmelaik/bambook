@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
-    val book by container.books.observe(id).collectAsStateWithLifecycle(null)
+    val book by remember(id) { container.books.observe(id) }.collectAsStateWithLifecycle(null)
     var title by remember { mutableStateOf("") }
     var author by remember { mutableStateOf("") }
     var series by remember { mutableStateOf("") }
@@ -71,7 +71,7 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
     }
     var searching by remember { mutableStateOf(false) }
     var linking by remember { mutableStateOf(false) }
-    val audio by container.audio.observeBooks().collectAsStateWithLifecycle(emptyList())
+    val audio by remember { container.audio.observeBooks() }.collectAsStateWithLifecycle(emptyList())
     val b = book ?: return
     if (searching) {
         CoverSearchScreen(title, author, square = false, onDismiss = { searching = false }) { pic ->

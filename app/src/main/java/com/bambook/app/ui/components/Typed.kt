@@ -15,7 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,9 +47,12 @@ fun TypedText(text: String, style: TextStyle, color: Color, modifier: Modifier =
         shown = text.length
     }
     val typing = shown < text.length || text !in Typing.done
-    val blink by rememberInfiniteTransition(label = "caret").animateFloat(1f, 0f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "caret")
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(text.take(shown), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (typing) Text("|", style = style, color = color, modifier = Modifier.alpha(blink))
+        // The caret blinks only while typing; once done, nothing keeps animating on the home screen.
+        if (typing) {
+            val blink = rememberInfiniteTransition(label = "caret").animateFloat(1f, 0f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "caret")
+            Text("|", style = style, color = color, modifier = Modifier.graphicsLayer { alpha = blink.value })
+        }
     }
 }

@@ -134,8 +134,8 @@ private val TileInk = Color(0xFF1B1F1C)
 
 @Composable
 fun HomeScreen(container: AppContainer, nav: NavController) {
-    val books by container.books.observeAll().collectAsStateWithLifecycle(emptyList())
-    val audiobooks by container.audio.observeBooks().collectAsStateWithLifecycle(emptyList())
+    val books by remember { container.books.observeAll() }.collectAsStateWithLifecycle(emptyList())
+    val audiobooks by remember { container.audio.observeBooks() }.collectAsStateWithLifecycle(emptyList())
     val importing by container.books.importing.collectAsStateWithLifecycle()
     val player by PlayerConnection.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -210,7 +210,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 )
 
                 // ---- days in a row
-                val days by container.stats.observe().collectAsStateWithLifecycle(emptyList())
+                val days by remember { container.stats.observe() }.collectAsStateWithLifecycle(emptyList())
                 val row = com.bambook.app.ui.streak(days)
                 if (row >= 2) Row(
                     Modifier.padding(start = 20.dp, top = 8.dp).soft(Tone.CORAL, RoundedCornerShape(50), 2.dp).padding(horizontal = 12.dp, vertical = 5.dp),
@@ -258,7 +258,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             }
 
             // ================= today's goal
-            val times by container.stats.observe().collectAsStateWithLifecycle(emptyList())
+            val times by remember { container.stats.observe() }.collectAsStateWithLifecycle(emptyList())
             val goal by container.settings.goalMin.collectAsStateWithLifecycle()
             val perDay = remember(times) { times.perDay() }
             val today = java.time.LocalDate.now().toEpochDay()
@@ -287,7 +287,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 }
             }
 
-            val quotes by container.books.observeAllHighlights().collectAsStateWithLifecycle(emptyList())
+            val quotes by remember { container.books.observeAllHighlights() }.collectAsStateWithLifecycle(emptyList())
             WideCard(s.t("اقتباساتي", "My quotes"), s.t("التظليل والملاحظات: ${quotes.size}", "Highlights and notes: ${quotes.size}"), Icons.Rounded.FormatQuote, Modifier.padding(top = 14.dp)) {
                 nav.navigate(Routes.QUOTES)
             }

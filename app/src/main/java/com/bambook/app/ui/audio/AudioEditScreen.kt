@@ -46,7 +46,7 @@ import com.bambook.app.ui.i18n.tr
 fun AudioEditScreen(container: AppContainer, id: Long, onBack: () -> Unit, onFolderChanged: () -> Unit) {
     val scope = rememberCoroutineScope()
     var folder by remember { mutableStateOf<Uri?>(null) }
-    val book by container.audio.observeBook(id).collectAsStateWithLifecycle(null)
+    val book by remember(id) { container.audio.observeBook(id) }.collectAsStateWithLifecycle(null)
     var title by remember { mutableStateOf("") }
     var author by remember { mutableStateOf("") }
     var narrator by remember { mutableStateOf("") }

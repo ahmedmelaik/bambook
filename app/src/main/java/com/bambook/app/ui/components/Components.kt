@@ -37,6 +37,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -159,7 +160,8 @@ fun madeCoverColor(title: String): Color = coverPairs[seedOf(title) % coverPairs
 fun MadeCover(title: String, author: String, modifier: Modifier = Modifier) {
     val seed = seedOf(title)
     val pattern = (seed / 7) % 3
-    BoxWithConstraints(modifier) {
+    // Its own layer: the pattern is drawn once, not again on every frame of a scroll.
+    BoxWithConstraints(modifier.graphicsLayer()) {
         val w = maxWidth
         Canvas(Modifier.fillMaxSize()) {
             val line = Color.White.copy(alpha = 0.2f)

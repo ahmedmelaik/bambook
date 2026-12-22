@@ -51,8 +51,8 @@ private class Pick(val id: Long, val title: String, val author: String, val cove
 @Composable
 fun RandomPickDialog(container: AppContainer, nav: NavController, onDismiss: () -> Unit) {
     val s = LocalStrings.current
-    val books by container.books.observeAll().collectAsStateWithLifecycle(null)
-    val audio by container.audio.observeBooks().collectAsStateWithLifecycle(null)
+    val books by remember { container.books.observeAll() }.collectAsStateWithLifecycle(null)
+    val audio by remember { container.audio.observeBooks() }.collectAsStateWithLifecycle(null)
     var kind by remember { mutableStateOf("") }
     var round by remember { mutableIntStateOf(0) }
     var shown by remember { mutableStateOf<Pick?>(null) }
