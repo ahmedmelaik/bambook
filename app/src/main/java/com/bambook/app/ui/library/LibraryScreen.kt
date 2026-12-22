@@ -1,5 +1,7 @@
 package com.bambook.app.ui.library
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -442,7 +444,9 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton({ selected = emptySet() }) { Icon(Icons.Rounded.Close, null, tint = Bam.OnDark) }
-                Text(s.t("المحدد: ${selected.size}", "${selected.size} selected"), color = Bam.OnDark, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                // Only the number: seven buttons leave no room for words on a phone.
+                val told = s.t("المحدد: ${selected.size}", "${selected.size} selected")
+                Text("${selected.size}", color = Bam.OnDark, style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.weight(1f).semantics { contentDescription = told })
                 IconButton({ selected = shown.map { it.id }.toSet() }) { Icon(Icons.Rounded.SelectAll, s.t("تحديد الكل", "Select all"), tint = Bam.OnDark) }
                 if (com.bambook.app.Edition.PERSONAL && selected.size > 1) IconButton({ bulkLink = true }) {
                     Icon(Icons.Rounded.Headphones, s.t("ربط بالنسخ الصوتية", "Link to audiobooks"), tint = Bam.OnDark)

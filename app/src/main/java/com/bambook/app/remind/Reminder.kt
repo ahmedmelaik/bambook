@@ -25,16 +25,23 @@ object Reminder {
     private const val CHANNEL = "remind"
     private const val ID = 71
 
-    private fun tick(c: Context) = PendingIntent.getBroadcast(
-        c, 0, Intent(c, ReminderReceiver::class.java).setAction(TICK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    private fun tick(c: Context, which: Int) = PendingIntent.getBroadcast(
+        c, which, Intent(c, ReminderReceiver::class.java).setAction(TICK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    /** Sets the next alarm, or takes it away when the reminder is off. The exact minute does not matter, so no special permission. */
+    /**
+     * Sets the next alarm, or takes it away when the reminder is off. Without the special permission for exact alarms
+     * there are two: one within ten minutes of the time, and one that also wakes a sleeping phone, up to an hour late.
+     * The first to ring sets both again for the next day.
+     */
     fun schedule(c: Context, minute: Int) {
         val alarms = c.getSystemService(AlarmManager::class.java) ?: return
-        if (minute < 0) { alarms.cancel(tick(c)); return }
+        if (minute < 0) { alarms.cancel(tick(c, 0)); alarms.cancel(tick(c, 1)); return }
         val at = ReminderTime.next(ZonedDateTime.now(), minute).toInstant().toEpochMilli()
-        runCatching { alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, tick(c)) }
+        runCatching {
+            alarms.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60_000L, tick(c, 0))
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, tick(c, 1))
+        }
     }
 
     /** Whether the phone lets Bambook show it. */
@@ -57,7 +64,7 @@ object Reminder {
         val m = c.getSystemService(NotificationManager::class.java) ?: return
         m.createNotificationChannel(NotificationChannel(CHANNEL, if (ar) "التذكير بالقراءة" else "Reading reminder", NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(
-            c, 12, Intent(c, MainActivity::class.java).setAction(ContinueWidget.ACTION).putExtra(ContinueWidget.TARGET, "continue")
+            c, 12, Intent(c, MainActivity::class.java).setAction(ContinueWidget.ACTION).putExtra(ContinueWidget.TARGET, book?.let { "book:${it.id}" } ?: "continue")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
@@ -65,9 +72,6 @@ object Reminder {
             .setContentTitle(title).setContentText(text).setContentIntent(open).setAutoCancel(true).setCategory(Notification.CATEGORY_REMINDER).build()
         runCatching { m.notify(ID, n) }
     }
-
-    /** The book is open: the reminder has done its work. */
-    fun dismiss(c: Context) { c.getSystemService(NotificationManager::class.java)?.cancel(ID) }
 }
 
 /** Rings the reminder, and sets it again after the phone restarted, the app was updated or the clock changed. */

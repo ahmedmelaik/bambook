@@ -173,8 +173,8 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             when (part[0]) {
                 "random" -> picking = true
                 "continue" -> {
-                    com.bambook.app.remind.Reminder.dismiss(context)
-                    val last = container.database.bookDao().getAll().filter { it.lastOpenedAt > 0 }.maxByOrNull { it.lastOpenedAt }
+                    // A finished book only when there is nothing else to go on with.
+                    val last = container.database.bookDao().getAll().filter { it.lastOpenedAt > 0 }.maxWithOrNull(compareBy({ it.finishedAt == 0L }, { it.lastOpenedAt }))
                     if (last != null) nav.navigate(Routes.reader(last.id)) { launchSingleTop = true } else nav.openTab(Routes.library())
                 }
                 "listen" -> {

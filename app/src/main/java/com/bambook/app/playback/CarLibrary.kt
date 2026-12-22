@@ -22,6 +22,7 @@ import com.bambook.app.data.MetaMatch
 import com.bambook.app.security.AppLock
 import com.bambook.app.ui.i18n.Strings
 import com.google.common.collect.ImmutableList
+import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -88,10 +89,10 @@ class CarLibrary(private val context: Context, private val scope: CoroutineScope
 
     private fun <T : Any> no(): LibraryResult<T> = LibraryResult.ofError(SessionError.ERROR_PERMISSION_DENIED)
 
-    override fun onGetLibraryRoot(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, params: LibraryParams?): ListenableFuture<LibraryResult<MediaItem>> = scope.future {
+    /** Must be ready at once: an old-style browser holds the main thread until it has the answer. */
+    override fun onGetLibraryRoot(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, params: LibraryParams?): ListenableFuture<LibraryResult<MediaItem>> =
         // "Recent" asks for a card that stays in quick settings after the book was closed; nobody asked for that.
-        if (!allowed(session, browser) || params?.isRecent == true) no() else LibraryResult.ofItem(folder(ROOT, "Bambook"), params)
-    }
+        Futures.immediateFuture(if (!allowed(session, browser) || params?.isRecent == true) no() else LibraryResult.ofItem(folder(ROOT, "Bambook"), params))
 
     override fun onGetChildren(
         session: MediaLibrarySession, browser: MediaSession.ControllerInfo, parentId: String, page: Int, pageSize: Int, params: LibraryParams?,

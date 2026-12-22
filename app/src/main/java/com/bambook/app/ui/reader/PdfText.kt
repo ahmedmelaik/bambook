@@ -1,5 +1,13 @@
 package com.bambook.app.ui.reader
 
+import com.tom_roush.pdfbox.cos.COSName
+import com.tom_roush.pdfbox.cos.COSDictionary
+import com.tom_roush.pdfbox.contentstream.operator.markedcontent.EndMarkedContentSequence
+import com.tom_roush.pdfbox.contentstream.operator.markedcontent.BeginMarkedContentSequenceWithProperties
+import com.tom_roush.pdfbox.contentstream.operator.markedcontent.BeginMarkedContentSequence
+import com.bambook.app.formats.PdfWord
+import com.bambook.app.formats.PdfLines
+import com.bambook.app.formats.Glyph
 import android.content.Context
 import android.graphics.RectF
 import android.graphics.pdf.PdfRenderer
@@ -28,13 +36,15 @@ object PdfText {
 
     /** Opens its own copy of the file, so it also works after the reader was closed. */
     fun of(pdf: PreparedBook.Pdf, page: Int): String =
-        if (Build.VERSION.SDK_INT >= 35) read(pdf, page) else box(pdf) { doc -> plain(PageWords(doc, page).lines()) }.orEmpty()
+        if (Build.VERSION.SDK_INT >= 35) read(pdf, page) else box(pdf) { doc -> PdfLines.text(Page(doc, page).lines) }.orEmpty()
 
     /** Boxes around the places of [query] on a page, as fractions of the page. */
     fun boxes(pdf: PreparedBook.Pdf, page: Int, query: String): List<RectF> = if (Build.VERSION.SDK_INT >= 35) search(pdf, page, query) else box(pdf) { doc ->
-        val words = PageWords(doc, page)
-        words.lines()
-        WordSearch.find(words.found.map { plain(it.text) }, query).map { words.found[it].box }
+        val p = Page(doc, page)
+        val words = p.lines.flatten()
+        WordSearch.find(words.map { it.text }, query).map { words[it] }.map { w ->
+            RectF(w.left / p.width, (w.base - w.size * 0.85f) / p.height, w.right / p.width, (w.base + w.size * 0.3f) / p.height)
+        }
     }.orEmpty()
 
     /** The reader was closed: lets go of the open file. Reading aloud opens it again if it needs to. */
@@ -66,33 +76,56 @@ object PdfText {
         }
     }
 
-    /** One page's text, and where each of its words stands. */
-    private class PageWords(private val doc: PDDocument, private val page: Int) : PDFTextStripper() {
-        class Word(val text: String, val box: RectF)
+    /** Collects the signs drawn on one page. */
+    private class Page(doc: PDDocument, page: Int) : PDFTextStripper() {
+        private val glyphs = ArrayList<Glyph>()
 
-        val found = ArrayList<Word>()
+        /** The words that the file itself gives for the signs being drawn (Chrome and Google Docs do this for Arabic). */
+        private var said: String? = null
+        private var depth = 0
+        private val under = ArrayList<Glyph>()
+
+        val width: Float
+        val height: Float
+        val lines: List<List<PdfWord>>
 
         init {
-            sortByPosition = true
+            addOperator(BeginMarkedContentSequenceWithProperties())
+            addOperator(BeginMarkedContentSequence())
+            addOperator(EndMarkedContentSequence())
             startPage = page + 1
             endPage = page + 1
-        }
-
-        fun lines(): String = getText(doc).trim()
-
-        override fun writeString(text: String, positions: List<TextPosition>) {
-            super.writeString(text, positions)
-            if (text.isBlank() || positions.isEmpty()) return
             val p = doc.getPage(page)
             val turned = p.rotation == 90 || p.rotation == 270
-            val w = if (turned) p.cropBox.height else p.cropBox.width
-            val h = if (turned) p.cropBox.width else p.cropBox.height
-            if (w <= 0 || h <= 0) return
-            val left = positions.minOf { it.xDirAdj }
-            val right = positions.maxOf { it.xDirAdj + it.widthDirAdj }
-            val bottom = positions.maxOf { it.yDirAdj }
-            val height = positions.maxOf { it.heightDir }.let { if (it > 0) it else positions[0].fontSizeInPt * 0.7f }
-            found += Word(text, RectF(left / w, (bottom - height * 1.25f) / h, right / w, (bottom + height * 0.35f) / h))
+            width = (if (turned) p.cropBox.height else p.cropBox.width).coerceAtLeast(1f)
+            height = (if (turned) p.cropBox.width else p.cropBox.height).coerceAtLeast(1f)
+            getText(doc)
+            lines = PdfLines.of(glyphs)
+        }
+
+        override fun processTextPosition(t: TextPosition) {
+            val g = Glyph(t.unicode.orEmpty(), t.xDirAdj, t.yDirAdj, t.widthDirAdj, t.fontSizeInPt.takeIf { it > 0 } ?: 10f)
+            if (said != null) under += g else glyphs += g
+        }
+
+        override fun beginMarkedContentSequence(tag: COSName?, properties: COSDictionary?) {
+            super.beginMarkedContentSequence(tag, properties)
+            if (said != null) { depth++; return }
+            said = properties?.getString(COSName.ACTUAL_TEXT)
+        }
+
+        override fun endMarkedContentSequence() {
+            super.endMarkedContentSequence()
+            val words = said ?: return
+            if (depth > 0) { depth--; return }
+            said = null
+            if (under.isNotEmpty()) {
+                val left = under.minOf { it.x }
+                val size = under.maxOf { it.size }
+                // The base line is that of the widest sign; dots drawn on their own have others.
+                glyphs += Glyph(words, left, under.maxBy { it.w }.y, under.maxOf { it.x + it.w } - left, size)
+            }
+            under.clear()
         }
     }
 

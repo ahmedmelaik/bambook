@@ -3,8 +3,10 @@ package com.bambook.app
 import com.bambook.app.formats.BookFormat
 import com.bambook.app.formats.ChapterText
 import com.bambook.app.formats.ComicExtractor
+import com.bambook.app.formats.Glyph
 import com.bambook.app.formats.Opds
 import com.bambook.app.formats.OpdsLink
+import com.bambook.app.formats.PdfLines
 import com.bambook.app.formats.TextParser
 import com.bambook.app.formats.TxtChapters
 import com.bambook.app.formats.WordSearch
@@ -122,6 +124,30 @@ class FormatsTest {
         assertEquals(listOf(1, 6), WordSearch.find(words, "المدرسة"))
         assertEquals(listOf(4), WordSearch.find(words, "حمد"))
         assertEquals(emptyList<Int>(), WordSearch.find(words, "  "))
+    }
+
+    /** Signs of width 10 as a PDF draws them: [seen] from left to right. */
+    private fun drawn(seen: String, y: Float, x: Float = 0f) = seen.mapIndexedNotNull { i, c -> if (c == ' ') null else Glyph(c.toString(), x + i * 10f, y, 10f, 12f) }
+    private fun lines(g: List<Glyph>) = PdfLines.text(PdfLines.of(g)).lines()
+
+    @Test fun arabicPdfLinesAreReadFromTheRight() {
+        assertEquals(listOf("قال أحمد: نعم"), lines(drawn("معن :دمحأ لاق", 20f)))
+        assertEquals(listOf("عام 1925 مع Sir Tom (هنا)"), lines(drawn(")انه( Sir Tom عم 1925 ماع", 20f)))
+        assertEquals(listOf("في 12.5 و 7"), lines(drawn("7 و 12.5 يف", 20f)))
+    }
+
+    @Test fun aMostlyLatinLineOnAnArabicPage() {
+        assertEquals(listOf("هذا سطر عربي طويل للغاية", "Thomas Hill ثم"), lines(drawn("ةياغلل ليوط يبرع رطس اذه", 20f) + drawn("مث Thomas Hill", 40f)))
+    }
+
+    @Test fun marksJoinTheirLetter() {
+        val g = drawn("ملع", 20f) + Glyph("\u064F", 14f, 18f, 0f, 12f)
+        assertEquals(listOf("عل\u064Fم"), lines(g))
+    }
+
+    @Test fun columnsStayApart() {
+        val g = drawn("left one", 20f) + drawn("left two", 40f) + drawn("right one", 20f, 200f) + drawn("right two", 40f, 200f)
+        assertEquals(listOf("left one", "left two", "right one", "right two"), lines(g))
     }
 
     @Test fun sentencesKeepTheirPlaces() {
