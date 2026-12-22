@@ -165,7 +165,9 @@ private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
             ink = 0xFFFFFFFF.toInt(); accent = 0xFFFFFFFF.toInt()
             if (coverBmp != null) {
                 // Blur by shrinking hard and stretching back.
-                val tiny = Bitmap.createScaledBitmap(coverBmp, 12, (12f * coverBmp.height / coverBmp.width).toInt().coerceAtLeast(12), true)
+                // Two steps through a middle size make the stretch smooth instead of blocky.
+                val small = Bitmap.createScaledBitmap(coverBmp, 10, (10f * coverBmp.height / coverBmp.width).toInt().coerceAtLeast(10), true)
+                val tiny = Bitmap.createScaledBitmap(small, 90, (90f * small.height / small.width).toInt().coerceAtLeast(90), true)
                 val scale = maxOf(w.toFloat() / tiny.width, h.toFloat() / tiny.height)
                 val dw = tiny.width * scale; val dh = tiny.height * scale
                 c.drawBitmap(tiny, null, RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2), Paint(Paint.FILTER_BITMAP_FLAG))
@@ -219,7 +221,15 @@ private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
         .setAlignment(a).setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR).setLineSpacing(0f, lines)
         .setIncludePad(true).setMaxLines(max).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
 
-    val credit = if (!o.credit) null else listOf(q.author, if (q.title.isNotBlank()) "«${q.title}»" else "").filter { it.isNotBlank() }.joinToString("، ").let { if (it.isBlank()) null else lay("— $it", 34f * (w / 1080f).coerceAtMost(1.2f), argb(0xE0, accent), kufi, max = 2) }
+    // The credit follows its own language: «» and "،" for Arabic names, “” and "," for others.
+    val creditRtl = HtmlUtil.looksRtl(q.author + q.title)
+    val creditText = listOf(q.author, if (q.title.isBlank()) "" else if (creditRtl) "«${q.title}»" else "“${q.title}”").filter { it.isNotBlank() }
+        .joinToString(if (creditRtl) "، " else ", ")
+    val credit = if (!o.credit || creditText.isBlank()) null else StaticLayout.Builder
+        .obtain("— $creditText", 0, creditText.length + 2, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 34f * (w / 1080f).coerceAtMost(1.2f); color = argb(0xE0, accent); typeface = kufi }, textW)
+        .setAlignment(if (center) Layout.Alignment.ALIGN_CENTER else if (creditRtl == rtl) Layout.Alignment.ALIGN_NORMAL else Layout.Alignment.ALIGN_OPPOSITE)
+        .setTextDirection(if (creditRtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR).setIncludePad(true).setMaxLines(2)
+        .setEllipsize(android.text.TextUtils.TruncateAt.END).build()
     val showCoverTop = o.cover && coverBmp != null && (o.design == Design.COVER || o.design == Design.AURORA || o.design == Design.LOTUS)
     val coverH = if (showCoverTop) h * (if (o.shape == Shape.WIDE) 0.26f else 0.2f) else 0f
     val topPad = if (o.design == Design.CLASSIC || o.design == Design.BIG) h * 0.2f else h * 0.12f
@@ -261,7 +271,9 @@ private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
     c.save(); c.translate(side.toFloat(), bodyTop); body.draw(c); c.restore()
 
     // ---- the credit, a small cover beside it (classic designs), the name of the app
-    val base = h - 90f - (credit?.height ?: 0)
+    // In the frame everything stays inside the band of diamonds.
+    val inner = if (o.design == Design.FRAME) 120f else 0f
+    val base = h - 90f - inner - (credit?.height ?: 0)
     if (credit != null) {
         if (!center) {
             paint.color = accent
@@ -277,7 +289,8 @@ private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
     if (o.logo) {
         paint.typeface = Typeface.create(kufi, Typeface.BOLD); paint.textSize = 26f; paint.color = argb(0x80, ink)
         val tw = paint.measureText("Bambook")
-        c.drawText("Bambook", if (rtl) 48f else w - 48f - tw, h - 36f, paint)
+        val edge = if (o.design == Design.FRAME) 130f else 48f
+        c.drawText("Bambook", if (rtl) edge else w - edge - tw, h - (if (o.design == Design.FRAME) 120f else 36f), paint)
     }
     return out
 }
