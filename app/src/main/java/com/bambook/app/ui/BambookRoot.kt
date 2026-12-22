@@ -231,7 +231,11 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
         }
 
         // Keeps scrolled content from running under the clock and the status icons.
-        if (showBar) Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(if (Bam.style.glass) Bam.Cream.copy(alpha = 0.72f) else Bam.Cream))
+        if (showBar) Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(
+            // On the glass styles it fades out, so no edge shows across the backdrop.
+            if (Bam.style.glass) androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Bam.Cream.copy(alpha = 0.85f), Bam.Cream.copy(alpha = 0f)))
+            else androidx.compose.ui.graphics.SolidColor(Bam.Cream),
+        ))
 
         AnimatedVisibility(
             visible = showBar,
