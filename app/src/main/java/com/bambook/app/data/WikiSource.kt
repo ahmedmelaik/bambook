@@ -40,6 +40,8 @@ object WikiSource {
         // A hit inside a work ("work/chapter") stands for the whole work.
         val works = LinkedHashSet<String>()
         for (i in 0 until (hits?.length() ?: 0)) works += hits!!.getJSONObject(i).getString("title").substringBefore('/').trim()
+        // Magazines and newspapers are hundreds of issues: too big to make into one book.
+        works.removeAll { w -> listOf("مجلة", "جريدة", "صحيفة", "الموسوعة", "دائرة المعارف").any { w.startsWith(it) } }
         val next = json.optJSONObject("continue")?.optInt("sroffset", -1)?.takeIf { it > 0 }
         val entries = works.map { w ->
             OpdsEntry(w, "", "", null, null, null, listOf(OpdsLink(epub(w), "http://opds-spec.org/acquisition/open-access", "application/epub+zip", "EPUB")), "ar")
