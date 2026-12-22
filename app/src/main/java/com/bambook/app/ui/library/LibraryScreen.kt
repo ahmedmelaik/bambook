@@ -49,6 +49,9 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.ui.draw.shadow
+import androidx.compose.material.icons.rounded.ViewDay
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.Share
@@ -94,6 +97,7 @@ import com.bambook.app.data.shared
 import com.bambook.app.formats.BookFormat
 import com.bambook.app.formats.ComicExtractor
 import com.bambook.app.ui.Routes
+import com.bambook.app.ui.openBook
 import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.Cover
 import com.bambook.app.ui.components.ReadAloudBadge
@@ -210,6 +214,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
     }
     // "All" without a search shows shelves first, then every book.
     val shelves = !opened && filter.isEmpty() && q.isEmpty() && books.isNotEmpty()
+    val wood by container.settings.shelves.collectAsStateWithLifecycle()
     val showSeriesGrid = !opened && filter == "series"
     val showAuthorGrid = !opened && filter == "author" && authorGroups.isNotEmpty()
 
@@ -236,6 +241,10 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                         return@Column
                     }
                     ScreenHeader(s.t("المكتبة", "Library"), s.books(books.size)) {
+                        RoundButton(
+                            if (wood) Icons.Rounded.GridView else Icons.Rounded.ViewDay,
+                            if (wood) s.t("عرض شبكي", "Grid view") else s.t("عرض الرفوف", "Shelf view"),
+                        ) { container.settings.setShelves(!wood) }
                         RoundButton(Icons.Rounded.Casino, s.t("كتاب عشوائي", "A random book")) { picking = true }
                         RoundButton(if (searching) Icons.Rounded.Close else Icons.Rounded.Search, s.t("بحث", "Search")) {
                             searching = !searching
@@ -311,7 +320,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                         items(reading.take(12), key = { it.id }) { b ->
                             BookTile(
                                 b, s, selected = b.id in selected, selecting = selecting, showIndex = false, modifier = Modifier.width(132.dp),
-                                onClick = { if (selecting) toggle(b) else nav.navigate(Routes.reader(b.id)) }, onLongClick = { toggle(b) },
+                                onClick = { if (selecting) toggle(b) else nav.openBook(container, b.id) }, onLongClick = { toggle(b) },
                             )
                         }
                     }
@@ -328,7 +337,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                         items(books.sortedByDescending { it.addedAt }.take(12), key = { it.id }) { b ->
                             BookTile(
                                 b, s, selected = b.id in selected, selecting = selecting, showIndex = false, modifier = Modifier.width(110.dp),
-                                onClick = { if (selecting) toggle(b) else nav.navigate(Routes.reader(b.id)) }, onLongClick = { toggle(b) },
+                                onClick = { if (selecting) toggle(b) else nav.openBook(container, b.id) }, onLongClick = { toggle(b) },
                             )
                         }
                     }
@@ -361,11 +370,24 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                         )
                     }
                 }
-                items(shown, key = { it.id }) { b ->
+                if (wood) {
+                    // Wooden shelves: three books stand on each plank.
+                    items(shown.chunked(3), key = { "w:" + it.first().id }, span = { GridItemSpan(maxLineSpan) }) { row ->
+                        WoodShelf {
+                            row.forEach { b ->
+                                BookTile(
+                                    b, s, selected = b.id in selected, selecting = selecting, showIndex = openSeries != null, modifier = Modifier.weight(1f),
+                                    onClick = { if (selecting) toggle(b) else nav.openBook(container, b.id) }, onLongClick = { toggle(b) },
+                                )
+                            }
+                            repeat(3 - row.size) { Box(Modifier.weight(1f)) }
+                        }
+                    }
+                } else items(shown, key = { it.id }) { b ->
                     BookTile(
                         b, s, selected = b.id in selected, selecting = selecting,
                         showIndex = openSeries != null,
-                        onClick = { if (selecting) toggle(b) else nav.navigate(Routes.reader(b.id)) },
+                        onClick = { if (selecting) toggle(b) else nav.openBook(container, b.id) },
                         onLongClick = { toggle(b) },
                     )
                 }
@@ -552,4 +574,19 @@ internal fun SeriesDialog(s: Strings, existing: List<String>, initial: String, a
         confirmButton = { TextButton({ onConfirm(name, auto && name.isNotBlank()) }) { Text(s.t("حفظ", "Save")) } },
         dismissButton = { TextButton(onDismiss) { Text(s.t("إلغاء", "Cancel")) } },
     )
+}
+
+
+/** A wooden plank with the books of one row standing on it. */
+@Composable
+private fun WoodShelf(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    Column {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom, content = content)
+        Box(
+            Modifier.fillMaxWidth().height(14.dp).shadow(8.dp, RoundedCornerShape(4.dp), spotColor = Color(0xFF6B4A2A))
+                .clip(RoundedCornerShape(4.dp))
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFD2AE84), Color(0xFFA27A52), Color(0xFF8A6440)))),
+        )
+        Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(5.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x556B4A2A), Color.Transparent))))
+    }
 }

@@ -130,6 +130,12 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
 
         com.bambook.app.ui.AppLockSection()
 
+        Text(s.t("فتح الكتب", "Opening books"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
+        val direct by container.settings.openDirect.collectAsStateWithLifecycle()
+        com.bambook.app.ui.reader.Toggle(s.t("ابدأ القراءة مباشرة بدل صفحة الكتاب", "Go straight to reading instead of the book's page"), direct) {
+            container.settings.setOpenDirect(it)
+        }
+
         com.bambook.app.ui.reader.VolumeKeysSection()
 
         Text(tr("ويدجت الشاشة الرئيسية", "Home screen widget"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))

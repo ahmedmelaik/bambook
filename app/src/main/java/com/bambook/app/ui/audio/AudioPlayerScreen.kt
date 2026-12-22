@@ -136,8 +136,14 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
         { db -> if (loaded) AudioFx.boostDb.value = db; container.appScope.launch { container.audio.saveBoost(b.id, db) } }, { sound = false },
     )
 
+    // The cover's colour glows behind the top of the player.
+    val tint = com.bambook.app.ui.components.rememberCoverColor(b.coverPath, b.title)
+    Box(
+        Modifier.fillMaxSize().background(Bam.Page)
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to tint.copy(alpha = 0.55f), 0.5f to tint.copy(alpha = 0.12f), 1f to Color.Transparent)),
+    )
     LazyColumn(
-        Modifier.fillMaxSize().background(Bam.Page).statusBarsPadding(),
+        Modifier.fillMaxSize().statusBarsPadding(),
         contentPadding = PaddingValues(top = 10.dp, bottom = 40.dp),
     ) {
         item {

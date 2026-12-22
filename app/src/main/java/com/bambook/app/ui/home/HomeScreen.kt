@@ -98,6 +98,7 @@ import com.bambook.app.data.Book
 import com.bambook.app.formats.BookFormat
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.ui.Routes
+import com.bambook.app.ui.openBook
 import com.bambook.app.ui.components.Cover
 import com.bambook.app.ui.components.ReadAloudBadge
 import com.bambook.app.ui.components.narrated
@@ -108,6 +109,7 @@ import com.bambook.app.ui.components.SectionTitle
 import com.bambook.app.ui.theme.AppStyle
 import com.bambook.app.ui.components.SwipeCapsule
 import com.bambook.app.ui.components.Tone
+import androidx.compose.ui.unit.sp
 import com.bambook.app.ui.components.placeholderBrush
 import com.bambook.app.ui.components.soft
 import com.bambook.app.ui.i18n.LocalStrings
@@ -206,6 +208,20 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp),
                 )
+
+                // ---- days in a row
+                val days by container.stats.observe().collectAsStateWithLifecycle(emptyList())
+                val row = com.bambook.app.ui.streak(days)
+                if (row >= 2) Row(
+                    Modifier.padding(start = 20.dp, top = 8.dp).soft(Tone.CORAL, RoundedCornerShape(50), 2.dp).padding(horizontal = 12.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("🔥", fontSize = 15.sp)
+                    Text(
+                        if (s.isAr) (if (row == 2) " يومان متتاليان" else if (row <= 10) " $row أيام متتالية" else " $row يومًا متتاليًا") else " $row days in a row",
+                        color = Tone.CORAL.colors.fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                    )
+                }
 
                 if (carousel.isEmpty()) {
                     EmptyHero { pickFiles.launch(BOOK_MIME_TYPES) }
@@ -311,7 +327,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             val recent = remember(books) { books.sortedByDescending { it.addedAt }.take(12) }
             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(recent, key = { it.id }) { b ->
-                    Column(Modifier.width(112.dp).clickable { nav.navigate(Routes.reader(b.id)) }) {
+                    Column(Modifier.width(112.dp).clickable { nav.openBook(container, b.id) }) {
                         Box {
                             Cover(b.coverPath, b.title, author = b.author, modifier = Modifier.fillMaxWidth().aspectRatio(0.68f).shadow(8.dp, RoundedCornerShape(16.dp)), radius = 16.dp)
                             if (narrated(b.id)) ReadAloudBadge(Modifier.align(Alignment.BottomEnd).padding(6.dp))

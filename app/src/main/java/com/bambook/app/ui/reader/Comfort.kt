@@ -20,6 +20,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -122,6 +123,7 @@ fun ComfortOptions() {
         Toggle(s.t("تقليب الصفحات بأزرار الصوت", "Turn pages with the volume keys"), keys) { keys = it; prefs.volumeKeys = it }
         if (keys) Toggle(s.t("إيقافه حين يعمل صوت في الكتاب، لضبط الصوت", "Off while the book plays sound, to set the volume"), quiet) { quiet = it; prefs.volumeKeysQuiet = it }
         Toggle(s.t("صفحتان متجاورتان في الوضع الأفقي", "Two pages side by side in landscape"), spread) { spread = it; prefs.spread = it }
+        TurnPicker()
         Toggle(s.t("إضاءة دافئة ليلًا", "Warm light at night"), warm) { warm = it; prefs.warm = it }
         if (warm) {
             Text(s.t("تبدأ من الساعة، وتنتهي في السادسة صباحًا:", "Starts at, and ends at 6 in the morning:"), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
@@ -137,7 +139,7 @@ fun ComfortOptions() {
 }
 
 @Composable
-private fun Toggle(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
+internal fun Toggle(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f).padding(end = 12.dp))
         Switch(on, onChange, colors = SwitchDefaults.colors(checkedTrackColor = Bam.Coral))
@@ -173,5 +175,22 @@ fun VolumeKeysSection() {
         )
         Toggle(s.t("تقليب الصفحات بأزرار الصوت", "Turn pages with the volume keys"), keys) { keys = it; prefs.volumeKeys = it }
         if (keys) Toggle(s.t("إيقافه حين يعمل صوت في الكتاب، لضبط الصوت", "Off while the book plays sound, to set the volume"), quiet) { quiet = it; prefs.volumeKeysQuiet = it }
+    }
+}
+
+
+/** How pages turn: slide, a paper page, a fade, or at once. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun TurnPicker() {
+    val s = LocalStrings.current
+    val context = LocalContext.current
+    val settings = remember { (context.applicationContext as com.bambook.app.BambookApp).container.settings }
+    val turn by settings.turn.collectAsState()
+    Text(s.t("حركة تقليب الصفحات", "Page turn"), color = Bam.Muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 6.dp))
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("slide" to s.t("انزلاق", "Slide"), "page" to s.t("ورقة", "Paper"), "fade" to s.t("تلاشٍ", "Fade"), "none" to s.t("بلا حركة", "None")).forEach { (id, label) ->
+            com.bambook.app.ui.components.Chip(label, turn == id) { settings.setTurn(id) }
+        }
     }
 }

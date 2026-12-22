@@ -250,9 +250,7 @@ fun Waveform(progress: Float, modifier: Modifier = Modifier, bars: Int = 34, act
 @Composable
 fun EmptyState(icon: ImageVector, title: String, message: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
     Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(72.dp).clip(CircleShape).background(Bam.CoralSoft), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Bam.Coral, modifier = Modifier.size(34.dp))
-        }
+        EmptyArt(icon)
         Spacer(Modifier.height(16.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
@@ -294,3 +292,68 @@ fun ReadAloudBadge(modifier: Modifier = Modifier) {
 /** Whether a book is in [com.bambook.app.data.ReadAloud]. */
 @Composable
 fun narrated(id: Long): Boolean = id in com.bambook.app.data.ReadAloud.ids.collectAsState().value
+
+
+/** A small drawing for empty screens: an open book on a soft blob, a plant and sparkles, with the screen's icon. */
+@Composable
+fun EmptyArt(icon: ImageVector, modifier: Modifier = Modifier) {
+    val coral = Bam.Coral
+    val soft = Bam.CoralSoft
+    val ink = Bam.Ink
+    val leaf = Color(0xFF6E9A7E)
+    Box(modifier.size(170.dp, 130.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            // Blob
+            val blob = androidx.compose.ui.graphics.Path().apply {
+                moveTo(w * 0.15f, h * 0.55f)
+                cubicTo(w * 0.05f, h * 0.2f, w * 0.45f, h * 0.02f, w * 0.7f, h * 0.15f)
+                cubicTo(w * 0.98f, h * 0.28f, w * 0.95f, h * 0.8f, w * 0.68f, h * 0.9f)
+                cubicTo(w * 0.4f, h * 1.0f, w * 0.22f, h * 0.85f, w * 0.15f, h * 0.55f)
+                close()
+            }
+            drawPath(blob, soft)
+            // Open book
+            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(2.2f * density, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+            val cx = w * 0.5f
+            val top = h * 0.36f
+            val bottom = h * 0.78f
+            val left = androidx.compose.ui.graphics.Path().apply {
+                moveTo(cx, top + 6 * density); quadraticTo(cx - w * 0.14f, top - 4 * density, cx - w * 0.27f, top + 2 * density)
+                lineTo(cx - w * 0.27f, bottom - 4 * density); quadraticTo(cx - w * 0.14f, bottom - 10 * density, cx, bottom); close()
+            }
+            val right = androidx.compose.ui.graphics.Path().apply {
+                moveTo(cx, top + 6 * density); quadraticTo(cx + w * 0.14f, top - 4 * density, cx + w * 0.27f, top + 2 * density)
+                lineTo(cx + w * 0.27f, bottom - 4 * density); quadraticTo(cx + w * 0.14f, bottom - 10 * density, cx, bottom); close()
+            }
+            drawPath(left, Color.White)
+            drawPath(right, Color.White)
+            drawPath(left, ink, style = stroke)
+            drawPath(right, ink, style = stroke)
+            for (i in 1..3) {
+                val y = top + (bottom - top) * i / 4.5f
+                drawLine(ink.copy(alpha = 0.35f), Offset(cx - w * 0.22f, y + 2 * density), Offset(cx - w * 0.05f, y + 4 * density), 1.6f * density)
+                drawLine(ink.copy(alpha = 0.35f), Offset(cx + w * 0.05f, y + 4 * density), Offset(cx + w * 0.22f, y + 2 * density), 1.6f * density)
+            }
+            // Plant
+            val stem = Offset(w * 0.86f, bottom)
+            drawLine(leaf, stem, Offset(w * 0.86f, h * 0.5f), 2f * density)
+            rotate(-35f, Offset(w * 0.86f, h * 0.6f)) { drawOval(leaf, Offset(w * 0.86f, h * 0.56f), androidx.compose.ui.geometry.Size(16 * density, 7 * density)) }
+            rotate(215f, Offset(w * 0.86f, h * 0.53f)) { drawOval(leaf, Offset(w * 0.86f, h * 0.49f), androidx.compose.ui.geometry.Size(14 * density, 6 * density)) }
+            drawRoundRect(coral, Offset(w * 0.82f, bottom - 2 * density), androidx.compose.ui.geometry.Size(16 * density, 12 * density), androidx.compose.ui.geometry.CornerRadius(3 * density))
+            // Sparkles
+            fun spark(c: Offset, r: Float) {
+                drawLine(coral, Offset(c.x - r, c.y), Offset(c.x + r, c.y), 2f * density, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(coral, Offset(c.x, c.y - r), Offset(c.x, c.y + r), 2f * density, androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            spark(Offset(w * 0.2f, h * 0.22f), 5 * density)
+            spark(Offset(w * 0.78f, h * 0.2f), 4 * density)
+            drawCircle(coral.copy(alpha = 0.6f), 2.5f * density, Offset(w * 0.12f, h * 0.7f))
+        }
+        Box(
+            Modifier.align(Alignment.TopCenter).padding(top = 6.dp).size(34.dp).clip(CircleShape).background(coral),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(19.dp)) }
+    }
+}

@@ -49,6 +49,10 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.view.drawToBitmap
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -59,7 +63,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -99,7 +102,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.LitDial
 import com.bambook.app.ui.components.PillButton
-import com.bambook.app.ui.components.ProgressLine
 import com.bambook.app.ui.components.RoundButton
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.i18n.LocalStrings
@@ -142,6 +144,7 @@ R.goTo=function(k,smooth){
   window.scrollTo({left:(R.rtl?-1:1)*k*W(),top:0,behavior:smooth?'smooth':'auto'});
   BamApp.onPage(k,R.pages,R.rtl);
 };
+R.fadeTo=function(k){var d=document.documentElement;d.style.transition='opacity .13s ease';d.style.opacity='0';setTimeout(function(){R.goTo(k,false);requestAnimationFrame(function(){d.style.opacity='1';});},130);};
 R.frac=function(){
   if(R.paged){return R.pages>1?R.page/(R.pages-1):0;}
   var h=document.documentElement.scrollHeight-window.innerHeight;return h>0?window.scrollY/h:0;
@@ -381,6 +384,11 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     var fraction by remember { mutableFloatStateOf(0f) }
     var page by remember { mutableIntStateOf(0) }
     var pages by remember { mutableIntStateOf(1) }
+    val turnStyle by container.settings.turn.collectAsState()
+    var flip by remember { mutableStateOf<Flip?>(null) }
+    // How long a page takes this reader: a running average of real page turns, to say what is left of the chapter.
+    var perPage by remember { mutableFloatStateOf(ReaderPrefs(context).secondsPerPage) }
+    var turnedAt by remember { mutableLongStateOf(0L) }
     var pageRtl by remember { mutableStateOf(reflow.rtl) }
     var chrome by remember { mutableStateOf(false) }
     var navSheet by remember { mutableStateOf<Boolean?>(null) } // null = closed, true = open on bookmarks
@@ -539,12 +547,26 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
         if (idx == chapter && loads > 0) runJs(js) else { aim.value = js; goChapter(idx.coerceIn(0, n - 1), 0f) }
     }
     fun paintJs() = "BamR.paint([" + highlights.filter { it.chapter == chapter }.joinToString(",") { "{i:${it.id},s:${it.start},e:${it.end},c:${it.color.coerceIn(0, MARK_COLORS.size - 1)},n:${if (it.note.isBlank()) 0 else 1}}" } + "])"
+    /** Turns to page [k] of this chapter the way the reader chose in the settings. */
+    fun turnTo(k: Int, forward: Boolean) {
+        when (turnStyle) {
+            "none" -> webView.evaluateJavascript("BamR.goTo($k,false)", null)
+            "fade" -> webView.evaluateJavascript("BamR.fadeTo($k)", null)
+            "page" -> {
+                // A picture of the old page turns away like paper over the new one.
+                val shot = runCatching { webView.drawToBitmap().asImageBitmap() }.getOrNull()
+                if (shot != null) flip = Flip(shot, forward, System.nanoTime())
+                webView.evaluateJavascript("BamR.goTo($k,false)", null)
+            }
+            else -> webView.evaluateJavascript("BamR.goTo($k,true)", null)
+        }
+    }
     fun nextPage() {
-        if (paged && page < pages - 1) webView.evaluateJavascript("BamR.goTo(${page + 1},true)", null)
+        if (paged && page < pages - 1) turnTo(page + 1, true)
         else if (chapter < n - 1) goChapter(chapter + 1, 0f)
     }
     fun prevPage() {
-        if (paged && page > 0) webView.evaluateJavascript("BamR.goTo(${page - 1},true)", null)
+        if (paged && page > 0) turnTo(page - 1, false)
         else if (chapter > 0) goChapter(chapter - 1, 1f)
     }
 
@@ -552,6 +574,12 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     bridge.isPaged = { paged }
     bridge.onScroll = { f -> fraction = f; host.save(overall(), "$chapter:$f") }
     bridge.onPage = { k, total, rtl ->
+        val now = System.currentTimeMillis()
+        if (k == page + 1 && turnedAt > 0) {
+            val sec = (now - turnedAt) / 1000f
+            if (sec in 4f..300f) perPage = perPage * 0.8f + sec * 0.2f
+        }
+        turnedAt = now
         page = k; pages = total; pageRtl = rtl
         val f = if (total > 1) k.toFloat() / (total - 1) else 0f
         host.save(overall(), "$chapter:$f")
@@ -640,7 +668,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
         clips = withContext(Dispatchers.IO) { runCatching { MediaOverlay.read(epub, files) }.getOrDefault(emptyList()) }
         com.bambook.app.data.ReadAloud.mark(context, book.id, clips.isNotEmpty())
     }
-    DisposableEffect(Unit) { onDispose { along?.release() } }
+    DisposableEffect(Unit) { onDispose { along?.release(); ReaderPrefs(context).secondsPerPage = perPage } }
     fun alongJs() = along?.let { a -> "BamR.along={" + a.clips.map { it.id }.distinct().joinToString(",") { JSONObject.quote(it) + ":1" } + "}" } ?: "BamR.along=null"
     /** Starts the book's narration at the first sentence on the screen. */
     fun listenAlong() {
@@ -801,10 +829,11 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
                 if (v.width > 0 && v.height > 0 && v != viewport) viewport = v
             },
         )
+        flip?.let { f -> PageFlip(f, pageRtl) { if (flip === f) flip = null } }
         if (paged && !chrome && !speaking && !following) {
             Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 10.dp, start = 24.dp, end = 24.dp).fillMaxWidth()) {
                 Text(chTitle, color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f))
-                Text("${page + 1} / $pages  •  ${(overall() * 100).toInt()}%", color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
+                Text("${leftInChapter(s, pages - 1 - page, perPage)}  •  ${pct(s, overall())}", color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
             }
         }
         if (along != null && !chrome && selected == null) ReadAlongBar(
@@ -856,10 +885,14 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
                 ChromeIcon(Icons.Rounded.Share, s.t("مشاركة", "Share")) { host.share(context, s) }
             },
             detail = {
-                ProgressLine(
-                    if (paged) (page + 1f) / pages.coerceAtLeast(1) else fraction,
-                    Modifier.fillMaxWidth().padding(top = 8.dp), track = Color.White.copy(alpha = 0.18f),
-                )
+                ChapterTrack(
+                    overall(), n, Modifier.fillMaxWidth().padding(top = 6.dp),
+                    left = if (paged) leftInChapter(s, pages - 1 - page, perPage) else "",
+                    pageText = pct(s, overall()),
+                ) { v ->
+                    val ch = (v * n).toInt().coerceIn(0, n - 1)
+                    goChapter(ch, (v * n - ch).coerceIn(0f, 0.999f))
+                }
             },
             tools = {
                 RoundButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, s.t("الفصل السابق", "Previous chapter"), tone = Tone.NIGHT, enabled = chapter > 0) { goChapter(chapter - 1, 0f) }

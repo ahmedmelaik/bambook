@@ -50,6 +50,30 @@ class AppSettings(private val context: Context) {
     }
 
     /** Soft or matte look. */
+    /** Touching a book opens its page (false) or goes straight to reading (true). */
+    private val _openDirect = MutableStateFlow(prefs.getBoolean("openDirect", false))
+    val openDirect: StateFlow<Boolean> = _openDirect
+    fun setOpenDirect(v: Boolean) {
+        _openDirect.value = v
+        prefs.edit().putBoolean("openDirect", v).apply()
+    }
+
+    /** How pages turn in paged reading: "slide", "page", "fade" or "none". */
+    private val _turn = MutableStateFlow(prefs.getString("turn", "slide")!!)
+    val turn: StateFlow<String> = _turn
+    fun setTurn(v: String) {
+        _turn.value = v
+        prefs.edit().putString("turn", v).apply()
+    }
+
+    /** Library as a grid, a list or shelves. */
+    private val _shelves = MutableStateFlow(prefs.getBoolean("shelves", false))
+    val shelves: StateFlow<Boolean> = _shelves
+    fun setShelves(v: Boolean) {
+        _shelves.value = v
+        prefs.edit().putBoolean("shelves", v).apply()
+    }
+
     private val _style = MutableStateFlow(
         prefs.getString("style", null)?.let { runCatching { AppStyle.valueOf(it) }.getOrNull() } ?: AppStyle.SOFT,
     )

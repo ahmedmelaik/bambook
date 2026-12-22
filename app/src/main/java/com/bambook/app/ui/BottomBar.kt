@@ -5,6 +5,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -136,7 +137,8 @@ private fun SlideBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit, glas
     // Glass styles: a frosted bar, the chosen tab glows; every tab keeps its name.
     val shape = if (glass) RoundedCornerShape(26.dp) else RoundedCornerShape(50)
     val inner = if (glass) RoundedCornerShape(20.dp) else RoundedCornerShape(50)
-    BoxWithConstraints(Modifier.fillMaxWidth().height(if (glass) 70.dp else 64.dp).soft(if (glass) Tone.LIGHT else Tone.DEEP, shape, 10.dp).padding(6.dp)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(if (glass) 70.dp else 64.dp).soft(Tone.DEEP, shape, 10.dp)
+            .then(if (glass) Modifier.border(1.dp, Color.White.copy(alpha = 0.16f), shape) else Modifier).padding(6.dp)) {
         val cell = constraints.maxWidth / tabs.size.toFloat()
         Box(
             Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset(((if (rtl) tabs.size - 1 - x else x) * cell).roundToInt(), 0) }
@@ -278,4 +280,9 @@ private fun BallBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
             )
         }
     }
+}
+
+/** Opens a book: its page, or straight into reading when the reader chose that in the settings. */
+fun NavController.openBook(container: com.bambook.app.AppContainer, id: Long) {
+    navigate(if (container.settings.openDirect.value) Routes.reader(id) else Routes.book(id))
 }

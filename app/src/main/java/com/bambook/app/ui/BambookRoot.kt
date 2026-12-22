@@ -75,6 +75,7 @@ object Routes {
     const val ENRICH = "enrich"
     const val READER = "reader/{id}?mark={mark}"
     const val BOOK_EDIT = "book/{id}/edit"
+    const val BOOK = "bookpage/{id}"
     const val PLAYER = "player/{id}"
     const val AUDIO_EDIT = "audio/{id}/edit"
     const val AUDIO_SERIES = "audioseries/{name}"
@@ -87,6 +88,7 @@ object Routes {
     const val FREE = "free"
     fun reader(id: Long, mark: Long = 0) = "reader/$id?mark=$mark"
     fun bookEdit(id: Long) = "book/$id/edit"
+    fun book(id: Long) = "bookpage/$id"
     fun player(id: Long) = "player/$id"
     fun audioSeries(name: String) = "audioseries/${Uri.encode(name)}"
     fun audioEdit(id: Long) = "audio/$id/edit"
@@ -184,6 +186,9 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
                     ReaderScreen(container, id, it.arguments!!.getLong("mark"), onAudio = { a -> nav.navigate(Routes.player(a)) { popUpTo(Routes.READER) { inclusive = true } } }, onBack = { nav.popBackStack() })
                 }
             }
+            composable(Routes.BOOK, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
+                com.bambook.app.ui.library.BookScreen(container, nav, it.arguments!!.getLong("id"))
+            }
             composable(Routes.BOOK_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                 BookEditScreen(container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() })
             }
@@ -221,5 +226,6 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             }
         }
         com.bambook.app.ui.reader.LookupHost()
+        CelebrationHost(container)
     } }
 }

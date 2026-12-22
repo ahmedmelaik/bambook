@@ -47,6 +47,9 @@ class ReaderPrefs(context: Context) {
     var keepOn: Boolean get() = p.getBoolean("keepOn", true); set(v) = p.edit().putBoolean("keepOn", v).apply()
     var volumeKeys: Boolean get() = p.getBoolean("volumeKeys", true); set(v) = p.edit().putBoolean("volumeKeys", v).apply()
 
+    /** The reader's own pace, seconds per page, learnt from page turns. */
+    var secondsPerPage: Float get() = p.getFloat("perPage", 40f); set(v) = p.edit().putFloat("perPage", v).apply()
+
     /** Two pages side by side when the screen is wide (landscape, tablets). Takes effect when the book opens. */
     var spread: Boolean get() = p.getBoolean("spread", true); set(v) = p.edit().putBoolean("spread", v).apply()
 
