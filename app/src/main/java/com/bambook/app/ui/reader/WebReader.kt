@@ -718,7 +718,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
         else if ((x < 0.3f) == pageRtl) nextPage() else prevPage()
     }
     bridge.swipe = { dx -> if ((dx > 0) == pageRtl) nextPage() else prevPage() }
-    bridge.select = { selected = it }
+    // Selecting text closes the menu bars, so the selection tools (meaning, translate, highlight) are not hidden under them.
+    bridge.select = { selected = it; if (it != null) chrome = false }
     bridge.mark = { id -> highlights.firstOrNull { it.id == id }?.let { openMark = it } }
     bridge.next = { goChapter(chapter + 1, 0f) }
     bridge.pinch = { factor, end ->
