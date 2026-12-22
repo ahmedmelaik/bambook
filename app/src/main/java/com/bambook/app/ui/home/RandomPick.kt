@@ -8,6 +8,8 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -48,6 +50,7 @@ import kotlinx.coroutines.delay
 private class Pick(val id: Long, val title: String, val author: String, val cover: String?, val audio: Boolean, val started: Boolean)
 
 /** Picks a book the reader has not finished, with a short shuffle of covers first. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RandomPickDialog(container: AppContainer, nav: NavController, onDismiss: () -> Unit) {
     val s = LocalStrings.current
@@ -78,7 +81,8 @@ fun RandomPickDialog(container: AppContainer, nav: NavController, onDismiss: () 
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(s.t("ماذا عن هذا الكتاب؟", "How about this one?"), style = MaterialTheme.typography.titleLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // Wraps to a second line when the four do not fit.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip(s.t("الكل", "All"), kind == "") { kind = "" }
                 Chip(s.t("كتب", "Books"), kind == "book") { kind = "book" }
                 Chip(s.t("صوتيات", "Audio"), kind == "audio") { kind = "audio" }
