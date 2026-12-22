@@ -79,6 +79,8 @@ import com.bambook.app.ui.i18n.Strings
 import com.bambook.app.ui.theme.Bam
 import kotlinx.coroutines.launch
 
+private fun entryKey(e: OpdsEntry) = e.title + "\u0000" + e.author + "\u0000" + (e.shelf ?: e.downloads.firstOrNull()?.href.orEmpty())
+
 /** One open page of a catalog. */
 private data class Page(val cat: Catalog, val url: String, val title: String)
 
@@ -114,7 +116,10 @@ fun FreeBooksScreen(container: AppContainer, nav: NavController) {
             runCatching { FreeBooks.page(context, if (more) next!! else page.url, page.cat) }
                 .onSuccess { f ->
                     if (!more) entries.clear()
-                    entries += f.entries
+                    // A later page can repeat a book (Wikisource gives the same work for several of its chapters):
+                    // the list needs each one once, or it closes the app.
+                    val seen = entries.map { entryKey(it) }.toHashSet()
+                    entries += f.entries.filter { seen.add(entryKey(it)) }
                     next = f.next
                     if (!more) {
                         searchLink = page.cat.search ?: f.search.takeIf { page.cat.canSearch }
@@ -220,7 +225,7 @@ fun FreeBooksScreen(container: AppContainer, nav: NavController) {
             if (!loading && failed == null && entries.isEmpty()) item {
                 Text(s.t("لا كتب هنا.", "No books here."), color = Bam.Muted)
             }
-            items(entries, key = { it.title + it.author + (it.shelf ?: it.downloads.firstOrNull()?.href.orEmpty()) }) { e ->
+            items(entries, key = { entryKey(it) }) { e ->
                 val page = stack.last()
                 if (e.shelf != null && (e.thumb != null || e.author.isNotBlank())) {
                     // A book listed as a link to its own page, as in Gutenberg's search results.
