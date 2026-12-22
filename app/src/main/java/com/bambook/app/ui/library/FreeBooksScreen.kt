@@ -2,6 +2,7 @@ package com.bambook.app.ui.library
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -311,7 +312,9 @@ private fun Thumb(e: OpdsEntry, big: Boolean = false) {
     Box(m.clip(RoundedCornerShape(if (big) 14.dp else 9.dp)).soft(Tone.LIGHT, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
         val pic = (if (big) e.cover ?: e.thumb else e.thumb ?: e.cover)
         if (pic != null) AsyncImage(pic, e.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = Bam.Muted)
+        else Box(Modifier.fillMaxSize().background(com.bambook.app.ui.components.placeholderBrush(e.title))) {
+            com.bambook.app.ui.components.MadeCover(e.title, e.author, Modifier.fillMaxSize())
+        }
     }
 }
 

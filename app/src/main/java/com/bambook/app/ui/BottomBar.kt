@@ -124,25 +124,39 @@ fun BottomBar(route: String, nav: NavHostController) {
     val open: (Int) -> Unit = { i -> if (i != match) nav.openTab(tabs[i].target) }
     val inset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(Modifier.padding(start = 20.dp, end = 20.dp, bottom = inset + 10.dp)) {
-        if (Bam.style == AppStyle.SOFT) BallBar(tabs, last, open) else SlideBar(tabs, last, open)
+        if (Bam.style == AppStyle.SOFT) BallBar(tabs, last, open) else SlideBar(tabs, last, open, glass = Bam.style.glass)
     }
 }
 
 /** A dark pill slides inside the bar to the chosen tab, like a switch. */
 @Composable
-private fun SlideBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
+private fun SlideBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit, glass: Boolean = false) {
     val x by animateFloatAsState(selected.toFloat(), spring(dampingRatio = 0.78f, stiffness = 320f), label = "slide")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp).soft(Tone.DEEP, RoundedCornerShape(50), 10.dp).padding(6.dp)) {
+    // Glass styles: a frosted bar, the chosen tab glows; every tab keeps its name.
+    val shape = if (glass) RoundedCornerShape(26.dp) else RoundedCornerShape(50)
+    val inner = if (glass) RoundedCornerShape(20.dp) else RoundedCornerShape(50)
+    BoxWithConstraints(Modifier.fillMaxWidth().height(if (glass) 70.dp else 64.dp).soft(if (glass) Tone.LIGHT else Tone.DEEP, shape, 10.dp).padding(6.dp)) {
         val cell = constraints.maxWidth / tabs.size.toFloat()
         Box(
             Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset(((if (rtl) tabs.size - 1 - x else x) * cell).roundToInt(), 0) }
-                .width(maxWidth / tabs.size).fillMaxHeight().soft(Tone.NIGHT, RoundedCornerShape(50)),
+                .width(maxWidth / tabs.size).fillMaxHeight().soft(if (glass) Tone.SELECTED else Tone.NIGHT, inner),
         )
         Row(Modifier.fillMaxSize()) {
             tabs.forEachIndexed { i, t ->
                 val on = i == selected
                 val alpha by animateFloatAsState(if (on) 1f else 0.6f, label = "tab")
+                if (glass) {
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = t.label) { onOpen(i) },
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                    ) {
+                        val tint = if (on) Tone.SELECTED.colors.fg else Bam.Ink.copy(alpha = 0.75f)
+                        Icon(t.icon, t.label, tint = tint, modifier = Modifier.size(22.dp))
+                        Text(t.label, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    }
+                    return@forEachIndexed
+                }
                 Row(
                     Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = t.label) { onOpen(i) },
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,

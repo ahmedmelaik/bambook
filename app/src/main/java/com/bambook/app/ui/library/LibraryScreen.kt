@@ -471,7 +471,7 @@ private fun BookTile(b: Book, s: Strings, selected: Boolean, selecting: Boolean,
             Cover(
                 b.coverPath, b.title,
                 Modifier.fillMaxWidth().aspectRatio(0.68f).then(if (selected) Modifier.border(3.dp, Bam.Coral, RoundedCornerShape(16.dp)) else Modifier),
-                radius = 16.dp, label = BookFormat.valueOf(b.format).label,
+                radius = 16.dp, label = BookFormat.valueOf(b.format).label, author = b.author,
             )
             if (selecting) {
                 Box(

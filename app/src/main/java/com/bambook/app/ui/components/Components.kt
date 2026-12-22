@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.collectAsState
@@ -109,19 +110,13 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, action: String? = 
 
 /** Book cover from a local file or a placeholder with the title. */
 @Composable
-fun Cover(path: String?, title: String, modifier: Modifier = Modifier, radius: Dp = 14.dp, label: String? = null) {
+fun Cover(path: String?, title: String, modifier: Modifier = Modifier, radius: Dp = 14.dp, label: String? = null, author: String = "") {
     val shape = RoundedCornerShape(radius)
     Box(modifier.clip(shape).background(placeholderBrush(title))) {
         if (path != null) {
             AsyncImage(model = File(path), contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
-            Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = Bam.OnDark.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
-                Text(
-                    title, color = Bam.OnDark, fontFamily = SerifDisplay, fontSize = 13.sp, lineHeight = 16.sp,
-                    maxLines = 4, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Start,
-                )
-            }
+            MadeCover(title, author, Modifier.fillMaxSize())
         }
         if (label != null) {
             Text(
@@ -133,17 +128,96 @@ fun Cover(path: String?, title: String, modifier: Modifier = Modifier, radius: D
     }
 }
 
-private val placeholderPalette = listOf(
-    Color(0xFF17352A) to Color(0xFF24503F),
-    Color(0xFF8C3B2A) to Color(0xFFF06A4A),
-    Color(0xFF3C4A3E) to Color(0xFF6E7F68),
-    Color(0xFF2C3E50) to Color(0xFF52707E),
-    Color(0xFF6B4E3D) to Color(0xFFB08968),
+/** Deep pairs for made-up covers: each title always gets the same one. */
+internal val coverPairs = listOf(
+    Color(0xFF2F6F73) to Color(0xFF173B45),
+    Color(0xFF9C4A2F) to Color(0xFF4D1F17),
+    Color(0xFF6A4C93) to Color(0xFF2E1F4D),
+    Color(0xFFC0803A) to Color(0xFF6B3C13),
+    Color(0xFF1F4E7A) to Color(0xFF0F2540),
+    Color(0xFF7A2E4F) to Color(0xFF3A1226),
+    Color(0xFF3F6B4A) to Color(0xFF1C3524),
+    Color(0xFF8A6A2F) to Color(0xFF3E2E10),
 )
 
+private fun seedOf(s: String) = abs(s.trim().lowercase().hashCode())
+
 fun placeholderBrush(seed: String): Brush {
-    val (a, b) = placeholderPalette[abs(seed.hashCode()) % placeholderPalette.size]
+    val (a, b) = coverPairs[seedOf(seed) % coverPairs.size]
     return Brush.linearGradient(listOf(a, b))
+}
+
+/** The main colour of a made-up cover, for pages that take their colour from the cover. */
+fun madeCoverColor(title: String): Color = coverPairs[seedOf(title) % coverPairs.size].first
+
+/**
+ * A cover for a book that has none: the title's own colour, a geometric pattern on the top half, a thin frame,
+ * the title in Kufi and the author under it. The same title always looks the same.
+ */
+@Composable
+fun MadeCover(title: String, author: String, modifier: Modifier = Modifier) {
+    val seed = seedOf(title)
+    val pattern = (seed / 7) % 3
+    BoxWithConstraints(modifier) {
+        val w = maxWidth
+        Canvas(Modifier.fillMaxSize()) {
+            val line = Color.White.copy(alpha = 0.2f)
+            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(maxOf(1f, size.width / 140f))
+            val cell = size.width / 4.3f
+            val top = size.height * 0.5f
+            androidx.compose.ui.graphics.drawscope.clipRect(bottom = top) {
+                var y = 0f
+                while (y < top + cell) {
+                    var x = 0f
+                    while (x < size.width + cell) {
+                        val c = androidx.compose.ui.geometry.Offset(x + cell / 2, y + cell / 2)
+                        when (pattern) {
+                            0 -> {
+                                // Eight-pointed star: a square and the same square turned.
+                                val h = cell * 0.27f
+                                drawRect(line, androidx.compose.ui.geometry.Offset(c.x - h, c.y - h), androidx.compose.ui.geometry.Size(2 * h, 2 * h), style = stroke)
+                                rotate(45f, c) { drawRect(line, androidx.compose.ui.geometry.Offset(c.x - h, c.y - h), androidx.compose.ui.geometry.Size(2 * h, 2 * h), style = stroke) }
+                            }
+                            1 -> {
+                                drawCircle(line, cell * 0.38f, c, style = stroke)
+                                drawCircle(line, cell * 0.38f, androidx.compose.ui.geometry.Offset(x, y), style = stroke)
+                            }
+                            else -> {
+                                val p = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(c.x, c.y - cell / 2); lineTo(c.x + cell / 2, c.y); lineTo(c.x, c.y + cell / 2); lineTo(c.x - cell / 2, c.y); close()
+                                }
+                                drawPath(p, line, style = stroke)
+                            }
+                        }
+                        x += cell
+                    }
+                    y += cell
+                }
+            }
+            val inset = size.width * 0.06f
+            drawRoundRect(
+                Color.White.copy(alpha = 0.38f), androidx.compose.ui.geometry.Offset(inset, inset),
+                androidx.compose.ui.geometry.Size(size.width - 2 * inset, size.height - 2 * inset),
+                androidx.compose.ui.geometry.CornerRadius(inset), style = stroke,
+            )
+            drawLine(Color.White.copy(alpha = 0.3f), androidx.compose.ui.geometry.Offset(size.width * 0.22f, top), androidx.compose.ui.geometry.Offset(size.width * 0.78f, top), stroke.width)
+        }
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = w * 0.1f).padding(top = maxHeight * 0.53f, bottom = w * 0.1f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                title, color = Color.White, fontFamily = SerifDisplay, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                fontSize = (w.value / 7.5f).coerceIn(9f, 26f).sp, lineHeight = (w.value / 5.6f).coerceIn(12f, 34f).sp,
+                maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+            )
+            Spacer(Modifier.weight(1f))
+            if (author.isNotBlank() && w > 70.dp) Text(
+                author, color = Color.White.copy(alpha = 0.85f), fontSize = (w.value / 13f).coerceIn(7f, 14f).sp, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            )
+        }
+    }
 }
 
 @Composable

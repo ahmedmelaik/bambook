@@ -30,6 +30,16 @@ enum class AppStyle {
 
     /** Flat matte surfaces with black accents; a pill slides inside the bottom bar. */
     MATTE,
+
+    /** «فجر»: a night sky in violet with stars and an orange glow; glass surfaces, the chosen one glows. Always dark. */
+    AURORA,
+
+    /** «لوتس»: a teal night with soft lights, waves and a flowering branch; frosted glass and pastel colours. Always dark. */
+    LOTUS,
+    ;
+
+    /** Glass styles draw a picture behind every screen and ignore the light/dark switch. */
+    val glass: Boolean get() = this == AURORA || this == LOTUS
 }
 
 val LightPalette = Palette(
@@ -49,9 +59,23 @@ private val MatteDark = DarkPalette.copy(
     cream = Color(0xFF121513), creamDeep = Color(0xFF262C29), paper = Color(0xFF1B201D), glass = Color(0xFF1B201D), forestTint = Color(0xFF262C29),
 )
 
+val AuroraPalette = Palette(
+    cream = Color(0xFF0D0B20), creamDeep = Color(0xFF221C44), paper = Color(0xFF18143A), forest = Color(0xFF2B2356),
+    forestSoft = Color(0xFF3C3370), forestTint = Color(0xFF221C44), coral = Color(0xFFFF9D4D), coralSoft = Color(0xFF3A2A3A),
+    ink = Color(0xFFF3EEFC), muted = Color(0xFFB2A9CC), stroke = Color(0xFF2F2858), glass = Color(0xFF18143A), dark = true,
+)
+
+val LotusPalette = Palette(
+    cream = Color(0xFF08151C), creamDeep = Color(0xFF163640), paper = Color(0xFF0F252C), forest = Color(0xFF1D4A4F),
+    forestSoft = Color(0xFF2B5F63), forestTint = Color(0xFF163640), coral = Color(0xFF6CD3C1), coralSoft = Color(0xFF1E3D40),
+    ink = Color(0xFFEAF6F3), muted = Color(0xFF9DB9B5), stroke = Color(0xFF1F3F47), glass = Color(0xFF0F252C), dark = true,
+)
+
 fun paletteFor(style: AppStyle, dark: Boolean): Palette = when (style) {
     AppStyle.SOFT -> if (dark) DarkPalette else LightPalette
     AppStyle.MATTE -> if (dark) MatteDark else MatteLight
+    AppStyle.AURORA -> AuroraPalette
+    AppStyle.LOTUS -> LotusPalette
 }
 
 /** Palette taken from the reference design: warm cream, deep forest green, coral accents. Switches for dark mode. */
@@ -75,6 +99,16 @@ object Bam {
     /** Strong "ink capsule" accent from the new design: near-black in light mode, cream in dark mode. */
     val Accent get() = if (palette.dark) OnDark else Color(0xFF1B1F1C)
     val OnAccent get() = if (palette.dark) Color(0xFF1B1F1C) else Color.White
+
+    /** Behind whole screens: see-through in the glass styles so their picture shows. */
+    val Page get() = if (style.glass) Color.Transparent else palette.cream
+
+    /** The greeting on the home screen. */
+    val Greeting get() = when (style) {
+        AppStyle.AURORA -> Color(0xFFFFB070)
+        AppStyle.LOTUS -> Color(0xFF9FF3E0)
+        else -> if (palette.dark) Color(0xFFF2876A) else Color(0xFFC9512F)
+    }
 }
 
 @OptIn(ExperimentalTextApi::class)
@@ -117,6 +151,7 @@ private fun typography(f: FontFamily, ar: Boolean): Typography {
 
 @Composable
 fun BambookTheme(lang: AppLang = AppLang.AR, dark: Boolean = false, style: AppStyle = AppStyle.SOFT, content: @Composable () -> Unit) {
+    @Suppress("NAME_SHADOWING") val dark = dark || style.glass
     Bam.palette = paletteFor(style, dark)
     Bam.style = style
     val family = if (lang == AppLang.AR) KufiFamily else UbuntuFamily

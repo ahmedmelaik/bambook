@@ -90,7 +90,7 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
     }
 
     LazyColumn(
-        Modifier.fillMaxSize().background(Bam.Cream).statusBarsPadding(),
+        Modifier.fillMaxSize().background(Bam.Page).statusBarsPadding(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 60.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

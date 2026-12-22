@@ -95,7 +95,7 @@ fun EnrichScreen(container: AppContainer, onBack: () -> Unit) {
     val found = st.items.filter { it.state == ItemState.FOUND }
     val none = st.items.filter { it.state == ItemState.NONE }
     val chosen = found.count { it.chosen }
-    Column(Modifier.fillMaxSize().background(Bam.Cream).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(Bam.Page).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, s.t("رجوع", "Back"), onClick = onBack)
             Text(s.t("أغلفة وبيانات عبر الإنترنت", "Covers and details online"), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))

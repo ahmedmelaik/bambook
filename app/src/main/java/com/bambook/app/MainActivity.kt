@@ -42,7 +42,7 @@ class MainActivity : FragmentActivity() {
             val lang by container.settings.lang.collectAsState()
             val mode by container.settings.themeMode.collectAsState()
             val style by container.settings.style.collectAsState()
-            val dark = when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+            val dark = style.glass || when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             val welcomed by container.settings.welcomed.collectAsState()
             // Asked after the welcome pages, so the question does not cover them.
             LaunchedEffect(welcomed) {

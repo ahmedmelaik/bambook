@@ -115,7 +115,7 @@ fun CoverSearchScreen(title: String, author: String, square: Boolean, onDismiss:
 
     BackHandler { if (picture != null) picture = null else onDismiss() }
     run {
-        Box(Modifier.fillMaxSize().background(Bam.Cream)) {
+        Box(Modifier.fillMaxSize().background(Bam.Page)) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, s.t("رجوع", "Back"), onClick = onDismiss)

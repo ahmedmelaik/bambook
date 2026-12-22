@@ -264,6 +264,10 @@ private fun ThemePage(container: AppContainer) {
             StyleCard(AppStyle.SOFT, tr("ناعم", "Soft"), style == AppStyle.SOFT, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.SOFT) }
             StyleCard(AppStyle.MATTE, tr("مسطّح", "Matte"), style == AppStyle.MATTE, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.MATTE) }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 14.dp)) {
+            StyleCard(AppStyle.AURORA, tr("فجر", "Aurora"), style == AppStyle.AURORA, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.AURORA) }
+            StyleCard(AppStyle.LOTUS, tr("لوتس", "Lotus"), style == AppStyle.LOTUS, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.LOTUS) }
+        }
         Text(tr("المظهر", "Appearance"), style = MaterialTheme.typography.titleMedium, color = Bam.Ink, modifier = Modifier.padding(top = 24.dp, bottom = 12.dp))
         Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Chip(tr("تلقائي", "Auto"), mode == "system") { container.settings.setThemeMode("system") }

@@ -194,10 +194,9 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                     onPauseOrDispose { }
                 }
                 val userName by container.settings.userName.collectAsStateWithLifecycle()
-                Text(
-                    s.greeting(hour, userName), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                    color = if (Bam.palette.dark) Color(0xFFF2876A) else Color(0xFFC9512F), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp),
+                com.bambook.app.ui.components.TypedText(
+                    s.greeting(hour, userName), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = Bam.Greeting, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp),
                 )
 
                 // ---- big bold headline
@@ -314,7 +313,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 items(recent, key = { it.id }) { b ->
                     Column(Modifier.width(112.dp).clickable { nav.navigate(Routes.reader(b.id)) }) {
                         Box {
-                            Cover(b.coverPath, b.title, Modifier.fillMaxWidth().aspectRatio(0.68f).shadow(8.dp, RoundedCornerShape(16.dp)), radius = 16.dp)
+                            Cover(b.coverPath, b.title, author = b.author, modifier = Modifier.fillMaxWidth().aspectRatio(0.68f).shadow(8.dp, RoundedCornerShape(16.dp)), radius = 16.dp)
                             if (narrated(b.id)) ReadAloudBadge(Modifier.align(Alignment.BottomEnd).padding(6.dp))
                         }
                         Text(b.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
@@ -386,9 +385,16 @@ private fun WideCard(title: String, subtitle: String, icon: androidx.compose.ui.
 private fun CategoryCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, modifier: Modifier, onClick: () -> Unit) {
     // Pastel tile in the matte style; in the soft style a raised tile with a tinted icon.
     val soft = Bam.style == AppStyle.SOFT
+    val glass = Bam.style.glass
     val shape = RoundedCornerShape(26.dp)
-    val fg = if (soft) Bam.Ink else TileInk
-    Column((if (soft) modifier.soft(Tone.CARD, shape, 6.dp) else modifier.clip(shape).background(color)).clickable(onClick = onClick).padding(16.dp)) {
+    val fg = if (soft || glass) Bam.Ink else TileInk
+    val surface = when {
+        // Glass: a frosted tile tinted with the tile's own colour, like the Lotus cards.
+        glass -> modifier.soft(Tone.CARD, shape, 6.dp).background(Brush.verticalGradient(listOf(color.copy(alpha = 0.32f), color.copy(alpha = 0.06f))))
+        soft -> modifier.soft(Tone.CARD, shape, 6.dp)
+        else -> modifier.clip(shape).background(color)
+    }
+    Column(surface.clickable(onClick = onClick).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, tint = fg, modifier = Modifier.size(24.dp))
             Spacer(Modifier.weight(1f))

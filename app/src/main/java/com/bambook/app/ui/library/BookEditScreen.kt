@@ -81,7 +81,7 @@ fun BookEditScreen(container: AppContainer, id: Long, onBack: () -> Unit) {
     }
     EditScaffold(tr("تعديل الكتاب", "Edit book"), onBack) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Cover(b.coverPath, b.title, Modifier.size(110.dp, 156.dp), radius = 18.dp)
+            Cover(b.coverPath, b.title, author = b.author, modifier = Modifier.size(110.dp, 156.dp), radius = 18.dp)
             Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 PillButton(tr("بحث عبر الإنترنت", "Search online"), Icons.Rounded.ImageSearch, dark = true) { searching = true }
                 PillButton(tr("من الهاتف", "From phone"), Icons.Rounded.Image, dark = false) {

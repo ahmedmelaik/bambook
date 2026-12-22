@@ -137,7 +137,7 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
     )
 
     LazyColumn(
-        Modifier.fillMaxSize().background(Bam.Cream).statusBarsPadding(),
+        Modifier.fillMaxSize().background(Bam.Page).statusBarsPadding(),
         contentPadding = PaddingValues(top = 10.dp, bottom = 40.dp),
     ) {
         item {
