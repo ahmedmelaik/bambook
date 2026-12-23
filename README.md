@@ -1,4 +1,4 @@
-# Bambook
+# Pickbook
 
 قارئ كتب وكتب صوتية لأندرويد، مكتوب بـ Kotlin و Jetpack Compose.
 

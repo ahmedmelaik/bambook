@@ -30,21 +30,21 @@ jobs:
         run: ./gradlew --no-daemon assembleFullRelease assembleStoreRelease
       - name: Rename APK
         run: |
-          cp app/build/outputs/apk/full/release/app-full-release.apk Bambook.apk
-          cp app/build/outputs/apk/store/release/app-store-release.apk Bambook-Store.apk
+          cp app/build/outputs/apk/full/release/app-full-release.apk Pickbook.apk
+          cp app/build/outputs/apk/store/release/app-store-release.apk Pickbook-Store.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Bambook-apk
-          path: Bambook*.apk
+          name: Pickbook-apk
+          path: Pickbook*.apk
       - name: Publish latest APK release
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Bambook (latest build)
+          name: Pickbook (latest build)
           prerelease: true
           make_latest: false
-          body: "Latest build from ${{ github.sha }}. Download Bambook.apk below and install it on your phone. Bambook-Store.apk is the edition without the voices that forbid commercial use."
+          body: "Latest build from ${{ github.sha }}. Download Pickbook.apk below and install it on your phone. Pickbook-Store.apk is the edition without the voices that forbid commercial use."
           files: |
-            Bambook.apk
-            Bambook-Store.apk
+            Pickbook.apk
+            Pickbook-Store.apk

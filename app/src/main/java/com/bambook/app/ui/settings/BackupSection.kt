@@ -76,7 +76,7 @@ fun BackupSection(container: AppContainer) {
     )
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Bam.Coral, trackColor = Bam.Stroke)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        PillButton(s.t("حفظ نسخة", "Save"), Icons.Rounded.SaveAlt, Modifier.weight(1f)) { if (!busy) save.launch("Bambook-${LocalDate.now()}.zip") }
+        PillButton(s.t("حفظ نسخة", "Save"), Icons.Rounded.SaveAlt, Modifier.weight(1f)) { if (!busy) save.launch("Pickbook-${LocalDate.now()}.zip") }
         PillButton(s.t("استرجاع", "Restore"), Icons.Rounded.Restore, Modifier.weight(1f), dark = false) { if (!busy) restore() }
     }
     if (waiting > 0) Column {
@@ -126,7 +126,7 @@ fun rememberRestore(container: AppContainer, onBusy: (Boolean) -> Unit = {}, onD
                         Toast.makeText(
                             context,
                             when {
-                                r == null -> s.t("هذا الملف ليس نسخة احتياطية من Bambook", "This file is not a Bambook backup")
+                                r == null -> s.t("هذا الملف ليس نسخة احتياطية من Pickbook", "This file is not a Pickbook backup")
                                 r.waiting == 0 -> s.t("تم الاسترجاع (عدد الكتب: ${r.restored})", "Restored (${r.restored} books)")
                                 else -> s.t("اُسترجع ${r.restored}، وينتظر ${r.waiting} إضافة ملفاته", "${r.restored} restored, ${r.waiting} waiting for their files")
                             },

@@ -67,7 +67,7 @@ fun ReminderSection(container: AppContainer) {
         val time = LocalTime.of(at / 60, at % 60).format(DateTimeFormatter.ofPattern(if (h24) "HH:mm" else "h:mm a", if (s.isAr) Locale("ar") else Locale.ENGLISH))
         PillButton(s.t("الوقت: ", "Time: ") + time, Icons.Rounded.Schedule, dark = false) { picking = true }
         if (!allowed) {
-            Text(s.t("إشعارات Bambook متوقفة في هاتفك، فلن يظهر التذكير.", "Notifications for Bambook are off on your phone, so the reminder cannot show."), color = Bam.Coral, style = MaterialTheme.typography.bodyMedium)
+            Text(s.t("إشعارات Pickbook متوقفة في هاتفك، فلن يظهر التذكير.", "Notifications for Pickbook are off on your phone, so the reminder cannot show."), color = Bam.Coral, style = MaterialTheme.typography.bodyMedium)
             PillButton(s.t("السماح بالإشعارات", "Allow notifications"), Icons.Rounded.Notifications, dark = false) {
                 runCatching { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }
             }

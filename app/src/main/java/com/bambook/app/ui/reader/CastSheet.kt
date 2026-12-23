@@ -107,7 +107,7 @@ fun CastSheet(book: SpeechBook, onDismiss: () -> Unit) {
             Text(s.t("أصوات الشخصيات", "Voices of the characters"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
             if (found == null) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Bam.Coral, trackColor = Bam.Stroke)
             else if (shown.isEmpty()) Text(
-                s.t("لم يعثر Bambook على أسماء متحدثين. أضف اسمًا كما يظهر في الكتاب.", "Bambook found no speakers' names. Add a name as it appears in the book."), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
+                s.t("لم يعثر Pickbook على أسماء متحدثين. أضف اسمًا كما يظهر في الكتاب.", "Pickbook found no speakers' names. Add a name as it appears in the book."), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
             )
             shown.forEach { p ->
                 val role = cast.roles[p.key] ?: Role(p.label, p.who, null, 0)

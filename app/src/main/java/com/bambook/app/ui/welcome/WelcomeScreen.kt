@@ -179,7 +179,7 @@ private fun HelloPage(container: AppContainer) {
             FakeCover(Color(0xFF3A7561), Color(0xFF234E40), 0.dp, 0f, Modifier.size(146.dp, 218.dp), Icons.AutoMirrored.Rounded.MenuBook)
         }
     }) {
-        SheetTitle(tr("أهلًا بك في Bambook", "Welcome to Bambook"), tr("مكتبتك للكتب المقروءة والمسموعة.", "Your library for books you read and listen to."))
+        SheetTitle(tr("أهلًا بك في Pickbook", "Welcome to Pickbook"), tr("مكتبتك للكتب المقروءة والمسموعة.", "Your library for books you read and listen to."))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Chip("العربية", lang == AppLang.AR) { container.settings.setLang(AppLang.AR) }
             Chip("English", lang == AppLang.EN) { container.settings.setLang(AppLang.EN) }

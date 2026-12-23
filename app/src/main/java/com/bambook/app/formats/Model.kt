@@ -2,7 +2,7 @@ package com.bambook.app.formats
 
 import java.io.File
 
-/** Formats Bambook knows about. */
+/** Formats Pickbook knows about. */
 enum class BookFormat(val label: String, val extensions: List<String>) {
     PDF("PDF", listOf("pdf")),
     EPUB("EPUB", listOf("epub", "kepub")),

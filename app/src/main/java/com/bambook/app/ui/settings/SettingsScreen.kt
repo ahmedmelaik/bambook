@@ -145,7 +145,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
         PillButton(tr("إضافة إلى الشاشة الرئيسية", "Add to home screen"), Icons.Rounded.Widgets, dark = false) {
             val m = AppWidgetManager.getInstance(context)
             if (!(m.isRequestPinAppWidgetSupported && m.requestPinAppWidget(ComponentName(context, ContinueWidget::class.java), null, null))) Toast.makeText(
-                context, s.t("اضغط مطولًا على الشاشة الرئيسية، ثم اختر الأدوات وBambook", "Long-press your home screen, then choose Widgets and Bambook"), Toast.LENGTH_LONG,
+                context, s.t("اضغط مطولًا على الشاشة الرئيسية، ثم اختر الأدوات وPickbook", "Long-press your home screen, then choose Widgets and Pickbook"), Toast.LENGTH_LONG,
             ).show()
         }
 
@@ -164,7 +164,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             ),
             color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
         )
-        Text("Bambook " + remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }, color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
+        Text("Pickbook " + remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }, color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
     }
 }
 

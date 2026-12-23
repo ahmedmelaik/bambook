@@ -168,7 +168,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
             Column(Modifier.statusBarsPadding()) {
                 // ---- top bar
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Bambook", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("Pickbook", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     val dark = Bam.palette.dark
                     RoundIcon(Modifier.padding(end = 14.dp), onClick = { picking = true }) { Icon(Icons.Rounded.Casino, s.t("كتاب عشوائي", "A random book"), tint = Bam.Ink) }
                     RoundIcon(Modifier.padding(end = 14.dp), onClick = { container.settings.setThemeMode(if (dark) "light" else "dark") }) {

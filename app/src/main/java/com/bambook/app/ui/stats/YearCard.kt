@@ -160,7 +160,7 @@ private fun draw(context: Context, y: YearSummary, s: Strings): Bitmap {
 
     p.color = coral
     c.drawRoundRect(RectF(if (rtl) W - SIDE - 70f else SIDE, H - 70f, if (rtl) W - SIDE else SIDE + 70f, H - 62f), 4f, 4f, p)
-    text("Bambook", 30f, soft, bold, SIDE, H - 56f, full)
+    text("Pickbook", 30f, soft, bold, SIDE, H - 56f, full)
     return out
 }
 
@@ -182,7 +182,7 @@ fun YearCardSheet(y: YearSummary, onText: () -> Unit, onDismiss: () -> Unit) {
                 picture?.let { Image(it.asImageBitmap(), s.t("صورة عامك في القراءة", "Your year in reading"), Modifier.heightIn(max = 440.dp).clip(RoundedCornerShape(22.dp)), contentScale = ContentScale.Fit) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                PillButton(s.t("مشاركة الصورة", "Share picture"), Icons.Rounded.Share, Modifier.weight(1f)) { picture?.let { b -> scope.launch { sharePicture(context, b, "Bambook-${y.year}") } } }
+                PillButton(s.t("مشاركة الصورة", "Share picture"), Icons.Rounded.Share, Modifier.weight(1f)) { picture?.let { b -> scope.launch { sharePicture(context, b, "Pickbook-${y.year}") } } }
                 if (android.os.Build.VERSION.SDK_INT >= 29) RoundButton(Icons.Rounded.SaveAlt, s.t("حفظ في الصور", "Save to pictures"), size = 48.dp) {
                     picture?.let { b ->
                         scope.launch {

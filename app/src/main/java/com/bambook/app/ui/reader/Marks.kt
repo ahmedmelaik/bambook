@@ -72,7 +72,7 @@ val MARK_COLORS = listOf(Color(0xFFF6CF5B), Color(0xFFF2936F), Color(0xFF86C29A)
 data class Selected(val text: String, val start: Int, val end: Int, val middle: Float)
 
 fun copyText(context: Context, text: String) {
-    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Bambook", text))
+    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Pickbook", text))
 }
 
 fun shareText(context: Context, text: String) {

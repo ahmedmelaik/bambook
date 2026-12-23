@@ -203,7 +203,7 @@ class ExportService : Service() {
         if (percent != told) { told = percent; getSystemService(NotificationManager::class.java).notify(NOTICE, note(percent, 100)) }
     }
 
-    private fun base() = Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_speech).setContentTitle(Exporter.book?.title ?: "Bambook")
+    private fun base() = Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_speech).setContentTitle(Exporter.book?.title ?: "Pickbook")
         .setContentIntent(PendingIntent.getActivity(this, 5, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE))
 
     private fun note(at: Int, of: Int) = base().setContentText(text("تحويل الكتاب إلى ملفات صوتية: $at%", "Turning the book into audio: $at%")).setProgress(of, at, false).setOngoing(true).setOnlyAlertOnce(true)
@@ -213,7 +213,7 @@ class ExportService : Service() {
             ).build(),
         ).build()
 
-    private fun clean(name: String) = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ").replace(Regex("\\s+"), " ").trim().take(70).trim().trimEnd('.').ifBlank { "Bambook" }
+    private fun clean(name: String) = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ").replace(Regex("\\s+"), " ").trim().take(70).trim().trimEnd('.').ifBlank { "Pickbook" }
 
     companion object {
         const val STOP = "stop"
@@ -314,6 +314,6 @@ fun ExportSection() {
             LinearProgressIndicator({ (running.chapter + running.part) / running.chapters }, Modifier.fillMaxWidth(), color = Bam.Coral, trackColor = Bam.Stroke)
             PillButton(s.t("إيقاف التحويل", "Stop"), Icons.Rounded.Close, dark = false) { Exporter.stop(context) }
         } else if (on && states.values.any { it == VoiceState.Ready }) PillButton(tr("اختيار مجلد والبدء", "Pick a folder and start"), Icons.Rounded.LibraryMusic, dark = false) { pick.launch(null) }
-        else Text(s.t("نزّل صوتًا وشغّل أصوات Bambook أولًا.", "Download a voice and switch on Bambook's voices first."), color = Bam.Coral, style = MaterialTheme.typography.bodySmall)
+        else Text(s.t("نزّل صوتًا وشغّل أصوات Pickbook أولًا.", "Download a voice and switch on Pickbook's voices first."), color = Bam.Coral, style = MaterialTheme.typography.bodySmall)
     }
 }

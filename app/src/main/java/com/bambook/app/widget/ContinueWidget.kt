@@ -71,7 +71,7 @@ open class ContinueWidget : AppWidgetProvider() {
             v.setTextViewText(
                 R.id.widget_label,
                 when {
-                    title == null -> "Bambook"
+                    title == null -> "Pickbook"
                     listen -> if (ar) "تابع الاستماع • $percent%" else "Keep listening • $percent%"
                     else -> if (ar) "تابع القراءة • $percent%" else "Keep reading • $percent%"
                 },

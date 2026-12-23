@@ -75,7 +75,7 @@ class DataTest {
 
     @Test fun fileNames() {
         assertEquals("اقتباسات كتاب جزء ١.md", QuotesFile.fileName("اقتباسات كتاب: جزء ١?", "md"))
-        assertEquals("Bambook.txt", QuotesFile.fileName("...", "txt"))
+        assertEquals("Pickbook.txt", QuotesFile.fileName("...", "txt"))
         assertTrue(QuotesFile.fileName("x".repeat(300), "txt").length < 100)
     }
 

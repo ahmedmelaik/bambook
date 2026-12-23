@@ -162,7 +162,7 @@ fun FreeBooksScreen(container: AppContainer, nav: NavController) {
             runCatching {
                 val file = FreeBooks.download(context, link, e.title, stack.lastOrNull()?.cat)
                 container.books.importUris(listOf(Uri.fromFile(file))).firstOrNull()
-            }.onSuccess { id -> if (id != null) got[key] = id else failed = s.t("لا يستطيع Bambook فتح هذا الملف.", "Bambook can't open this file.") }
+            }.onSuccess { id -> if (id != null) got[key] = id else failed = s.t("لا يستطيع Pickbook فتح هذا الملف.", "Pickbook can't open this file.") }
                 .onFailure { failed = s.t("تعذّر تنزيل الكتاب.", "Could not download the book.") }
             busy.remove(key)
         }
@@ -340,7 +340,7 @@ private fun BookSheet(e: OpdsEntry, s: Strings, busy: Boolean, have: Long?, onDo
                 busy -> CircularProgressIndicator(color = Bam.Coral, modifier = Modifier.align(Alignment.CenterHorizontally))
                 have != null -> PillButton(s.t("اقرأه الآن", "Read it now"), Icons.AutoMirrored.Rounded.MenuBook, Modifier.fillMaxWidth()) { onRead(have) }
                 Opds.best(e.downloads) != null -> PillButton(s.t("تنزيل إلى المكتبة", "Download to the library"), Icons.Rounded.Download, Modifier.fillMaxWidth()) { onDownload() }
-                else -> Text(s.t("لا يوجد ملف بصيغة يقرؤها Bambook.", "There is no file in a format Bambook reads."), color = Bam.Muted)
+                else -> Text(s.t("لا يوجد ملف بصيغة يقرؤها Pickbook.", "There is no file in a format Pickbook reads."), color = Bam.Muted)
             }
         }
     }

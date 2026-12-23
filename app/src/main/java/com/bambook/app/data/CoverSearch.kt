@@ -34,7 +34,7 @@ data class CoverHit(
  * Only the words typed in the search box leave the phone, and only when the user searches.
  */
 object CoverSearch {
-    private const val AGENT = "Mozilla/5.0 (Linux; Android 14) Bambook/1.0 (+https://github.com/ahmedmelaik/bambook)"
+    private const val AGENT = "Mozilla/5.0 (Linux; Android 14) Pickbook/1.0 (+https://github.com/ahmedmelaik/bambook)"
     private const val MAX_BYTES = 12_000_000
 
     /** [shorter] (the title alone) is tried too when the full query finds little. Throws [IOException] only when no source could be reached at all. */

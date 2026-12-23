@@ -44,7 +44,7 @@ object Reminder {
         }
     }
 
-    /** Whether the phone lets Bambook show it. */
+    /** Whether the phone lets Pickbook show it. */
     fun allowed(c: Context): Boolean {
         val m = c.getSystemService(NotificationManager::class.java) ?: return false
         return m.areNotificationsEnabled() && m.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE

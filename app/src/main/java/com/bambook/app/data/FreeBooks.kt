@@ -27,7 +27,7 @@ data class Catalog(
 
 /** Free books from OPDS catalogs, downloaded straight into the library. */
 object FreeBooks {
-    private const val AGENT = "Bambook/1.0 (Android ebook reader; +https://github.com/ahmedmelaik/bambook)"
+    private const val AGENT = "Pickbook/1.0 (Android ebook reader; +https://github.com/ahmedmelaik/bambook)"
     private const val MAX_FEED = 8L * 1024 * 1024
     private const val MAX_BOOK = 300L * 1024 * 1024
 

@@ -108,7 +108,7 @@ fun BambookRoot(container: AppContainer, incomingUri: MutableState<List<Uri>>, i
             if (done) Box(Modifier.fillMaxSize()) {
                 RootContent(container, incomingUri, incomingTarget)
                 val locked by AppLock.locked.collectAsStateWithLifecycle()
-                if (locked) LockedScreen("Bambook", strings.t("استخدم قفل هاتفك للدخول.", "Use your phone's lock to come in.")) { AppLock.unlockApp() }
+                if (locked) LockedScreen("Pickbook", strings.t("استخدم قفل هاتفك للدخول.", "Use your phone's lock to come in.")) { AppLock.unlockApp() }
             }
             else Surface(Modifier.fillMaxSize(), color = Bam.Cream, contentColor = Bam.Ink) { WelcomeScreen(container) }
         }
@@ -144,7 +144,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
         player.error?.let { Toast.makeText(context, it.message(strings), Toast.LENGTH_LONG).show() }
     }
 
-    // "Open with Bambook" from a file manager.
+    // "Open with Pickbook" from a file manager.
     val incoming = incomingUri.value
     LaunchedEffect(incoming) {
         if (incoming.isNotEmpty()) {

@@ -22,17 +22,17 @@ suspend fun sharePicture(context: Context, b: Bitmap, name: String) {
         }.getOrNull()
     } ?: return
     val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    send.clipData = ClipData.newRawUri("Bambook", uri)
+    send.clipData = ClipData.newRawUri("Pickbook", uri)
     runCatching { context.startActivity(Intent.createChooser(send, null)) }
 }
 
-/** Puts a picture in Pictures/Bambook. Android 10 and later only. */
+/** Puts a picture in Pictures/Pickbook. Android 10 and later only. */
 suspend fun savePicture(context: Context, b: Bitmap): Boolean = withContext(Dispatchers.IO) {
     runCatching {
         val v = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, "Bambook-${System.currentTimeMillis()}.png")
+            put(MediaStore.Images.Media.DISPLAY_NAME, "Pickbook-${System.currentTimeMillis()}.png")
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Bambook")
+            if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Pickbook")
         }
         val u = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v)!!
         context.contentResolver.openOutputStream(u)!!.use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }

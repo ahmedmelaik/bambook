@@ -123,8 +123,8 @@ fun SpeechErrorDialog(error: SpeechError, onDismiss: () -> Unit) {
             Text(
                 if (Voice.entries.isEmpty()) s.t("ثبّت صوتًا للغة الكتاب من إعدادات هاتفك.", "Install a voice for the book's language in your phone's settings.")
                 else s.t(
-                    "نزّل صوت Bambook من زر اختيار الصوت، أو ثبّت صوتًا للغة الكتاب من إعدادات هاتفك.",
-                    "Download a Bambook voice from the voice button, or install one for the book's language in your phone's settings.",
+                    "نزّل صوت Pickbook من زر اختيار الصوت، أو ثبّت صوتًا للغة الكتاب من إعدادات هاتفك.",
+                    "Download a Pickbook voice from the voice button, or install one for the book's language in your phone's settings.",
                 ),
             )
         },

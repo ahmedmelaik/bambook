@@ -108,8 +108,8 @@ fun VoiceSheet(onDismiss: () -> Unit) {
                     Style.STORY -> s.t("أهدأ وأبطأ، مع وقفات أطول بين الجمل.", "Calmer and slower, with longer pauses.")
                     Style.CHAT -> s.t("أسرع وأكثر حيوية، مع وقفات قصيرة.", "Faster and livelier, with short pauses.")
                     Style.CHARACTERS -> s.t(
-                        "يُقرأ الحوار بأصوات مختلفة. يعرف Bambook الحوار من علامات التنصيص أو الشرطة، والمتحدث من كلمات مثل «قال» و«قالت»، وقد يخطئ." + if (own) " نزّل صوتًا رجاليًا وآخر نسائيًا لأفضل نتيجة." else "",
-                        "Dialogue is read in different voices. Bambook finds it by quotation marks or dashes, and the speaker by words like \"he said\", so it can be wrong." + if (own) " Download a man's and a woman's voice for the best result." else "",
+                        "يُقرأ الحوار بأصوات مختلفة. يعرف Pickbook الحوار من علامات التنصيص أو الشرطة، والمتحدث من كلمات مثل «قال» و«قالت»، وقد يخطئ." + if (own) " نزّل صوتًا رجاليًا وآخر نسائيًا لأفضل نتيجة." else "",
+                        "Dialogue is read in different voices. Pickbook finds it by quotation marks or dashes, and the speaker by words like \"he said\", so it can be wrong." + if (own) " Download a man's and a woman's voice for the best result." else "",
                     )
                 },
                 color = Bam.Muted, style = MaterialTheme.typography.bodySmall,
@@ -118,7 +118,7 @@ fun VoiceSheet(onDismiss: () -> Unit) {
             if (own && style == Style.CHARACTERS && book != null) PillButton(s.t("شخصيات الكتاب", "Characters of the book"), Icons.Rounded.Groups, dark = false) { casting = true }
             SayingList()
             if (own) Option(
-                s.t("أصوات Bambook الطبيعية", "Bambook's natural voices"),
+                s.t("أصوات Pickbook الطبيعية", "Pickbook's natural voices"),
                 s.t("تعمل على هاتفك بلا إنترنت بعد التنزيل. عند إيقافها يُستخدم صوت الهاتف.", "They run on your phone, offline once downloaded. When off, the phone's voice is used."), on,
             ) { Voices.setOn(context, it) }
             Voice.entries.forEach { v ->

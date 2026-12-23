@@ -288,9 +288,9 @@ private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
     }
     if (o.logo) {
         paint.typeface = Typeface.create(kufi, Typeface.BOLD); paint.textSize = 26f; paint.color = argb(0x80, ink)
-        val tw = paint.measureText("Bambook")
+        val tw = paint.measureText("Pickbook")
         val edge = if (o.design == Design.FRAME) 130f else 48f
-        c.drawText("Bambook", if (rtl) edge else w - edge - tw, h - (if (o.design == Design.FRAME) 120f else 36f), paint)
+        c.drawText("Pickbook", if (rtl) edge else w - edge - tw, h - (if (o.design == Design.FRAME) 120f else 36f), paint)
     }
     return out
 }
@@ -355,7 +355,7 @@ fun QuoteImageSheet(q: Quote, onText: () -> Unit, onDismiss: () -> Unit) {
     }
     val tint by produceState<Int?>(null, q.cover) { value = withContext(Dispatchers.IO) { coverTint(q.cover) } }
     val picture by produceState<Bitmap?>(null, q, o) { value = withContext(Dispatchers.Default) { runCatching { draw(context, q, o) }.getOrNull() } }
-    fun share() { val b = picture ?: return; scope.launch { sharePicture(context, b, "Bambook-quote") } }
+    fun share() { val b = picture ?: return; scope.launch { sharePicture(context, b, "Pickbook-quote") } }
     fun save() {
         val b = picture ?: return
         scope.launch {
@@ -412,7 +412,7 @@ fun QuoteImageSheet(q: Quote, onText: () -> Unit, onDismiss: () -> Unit) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (q.cover != null) Chip(s.t("الغلاف", "Cover"), o.cover) { set(o.copy(cover = !o.cover)) }
                 Chip(s.t("العنوان والمؤلف", "Title and author"), o.credit) { set(o.copy(credit = !o.credit)) }
-                Chip(s.t("اسم Bambook", "Bambook name"), o.logo) { set(o.copy(logo = !o.logo)) }
+                Chip(s.t("اسم Pickbook", "Pickbook name"), o.logo) { set(o.copy(logo = !o.logo)) }
             }
         }
     }

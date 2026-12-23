@@ -23,7 +23,7 @@ import com.bambook.app.ui.reader.PageKeys
 import com.bambook.app.widget.ContinueWidget
 
 class MainActivity : FragmentActivity() {
-    /** A book handed to us by another app ("Open with Bambook"). */
+    /** A book handed to us by another app ("Open with Pickbook"). */
     val incomingUri = mutableStateOf<List<Uri>>(emptyList())
 
     /** "book:5", "audio:3" or "audio:3:play", from the home screen widget. */

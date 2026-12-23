@@ -61,7 +61,7 @@ object Opds {
         return pick?.attr("template")?.let { resolve(base, it) }
     }
 
-    /** The best file to download: EPUB first, then the other formats Bambook reads. */
+    /** The best file to download: EPUB first, then the other formats Pickbook reads. */
     fun best(links: List<OpdsLink>): OpdsLink? {
         val order = listOf("application/epub+zip", "application/x-mobipocket-ebook", "application/vnd.amazon.ebook", "application/x-fictionbook+xml", "application/fb2", "application/pdf", "text/plain")
         return links.filter { l -> order.any { l.type.startsWith(it) } }

@@ -43,5 +43,5 @@ object QuotesFile {
 
     /** A name every file system takes. */
     fun fileName(title: String, extension: String): String =
-        oneLine(title.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ")).trim('.', ' ').take(80).trim().ifEmpty { "Bambook" } + "." + extension
+        oneLine(title.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ")).trim('.', ' ').take(80).trim().ifEmpty { "Pickbook" } + "." + extension
 }

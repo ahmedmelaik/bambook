@@ -32,7 +32,7 @@ import java.io.File
 
 /**
  * What Android Auto sees: two lists of audiobooks, search by voice, and "go on" from the saved place.
- * Books with their own lock are left out. Only the car, the assistant and Bambook itself may look inside.
+ * Books with their own lock are left out. Only the car, the assistant and Pickbook itself may look inside.
  */
 @UnstableApi
 class CarLibrary(private val context: Context, private val scope: CoroutineScope) : MediaLibrarySession.Callback {
@@ -92,7 +92,7 @@ class CarLibrary(private val context: Context, private val scope: CoroutineScope
     /** Must be ready at once: an old-style browser holds the main thread until it has the answer. */
     override fun onGetLibraryRoot(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, params: LibraryParams?): ListenableFuture<LibraryResult<MediaItem>> =
         // "Recent" asks for a card that stays in quick settings after the book was closed; nobody asked for that.
-        Futures.immediateFuture(if (!allowed(session, browser) || params?.isRecent == true) no() else LibraryResult.ofItem(folder(ROOT, "Bambook"), params))
+        Futures.immediateFuture(if (!allowed(session, browser) || params?.isRecent == true) no() else LibraryResult.ofItem(folder(ROOT, "Pickbook"), params))
 
     override fun onGetChildren(
         session: MediaLibrarySession, browser: MediaSession.ControllerInfo, parentId: String, page: Int, pageSize: Int, params: LibraryParams?,

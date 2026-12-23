@@ -83,7 +83,7 @@ object Lookup {
             .openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 15_000
-        c.setRequestProperty("User-Agent", "Bambook/1.0 (Android ebook reader; +https://github.com/ahmedmelaik/bambook)")
+        c.setRequestProperty("User-Agent", "Pickbook/1.0 (Android ebook reader; +https://github.com/ahmedmelaik/bambook)")
         try {
             if (c.responseCode == 404) return@withContext emptyList()
             val json = JSONObject(c.inputStream.bufferedReader().readText())

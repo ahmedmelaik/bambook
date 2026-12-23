@@ -116,7 +116,7 @@ class Backup(private val context: Context, private val db: AppDatabase, private 
 
     // ---------------------------------------------------------------- restoring
 
-    /** Null when the file is not a Bambook backup. */
+    /** Null when the file is not a Pickbook backup. */
     suspend fun restore(source: Uri): RestoreReport? = withContext(Dispatchers.IO) {
         val fresh = File(context.cacheDir, "restore").apply { deleteRecursively(); mkdirs() }
         try {
