@@ -9,8 +9,8 @@ object Publish {
     const val PLAY_ID = "com.bambook.app.store"
     const val PLAY_PAGE = "https://play.google.com/store/apps/details?id=$PLAY_ID"
 
-    /** The privacy policy on the owner's site. Empty until it is up; the app then shows only its own copy. */
-    const val POLICY_PAGE = ""
+    /** The privacy policy on the owner's site (a copy of docs/privacy-policy.html). */
+    const val POLICY_PAGE = "https://mktaps.com/pickbook/privacy"
 
     /** The day the policy and the terms last changed. */
     const val POLICY_YEAR = 2026
