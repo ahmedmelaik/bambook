@@ -406,7 +406,7 @@ private fun CategoryCard(title: String, subtitle: String, icon: androidx.compose
     val fg = if (soft || glass) Bam.Ink else TileInk
     val surface = when {
         // Glass: a frosted tile tinted with the tile's own colour, like the Lotus cards.
-        glass -> modifier.soft(Tone.CARD, shape, 6.dp).background(Brush.verticalGradient(listOf(color.copy(alpha = 0.32f), color.copy(alpha = 0.06f))))
+        glass -> modifier.soft(Tone.CARD, shape, 6.dp).background(Brush.verticalGradient(listOf(color.copy(alpha = if (Bam.palette.dark) 0.32f else 0.75f), color.copy(alpha = if (Bam.palette.dark) 0.06f else 0.3f))))
         soft -> modifier.soft(Tone.CARD, shape, 6.dp)
         else -> modifier.clip(shape).background(color)
     }
@@ -505,7 +505,7 @@ private fun TallBookCard(book: Book, modifier: Modifier, onClick: () -> Unit) {
                 book.series.ifBlank { null }?.let { se -> book.seriesIndex?.let { "$se #${fmtIndex(it)}" } ?: se },
             ).joinToString(" • ").ifBlank { BookFormat.valueOf(book.format).label }
             Text(meta, color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (book.progress > 0.005f) ProgressLine(book.progress, Modifier.fillMaxWidth(0.6f).padding(top = 8.dp), track = Color.White.copy(alpha = 0.3f))
+            if (book.progress > 0.005f) ProgressLine(book.progress, Modifier.fillMaxWidth(0.6f).padding(top = 8.dp), track = Color.White.copy(alpha = 0.3f), bar = Bam.CoralOnDark)
         }
     }
 }

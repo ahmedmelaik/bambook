@@ -41,10 +41,13 @@ class BookPreparer(private val context: Context) {
             format == BookFormat.PDF -> PreparedBook.Pdf(pdfSource(bookId, uri))
             format.isComic -> {
                 val pagesDir = File(dir, "pages")
-                val pages = if (ready.exists()) ComicExtractor.list(pagesDir) else {
+                // Android may clear pages out of the cache on its own: then unpack the file again.
+                val kept = if (ready.exists()) ComicExtractor.list(pagesDir) else emptyList()
+                val count = if (kept.isEmpty()) null else ready.readText().toIntOrNull() ?: kept.size
+                val pages = if (kept.size == count) kept else {
                     dir.deleteRecursively()
                     ComicExtractor.extract(format, { open(uri) }, { localCopy(bookId, uri) }, pagesDir).also {
-                        File(dir, "local.bin").delete(); ready.createNewFile()
+                        File(dir, "local.bin").delete(); ready.writeText("${it.size}")
                     }
                 }
                 PreparedBook.Comic(pages, dir)
@@ -125,17 +128,26 @@ class BookPreparer(private val context: Context) {
 
     private fun pdfSource(bookId: Long, uri: Uri): ParcelFileDescriptorSource {
         // Test that the provider gives a seekable descriptor; otherwise copy locally.
-        val direct = runCatching {
-            context.contentResolver.openFileDescriptor(uri, "r")!!.use { PdfRenderer(it).close() }
-            true
-        }.getOrDefault(false)
-        if (direct) return ParcelFileDescriptorSource { context.contentResolver.openFileDescriptor(uri, "r")!! }
+        if (readable { context.contentResolver.openFileDescriptor(uri, "r")!! }) return ParcelFileDescriptorSource { context.contentResolver.openFileDescriptor(uri, "r")!! }
         val local = File(workDir(bookId), "book.pdf")
-        if (!local.exists()) {
-            local.parentFile?.mkdirs()
-            open(uri).use { input -> local.outputStream().use { input.copyTo(it) } }
-        }
-        return ParcelFileDescriptorSource { ParcelFileDescriptor.open(local, ParcelFileDescriptor.MODE_READ_ONLY) }
+        val source = ParcelFileDescriptorSource { ParcelFileDescriptor.open(local, ParcelFileDescriptor.MODE_READ_ONLY) }
+        if (local.exists() && readable(source)) return source
+        local.parentFile?.mkdirs()
+        open(uri).use { input -> local.outputStream().use { input.copyTo(it) } }
+        if (readable(source)) return source
+        local.delete()
+        throw UnsupportedBookException("ملف PDF تالف أو غير مكتمل", "This PDF file is damaged or incomplete")
+    }
+
+    /** True when Android can show this PDF; one with a password is told apart, since a copy would not help. */
+    private fun readable(source: ParcelFileDescriptorSource): Boolean = try {
+        source.open().use { fd -> PdfRenderer(fd).use { it.pageCount > 0 } }
+    } catch (e: SecurityException) {
+        // Also thrown when access to the file itself was lost: then opening it says so.
+        if (runCatching { source.open().close() }.isSuccess) throw UnsupportedBookException("ملف PDF محمي بكلمة مرور", "This PDF file is password protected")
+        false
+    } catch (e: Exception) {
+        false
     }
 
     companion object {

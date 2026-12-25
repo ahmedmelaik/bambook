@@ -189,7 +189,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
 
     val showBar = route == Routes.HOME || route.startsWith("library") || route == Routes.AUDIO
     Surface(Modifier.fillMaxSize(), color = Bam.Cream, contentColor = Bam.Ink) { Box(Modifier.fillMaxSize()) {
-        if (Bam.style.glass) com.bambook.app.ui.theme.Backdrop(Bam.style)
+        if (Bam.style.glass) com.bambook.app.ui.theme.Backdrop(Bam.style, Bam.palette.dark)
         NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.fillMaxSize()) {
             composable(Routes.HOME) { HomeScreen(container, nav) }
             composable(Routes.LIBRARY, arguments = listOf(navArgument("filter") { type = NavType.StringType; defaultValue = "" })) {

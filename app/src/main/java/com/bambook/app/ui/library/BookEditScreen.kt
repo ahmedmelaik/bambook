@@ -158,7 +158,7 @@ fun BamField(label: String, value: String, singleLine: Boolean = true, onChange:
         shape = RoundedCornerShape(18.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = Bam.Paper, unfocusedContainerColor = Bam.Paper,
-            focusedBorderColor = Bam.Forest, unfocusedBorderColor = Bam.Stroke, focusedLabelColor = Bam.Forest,
+            focusedBorderColor = Bam.Accent, unfocusedBorderColor = Bam.Stroke, focusedLabelColor = Bam.Accent,
         ),
     )
 }

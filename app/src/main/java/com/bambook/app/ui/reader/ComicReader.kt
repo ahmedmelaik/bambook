@@ -71,6 +71,7 @@ fun ComicReader(host: ReaderHost, pages: List<File>) {
 
     var comfort by remember { mutableStateOf(false) }
     if (comfort) ComfortSheet { comfort = false }
+    PageBars(true)
     VolumeTurns { next -> scope.launch { pager.animateScrollToPage((pager.currentPage + if (next) 1 else -1).coerceIn(0, pages.size - 1)) } }
 
     Box(Modifier.fillMaxSize().background(Color(0xFF101412))) {

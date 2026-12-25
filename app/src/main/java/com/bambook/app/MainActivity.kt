@@ -36,13 +36,14 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         AppLock.load(this)
         AppLock.hideInRecents(this)
-        handleIntent(intent)
+        // Not again when Android rebuilds the screen or it comes back from the recent apps: the book would open twice.
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) handleIntent(intent)
         val container = (application as BambookApp).container
         setContent {
             val lang by container.settings.lang.collectAsState()
             val mode by container.settings.themeMode.collectAsState()
             val style by container.settings.style.collectAsState()
-            val dark = style.glass || when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+            val dark = when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             val welcomed by container.settings.welcomed.collectAsState()
             // Asked after the welcome pages, so the question does not cover them.
             LaunchedEffect(welcomed) {

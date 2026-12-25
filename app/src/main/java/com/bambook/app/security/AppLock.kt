@@ -34,7 +34,8 @@ object AppLock {
     val locked: StateFlow<Boolean> = _locked
 
     /** Books opened since the app was last left. */
-    private val open = HashSet<String>()
+    private val _open = MutableStateFlow<Set<String>>(emptySet())
+    val open: StateFlow<Set<String>> = _open
     private var leftAt = 0L
     private var loaded = false
     @Volatile var asking = false
@@ -53,19 +54,19 @@ object AppLock {
 
     fun setOn(c: Context, on: Boolean) { prefs(c).edit().putBoolean("on", on).apply(); _on.value = on; if (!on) _locked.value = false }
 
-    fun isLocked(key: String) = key in _books.value && key !in open
+    fun isLocked(key: String) = key in _books.value && key !in _open.value
     fun setBook(c: Context, key: String, on: Boolean) {
         val set = if (on) _books.value + key else _books.value - key
         prefs(c).edit().putStringSet("books", set).apply()
+        if (on) unlockBook(key)
         _books.value = set
-        if (on) open += key
     }
 
     fun left() { if (!asking) leftAt = SystemClock.elapsedRealtime() }
 
     fun back(c: Context) {
         if (asking || leftAt == 0L || SystemClock.elapsedRealtime() - leftAt < GRACE_MS) return
-        open.clear()
+        _open.value = emptySet()
         if (_on.value && canUse(c)) _locked.value = true
     }
 
@@ -86,7 +87,7 @@ object AppLock {
     }
 
     fun unlockApp() { _locked.value = false }
-    fun unlockBook(key: String) { open += key }
+    fun unlockBook(key: String) { _open.value += key }
 
     /** Recent apps show a blank card while the lock is on. */
     fun hideInRecents(a: FragmentActivity) { if (Build.VERSION.SDK_INT >= 33) a.setRecentsScreenshotEnabled(!_on.value) }

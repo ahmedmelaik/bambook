@@ -38,6 +38,7 @@ import com.bambook.app.ui.components.ThinSlider
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.components.soft
 import com.bambook.app.ui.i18n.tr
+import com.bambook.app.ui.theme.Bam
 
 /**
  * Floating controls shared by all readers: round buttons and the title on top, a dark panel below with the
@@ -104,5 +105,5 @@ fun ChromeIcon(icon: ImageVector, label: String, tint: Color = Tone.FLOAT.colors
 
 @Composable
 fun ReaderSlider(value: Float, onChange: (Float) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
-    ThinSlider(value, onChange, onDone, modifier, track = Color.White.copy(alpha = 0.18f))
+    ThinSlider(value, onChange, onDone, modifier, track = Color.White.copy(alpha = 0.18f), bar = Bam.CoralOnDark)
 }

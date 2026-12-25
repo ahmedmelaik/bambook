@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import com.bambook.app.security.AppLock
 import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.i18n.LocalStrings
@@ -64,9 +63,14 @@ fun LockedScreen(title: String, message: String, onOpen: () -> Unit) {
 @Composable
 fun BookGate(key: String, content: @Composable () -> Unit) {
     val s = LocalStrings.current
-    var open by androidx.compose.runtime.saveable.rememberSaveable(key) { androidx.compose.runtime.mutableStateOf(!AppLock.isLocked(key)) }
-    if (open) content()
-    else LockedScreen(s.t("هذا الكتاب مقفل", "This book is locked"), s.t("استخدم قفل هاتفك لفتحه.", "Use your phone's lock to open it.")) { AppLock.unlockBook(key); open = true }
+    val books by AppLock.books.collectAsStateWithLifecycle()
+    val open by AppLock.open.collectAsStateWithLifecycle()
+    val app by AppLock.locked.collectAsStateWithLifecycle()
+    // Closes again when the app was left for a while, also while the book is on the screen.
+    if (key !in books || key in open) content()
+    // The app's own lock is asked first, one question at a time.
+    else if (app) Box(Modifier.fillMaxSize().background(Bam.Cream))
+    else LockedScreen(s.t("هذا الكتاب مقفل", "This book is locked"), s.t("استخدم قفل هاتفك لفتحه.", "Use your phone's lock to open it.")) { AppLock.unlockBook(key) }
 }
 
 /** A switch that locks one book; turning it off asks for the lock first. */

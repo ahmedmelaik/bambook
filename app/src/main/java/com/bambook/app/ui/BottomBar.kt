@@ -160,7 +160,7 @@ private fun SlideBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit, glas
                         Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = t.label) { onOpen(i) },
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                     ) {
-                        val tint = if (on) Tone.SELECTED.colors.fg else Bam.Ink.copy(alpha = 0.75f)
+                        val tint = if (on) Tone.SELECTED.colors.fg else Color.White.copy(alpha = 0.75f)
                         Icon(t.icon, t.label, tint = tint, modifier = Modifier.size(22.dp))
                         Text(t.label, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
@@ -319,7 +319,7 @@ private fun CapsuleBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
                     .clickable(onClickLabel = t.label) { onOpen(i) },
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(t.icon, t.label, tint = if (on) onFill else Bam.Ink.copy(alpha = 0.7f), modifier = Modifier.size(24.dp))
+                Icon(t.icon, t.label, tint = if (on) onFill else Color.White.copy(alpha = 0.7f), modifier = Modifier.size(24.dp))
                 AnimatedVisibility(on, enter = fadeIn(tween(200, 80)) + expandHorizontally(), exit = fadeOut(tween(90)) + shrinkHorizontally()) {
                     Text(
                         t.label, color = onFill, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,

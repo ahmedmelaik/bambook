@@ -10,6 +10,7 @@ import android.net.Uri
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -55,6 +56,7 @@ import androidx.core.view.drawToBitmap
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -95,6 +97,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.SwapVert
@@ -452,7 +456,10 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     var fontId by remember { mutableStateOf(prefs.font) }
     var paged by remember { mutableStateOf(prefs.paged) }
     var justify by remember { mutableStateOf(prefs.justify) }
-    val theme = READER_THEMES.firstOrNull { it.id == themeId } ?: READER_THEMES[0]
+    var pageMode by remember { mutableStateOf(prefs.pageMode) }
+    val pageDark = pageMode.dark(Bam.palette.dark)
+    val theme = (READER_THEMES.firstOrNull { it.id == themeId } ?: READER_THEMES[0]).look(pageDark)
+    PageBars(pageDark)
     val allFonts = ReaderFonts.builtIn + ReaderFonts.user(userFonts)
     val font = allFonts.firstOrNull { it.id == fontId } ?: allFonts[0]
     val pickFont = rememberFontPicker(container)
@@ -506,6 +513,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
             var onPage: (Int, Int, Boolean) -> Unit = { _, _, _ -> }
             var tap: (Float) -> Unit = {}
             var next: () -> Unit = {}
+            var gone: () -> Boolean = { false }
             var along: (String) -> Unit = {}
             var finished: (WebView) -> Unit = {}
             var link: (Uri) -> Boolean = { false }
@@ -519,7 +527,9 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
         }
     }
 
-    val webView = remember {
+    // Goes up when Android stops the WebView's own process (short of memory): a new one takes its place.
+    var life by remember { mutableIntStateOf(0) }
+    val webView = remember(life) {
         BookWebView(context).apply {
             // Fixed size: with WRAP_CONTENT the WebView sizes its viewport from the content, which breaks paging.
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -552,7 +562,11 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
             }, "BamApp")
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String?) = bridge.finished(view)
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = bridge.link(request.url)
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                    // A script inside a book must not open web pages by itself, only the reader's touch does.
+                    if (request.url.scheme != "file" && !request.hasGesture()) true else bridge.link(request.url)
+
+                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean = bridge.gone()
             }
 
             // Pinch = font size, horizontal swipe = turn page.
@@ -587,7 +601,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
             }
         }
     }
-    DisposableEffect(Unit) { onDispose { webView.destroy() } }
+    DisposableEffect(webView) { onDispose { webView.destroy() } }
 
     fun goChapter(idx: Int, frac: Float, anchor: String? = null) {
         pendingFraction = frac; pendingAnchor = anchor
@@ -773,6 +787,16 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     // Selecting text closes the menu bars, so the selection tools (meaning, translate, highlight) are not hidden under them.
     bridge.select = { selected = it; if (it != null) chrome = false }
     bridge.mark = { id -> highlights.firstOrNull { it.id == id }?.let { openMark = it } }
+    bridge.gone = {
+        // A book that brings it down again and again closes instead of trying for ever.
+        if (life >= 3) host.onBack() else {
+            pendingFraction = if (paged) (if (pages > 1) page.toFloat() / (pages - 1) else 0f) else fraction
+            pendingAnchor = null
+            loads = 0
+            life++
+        }
+        true
+    }
     bridge.next = { goChapter(chapter + 1, 0f) }
     bridge.pinch = { factor, end ->
         if (factor == 1f && !end) pinchBase = fontSize
@@ -827,9 +851,9 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     }
     note?.let { x -> NoteSheet(x, onGo = { note = null; chrome = false; bridge.link(x.uri) }, onDismiss = { note = null }) }
 
-    LaunchedEffect(chapter) { webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString()) }
-    LaunchedEffect(fontSize, themeId, lineHeight, fontId, paged, justify, userFonts, viewport, speaking, following, along != null) {
-        prefs.fontSize = fontSize; prefs.theme = themeId; prefs.lineHeight = lineHeight
+    LaunchedEffect(chapter, webView) { webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString()) }
+    LaunchedEffect(webView, fontSize, themeId, pageMode, pageDark, lineHeight, fontId, paged, justify, userFonts, viewport, speaking, following, along != null) {
+        prefs.fontSize = fontSize; prefs.theme = themeId; prefs.pageMode = pageMode; prefs.lineHeight = lineHeight
         prefs.font = fontId; prefs.paged = paged; prefs.justify = justify
         webView.setBackgroundColor(theme.bg.toArgb())
         webView.evaluateJavascript("if(window.BamR){var k=${applyJs()};BamR.restore(k,null);}", null)
@@ -895,13 +919,15 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     val marked = bookmarks.any { it.position.substringBefore(':') == chapter.toString() && abs(it.progress - overall()) < 0.002f }
 
     Box(Modifier.fillMaxSize().background(theme.bg)) {
-        AndroidView(
-            { webView },
-            Modifier.fillMaxSize().onSizeChanged {
-                val v = IntSize((it.width / density).roundToInt(), (it.height / density).roundToInt())
-                if (v.width > 0 && v.height > 0 && v != viewport) viewport = v
-            },
-        )
+        key(webView) {
+            AndroidView(
+                { webView },
+                Modifier.fillMaxSize().onSizeChanged {
+                    val v = IntSize((it.width / density).roundToInt(), (it.height / density).roundToInt())
+                    if (v.width > 0 && v.height > 0 && v != viewport) viewport = v
+                },
+            )
+        }
         flip?.let { f -> PageFlip(f, pageRtl) { if (flip === f) flip = null } }
         if (paged && !chrome && !speaking && !following) {
             Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 10.dp, start = 24.dp, end = 24.dp).fillMaxWidth()) {
@@ -954,6 +980,9 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
                         val snip = runCatching { JSONObject("{\"v\":$raw}").getString("v") }.getOrDefault("")
                         host.addBookmark(pos, snip.ifBlank { chTitle }, ov)
                     }
+                }
+                ChromeIcon(if (pageDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, if (pageDark) s.t("صفحة نهارية", "Day page") else s.t("صفحة ليلية", "Night page")) {
+                    pageMode = if (pageDark) PageMode.DAY else PageMode.NIGHT
                 }
                 ChromeIcon(Icons.Rounded.Share, s.t("مشاركة", "Share")) { host.share(context, s) }
             },
@@ -1053,15 +1082,19 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
                     Switch(justify, { justify = it }, colors = SwitchDefaults.colors(checkedTrackColor = Bam.Coral))
                 }
                 Text(s.t("الخلفية", "Background"), style = MaterialTheme.typography.titleMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PageMode.entries.forEach { m -> Chip(s.t(m.ar, m.en), m == pageMode) { pageMode = m } }
+                }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(READER_THEMES) { t ->
                         val sel = t.id == themeId
+                        val look = t.look(pageDark)
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { themeId = t.id }) {
                             Box(
-                                Modifier.size(52.dp).clip(CircleShape).background(t.bg)
+                                Modifier.size(52.dp).clip(CircleShape).background(look.bg)
                                     .border(if (sel) 3.dp else 1.dp, if (sel) Bam.Coral else Bam.Stroke, CircleShape),
                                 contentAlignment = Alignment.Center,
-                            ) { Text("Aa", color = t.fg, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal) }
+                            ) { Text("Aa", color = look.fg, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal) }
                             Text(s.t(t.ar, t.en), style = MaterialTheme.typography.labelSmall, color = if (sel) Bam.Coral else Bam.Muted)
                         }
                     }

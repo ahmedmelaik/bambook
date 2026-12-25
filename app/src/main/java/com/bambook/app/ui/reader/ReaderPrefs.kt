@@ -3,41 +3,65 @@ package com.bambook.app.ui.reader
 import android.content.Context
 import androidx.compose.ui.graphics.Color
 
-/** Reading themes; [bgCss] can carry gradients/texture for the "paper" look. */
-data class ReaderTheme(
-    val id: String,
-    val ar: String,
-    val en: String,
-    val bg: Color,
-    val fg: Color,
-    val bgCss: String,
-    val fgHex: String,
-    val dark: Boolean = false,
-)
+/** Colours of one book page; [bgCss] can carry gradients/texture for the "paper" look. */
+class PageLook(val dark: Boolean, back: Long, text: Long, css: String? = null) {
+    val bg = Color(back)
+    val fg = Color(text)
+    val fgHex = hex(text)
+    val bgCss = if (css == null) hex(back) else "$css ${hex(back)}"
+
+    private fun hex(c: Long) = "#%06X".format(java.util.Locale.ROOT, c and 0xFFFFFF)
+}
+
+/** A reading theme: the same character by [day] and by [night]. */
+class ReaderTheme(val id: String, val ar: String, val en: String, val day: PageLook, val night: PageLook) {
+    fun look(dark: Boolean) = if (dark) night else day
+}
 
 private const val PAPER_NOISE = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>" +
     "<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/>" +
     "<feColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .09 0'/></filter>" +
     "<rect width='100%' height='100%' filter='url(%23n)'/></svg>\")"
 
+private fun day(back: Long, text: Long, css: String? = null) = PageLook(false, back, text, css)
+private fun night(back: Long, text: Long, css: String? = null) = PageLook(true, back, text, css)
+
 val READER_THEMES = listOf(
-    ReaderTheme("light", "فاتح", "Light", Color(0xFFFBF8F3), Color(0xFF1C2621), "#FBF8F3", "#1C2621"),
+    ReaderTheme("light", "عاجي", "Ivory", day(0xFFFBF8F3, 0xFF1C2621), night(0xFF1D1C1A, 0xFFDAD5CC)),
     ReaderTheme(
-        "paper", "ورق", "Paper", Color(0xFFF3E7CE), Color(0xFF3B2F22),
-        "$PAPER_NOISE, radial-gradient(ellipse at 50% 35%, #F8EFDB 0%, #EEDFBF 70%, #E4D1AA 100%) #F3E7CE", "#3B2F22",
+        "paper", "ورق", "Paper",
+        day(0xFFF3E7CE, 0xFF3B2F22, "$PAPER_NOISE, radial-gradient(ellipse at 50% 35%, #F8EFDB 0%, #EEDFBF 70%, #E4D1AA 100%)"),
+        night(0xFF2A241B, 0xFFDCCFB8, "$PAPER_NOISE, radial-gradient(ellipse at 50% 35%, #302920 0%, #282219 70%, #1F1A13 100%)"),
     ),
-    ReaderTheme("sepia", "سيبيا", "Sepia", Color(0xFFF1E6D0), Color(0xFF4A3B2A), "#F1E6D0", "#4A3B2A"),
-    ReaderTheme("calm", "هادئ", "Calm", Color(0xFFE3EBE4), Color(0xFF23332B), "#E3EBE4", "#23332B"),
-    ReaderTheme("mist", "ضباب", "Mist", Color(0xFFE6EAF0), Color(0xFF26303D), "#E6EAF0", "#26303D"),
-    ReaderTheme("dusk", "غروب", "Dusk", Color(0xFF2B2622), Color(0xFFE4D6C3), "#2B2622", "#E4D6C3", dark = true),
-    ReaderTheme("night", "ليلي", "Night", Color(0xFF141A17), Color(0xFFCFC9BE), "#141A17", "#CFC9BE", dark = true),
-    ReaderTheme("black", "أسود", "Black", Color(0xFF000000), Color(0xFFA9A398), "#000000", "#A9A398", dark = true),
+    ReaderTheme("sepia", "سيبيا", "Sepia", day(0xFFF1E6D0, 0xFF4A3B2A), night(0xFF33281B, 0xFFE2CFAF)),
+    ReaderTheme("calm", "هادئ", "Calm", day(0xFFE3EBE4, 0xFF23332B), night(0xFF1C2A22, 0xFFC9D8CD)),
+    ReaderTheme("mist", "ضباب", "Mist", day(0xFFE6EAF0, 0xFF26303D), night(0xFF1C2430, 0xFFC8D2DF)),
+    ReaderTheme("dusk", "غروب", "Dusk", day(0xFFF9E7DB, 0xFF452B20), night(0xFF2B2622, 0xFFE4D6C3)),
+    ReaderTheme("night", "حبر", "Ink", day(0xFFECECE9, 0xFF1A1E1C), night(0xFF141A17, 0xFFCFC9BE)),
+    ReaderTheme("black", "صافٍ", "Pure", day(0xFFFFFFFF, 0xFF111111), night(0xFF000000, 0xFFA9A398)),
 )
+
+/** When the page of a book is dark. */
+enum class PageMode(val id: String, val ar: String, val en: String) {
+    AUTO("auto", "مثل التطبيق", "Like the app"), DAY("day", "نهاري", "Day"), NIGHT("night", "ليلي", "Night");
+
+    fun dark(app: Boolean) = when (this) { AUTO -> app; DAY -> false; NIGHT -> true }
+
+    companion object {
+        /** Themes that were always dark before v0.26: whoever reads in one keeps a dark page. */
+        private val ONCE_DARK = setOf("dusk", "night", "black")
+        fun of(saved: String?, theme: String) = entries.firstOrNull { it.id == saved } ?: if (theme in ONCE_DARK) NIGHT else AUTO
+    }
+}
 
 class ReaderPrefs(context: Context) {
     private val p = context.getSharedPreferences("reader", Context.MODE_PRIVATE)
     var fontSize: Int get() = p.getInt("font", 110); set(v) = p.edit().putInt("font", v).apply()
     var theme: String get() = p.getString("themeId", "paper")!!; set(v) = p.edit().putString("themeId", v).apply()
+    var pageMode: PageMode get() = PageMode.of(p.getString("pageMode", null), theme); set(v) = p.edit().putString("pageMode", v.id).apply()
+
+    /** PDF pages with their colours turned over. */
+    var pdfNight: Boolean get() = p.getBoolean("pdfNight", false); set(v) = p.edit().putBoolean("pdfNight", v).apply()
     var lineHeight: Float get() = p.getFloat("lh", 1.7f); set(v) = p.edit().putFloat("lh", v).apply()
     var font: String get() = p.getString("fontId", "book")!!; set(v) = p.edit().putString("fontId", v).apply()
     var paged: Boolean get() = p.getBoolean("paged", true); set(v) = p.edit().putBoolean("paged", v).apply()

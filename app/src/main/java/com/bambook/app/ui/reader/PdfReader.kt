@@ -54,6 +54,7 @@ import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.RoundButton
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.theme.Bam
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -106,7 +107,8 @@ private class PdfDoc(pfd: ParcelFileDescriptor) {
         }
     }
 
-    fun close() = runCatching { renderer.close() }
+    /** Waits for the page being drawn: closing under it throws, and the file would stay open. */
+    fun close() { CoroutineScope(Dispatchers.IO).launch { mutex.withLock { runCatching { renderer.close() } } } }
 }
 
 private val INVERT = ColorFilter.colorMatrix(
@@ -136,13 +138,14 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
     val list = rememberLazyListState(start)
     val scope = rememberCoroutineScope()
     var chrome by remember { mutableStateOf(false) }
-    var night by remember { mutableStateOf(false) }
+    val prefs = remember { ReaderPrefs(context) }
+    var night by remember { mutableStateOf(prefs.pdfNight) }
     var scale by remember { mutableFloatStateOf(1f) }
     var offsetX by remember { mutableFloatStateOf(0f) }
     var firstAspect by remember { mutableFloatStateOf(0.707f) }
     var sliderValue by remember { mutableStateOf<Float?>(null) }
 
-    LaunchedEffect(Unit) { if (count > 0) firstAspect = doc.aspect(0) }
+    LaunchedEffect(Unit) { if (count > 0) runCatching { doc.aspect(0) }.onSuccess { firstAspect = it } }
     LaunchedEffect(list) {
         snapshotFlow { list.firstVisibleItemIndex }.debounce(400).collect { i ->
             host.save(if (count <= 1) 1f else i.toFloat() / (count - 1), i.toString())
@@ -151,6 +154,7 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
 
     var comfort by remember { mutableStateOf(false) }
     if (comfort) ComfortSheet { comfort = false }
+    PageBars(night)
     VolumeTurns { next -> scope.launch { list.animateScrollToItem((list.firstVisibleItemIndex + if (next) 1 else -1).coerceIn(0, (count - 1).coerceAtLeast(0))) } }
 
     LaunchedEffect(speaking, speech.chapter) { if (speaking && speech.sentence != null && list.firstVisibleItemIndex != speech.chapter) list.scrollToItem(speech.chapter) }
@@ -249,7 +253,7 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                 Chip(
                     if (night) s.t("نهاري", "Light") else s.t("ليلي", "Night"), false,
                     icon = if (night) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, tone = Tone.NIGHT,
-                ) { night = !night }
+                ) { night = !night; prefs.pdfNight = night }
                 RoundButton(Icons.Rounded.BrightnessMedium, s.t("راحة القراءة", "Reading comfort"), tone = Tone.NIGHT) { comfort = true }
             },
             more = {

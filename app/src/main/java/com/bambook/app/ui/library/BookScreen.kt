@@ -118,7 +118,7 @@ fun BookScreen(container: AppContainer, nav: NavController, id: Long) {
             )
             if (b.series.isNotBlank()) Text(
                 s.t("من سلسلة «${b.series}»", "From the series “${b.series}”") + (b.seriesIndex?.let { " · ${fmt(it)}" } ?: ""),
-                color = color.copy(alpha = 1f), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp),
+                color = if (Bam.palette.dark) Bam.Ink else color.copy(alpha = 1f), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp),
             )
 
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
