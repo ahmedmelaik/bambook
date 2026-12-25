@@ -5,7 +5,7 @@
 ## ١. قبل كل شيء
 
 - حساب مطوّر على Play Console. الحسابات الشخصية المنشأة بعد ١٣ نوفمبر ٢٠٢٣ تحتاج إلى اختبار مغلق: ١٢ مختبرًا على الأقل لمدة ١٤ يومًا متصلة، قبل طلب النشر للجميع.
-- سياسة الخصوصية على رابط عام. ضع `docs/privacy-policy.html` على موقعك، ثم اكتب الرابط في `POLICY_PAGE` داخل `Publish.kt` ليظهر في التطبيق أيضًا.
+- سياسة الخصوصية منشورة على https://mktaps.com/pickbook/privacy، والرابط في `Publish.POLICY_PAGE`. تقدمها خدمة Cloudflare Worker مستقلة عن الموقع اسمها `pickbook-policy`. بعد أي تعديل في `docs/privacy-policy.html` ضع فيها رقم الـ commit الجديد و`sha256sum` الملف.
 - بريد التواصل موجود في مكان واحد: `Publish.EMAIL`. بعد أي تعديل شغّل `python3 tools/policy.py` ليتجدد ملف السياسة.
 
 ## ٢. مفتاح الرفع (مرة واحدة)
@@ -37,7 +37,7 @@ base64 -w0 upload.jks > upload.txt
 
 | السؤال | الإجابة |
 |---|---|
-| Privacy policy | رابط الصفحة على موقعك |
+| Privacy policy | https://mktaps.com/pickbook/privacy |
 | App access | كل الميزات متاحة بلا تسجيل دخول |
 | Ads | لا يحتوي على إعلانات |
 | Content rating | الفئة: Reference أو Utility. لا عنف ولا مقامرة ولا تواصل بين المستخدمين. يمكن فتح صفحات ويب عند البحث عن غلاف أو معنى |
