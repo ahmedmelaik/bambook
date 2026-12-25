@@ -169,3 +169,6 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 - `PageBars(dark)`: the phone's status icons follow the page's colour. `values-night` keeps the start window dark.
 - Fixes: last audiobook place saved when the service ends; skipping before the length is known; no more silent wipe of the database when a migration is missing (**always write a migration**); another file with the same name no longer replaces an imported book; a failed cover keeps the old one; the reading-aloud wake lock is let go; PDFs with a password or damaged ones show a message; comics whose cached pages were cleared are unpacked again; a locked book locks again when the app was left; scripts in a book cannot open web pages; the reader survives the loss of the WebView process.
 - `LooksTest` checks contrast of every palette and page theme.
+
+## v0.26.1
+- EPUB and CBZ are unpacked by `formats/BookZip.kt`, from the list at the end of the zip. `ZipInputStream` stopped with "invalid stored block lengths" at empty folders or files marked as compressed. A damaged part no longer stops the book: a damaged chapter shows a page that says so, and an unfinished download gets a clear message.

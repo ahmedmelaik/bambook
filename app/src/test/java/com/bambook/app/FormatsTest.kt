@@ -9,6 +9,7 @@ import com.bambook.app.formats.OpdsLink
 import com.bambook.app.formats.PdfLines
 import com.bambook.app.formats.TextParser
 import com.bambook.app.formats.TxtChapters
+import com.bambook.app.formats.UnsupportedBookException
 import com.bambook.app.formats.WordSearch
 import com.bambook.app.formats.epub.EpubParser
 import com.bambook.app.formats.epub.MediaOverlay
@@ -23,6 +24,7 @@ import java.io.File
 import java.nio.charset.Charset
 import java.nio.file.Files
 import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 class FormatsTest {
@@ -73,6 +75,68 @@ class FormatsTest {
         assertEquals("s2", b.toc[1].anchor)
         assertEquals("السلسلة" to 2f, EpubParser.readSeries(epub().inputStream()))
         assertFalse("a zip must not write outside its folder", File(dir, "outside.txt").exists())
+    }
+
+    /** The place of [name]'s own header in a zip, and of its content after it. */
+    private fun ByteArray.entry(name: String): Pair<Int, Int> {
+        val n = name.toByteArray()
+        val at = (0..size - n.size).first { i -> n.indices.all { this[i + it] == n[it] } }
+        return at - 30 to at + n.size
+    }
+
+    /** Adds an empty entry marked as compressed with no bytes at all, the way some book makers do. */
+    private fun withHollow(book: ByteArray, name: String): ByteArray {
+        val n = name.toByteArray()
+        fun le(v: Int, bytes: Int) = ByteArray(bytes) { (v shr (8 * it)).toByte() }
+        fun int(at: Int) = (0..3).sumOf { (book[at + it].toInt() and 0xff) shl (8 * it) }
+        val end = book.size - 22
+        val list = int(end + 16)
+        val count = (book[end + 10].toInt() and 0xff) + 1
+        val sizes = le(0, 4) + le(0, 4) + le(0, 4) + le(n.size, 2) + le(0, 2)
+        val local = le(0x04034b50, 4) + le(20, 2) + le(0, 2) + le(8, 2) + le(0, 4) + sizes + n
+        val listed = le(0x02014b50, 4) + le(20, 2) + le(20, 2) + le(0, 2) + le(8, 2) + le(0, 4) + sizes + le(0, 2) + le(0, 2) + le(0, 2) + le(0, 4)
+        // The new entry goes first, so every other one moves by its length.
+        val old = book.copyOfRange(list, end)
+        var at = 0
+        while (at < old.size) {
+            fun short(i: Int) = (old[i].toInt() and 0xff) or ((old[i + 1].toInt() and 0xff) shl 8)
+            le(int(list + at + 42) + local.size, 4).copyInto(old, at + 42)
+            at += 46 + short(at + 28) + short(at + 30) + short(at + 32)
+        }
+        val entries = listed + le(0, 4) + n + old
+        return local + book.copyOfRange(0, list) + entries +
+            le(0x06054b50, 4) + le(0, 4) + le(count, 2) + le(count, 2) + le(entries.size, 4) + le(local.size + list, 4) + le(0, 2)
+    }
+
+    private fun read(book: ByteArray) = File(dir, "z${book.contentHashCode()}").let { EpubParser.parse(it, EpubParser.unzip(book.inputStream(), it)) }
+
+    @Test fun emptyEntriesMarkedAsCompressedDoNotStopTheBook() {
+        for (name in listOf("OPS/", "OPS/empty.css")) {
+            val book = withHollow(epub(), name)
+            val old = runCatching { ZipInputStream(book.inputStream()).use { z -> while (z.nextEntry != null) z.readBytes() } }
+            assertEquals("invalid stored block lengths", old.exceptionOrNull()?.message)
+            assertEquals(2, read(book).chapters.size)
+        }
+        val comic = withHollow(zip("p/2.jpg" to "b", "p/10.jpg" to "c", "p/1.jpg" to "a"), "p/")
+        val pages = ComicExtractor.extract(BookFormat.CBZ, { comic.inputStream() }, { error("not needed") }, File(dir, "c"))
+        assertEquals(listOf("a", "b", "c"), pages.map { it.readText() })
+    }
+
+    @Test fun damagedPartsLeaveTheRestOfTheBook() {
+        fun spoiled(name: String) = epub().also { b -> b.entry(name).second.let { b.fill(0, it, it + 8) } }
+        val chapter = read(spoiled("OPS/two.xhtml"))
+        assertEquals(2, chapter.chapters.size)
+        assertTrue(chapter.chapters[0].file.readText().contains("نص أول"))
+        assertTrue(chapter.chapters[1].file.readText().contains("هذا الجزء تالف"))
+        assertTrue(read(spoiled("OPS/one.mp3")).chapters[1].file.readText().contains("نص ثالث"))
+    }
+
+    @Test fun unfinishedDownloadsSaySo() {
+        val book = epub()
+        for (size in listOf(book.size / 4, book.size / 2)) {
+            val e = runCatching { read(book.copyOf(size)) }.exceptionOrNull()
+            assertTrue("$e", e is UnsupportedBookException && e.message!!.contains("تالف"))
+        }
     }
 
     @Test fun narrationKeepsOnlyClipsWithSound() {

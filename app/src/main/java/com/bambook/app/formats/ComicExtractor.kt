@@ -5,7 +5,6 @@ import org.apache.commons.compress.archivers.sevenz.SevenZFile
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import java.io.File
 import java.io.InputStream
-import java.util.zip.ZipInputStream
 
 object ComicExtractor {
     private val IMAGE_EXT = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "avif", "heic")
@@ -27,12 +26,7 @@ object ComicExtractor {
                     if (!e.isDirectory && isImage(e.name)) target(dir, e.name).outputStream().use { tar.copyTo(it) }
                 }
             }
-            else -> ZipInputStream(open().buffered()).use { zis ->
-                while (true) {
-                    val e = zis.nextEntry ?: break
-                    if (!e.isDirectory && isImage(e.name)) target(dir, e.name).outputStream().use { zis.copyTo(it) }
-                }
-            }
+            else -> BookZip.extract(open(), dir) { name -> if (isImage(name)) target(dir, name) else null }
         }
         val pages = list(dir)
         if (pages.isEmpty()) throw UnsupportedBookException("لا توجد صور داخل ملف الكوميكس", "No images found in this comic")
