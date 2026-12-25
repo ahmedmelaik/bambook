@@ -1,0 +1,788 @@
+Turning books into audio	Kitapları sese dönüştürme
+The audiobook is ready. Add its folder in Audio.	Sesli kitap hazır. Klasörünü Ses bölümüne ekleyin.
+It stopped. Start it again to go on from there.	Durdu. Kaldığı yerden devam etmek için yeniden başlatın.
+Turning the book into audio: {0}%	Kitap sese dönüştürülüyor: %{0}
+Stop	Durdur
+Turn the book into an audiobook	Kitabı sesli kitaba dönüştür
+{0}: chapter {1} of {2}. You can leave the app.	{0}: bölüm {1} / {2}. Uygulamadan çıkabilirsiniz.
+"{0}" is ready. Add its folder in Audio to listen.	"{0}" hazır. Dinlemek için klasörünü Ses bölümüne ekleyin.
+It stopped. Start again with the same folder to go on from there.	Durdu. Kaldığı yerden devam etmek için aynı klasörle yeniden başlatın.
+One M4A file per chapter, in the chosen voice and style, in a folder you pick. A long book can take hours.	Her bölüm için, seçtiğiniz ses ve üslupla, seçtiğiniz klasörde bir M4A dosyası. Uzun bir kitap saatler sürebilir.
+Pick a folder and start	Klasör seç ve başla
+Download a voice and switch on Pickbook's voices first.	Önce bir ses indirin ve Pickbook seslerini açın.
+Kareem • Arabic	Kareem • Arapça
+Dii • Arabic, female	Dii • Arapça, kadın sesi
+Ryan • English	Ryan • İngilizce
+Ryan Light • English	Ryan Hafif • İngilizce
+Kristin • English, female	Kristin • İngilizce, kadın sesi
+Unknown Kindle format	Bilinmeyen Kindle biçimi
+Unsupported format	Desteklenmeyen biçim
+Could not open the file. It may have been moved or deleted.	Dosya açılamadı. Taşınmış veya silinmiş olabilir.
+KFX/KFLX is Amazon's closed format and no open library can read it on a phone. Convert the book to EPUB or AZW3 with Calibre and the KFX Input plugin, then open it here.	KFX/KFLX, Amazon'un kapalı biçimidir ve hiçbir açık kitaplık onu telefonda okuyamaz. Kitabı Calibre ve KFX Input eklentisiyle EPUB veya AZW3'e dönüştürüp burada açın.
+No images found in this comic	Bu çizgi romanda resim bulunamadı
+This RAR file is password protected	Bu RAR dosyası parola korumalı
+RAR5 archives are not supported yet. Convert it to CBZ.	RAR5 arşivleri henüz desteklenmiyor. CBZ'ye dönüştürün.
+Empty FB2 file	Boş FB2 dosyası
+This book is DRM protected and cannot be opened	Bu kitap DRM korumalı ve açılamaz
+Damaged EPUB file (no OPF)	Bozuk EPUB dosyası (OPF yok)
+The book has no pages	Kitapta sayfa yok
+Not a valid Kindle/MOBI file	Geçerli bir Kindle/MOBI dosyası değil
+Unsupported compression	Desteklenmeyen sıkıştırma
+Keep listening	Dinlemeye devam et
+All audiobooks	Tüm sesli kitaplar
+Reading reminder	Okuma hatırlatıcısı
+One notification a day at the time you choose. It stays away when today's goal ({0} min) is already reached.	Seçtiğiniz saatte günde bir bildirim. Bugünün hedefine ({0} dk) ulaştıysanız görünmez.
+Remind me every day	Her gün hatırlat
+Time: 	Saat: 
+Notifications for Pickbook are off on your phone, so the reminder cannot show.	Pickbook bildirimleri telefonunuzda kapalı, bu yüzden hatırlatıcı görünemez.
+Allow notifications	Bildirimlere izin ver
+Reminder time	Hatırlatma saati
+Save	Kaydet
+Cancel	İptal
+1 minute	1 dakika
+{0} minutes	{0} dakika
+Time to read	Okuma zamanı
+Go on with “{0}”	"{0}" ile devam edin
+{0} left to reach today's goal	Bugünün hedefine {0} kaldı
+Today's goal: {0}	Bugünün hedefi: {0}
+Reading aloud	Sesli okuma
+Previous sentence	Önceki cümle
+Pause	Duraklat
+Play	Oynat
+Next sentence	Sonraki cümle
+Close	Kapat
+Use your phone's lock to come in.	Girmek için telefonunuzun kilidini kullanın.
+Home	Ana sayfa
+Library	Kitaplık
+Audio	Ses
+You finished “{0}”!	"{0}" bitti!
+Book number {0} this year. Well done!	Bu yılki {0}. kitabınız. Tebrikler!
+Today's goal reached!	Bugünün hedefine ulaştınız!
+You read {0} minutes today.	Bugün {0} dakika okudunuz.
+Share	Paylaş
+I just finished “{0}” 📚	"{0}" kitabını yeni bitirdim 📚
+Great	Harika
+Unlock	Kilidi aç
+This book is locked	Bu kitap kilitli
+Use your phone's lock to open it.	Açmak için telefonunuzun kilidini kullanın.
+Unlock the book	Kitabın kilidini aç
+Lock this book	Bu kitabı kilitle
+Your phone's lock is asked when it opens.	Açılırken telefonunuzun kilidi sorulur.
+Lock	Kilit
+Turn on the lock	Kilidi etkinleştir
+Turn off the lock	Kilidi kapat
+Lock the app	Uygulamayı kilitle
+With fingerprint, face or the phone's code, on opening and a minute after you leave. To lock one book, open its details.	Parmak izi, yüz veya telefon koduyla; açılışta ve çıktıktan bir dakika sonra. Tek bir kitabı kilitlemek için ayrıntılarını açın.
+Set a screen lock on your phone first.	Önce telefonunuzda bir ekran kilidi ayarlayın.
+Keep reading	Okumaya devam et
+A random book	Rastgele bir kitap
+What's new	Yenilikler
+Privacy policy	Gizlilik politikası
+Terms of use	Kullanım koşulları
+Open-source licences	Açık kaynak lisansları
+Sources and credits	Kaynaklar ve teşekkürler
+Last updated: {0}	Son güncelleme: {0}
+Read it on the web	Web'de oku
+Pickbook is built with open-source software and fonts. Tap one to read its licence.	Pickbook açık kaynaklı yazılımlar ve yazı tipleriyle yapıldı. Lisansını okumak için birine dokunun.
+12 languages	12 dil
+Choose the app's language in the settings.	Uygulamanın dilini ayarlardan seçin.
+Notes in place	Notlar yerinde
+Touch a footnote's number and its words open over the page.	Bir dipnotun numarasına dokunun, metni sayfanın üzerinde açılsın.
+Your own shelves	Kendi raflarınız
+Arrange your books on shelves you name yourself.	Kitaplarınızı adını sizin verdiğiniz raflara dizin.
+One notification a day, at the time you choose.	Seçtiğiniz saatte günde bir bildirim.
+In the car	Arabada
+Your audiobooks in Android Auto.	Sesli kitaplarınız Android Auto'da.
+Your quotes in a file	Alıntılarınız bir dosyada
+Save highlights and notes as a text or Markdown file.	Vurguları ve notları metin veya Markdown dosyası olarak kaydedin.
+Search in PDF files	PDF dosyalarında arama
+Search and read-aloud in PDF files, on every phone.	Her telefonda PDF dosyalarında arama ve sesli okuma.
+The short version	Kısaca
+Your books, notes and reading history stay on your phone. Pickbook needs no account, shows no ads, and none of your data reaches us.	Kitaplarınız, notlarınız ve okuma geçmişiniz telefonunuzda kalır. Pickbook hesap istemez, reklam göstermez ve hiçbir veriniz bize ulaşmaz.
+When Pickbook goes online	Pickbook ne zaman internete bağlanır
+Only when you ask for something that needs it. Every site it reaches sees your internet address, as with any visit to a site.	Yalnızca bunu gerektiren bir şey istediğinizde. Bağlanılan her site, her site ziyaretinde olduğu gibi internet adresinizi görür.
+Covers and book details	Kapaklar ve kitap bilgileri
+When you search for them, the book's title and author are sent to Google Books, Open Library and Apple. You can also open Google Images inside the app.	Bunları aradığınızda kitabın adı ve yazarı Google Books, Open Library ve Apple'a gönderilir. Uygulama içinde Google Görseller'i de açabilirsiniz.
+Free books	Ücretsiz kitaplar
+The catalog you open receives your search words and the books you download. The password of a catalog you add is kept on your phone and sent only to that catalog.	Açtığınız katalog, arama sözcüklerinizi ve indirdiğiniz kitapları alır. Eklediğiniz bir kataloğun parolası telefonunuzda saklanır ve yalnızca o kataloğa gönderilir.
+Word meanings	Sözcük anlamları
+The word you select is sent to Wiktionary. If you open another site, such as Almaany or Google Translate, it receives the text you selected.	Seçtiğiniz sözcük Wiktionary'ye gönderilir. Almaany veya Google Çeviri gibi başka bir site açarsanız seçtiğiniz metin ona gider.
+Translation	Çeviri
+Texts are translated on your phone by Google's ML Kit and are not sent anywhere. From this tool Google may collect the phone's model, the app's version, the languages chosen, an identifier and performance data, for diagnostics and usage analytics.	Metinler telefonunuzda Google ML Kit ile çevrilir ve hiçbir yere gönderilmez. Google bu araç üzerinden, tanılama ve kullanım analizi için telefon modelini, uygulama sürümünü, seçilen dilleri, bir tanımlayıcıyı ve performans verilerini toplayabilir.
+Pickbook's voices	Pickbook sesleri
+Voices are downloaded from GitHub when you ask for them, and then run on your phone.	Sesler istediğinizde GitHub'dan indirilir, sonra telefonunuzda çalışır.
+Reading aloud with the phone's voice	Telefonun sesiyle sesli okuma
+This is done by the voice engine installed on your phone, which has its maker's own privacy policy.	Bunu telefonunuzda yüklü ses motoru yapar; onun için üreticisinin gizlilik politikası geçerlidir.
+Permissions	İzinler
+Notifications for playback and reminders, only the folders you choose, the internet for what is written above, and starting after a restart to set the reminder. The fingerprint lock is your phone's own; Pickbook never sees your fingerprint.	Oynatma ve hatırlatıcılar için bildirimler, yalnızca seçtiğiniz klasörler, yukarıda yazılanlar için internet ve hatırlatıcıyı kurmak için yeniden başlatma sonrası çalışma. Parmak izi kilidi telefonunuza aittir; Pickbook parmak izinizi asla görmez.
+Backups	Yedekler
+The backup file is saved where you choose and never reaches us. If your phone's own backup is on, Android may keep the app's data in your Google account.	Yedek dosyası seçtiğiniz yere kaydedilir ve bize asla ulaşmaz. Telefonunuzun kendi yedeklemesi açıksa Android, uygulama verilerini Google hesabınızda saklayabilir.
+Deleting your data	Verilerinizi silme
+Remove a book from the library, clear the app's data, or uninstall it, and the data is gone from your phone. We hold no copy that you would need to ask us to delete.	Kitaplıktan bir kitabı kaldırın, uygulama verilerini temizleyin veya uygulamayı kaldırın; veriler telefonunuzdan silinir. Bizde, silinmesini istemeniz gereken bir kopya yoktur.
+Children	Çocuklar
+Pickbook is a general app, not directed to children, and we do not knowingly collect any data from them.	Pickbook genel bir uygulamadır, çocuklara yönelik değildir ve bilerek onlardan veri toplamayız.
+Changes and contact	Değişiklikler ve iletişim
+If this policy changes, its new text appears here with its date. For any question, write to {0} at {1}.	Bu politika değişirse yeni metni tarihiyle burada yayımlanır. Sorularınız için {0} ile iletişime geçin: {1}.
+Using Pickbook	Pickbook'u kullanma
+You may use Pickbook to read and listen to your books. By using it you agree to these terms.	Pickbook'u kitaplarınızı okumak ve dinlemek için kullanabilirsiniz. Kullanarak bu koşulları kabul edersiniz.
+Your books	Kitaplarınız
+Add only books you have the right to use. Pickbook does not open copy-protected books or help remove their protection.	Yalnızca kullanma hakkınız olan kitapları ekleyin. Pickbook kopya korumalı kitapları açmaz ve korumalarını kaldırmaya yardım etmez.
+Free books and other sites	Ücretsiz kitaplar ve diğer siteler
+Free books, covers and meanings come from sites we do not run. Copyright differs from country to country, so check the law where you live before you download.	Ücretsiz kitaplar, kapaklar ve anlamlar bizim yönetmediğimiz sitelerden gelir. Telif hakkı ülkeden ülkeye değişir; indirmeden önce ülkenizin yasasına bakın.
+Sharing quotes	Alıntı paylaşma
+You are responsible for what you share from books. Respect the rights of their authors.	Kitaplardan paylaştıklarınızdan siz sorumlusunuz. Yazarlarının haklarına saygı gösterin.
+No warranty	Garanti yok
+The app is provided as it is. We do our best to make it work well, but we do not promise that it is free of errors or that translations and meanings are right. Keep a copy of files that matter to you. This does not limit rights the law of your country gives you.	Uygulama olduğu gibi sunulur. İyi çalışması için elimizden geleni yaparız, ancak hatasız olduğuna veya çeviri ve anlamların doğru olduğuna söz vermeyiz. Sizin için önemli dosyaların bir kopyasını saklayın. Bu, ülkenizin yasalarının size verdiği hakları sınırlamaz.
+These terms may change with the app; the new text appears here with its date. For any question, write to {0}.	Bu koşullar uygulamayla birlikte değişebilir; yeni metin tarihiyle burada yayımlanır. Sorularınız için {0} adresine yazın.
+Word meanings, under CC BY-SA	Sözcük anlamları, CC BY-SA lisansıyla
+Free Arabic texts	Özgür Arapça metinler
+Classics, carefully made	Özenle hazırlanmış klasikler
+Books under open licences	Açık lisanslı kitaplar
+Over 70,000 classics	70.000'den fazla klasik
+Names and marks	Adlar ve markalar
+The names and marks mentioned belong to their owners, who are not connected with Pickbook.	Anılan adlar ve markalar sahiplerine aittir; bu kişilerin Pickbook ile bağlantısı yoktur.
+Write to us at {0}	Bize yazın: {0}
+About Pickbook	Pickbook hakkında
+Version {0}	Sürüm {0}
+Your library for books you read and listen to.	Okuduğunuz ve dinlediğiniz kitapların kitaplığı.
+Rate on Google Play	Google Play'de değerlendir
+Share Pickbook	Pickbook'u paylaş
+I read and listen to my books in Pickbook	Kitaplarımı Pickbook'ta okuyor ve dinliyorum
+Contact us	Bize ulaşın
+Audiobook details	Sesli kitap ayrıntıları
+Search online	İnternette ara
+From phone	Telefondan
+Title	Başlık
+Author	Yazar
+Narrator	Seslendiren
+Series	Seri
+No.	No.
+Genre	Tür
+Year	Yıl
+Description	Açıklama
+Folder: one novel or more?	Klasör: tek roman mı, birden çok mu?
+Remove from library	Kitaplıktan kaldır
+Remove this audiobook?	Bu sesli kitap kaldırılsın mı?
+The files on your phone are not deleted. The book comes back when you refresh the folder.	Telefonunuzdaki dosyalar silinmez. Klasörü yenilediğinizde kitap geri gelir.
+Remove	Kaldır
+Unknown author	Bilinmeyen yazar
+Back	Geri
+Audiobooks	Sesli kitaplar
+Series: {0}	Seri: {0}
+Refresh	Yenile
+Pick folder	Klasör seç
+Looking for audiobooks…	Sesli kitaplar aranıyor…
+All	Tümü
+Authors	Yazarlar
+Listening	Dinlenen
+Finished	Biten
+Covers, details	Kapaklar, ayrıntılar
+Tap the folder's name to say if it is one novel or more. Long-press a book to make a series.	Tek roman mı, birden çok mu olduğunu belirtmek için klasör adına dokunun. Seri oluşturmak için bir kitaba uzun basın.
+No audiobooks yet	Henüz sesli kitap yok
+Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details.	Yukarıdaki klasör düğmesine dokunup sesli kitap klasörünüzü seçin. Tek roman mı, birden çok mu diye sorarız; her kitabın kapağını ve ayrıntılarını değiştirebilirsiniz.
+No series yet	Henüz seri yok
+Go to All, long-press the books, then choose "Add to series".	Tümü'ne gidin, kitaplara uzun basın ve "Seriye ekle"yi seçin.
+Nothing here yet	Burada henüz bir şey yok
+Try another filter	Başka bir filtre deneyin
+Single books	Tek kitaplar
+Edit	Düzenle
+Folder type	Klasör türü
+Select all	Tümünü seç
+Add to series	Seriye ekle
+Remove this folder?	Bu klasör kaldırılsın mı?
+Its books ({0}) and your positions in them leave the app. The files stay on the phone.	Kitapları ({0}) ve içlerindeki yeriniz uygulamadan çıkar. Dosyalar telefonda kalır.
+Heard {0} of {1}	{1} kitaptan {0} dinlendi
+Read by {0}	Seslendiren: {0}
+File not found	Dosya bulunamadı
+Edit the note	Notu düzenle
+Bookmark at {0}	Yer imi: {0}
+Note (optional)	Not (isteğe bağlı)
+Delete	Sil
+Sound	Ses ayarı
+Skip silence	Sessizlikleri atla
+For all audiobooks	Tüm sesli kitaplar için
+Volume boost	Sesi yükselt
+For this book only, for quiet recordings	Yalnızca bu kitap için, kısık kayıtlarda
+Off	Kapalı
+Done	Bitti
+10 min	10 dk
+15 min	15 dk
+30 min	30 dk
+45 min	45 dk
+1 hour	1 saat
+Now playing	Şimdi çalıyor
+Audiobook	Sesli kitap
+Chapter {0} of {1}	Bölüm {0} / {1}
+Previous chapter	Önceki bölüm
+Back 10 seconds	10 saniye geri
+Forward 30 seconds	30 saniye ileri
+Next chapter	Sonraki bölüm
+Left 	Kalan 
+Sleep timer	Uyku zamanlayıcısı
+Bookmark	Yer imi
+Opening the book…	Kitap açılıyor…
+Read on from here	Buradan okumaya devam et
+Bookmarks	Yer imleri
+Chapters	Bölümler
+Audio series	Ses serisi
+Edit details of all books	Tüm kitapların ayrıntılarını düzenle
+Rename series	Seriyi yeniden adlandır
+Pause book {0}	{0}. kitabı duraklat
+Listen again	Yeniden dinle
+Continue book {0}	{0}. kitaba devam et
+Start book {0}	{0}. kitaba başla
+Finished • 	Bitti • 
+Left: 	Kalan: 
+One novel	Tek roman
+Several novels	Birden çok roman
+A series	Bir seri
+All the files inside are chapters of one novel	İçindeki tüm dosyalar tek bir romanın bölümleri
+Each file is a novel, and so is each folder inside	Her dosya bir roman, içindeki her klasör de öyle
+Like several novels, grouped in order under the folder's name	Birden çok roman gibi, klasörün adı altında sırayla gruplanır
+What is in this folder?	Bu klasörde ne var?
+Audio files: {0} • Folders: {1}	Ses dosyaları: {0} • Klasörler: {1}
+Apply	Uygula
+Can't open the audio file: access was lost or it was moved	Ses dosyası açılamıyor: erişim kayboldu veya dosya taşındı
+This phone can't play this file's format	Bu telefon bu dosya biçimini çalamıyor
+Pick the audiobooks folder again. Your positions and covers stay.	Sesli kitap klasörünü yeniden seçin. Yeriniz ve kapaklarınız kalır.
+{0} hours	{0} saat
+ {0} min	 {0} dk
+{0} min	{0} dk
+Read-aloud book	Sesli anlatımlı kitap
+Dark mode	Karanlık mod
+Add book files	Kitap dosyaları ekle
+Import a books folder	Kitap klasörü içe aktar
+Settings & language	Ayarlar ve dil
+What will you\nread today?	Bugün ne\nokuyacaksınız?
+{0} days in a row	Art arda {0} gün
+Importing: {0}	İçe aktarılıyor: {0}
+Continue reading	Okumaya devam
+Add your first book	İlk kitabınızı ekleyin
+Reading	Okunan
+All books	Tüm kitaplar
+Collections	Koleksiyonlar
+eBooks	E-kitaplar
+{0} series	{0} seri
+Comics	Çizgi romanlar
+My quotes	Alıntılarım
+Highlights and notes: {0}	Vurgular ve notlar: {0}
+My words	Sözcüklerim
+To practise: {0}	Çalışılacak: {0}
+Words: {0}	Sözcükler: {0}
+Want to read	Okumak istediklerim
+Classics and open books	Klasikler ve açık kitaplar
+Recently added	Son eklenenler
+Import a whole folder	Bütün bir klasörü içe aktar
+We find every book inside it	İçindeki her kitabı buluruz
+Today's goal is done	Bugünün hedefi tamam
+Today's goal	Bugünün hedefi
+{0} of {1} min	{0} / {1} dk
+Day streak	Art arda gün
+New	Yeni
+Add books	Kitap ekle
+Pick your audiobooks folder	Sesli kitap klasörünüzü seçin
+How about this one?	Buna ne dersiniz?
+Books	Kitaplar
+No unfinished books here.	Burada bitmemiş kitap yok.
+Another	Başka
+Listen	Dinle
+Read it	Oku
+Good morning	Günaydın
+Good afternoon	İyi günler
+Good evening	İyi akşamlar
+Part {0}	Kısım {0}
+1 book	1 kitap
+{0} books	{0} kitap
+Edit book	Kitabı düzenle
+From file	Dosyadan
+Link an audiobook	Sesli kitap bağla
+Audiobook: 	Sesli kitap: 
+File: 	Dosya: 
+Share the book	Kitabı paylaş
+Could not share.	Paylaşılamadı.
+Edit details	Ayrıntıları düzenle
+From the series “{0}”	"{0}" serisinden
+Read	Okunan
+Last read	Son okuma
+Added	Eklendi
+Notes	Notlar
+Highlights	Vurgular
+Add to a shelf	Rafa ekle
+The audiobook	Sesli kitabı
+Start reading	Okumaya başla
+Today	Bugün
+Yesterday	Dün
+{0} days ago	{0} gün önce
+{0} mo ago	{0} ay önce
+{0} y ago	{0} yıl önce
+Edit details ({0} books)	Ayrıntıları düzenle ({0} kitap)
+Only the fields you change are saved. The rest stay as they are in each book.	Yalnızca değiştirdiğiniz alanlar kaydedilir. Diğerleri her kitapta olduğu gibi kalır.
+ (different values)	 (farklı değerler)
+Link to audiobooks	Sesli kitaplara bağla
+There are no audiobooks in the app yet.	Uygulamada henüz sesli kitap yok.
+Each book has the closest audiobook. Touch a book to change it.	Her kitaba en yakın sesli kitap eşlendi. Değiştirmek için kitaba dokunun.
+No audiobook	Sesli kitap yok
+Link ({0})	Bağla ({0})
+Find a cover	Kapak bul
+Book and author	Kitap ve yazar
+Search	Ara
+Book sites	Kitap siteleri
+Google Images	Google Görseller
+Couldn't download this picture, try another	Bu resim indirilemedi, başka birini deneyin
+Long-press the picture you like. Open it first for better quality.	Beğendiğiniz resme uzun basın. Daha iyi kalite için önce açın.
+book cover	kitap kapağı
+No connection	Bağlantı yok
+Check the internet and try again	İnterneti kontrol edip yeniden deneyin
+Try again	Yeniden dene
+No cover found	Kapak bulunamadı
+Try a shorter name, or Google Images	Daha kısa bir ad veya Google Görseller'i deneyin
+Cover	Kapak
+Use this	Bunu kullan
+Covers and details online	İnternetten kapaklar ve ayrıntılar
+New search	Yeni arama
+Checked {0} of {1}	{0} / {1} kontrol edildi
+ • saved {0}	 • {0} kaydedildi
+The connection dropped, refresh to try again	Bağlantı koptu, yeniden denemek için yenileyin
+All done	Hepsi tamam
+Covers and details are saved	Kapaklar ve ayrıntılar kaydedildi
+Nothing found	Hiçbir şey bulunamadı
+Try each book on its own in Google Images	Her kitabı Google Görseller'de tek tek deneyin
+Nothing found for	Sonuç bulunamayanlar
+Search yourself	Kendiniz arayın
+Saving…	Kaydediliyor…
+Save selected ({0})	Seçilenleri kaydet ({0})
+Looks for the cover, author, description, genre and year. You review before saving.	Kapağı, yazarı, açıklamayı, türü ve yılı arar. Kaydetmeden önce siz gözden geçirirsiniz.
+Details only go into empty fields. A series you made never changes.	Ayrıntılar yalnızca boş alanlara yazılır. Sizin oluşturduğunuz seri asla değişmez.
+No cover	Kapaksız
+No author	Yazarsız
+Start	Başla
+About 4 seconds per book. You can leave this screen; the search goes on while the app is open.	Kitap başına yaklaşık 4 saniye. Bu ekrandan çıkabilirsiniz; uygulama açıkken arama sürer.
+No such books, all good	Böyle kitap yok, her şey yolunda
+Match	Eşleşti
+Not sure, check it	Emin değiliz, kontrol edin
+Adds: 	Ekler: 
+Your series stays: 	Seriniz aynı kalır: 
+Details	Ayrıntılar
+Other cover	Başka kapak
+This catalog needs a correct sign-in.	Bu katalog doğru bir giriş istiyor.
+Could not open the catalog. Check your internet connection.	Katalog açılamadı. İnternet bağlantınızı kontrol edin.
+Could not search this catalog.	Bu katalogda arama yapılamadı.
+Pickbook can't open this file.	Pickbook bu dosyayı açamıyor.
+Could not download the book.	Kitap indirilemedi.
+From public-domain and open-access libraries	Kamu malı ve açık erişimli kitaplıklardan
+Add a catalog	Katalog ekle
+These books are in the public domain or published as open access. Copyright can differ from country to country.	Bu kitaplar kamu malıdır veya açık erişimle yayımlanmıştır. Telif hakkı ülkeden ülkeye değişebilir.
+Standard Ebooks membership	Standard Ebooks üyeliği
+Your catalogs	Kataloglarınız
+Remove the catalog	Kataloğu kaldır
+Search title or author	Başlık veya yazar ara
+No books here.	Burada kitap yok.
+Download to the library	Kitaplığa indir
+Show more	Daha fazla göster
+Over 70,000 classics, mostly in English	Çoğu İngilizce 70.000'den fazla klasik
+The full catalog for your membership	Üyeliğinizin tam kataloğu
+The newest releases, beautifully made. Search and the full catalog are for members.	Özenle hazırlanmış en yeni yayınlar. Arama ve tam katalog üyeler içindir.
+Free Arabic texts from Wikisource: literature, poetry and heritage	Wikisource'tan özgür Arapça metinler: edebiyat, şiir ve kültür mirası
+Free books under open licences such as Creative Commons	Creative Commons gibi açık lisanslı ücretsiz kitaplar
+Read it now	Şimdi oku
+There is no file in a format Pickbook reads.	Pickbook'un okuduğu biçimde bir dosya yok.
+Add an OPDS catalog	OPDS kataloğu ekle
+Such as the Calibre server at home, or a library that offers an OPDS catalog.	Evdeki Calibre sunucusu veya OPDS kataloğu sunan bir kitaplık gibi.
+Name	Ad
+Address	Adres
+User name (optional)	Kullanıcı adı (isteğe bağlı)
+Password (optional)	Parola (isteğe bağlı)
+Add	Ekle
+New releases are open to everyone. The full catalog is for Patrons Circle members: enter the email you donated with, no password.	Yeni yayınlar herkese açıktır. Tam katalog Patrons Circle üyeleri içindir: bağış yaptığınız e-postayı girin, parola gerekmez.
+Email	E-posta
+My shelves	Raflarım
+Favorites	Favoriler
+Shelf	Raf
+Rename the shelf	Rafı yeniden adlandır
+Delete the shelf	Rafı sil
+Grid view	Izgara görünümü
+Shelf view	Raf görünümü
+Search title, author or series	Başlık, yazar veya seri ara
+Long-press a book to select several and add them to a series or a shelf	Birden çok kitap seçip seriye veya rafa eklemek için bir kitaba uzun basın
+Long-press books and choose "Add to series". Series stored inside EPUB files appear automatically.	Kitaplara uzun basıp "Seriye ekle"yi seçin. EPUB dosyalarında kayıtlı seriler kendiliğinden görünür.
+No shelves yet	Henüz raf yok
+Long-press books, choose “Add to a shelf”, and name the shelf as you like.	Kitaplara uzun basın, "Rafa ekle"yi seçin ve rafa istediğiniz adı verin.
+Your library is empty	Kitaplığınız boş
+The shelf is empty	Raf boş
+No results	Sonuç yok
+Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics	PDF, EPUB, AZW3, MOBI, FB2 kitapları veya CBR/CBZ çizgi romanları ekleyin
+Long-press books in the library to add them.	Eklemek için kitaplıktaki kitaplara uzun basın.
+Try another filter or search	Başka bir filtre veya arama deneyin
+{0} selected	{0} seçildi
+Add to a series or shelf	Seriye veya rafa ekle
+Favorite	Favori
+Share book	Kitabı paylaş
+Could not prepare the file	Dosya hazırlanamadı
+Delete the shelf “{0}”?	"{0}" rafı silinsin mi?
+The books themselves stay in the library.	Kitapların kendisi kitaplıkta kalır.
+Delete {0} books?	{0} kitap silinsin mi?
+They are removed from the library only; the files stay on your phone.	Yalnızca kitaplıktan kaldırılırlar; dosyalar telefonunuzda kalır.
+Has an audiobook	Sesli kitabı var
+Read {0} of {1}	{1} kitaptan {0} okundu
+Series name	Seri adı
+Existing series	Var olan seriler
+Number books from the number in their name	Kitapları adlarındaki sayıya göre numarala
+Leave the name empty to remove books from their series.	Kitapları serisinden çıkarmak için adı boş bırakın.
+Pick the audiobook	Sesli kitabı seç
+Unlink	Bağlantıyı kaldır
+Save all quotes to a file	Tüm alıntıları dosyaya kaydet
+Search your quotes	Alıntılarınızda arayın
+No quotes yet	Henüz alıntı yok
+Long-press a word in a book, then pick a colour to highlight it.	Kitapta bir sözcüğe uzun basın, sonra vurgulamak için bir renk seçin.
+Try another word	Başka bir sözcük deneyin
+Save this book's quotes to a file	Bu kitabın alıntılarını dosyaya kaydet
+Share all quotes of this book	Bu kitabın tüm alıntılarını paylaş
+Quotes from	Alıntılar
+Save to a file	Dosyaya kaydet
+Text file	Metin dosyası
+Markdown, for notes apps	Markdown, not uygulamaları için
+File saved	Dosya kaydedildi
+Could not save the file	Dosya kaydedilemedi
+New shelf	Yeni raf
+For example: Travel, Reference, For the kids. A book can stand on several shelves.	Örneğin: Yolculuk, Başvuru, Çocuklar için. Bir kitap birkaç rafta durabilir.
+Shelf name	Raf adı
+Write a name no other shelf has	Başka rafta olmayan bir ad yazın
+Add a book	Kitap ekle
+Add books you want and don't have yet. Once their file is in your library, they get a ✓.	İsteyip henüz sahip olmadığınız kitapları ekleyin. Dosyaları kitaplığınıza girince ✓ alırlar.
+✓ In your library	✓ Kitaplığınızda
+✓ In your audiobooks	✓ Sesli kitaplarınızda
+Add a book you want to read	Okumak istediğiniz bir kitap ekleyin
+Search online by title	İnternette başlığa göre ara
+Could not reach the internet. You can type the details yourself.	İnternete ulaşılamadı. Ayrıntıları kendiniz yazabilirsiniz.
+No results. Type the details yourself.	Sonuç yok. Ayrıntıları kendiniz yazın.
+Note (who suggested it, for example)	Not (örneğin kim önerdi)
+Add to the list	Listeye ekle
+Note	Not
+Remove from the list	Listeden kaldır
+Words: {0} • learned: {1}	Sözcükler: {0} • öğrenilen: {1}
+No words yet	Henüz sözcük yok
+Select a word in a book and tap Define or Translate. It is kept here to practise.	Kitapta bir sözcük seçip Tanım veya Çevir'e dokunun. Çalışmanız için burada saklanır.
+Practise all	Hepsini çalış
+Practise today ({0})	Bugün çalış ({0})
+ • learned ✓	 • öğrenildi ✓
+The meaning in your words	Kendi sözlerinizle anlamı
+Define	Tanım
+Translate	Çevir
+words you knew. The others come back soon.	sözcüğü bildiniz. Diğerleri yakında yeniden gelecek.
+Show the answer	Yanıtı göster
+I didn't know	Bilmiyordum
+I knew it	Biliyordum
+Characters	Karakterler
+Who says this sentence?	Bu cümleyi kim söylüyor?
+Automatic	Otomatik
+A man	Bir erkek
+A woman	Bir kadın
+Voices of the characters	Karakterlerin sesleri
+Pickbook found no speakers' names. Add a name as it appears in the book.	Pickbook konuşan adı bulamadı. Kitapta geçtiği gibi bir ad ekleyin.
+Speaks {0} times	{0} kez konuşuyor
+{0} deeper	{0}, daha kalın
+{0} higher	{0}, daha ince
+Add a character's name	Karakter adı ekle
+Last page of the chapter	Bölümün son sayfası
+Under a minute left in the chapter	Bölümün bitmesine bir dakikadan az kaldı
+1 minute left in the chapter	Bölümün bitmesine 1 dakika kaldı
+2 minutes left in the chapter	Bölümün bitmesine 2 dakika kaldı
+{0} minutes left in the chapter	Bölümün bitmesine {0} dakika kaldı
+Reading brightness	Okuma parlaklığı
+Same as the phone	Telefonla aynı
+Phone brightness	Telefon parlaklığı
+Keep the screen on while reading	Okurken ekranı açık tut
+Turn pages with the volume keys	Sayfaları ses tuşlarıyla çevir
+Off while the book plays sound, to set the volume	Kitap ses çalarken kapalı, sesi ayarlayabilmeniz için
+Two pages side by side in landscape	Yatayda yan yana iki sayfa
+Warm light at night	Gece sıcak ışık
+Starts at, and ends at 6 in the morning:	Başlangıç saati (sabah 6'da biter):
+{0} pm	Akşam {0}
+Strength	Güç
+Reading comfort	Okuma rahatlığı
+Volume keys	Ses tuşları
+In text books, volume up goes to the previous page and volume down to the next.	Metin kitaplarında ses açma önceki sayfaya, ses kısma sonraki sayfaya gider.
+Page turn	Sayfa çevirme
+Slide	Kaydırma
+Paper	Kâğıt
+Fade	Solma
+None	Yok
+Page {0} of {1}	Sayfa {0} / {1}
+Drag to jump to a page	Bir sayfaya gitmek için sürükleyin
+Page {0}	Sayfa {0}
+Right to left	Sağdan sola
+Left to right	Soldan sağa
+Paused. Touch the word where the voice stopped.	Duraklatıldı. Sesin durduğu sözcüğe dokunun.
+The mark is a guess. If it runs ahead or behind, tap "Voice is here".	İşaret tahminidir. İleri veya geri kalırsa "Ses burada"ya dokunun.
+Voice is here	Ses burada
+Stop following	Takibi bırak
+Could not translate. The first time needs the internet to download the language file.	Çevrilemedi. İlk seferde dil dosyasını indirmek için internet gerekir.
+Downloading the language file once (about 30 MB); then it works offline…	Dil dosyası bir kez indiriliyor (yaklaşık 30 MB); sonra çevrimdışı çalışır…
+Translating…	Çevriliyor…
+Meaning	Anlam
+The meaning needs the internet.	Anlam için internet gerekir.
+No meaning in Wiktionary.	Wiktionary'de anlam yok.
+Meanings from Wiktionary.	Anlamlar Wiktionary'den, İngilizce.
+Almaany	Almaany
+Highlight	Vurgula
+Say	Söyleniş
+Copy	Kopyala
+Chapters ({0})	Bölümler ({0})
+Bookmarks ({0})	Yer imleri ({0})
+Notes ({0})	Notlar ({0})
+No notes	Not yok
+Long-press a word, then pick a colour to highlight it.	Bir sözcüğe uzun basın, sonra vurgulamak için bir renk seçin.
+Tap the note button at the top to write a note on the page.	Sayfaya not yazmak için üstteki not düğmesine dokunun.
+No bookmarks	Yer imi yok
+Tap the bookmark icon at the top to save your place.	Yerinizi kaydetmek için üstteki yer imi simgesine dokunun.
+Go to its place	Yerine git
+Note on this page	Bu sayfadaki not
+Light	Açık
+Night	Gece
+Stop reading	Okumayı durdur
+Read to me	Bana oku
+Cream	Krem
+Green	Yeşil
+Coral	Mercan
+Dark	Koyu
+Violet	Mor
+Teal	Camgöbeği
+Classic	Klasik
+Cover behind	Arkada kapak
+Aurora	Şafak
+Lotus	Lotus
+Book page	Kitap sayfası
+Ornate frame	Süslü çerçeve
+Big mark	Büyük tırnak
+Square	Kare
+Post 4:5	Gönderi 4:5
+Story 9:16	Hikâye 9:16
+Wide	Geniş
+Saved to your pictures	Resimlerinize kaydedildi
+Could not save the picture	Resim kaydedilemedi
+Share picture	Resmi paylaş
+Save to pictures	Resimlere kaydet
+Share as text	Metin olarak paylaş
+Design	Tasarım
+Colours	Renkler
+From the cover	Kapaktan
+Size	Boyut
+Text	Metin
+Alignment	Hizalama
+Smaller	Daha küçük
+Larger	Daha büyük
+Show	Göster
+Title and author	Başlık ve yazar
+Pickbook name	Pickbook adı
+Speed	Hız
+Close listening	Dinlemeyi kapat
+Sepia	Sepya
+Calm	Sakin
+Mist	Sis
+Dusk	Alacakaranlık
+Black	Siyah
+Book not found	Kitap bulunamadı
+Could not open the book: {0}	Kitap açılamadı: {0}
+Preparing the book…	Kitap hazırlanıyor…
+Can't open this book	Bu kitap açılamıyor
+Where were you?	Nerede kalmıştınız?
+Last read {0} days ago • 	Son okuma {0} gün önce • 
+About the last thing you read	Son okuduğunuz şey hakkında
+Who speaks in this part	Bu kısımda kim konuşuyor
+Read on	Okumaya devam et
+Pronunciation	Söyleniş
+Write the word the way it sounds. It is used in all your books and never changes their text.	Sözcüğü söylendiği gibi yazın. Tüm kitaplarınızda kullanılır ve metinlerini asla değiştirmez.
+The word as in the book	Kitaptaki haliyle sözcük
+How to say it	Nasıl söylenir
+Select a word in a book and tap Say, or add it here.	Kitapta bir sözcük seçip Söyleniş'e dokunun veya buraya ekleyin.
+Add a pronunciation	Söyleniş ekle
+Search in the book	Kitapta ara
+Clear	Temizle
+First {0} results	İlk {0} sonuç
+Results: {0}	Sonuçlar: {0}
+20 min	20 dk
+End of chapter	Bölüm sonu
+Choose the voice	Sesi seç
+ min	 dk
+Stop reading aloud	Sesli okumayı durdur
+No voice engine	Ses motoru yok
+No voice for this language	Bu dil için ses yok
+Install a voice for the book's language in your phone's settings.	Telefonunuzun ayarlarından kitabın dili için bir ses yükleyin.
+Download a Pickbook voice from the voice button, or install one for the book's language in your phone's settings.	Ses düğmesinden bir Pickbook sesi indirin veya telefon ayarlarından kitabın dili için bir ses yükleyin.
+Open settings	Ayarları aç
+1 chapter	1 bölüm
+2 chapters	2 bölüm
+{0} chapters	{0} bölüm
+Start of the part	Kısmın başı
+Reading voice	Okuma sesi
+Reading style	Okuma üslubu
+Plain	Düz
+Story	Hikâye
+Chat	Sohbet
+Even reading at a normal pace.	Normal hızda düzgün okuma.
+Calmer and slower, with longer pauses.	Daha sakin ve yavaş, uzun aralarla.
+Faster and livelier, with short pauses.	Daha hızlı ve canlı, kısa aralarla.
+Dialogue is read in different voices. Pickbook finds it by quotation marks or dashes, and the speaker by words like "he said", so it can be wrong.	Konuşmalar farklı seslerle okunur. Pickbook onları tırnak veya çizgilerden, konuşanı da "dedi" gibi sözlerden bulur; bu yüzden yanılabilir.
+ Download a man's and a woman's voice for the best result.	 En iyi sonuç için bir erkek ve bir kadın sesi indirin.
+Characters of the book	Kitabın karakterleri
+Pickbook's natural voices	Pickbook'un doğal sesleri
+They run on your phone, offline once downloaded. When off, the phone's voice is used.	Telefonunuzda çalışır, indirildikten sonra internet gerekmez. Kapalıyken telefonun sesi kullanılır.
+This voice cannot run on your phone; the phone's voice is used	Bu ses telefonunuzda çalışamıyor; telefonun sesi kullanılıyor
+Automatic vowel marks	Otomatik harekeler
+Adds Arabic vowel marks before speaking. It can make mistakes, and never changes the book's text.	Konuşmadan önce Arapça harekeleri ekler. Hata yapabilir ve kitabın metnini asla değiştirmez.
+Voice sources: 	Seslerin kaynakları: 
+{0} MB	{0} MB
+ • for slower phones	 • daha yavaş telefonlar için
+Getting it ready…	Hazırlanıyor…
+Downloading {0}%, keep the app open	%{0} indiriliyor, uygulamayı açık tutun
+Slow on your phone, try the light one	Telefonunuzda yavaş, hafif olanı deneyin
+Narrator ✓	Anlatıcı ✓
+Ready, tap to make it the narrator	Hazır, anlatıcı yapmak için dokunun
+Download failed. Check the connection and free space, then try again	İndirilemedi. Bağlantıyı ve boş alanı kontrol edip yeniden deneyin
+Download {0}	{0} indir
+Try {0}	{0} dene
+Delete {0}	{0} sil
+Could not open the audiobook	Sesli kitap açılamadı
+There is no text before this place	Bu yerden önce metin yok
+Saved. The text follows the voice from here.	Kaydedildi. Metin buradan itibaren sesi izler.
+Saved to My words	Sözcüklerim'e kaydedildi
+Page {0} of {1} • chapter {2} of {3}	Sayfa {0} / {1} • bölüm {2} / {3}
+Listen with the book's voice	Kitabın sesiyle dinle
+Follow the audio	Sesi izle
+Where was I?	Nerede kalmıştım?
+Reading settings	Okuma ayarları
+Smaller text	Daha küçük metin
+Font size %	Yazı boyutu %
+Larger text	Daha büyük metin
+Scroll	Kaydırarak
+Tip: pinch the page with two fingers to resize text.	İpucu: Metni büyütüp küçültmek için sayfayı iki parmakla sıkıştırın.
+Line spacing	Satır aralığı
+Less	Daha az
+More	Daha çok
+Justify text	Metni iki yana yasla
+Background	Arka plan
+Font	Yazı tipi
+Book font	Kitabın yazı tipi
+ Import font	 Yazı tipi içe aktar
+Backup saved ({0} books)	Yedek kaydedildi ({0} kitap)
+Could not save the backup	Yedek kaydedilemedi
+Backup	Yedek
+One file with your progress, series, covers, bookmarks and settings. The book files themselves are not inside.	İlerlemeniz, serileriniz, kapaklarınız, yer imleriniz ve ayarlarınızla tek bir dosya. Kitap dosyaları içinde değildir.
+Last backup: 	Son yedek: 
+Restore	Geri yükle
+Books waiting for their files: {0}. Add your books or audiobooks folder and their details come back by themselves.	Dosyasını bekleyen kitaplar: {0}. Kitap veya sesli kitap klasörünüzü ekleyin, ayrıntıları kendiliğinden geri gelir.
+Stop waiting	Beklemeyi bırak
+Restore this backup?	Bu yedek geri yüklensin mi?
+The saved book details and settings replace the current ones. The newer reading progress is kept, and no book is deleted.	Kayıtlı kitap ayrıntıları ve ayarlar şimdikilerin yerini alır. Daha yeni okuma ilerlemesi korunur ve hiçbir kitap silinmez.
+This file is not a Pickbook backup	Bu dosya bir Pickbook yedeği değil
+Restored ({0} books)	Geri yüklendi ({0} kitap)
+{0} restored, {1} waiting for their files	{0} geri yüklendi, {1} dosyasını bekliyor
+Settings	Ayarlar
+Your name (for the greeting on the home screen)	Adınız (ana ekrandaki selamlama için)
+App language	Uygulama dili
+Appearance	Görünüm
+Follow system	Sisteme uy
+App style	Uygulama stili
+Soft	Yumuşak
+Matte	Mat
+Aurora and Lotus are always dark; the light setting does not change them.	Şafak ve Lotus her zaman koyudur; açık mod onları değiştirmez.
+Your reading fonts	Okuma yazı tipleriniz
+Import a font file (TTF or OTF) and it shows up in the reader settings.	Bir yazı tipi dosyası (TTF veya OTF) içe aktarın; okuma ayarlarında görünür.
+Import font	Yazı tipi içe aktar
+Opening books	Kitapları açma
+Go straight to reading instead of the book's page	Kitabın sayfası yerine doğrudan okumaya geç
+Home screen widget	Ana ekran widget'ı
+The cover of your last book, your progress, and a button to go on.	Son kitabınızın kapağı, ilerlemeniz ve devam düğmesi.
+Add to home screen	Ana ekrana ekle
+Long-press your home screen, then choose Widgets and Pickbook	Ana ekrana uzun basın, sonra Widget'lar ve Pickbook'u seçin
+Voice of "Read to me"	"Bana oku" sesi
+Reading styles: story, chat and characters, and how words are said.	Okuma üslupları: hikâye, sohbet ve karakterler; sözcüklerin söylenişi.
+Natural voices that work offline once downloaded, and reading styles: story, chat and characters.	İndirildikten sonra çevrimdışı çalışan doğal sesler ve okuma üslupları: hikâye, sohbet ve karakterler.
+Series info is read from EPUB and FB2 files. To group any books, long-press a book in the library, select the others and choose "Add to series".	Seri bilgisi EPUB ve FB2 dosyalarından okunur. Kitapları gruplamak için kitaplıkta birine uzun basın, diğerlerini seçin ve "Seriye ekle"yi seçin.
+Font added	Yazı tipi eklendi
+Not a font file (TTF/OTF)	Yazı tipi dosyası değil (TTF/OTF)
+{0} h {1} min	{0} sa {1} dk
+Reading time	Okuma süresi
+of {0} min today	bugün {0} dakikadan
+Lower the goal	Hedefi düşür
+Goal: {0} min a day	Hedef: günde {0} dk
+Raise the goal	Hedefi yükselt
+Read today	Bugün okunan
+Heard today	Bugün dinlenen
+Last 7 days	Son 7 gün
+{0} report	{0} raporu
+Share the report	Raporu paylaş
+My reading in {0}	{0} okumalarım
+Books finished: {0}	Biten kitaplar: {0}
+Reading time: 	Okuma süresi: 
+Listening time: 	Dinleme süresi: 
+Books finished	Biten kitaplar
+Total time	Toplam süre
+Days with reading	Okunan günler
+Longest streak	En uzun seri
+Best day	En iyi gün
+Most finished author	En çok bitirilen yazar
+Books you finished	Bitirdiğiniz kitaplar
+read	okunan
+heard	dinlenen
+The dashed line is your daily goal	Kesik çizgi günlük hedefinizdir
+Tap a month to see its time	Süresini görmek için bir aya dokunun
+My year in reading	Okuma yılım
+books finished	biten kitap
+hours reading and listening	saat okuma ve dinleme
+days with reading	okunan gün
+longest streak	en uzun seri
+Top author: 	En çok okunan yazar: 
+Best month: 	En iyi ay: 
+A new year, new books.	Yeni bir yıl, yeni kitaplar.
+Your year in reading	Okuma yılınız
+Skip	Atla
+Next	İleri
+Welcome to Pickbook	Pickbook'a hoş geldiniz
+I have a backup	Yedeğim var
+Read\nyour way	Dilediğiniz\ngibi okuyun
+Every kind of book	Her tür kitap
+EPUB, PDF, Kindle and comics	EPUB, PDF, Kindle ve çizgi roman
+Pages as you like them	Sevdiğiniz gibi sayfalar
+Fonts, colours, warm light and page turns	Yazı tipleri, renkler, sıcak ışık ve sayfa çevirme
+Notes without losing your place	Yerinizi kaybetmeden notlar
+Footnotes, highlights and bookmarks	Dipnotlar, vurgular ve yer imleri
+Meaning and translation	Anlam ve çeviri
+Long-press any word	Herhangi bir sözcüğe uzun basın
+Listen\nanywhere	Her yerde\ndinleyin
+Chapters, speed and a sleep timer	Bölümler, hız ve uyku zamanlayıcısı
+Any text book, read aloud	Her metin kitabı sesli okunur
+Book and audiobook together	Kitap ve sesli kitap birlikte
+Go from the page to the voice	Sayfadan sese geçin
+Android Auto and your lock screen	Android Auto ve kilit ekranınız
+Keep\nreading	Okumayı\nsürdürün
+Shelves and series	Raflar ve seriler
+Your library, arranged your way	Kitaplığınız, sizin düzeninizle
+Daily goal and reminder	Günlük hedef ve hatırlatıcı
+And see your days in a row	Ve art arda günlerinizi görün
+Quotes as pictures	Resim olarak alıntılar
+Share them or save them to a file	Paylaşın veya dosyaya kaydedin
+Yours alone	Yalnızca sizin
+No account. Your books stay on your phone	Hesap yok. Kitaplarınız telefonunuzda kalır
+What is your name?	Adınız ne?
+Only used to greet you. It stays on your phone.	Yalnızca sizi selamlamak için. Telefonunuzda kalır.
+Type your name	Adınızı yazın
+Make it yours	Size göre olsun
+You can change this later in the settings.	Bunu daha sonra ayarlardan değiştirebilirsiniz.
+Style	Stil
+Pick a book to start	Başlamak için bir kitap seçin
+Today's goal done: {0} min	Bugünün hedefi tamam: {0} dk
+Today: {0} of {1} min	Bugün: {0} / {1} dk
+Day page	Gündüz sayfası
+Night page	Gece sayfası
+Like the app	Uygulama gibi
+Day	Gündüz
+Ivory	Fildişi
+Ink	Mürekkep
+Pure	Saf
+This PDF file is damaged or incomplete	Bu PDF dosyası bozuk veya eksik
+This PDF file is password protected	Bu PDF dosyası parola korumalı
+This file is password protected	Bu dosya parola korumalı
+This book file is damaged or its download did not finish. Download it again, then add it.	Bu kitap dosyası bozuk veya indirme tamamlanmamış. Yeniden indirin, sonra ekleyin.
+Day and night for every look	Her görünüm için gündüz ve gece
+Every app style and every reading page has a light and a dark version.	Her uygulama stilinin ve her okuma sayfasının açık ve koyu bir sürümü var.

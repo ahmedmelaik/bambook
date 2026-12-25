@@ -1,0 +1,788 @@
+Turning books into audio	किताबों को ऑडियो में बदलना
+The audiobook is ready. Add its folder in Audio.	ऑडियोबुक तैयार है। ऑडियो में इसका फ़ोल्डर जोड़ें।
+It stopped. Start it again to go on from there.	रुक गया। वहीं से आगे बढ़ने के लिए फिर शुरू करें।
+Turning the book into audio: {0}%	किताब ऑडियो में बदल रही है: {0}%
+Stop	रोकें
+Turn the book into an audiobook	किताब को ऑडियोबुक में बदलें
+{0}: chapter {1} of {2}. You can leave the app.	{0}: अध्याय {1} / {2}। आप ऐप से बाहर जा सकते हैं।
+"{0}" is ready. Add its folder in Audio to listen.	"{0}" तैयार है। सुनने के लिए ऑडियो में इसका फ़ोल्डर जोड़ें।
+It stopped. Start again with the same folder to go on from there.	रुक गया। वहीं से आगे बढ़ने के लिए उसी फ़ोल्डर से फिर शुरू करें।
+One M4A file per chapter, in the chosen voice and style, in a folder you pick. A long book can take hours.	हर अध्याय के लिए एक M4A फ़ाइल, चुनी हुई आवाज़ और शैली में, आपके चुने फ़ोल्डर में। लंबी किताब में घंटों लग सकते हैं।
+Pick a folder and start	फ़ोल्डर चुनें और शुरू करें
+Download a voice and switch on Pickbook's voices first.	पहले एक आवाज़ डाउनलोड करें और Pickbook की आवाज़ें चालू करें।
+Kareem • Arabic	Kareem • अरबी
+Dii • Arabic, female	Dii • अरबी, महिला
+Ryan • English	Ryan • अंग्रेज़ी
+Ryan Light • English	Ryan हल्का • अंग्रेज़ी
+Kristin • English, female	Kristin • अंग्रेज़ी, महिला
+Unknown Kindle format	अनजान Kindle फ़ॉर्मैट
+Unsupported format	यह फ़ॉर्मैट समर्थित नहीं है
+Could not open the file. It may have been moved or deleted.	फ़ाइल नहीं खुल सकी। शायद उसे हटा दिया गया है या उसकी जगह बदल गई है।
+KFX/KFLX is Amazon's closed format and no open library can read it on a phone. Convert the book to EPUB or AZW3 with Calibre and the KFX Input plugin, then open it here.	KFX/KFLX Amazon का बंद फ़ॉर्मैट है और कोई खुली लाइब्रेरी इसे फ़ोन पर नहीं पढ़ सकती। Calibre और KFX Input प्लगइन से किताब को EPUB या AZW3 में बदलें, फिर यहाँ खोलें।
+No images found in this comic	इस कॉमिक में कोई चित्र नहीं मिला
+This RAR file is password protected	यह RAR फ़ाइल पासवर्ड से सुरक्षित है
+RAR5 archives are not supported yet. Convert it to CBZ.	RAR5 फ़ाइलें अभी समर्थित नहीं हैं। इसे CBZ में बदलें।
+Empty FB2 file	FB2 फ़ाइल खाली है
+This book is DRM protected and cannot be opened	यह किताब DRM से सुरक्षित है और नहीं खुल सकती
+Damaged EPUB file (no OPF)	EPUB फ़ाइल ख़राब है (OPF नहीं)
+The book has no pages	किताब में कोई पन्ना नहीं है
+Not a valid Kindle/MOBI file	यह मान्य Kindle/MOBI फ़ाइल नहीं है
+Unsupported compression	यह कंप्रेशन समर्थित नहीं है
+Keep listening	सुनना जारी रखें
+All audiobooks	सभी ऑडियोबुक
+Reading reminder	पढ़ने का रिमाइंडर
+One notification a day at the time you choose. It stays away when today's goal ({0} min) is already reached.	आपके चुने समय पर दिन में एक सूचना। आज का लक्ष्य ({0} मिनट) पूरा हो चुका हो तो नहीं आती।
+Remind me every day	मुझे रोज़ याद दिलाएँ
+Time: 	समय: 
+Notifications for Pickbook are off on your phone, so the reminder cannot show.	आपके फ़ोन पर Pickbook की सूचनाएँ बंद हैं, इसलिए रिमाइंडर नहीं दिख सकता।
+Allow notifications	सूचनाओं की अनुमति दें
+Reminder time	रिमाइंडर का समय
+Save	सहेजें
+Cancel	रद्द करें
+1 minute	1 मिनट
+{0} minutes	{0} मिनट
+Time to read	पढ़ने का समय
+Go on with “{0}”	“{0}” आगे पढ़ें
+{0} left to reach today's goal	आज के लक्ष्य में {0} बाकी
+Today's goal: {0}	आज का लक्ष्य: {0}
+Reading aloud	ज़ोर से पढ़ना
+Previous sentence	पिछला वाक्य
+Pause	विराम
+Play	चलाएँ
+Next sentence	अगला वाक्य
+Close	बंद करें
+Use your phone's lock to come in.	अंदर आने के लिए अपने फ़ोन का लॉक इस्तेमाल करें।
+Home	होम
+Library	लाइब्रेरी
+Audio	ऑडियो
+You finished “{0}”!	आपने “{0}” पूरी कर ली!
+Book number {0} this year. Well done!	इस साल की किताब नंबर {0}। शाबाश!
+Today's goal reached!	आज का लक्ष्य पूरा हुआ!
+You read {0} minutes today.	आपने आज {0} मिनट पढ़ा।
+Share	साझा करें
+I just finished “{0}” 📚	मैंने अभी “{0}” पूरी की 📚
+Great	बढ़िया
+Unlock	अनलॉक करें
+This book is locked	यह किताब लॉक है
+Use your phone's lock to open it.	इसे खोलने के लिए अपने फ़ोन का लॉक इस्तेमाल करें।
+Unlock the book	किताब अनलॉक करें
+Lock this book	यह किताब लॉक करें
+Your phone's lock is asked when it opens.	खोलने पर आपके फ़ोन का लॉक पूछा जाता है।
+Lock	लॉक
+Turn on the lock	लॉक चालू करें
+Turn off the lock	लॉक बंद करें
+Lock the app	ऐप लॉक करें
+With fingerprint, face or the phone's code, on opening and a minute after you leave. To lock one book, open its details.	फ़िंगरप्रिंट, चेहरे या फ़ोन के कोड से, खोलने पर और बाहर जाने के एक मिनट बाद। एक किताब लॉक करने के लिए उसका विवरण खोलें।
+Set a screen lock on your phone first.	पहले अपने फ़ोन पर स्क्रीन लॉक लगाएँ।
+Keep reading	पढ़ना जारी रखें
+A random book	कोई भी किताब
+What's new	नया क्या है
+Privacy policy	निजता नीति
+Terms of use	उपयोग की शर्तें
+Open-source licences	ओपन-सोर्स लाइसेंस
+Sources and credits	स्रोत और आभार
+Last updated: {0}	पिछला अपडेट: {0}
+Read it on the web	वेब पर पढ़ें
+Pickbook is built with open-source software and fonts. Tap one to read its licence.	Pickbook ओपन-सोर्स सॉफ़्टवेयर और फ़ॉन्ट से बना है। लाइसेंस पढ़ने के लिए किसी एक पर टैप करें।
+12 languages	12 भाषाएँ
+Choose the app's language in the settings.	सेटिंग में ऐप की भाषा चुनें।
+Notes in place	टिप्पणियाँ अपनी जगह पर
+Touch a footnote's number and its words open over the page.	फ़ुटनोट का नंबर छुएँ और उसका पाठ पन्ने के ऊपर खुल जाएगा।
+Your own shelves	आपकी अपनी शेल्फ़
+Arrange your books on shelves you name yourself.	किताबें उन शेल्फ़ पर सजाएँ जिनका नाम आप रखें।
+One notification a day, at the time you choose.	आपके चुने समय पर दिन में एक सूचना।
+In the car	कार में
+Your audiobooks in Android Auto.	आपकी ऑडियोबुक Android Auto में।
+Your quotes in a file	आपके उद्धरण एक फ़ाइल में
+Save highlights and notes as a text or Markdown file.	हाइलाइट और नोट टेक्स्ट या Markdown फ़ाइल में सहेजें।
+Search in PDF files	PDF फ़ाइलों में खोज
+Search and read-aloud in PDF files, on every phone.	हर फ़ोन पर PDF फ़ाइलों में खोज और ज़ोर से पढ़ना।
+The short version	संक्षेप में
+Your books, notes and reading history stay on your phone. Pickbook needs no account, shows no ads, and none of your data reaches us.	आपकी किताबें, नोट और पढ़ने का इतिहास आपके फ़ोन पर ही रहते हैं। Pickbook को खाते की ज़रूरत नहीं, यह विज्ञापन नहीं दिखाता, और आपका कोई डेटा हम तक नहीं पहुँचता।
+When Pickbook goes online	Pickbook कब इंटरनेट से जुड़ता है
+Only when you ask for something that needs it. Every site it reaches sees your internet address, as with any visit to a site.	सिर्फ़ तब, जब आप ऐसा कुछ माँगें जिसे इसकी ज़रूरत हो। जिस साइट से यह जुड़ता है, उसे आपका इंटरनेट पता दिखता है, जैसे किसी भी साइट पर जाने पर।
+Covers and book details	कवर और किताब का विवरण
+When you search for them, the book's title and author are sent to Google Books, Open Library and Apple. You can also open Google Images inside the app.	जब आप इन्हें खोजते हैं, किताब का शीर्षक और लेखक Google Books, Open Library और Apple को भेजे जाते हैं। आप ऐप के अंदर Google Images भी खोल सकते हैं।
+Free books	मुफ़्त किताबें
+The catalog you open receives your search words and the books you download. The password of a catalog you add is kept on your phone and sent only to that catalog.	आप जो कैटलॉग खोलते हैं, उसे आपके खोज शब्द और डाउनलोड की गई किताबें मिलती हैं। आपके जोड़े कैटलॉग का पासवर्ड आपके फ़ोन पर रहता है और सिर्फ़ उसी कैटलॉग को भेजा जाता है।
+Word meanings	शब्दों के अर्थ
+The word you select is sent to Wiktionary. If you open another site, such as Almaany or Google Translate, it receives the text you selected.	आपका चुना शब्द Wiktionary को भेजा जाता है। अगर आप Almaany या Google Translate जैसी कोई और साइट खोलते हैं, तो चुना हुआ पाठ उसे मिलता है।
+Translation	अनुवाद
+Texts are translated on your phone by Google's ML Kit and are not sent anywhere. From this tool Google may collect the phone's model, the app's version, the languages chosen, an identifier and performance data, for diagnostics and usage analytics.	अनुवाद Google के ML Kit से आपके फ़ोन पर ही होता है और पाठ कहीं नहीं भेजा जाता। इस टूल से Google समस्या की जाँच और उपयोग के विश्लेषण के लिए फ़ोन का मॉडल, ऐप का संस्करण, चुनी गई भाषाएँ, एक पहचानकर्ता और प्रदर्शन का डेटा ले सकता है।
+Pickbook's voices	Pickbook की आवाज़ें
+Voices are downloaded from GitHub when you ask for them, and then run on your phone.	आवाज़ें आपके माँगने पर GitHub से डाउनलोड होती हैं, फिर आपके फ़ोन पर चलती हैं।
+Reading aloud with the phone's voice	फ़ोन की आवाज़ से ज़ोर से पढ़ना
+This is done by the voice engine installed on your phone, which has its maker's own privacy policy.	यह काम आपके फ़ोन में मौजूद वॉइस इंजन करता है, जिसकी निजता नीति उसके निर्माता की है।
+Permissions	अनुमतियाँ
+Notifications for playback and reminders, only the folders you choose, the internet for what is written above, and starting after a restart to set the reminder. The fingerprint lock is your phone's own; Pickbook never sees your fingerprint.	चलाने और रिमाइंडर के लिए सूचनाएँ, सिर्फ़ आपके चुने फ़ोल्डर, ऊपर लिखे कामों के लिए इंटरनेट, और रिमाइंडर लगाने के लिए फ़ोन दोबारा चालू होने पर शुरू होना। फ़िंगरप्रिंट लॉक आपके फ़ोन का है; Pickbook आपका फ़िंगरप्रिंट कभी नहीं देखता।
+Backups	बैकअप
+The backup file is saved where you choose and never reaches us. If your phone's own backup is on, Android may keep the app's data in your Google account.	बैकअप फ़ाइल आपकी चुनी जगह पर सहेजी जाती है और हम तक कभी नहीं पहुँचती। अगर आपके फ़ोन का अपना बैकअप चालू है, तो Android ऐप का डेटा आपके Google खाते में रख सकता है।
+Deleting your data	अपना डेटा मिटाना
+Remove a book from the library, clear the app's data, or uninstall it, and the data is gone from your phone. We hold no copy that you would need to ask us to delete.	लाइब्रेरी से किताब हटाएँ, ऐप का डेटा साफ़ करें या ऐप हटा दें, और डेटा आपके फ़ोन से चला जाएगा। हमारे पास कोई प्रति नहीं है जिसे मिटाने के लिए आपको कहना पड़े।
+Children	बच्चे
+Pickbook is a general app, not directed to children, and we do not knowingly collect any data from them.	Pickbook एक सामान्य ऐप है, बच्चों के लिए नहीं बनाया गया, और हम जानबूझकर उनका कोई डेटा नहीं लेते।
+Changes and contact	बदलाव और संपर्क
+If this policy changes, its new text appears here with its date. For any question, write to {0} at {1}.	अगर यह नीति बदलती है, तो नया पाठ तारीख के साथ यहाँ दिखेगा। किसी भी सवाल के लिए {0} को {1} पर लिखें।
+Using Pickbook	Pickbook का उपयोग
+You may use Pickbook to read and listen to your books. By using it you agree to these terms.	आप अपनी किताबें पढ़ने और सुनने के लिए Pickbook का उपयोग कर सकते हैं। इसका उपयोग करके आप इन शर्तों से सहमत होते हैं।
+Your books	आपकी किताबें
+Add only books you have the right to use. Pickbook does not open copy-protected books or help remove their protection.	सिर्फ़ वही किताबें जोड़ें जिनके उपयोग का आपको अधिकार है। Pickbook कॉपी-सुरक्षित किताबें नहीं खोलता और न ही उनकी सुरक्षा हटाने में मदद करता है।
+Free books and other sites	मुफ़्त किताबें और दूसरी साइटें
+Free books, covers and meanings come from sites we do not run. Copyright differs from country to country, so check the law where you live before you download.	मुफ़्त किताबें, कवर और अर्थ उन साइटों से आते हैं जिन्हें हम नहीं चलाते। कॉपीराइट हर देश में अलग होता है, इसलिए डाउनलोड से पहले अपने देश का कानून देख लें।
+Sharing quotes	उद्धरण साझा करना
+You are responsible for what you share from books. Respect the rights of their authors.	किताबों से आप जो साझा करते हैं, उसकी ज़िम्मेदारी आपकी है। लेखकों के अधिकारों का सम्मान करें।
+No warranty	कोई वारंटी नहीं
+The app is provided as it is. We do our best to make it work well, but we do not promise that it is free of errors or that translations and meanings are right. Keep a copy of files that matter to you. This does not limit rights the law of your country gives you.	ऐप जैसा है वैसा ही दिया जाता है। हम इसे अच्छा चलाने की पूरी कोशिश करते हैं, लेकिन यह वादा नहीं करते कि इसमें गलतियाँ नहीं होंगी या अनुवाद और अर्थ सही होंगे। अपनी ज़रूरी फ़ाइलों की प्रति रखें। इससे आपके देश के कानून से मिले अधिकार सीमित नहीं होते।
+These terms may change with the app; the new text appears here with its date. For any question, write to {0}.	ये शर्तें ऐप के साथ बदल सकती हैं; नया पाठ तारीख के साथ यहाँ दिखेगा। किसी भी सवाल के लिए {0} पर लिखें।
+Word meanings, under CC BY-SA	शब्दों के अर्थ, CC BY-SA के तहत
+Free Arabic texts	मुफ़्त अरबी पाठ
+Classics, carefully made	सावधानी से तैयार की गई क्लासिक किताबें
+Books under open licences	खुले लाइसेंस वाली किताबें
+Over 70,000 classics	70,000 से ज़्यादा क्लासिक किताबें
+Names and marks	नाम और चिह्न
+The names and marks mentioned belong to their owners, who are not connected with Pickbook.	बताए गए नाम और चिह्न उनके मालिकों के हैं, जिनका Pickbook से कोई संबंध नहीं है।
+Write to us at {0}	हमें {0} पर लिखें
+About Pickbook	Pickbook के बारे में
+Version {0}	संस्करण {0}
+Your library for books you read and listen to.	पढ़ने और सुनने की किताबों की आपकी लाइब्रेरी।
+Rate on Google Play	Google Play पर रेटिंग दें
+Share Pickbook	Pickbook साझा करें
+I read and listen to my books in Pickbook	मैं अपनी किताबें Pickbook में पढ़ता और सुनता हूँ
+Contact us	हमसे संपर्क करें
+Audiobook details	ऑडियोबुक का विवरण
+Search online	इंटरनेट पर खोजें
+From phone	फ़ोन से
+Title	शीर्षक
+Author	लेखक
+Narrator	वाचक
+Series	शृंखला
+No.	क्र.
+Genre	विधा
+Year	वर्ष
+Description	विवरण
+Folder: one novel or more?	फ़ोल्डर: एक उपन्यास या ज़्यादा?
+Remove from library	लाइब्रेरी से हटाएँ
+Remove this audiobook?	यह ऑडियोबुक हटाएँ?
+The files on your phone are not deleted. The book comes back when you refresh the folder.	आपके फ़ोन की फ़ाइलें नहीं मिटतीं। फ़ोल्डर रीफ़्रेश करने पर किताब लौट आती है।
+Remove	हटाएँ
+Unknown author	अज्ञात लेखक
+Back	वापस
+Audiobooks	ऑडियोबुक
+Series: {0}	शृंखला: {0}
+Refresh	रीफ़्रेश करें
+Pick folder	फ़ोल्डर चुनें
+Looking for audiobooks…	ऑडियोबुक खोजी जा रही हैं…
+All	सभी
+Authors	लेखक
+Listening	सुन रहे हैं
+Finished	पूरी हुईं
+Covers, details	कवर, विवरण
+Tap the folder's name to say if it is one novel or more. Long-press a book to make a series.	फ़ोल्डर के नाम पर टैप करके बताएँ कि इसमें एक उपन्यास है या ज़्यादा। शृंखला बनाने के लिए किताब को देर तक दबाएँ।
+No audiobooks yet	अभी कोई ऑडियोबुक नहीं
+Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details.	ऊपर फ़ोल्डर बटन पर टैप करें और अपना ऑडियोबुक फ़ोल्डर चुनें। हम पूछेंगे कि इसमें एक उपन्यास है या ज़्यादा, और आप हर किताब का कवर और विवरण बदल सकते हैं।
+No series yet	अभी कोई शृंखला नहीं
+Go to All, long-press the books, then choose "Add to series".	"सभी" में जाएँ, किताबों को देर तक दबाएँ, फिर "शृंखला में जोड़ें" चुनें।
+Nothing here yet	यहाँ अभी कुछ नहीं है
+Try another filter	दूसरा फ़िल्टर आज़माएँ
+Single books	अकेली किताबें
+Edit	बदलें
+Folder type	फ़ोल्डर का प्रकार
+Select all	सभी चुनें
+Add to series	शृंखला में जोड़ें
+Remove this folder?	यह फ़ोल्डर हटाएँ?
+Its books ({0}) and your positions in them leave the app. The files stay on the phone.	इसकी किताबें ({0}) और उनमें आपकी जगह ऐप से हट जाएँगी। फ़ाइलें फ़ोन पर रहेंगी।
+Heard {0} of {1}	{1} में से {0} सुनीं
+Read by {0}	वाचक: {0}
+File not found	फ़ाइल नहीं मिली
+Edit the note	नोट बदलें
+Bookmark at {0}	{0} पर बुकमार्क
+Note (optional)	नोट (वैकल्पिक)
+Delete	मिटाएँ
+Sound	ध्वनि
+Skip silence	ख़ामोशी छोड़ें
+For all audiobooks	सभी ऑडियोबुक के लिए
+Volume boost	आवाज़ बढ़ाएँ
+For this book only, for quiet recordings	सिर्फ़ इस किताब के लिए, धीमी रिकॉर्डिंग में
+Off	बंद
+Done	हो गया
+10 min	10 मिनट
+15 min	15 मिनट
+30 min	30 मिनट
+45 min	45 मिनट
+1 hour	1 घंटा
+Now playing	अभी चल रहा है
+Audiobook	ऑडियोबुक
+Chapter {0} of {1}	अध्याय {0} / {1}
+Previous chapter	पिछला अध्याय
+Back 10 seconds	10 सेकंड पीछे
+Forward 30 seconds	30 सेकंड आगे
+Next chapter	अगला अध्याय
+Left 	बाकी 
+Sleep timer	स्लीप टाइमर
+Bookmark	बुकमार्क
+Opening the book…	किताब खुल रही है…
+Read on from here	यहाँ से आगे पढ़ें
+Bookmarks	बुकमार्क
+Chapters	अध्याय
+Audio series	ऑडियो शृंखला
+Edit details of all books	सभी किताबों का विवरण बदलें
+Rename series	शृंखला का नाम बदलें
+Pause book {0}	किताब {0} रोकें
+Listen again	फिर से सुनें
+Continue book {0}	किताब {0} जारी रखें
+Start book {0}	किताब {0} शुरू करें
+Finished • 	पूरी हुई • 
+Left: 	बाकी: 
+One novel	एक उपन्यास
+Several novels	कई उपन्यास
+A series	एक शृंखला
+All the files inside are chapters of one novel	अंदर की सभी फ़ाइलें एक उपन्यास के अध्याय हैं
+Each file is a novel, and so is each folder inside	हर फ़ाइल एक उपन्यास है, और अंदर का हर फ़ोल्डर भी
+Like several novels, grouped in order under the folder's name	कई उपन्यासों की तरह, फ़ोल्डर के नाम के नीचे क्रम से
+What is in this folder?	इस फ़ोल्डर में क्या है?
+Audio files: {0} • Folders: {1}	ऑडियो फ़ाइलें: {0} • फ़ोल्डर: {1}
+Apply	लागू करें
+Can't open the audio file: access was lost or it was moved	ऑडियो फ़ाइल नहीं खुल सकती: पहुँच चली गई या फ़ाइल की जगह बदल गई
+This phone can't play this file's format	यह फ़ोन इस फ़ाइल का फ़ॉर्मैट नहीं चला सकता
+Pick the audiobooks folder again. Your positions and covers stay.	ऑडियोबुक फ़ोल्डर फिर से चुनें। आपकी जगह और कवर बने रहेंगे।
+{0} hours	{0} घंटे
+ {0} min	 {0} मिनट
+{0} min	{0} मिनट
+Read-aloud book	अपनी आवाज़ वाली किताब
+Dark mode	डार्क मोड
+Add book files	किताब की फ़ाइलें जोड़ें
+Import a books folder	किताबों का फ़ोल्डर आयात करें
+Settings & language	सेटिंग और भाषा
+What will you\nread today?	आज आप क्या\nपढ़ेंगे?
+{0} days in a row	लगातार {0} दिन
+Importing: {0}	आयात हो रहा है: {0}
+Continue reading	पढ़ना जारी रखें
+Add your first book	अपनी पहली किताब जोड़ें
+Reading	पढ़ रहे हैं
+All books	सभी किताबें
+Collections	संग्रह
+eBooks	ई-बुक
+{0} series	{0} शृंखलाएँ
+Comics	कॉमिक्स
+My quotes	मेरे उद्धरण
+Highlights and notes: {0}	हाइलाइट और नोट: {0}
+My words	मेरे शब्द
+To practise: {0}	अभ्यास के लिए: {0}
+Words: {0}	शब्द: {0}
+Want to read	पढ़ना चाहते हैं
+Classics and open books	क्लासिक और खुली किताबें
+Recently added	हाल में जोड़ी गईं
+Import a whole folder	पूरा फ़ोल्डर आयात करें
+We find every book inside it	हम उसके अंदर की हर किताब ढूँढ लेते हैं
+Today's goal is done	आज का लक्ष्य पूरा
+Today's goal	आज का लक्ष्य
+{0} of {1} min	{0} / {1} मिनट
+Day streak	लगातार दिन
+New	नई
+Add books	किताबें जोड़ें
+Pick your audiobooks folder	अपना ऑडियोबुक फ़ोल्डर चुनें
+How about this one?	यह कैसी रहेगी?
+Books	किताबें
+No unfinished books here.	यहाँ कोई अधूरी किताब नहीं।
+Another	दूसरी
+Listen	सुनें
+Read it	इसे पढ़ें
+Good morning	सुप्रभात
+Good afternoon	नमस्ते
+Good evening	शुभ संध्या
+Part {0}	भाग {0}
+1 book	1 किताब
+{0} books	{0} किताबें
+Edit book	किताब बदलें
+From file	फ़ाइल से
+Link an audiobook	ऑडियोबुक जोड़ें
+Audiobook: 	ऑडियोबुक: 
+File: 	फ़ाइल: 
+Share the book	किताब साझा करें
+Could not share.	साझा नहीं हो सका।
+Edit details	विवरण बदलें
+From the series “{0}”	“{0}” शृंखला से
+Read	पढ़ी गई
+Last read	पिछली बार पढ़ी
+Added	जोड़ी गई
+Notes	नोट
+Highlights	हाइलाइट
+Add to a shelf	शेल्फ़ में जोड़ें
+The audiobook	इसकी ऑडियोबुक
+Start reading	पढ़ना शुरू करें
+Today	आज
+Yesterday	कल
+{0} days ago	{0} दिन पहले
+{0} mo ago	{0} महीने पहले
+{0} y ago	{0} साल पहले
+Edit details ({0} books)	विवरण बदलें ({0} किताबें)
+Only the fields you change are saved. The rest stay as they are in each book.	सिर्फ़ वही खाने सहेजे जाते हैं जिन्हें आप बदलें। बाकी हर किताब में जैसे हैं वैसे रहते हैं।
+ (different values)	 (अलग-अलग मान)
+Link to audiobooks	ऑडियोबुक से जोड़ें
+There are no audiobooks in the app yet.	ऐप में अभी कोई ऑडियोबुक नहीं है।
+Each book has the closest audiobook. Touch a book to change it.	हर किताब के साथ सबसे मिलती ऑडियोबुक है। बदलने के लिए किताब को छुएँ।
+No audiobook	कोई ऑडियोबुक नहीं
+Link ({0})	जोड़ें ({0})
+Find a cover	कवर खोजें
+Book and author	किताब और लेखक
+Search	खोजें
+Book sites	किताबों की साइटें
+Google Images	Google Images
+Couldn't download this picture, try another	यह चित्र डाउनलोड नहीं हो सका, दूसरा आज़माएँ
+Long-press the picture you like. Open it first for better quality.	पसंद के चित्र को देर तक दबाएँ। बेहतर गुणवत्ता के लिए पहले उसे खोलें।
+book cover	किताब का कवर
+No connection	कनेक्शन नहीं है
+Check the internet and try again	इंटरनेट जाँचें और फिर कोशिश करें
+Try again	फिर कोशिश करें
+No cover found	कोई कवर नहीं मिला
+Try a shorter name, or Google Images	छोटा नाम आज़माएँ, या Google Images
+Cover	कवर
+Use this	इसे चुनें
+Covers and details online	इंटरनेट से कवर और विवरण
+New search	नई खोज
+Checked {0} of {1}	{1} में से {0} देखी गईं
+ • saved {0}	 • {0} सहेजी गईं
+The connection dropped, refresh to try again	कनेक्शन टूट गया, फिर कोशिश के लिए रीफ़्रेश करें
+All done	सब हो गया
+Covers and details are saved	कवर और विवरण सहेजे गए
+Nothing found	कुछ नहीं मिला
+Try each book on its own in Google Images	हर किताब को अलग से Google Images में आज़माएँ
+Nothing found for	इनके लिए कुछ नहीं मिला
+Search yourself	ख़ुद खोजें
+Saving…	सहेजा जा रहा है…
+Save selected ({0})	चुने हुए सहेजें ({0})
+Looks for the cover, author, description, genre and year. You review before saving.	कवर, लेखक, विवरण, विधा और वर्ष खोजता है। सहेजने से पहले आप देख सकते हैं।
+Details only go into empty fields. A series you made never changes.	विवरण सिर्फ़ खाली खानों में जाता है। आपकी बनाई शृंखला कभी नहीं बदलती।
+No cover	बिना कवर
+No author	बिना लेखक
+Start	शुरू करें
+About 4 seconds per book. You can leave this screen; the search goes on while the app is open.	हर किताब पर करीब 4 सेकंड। आप इस स्क्रीन से जा सकते हैं; ऐप खुला रहने तक खोज चलती रहेगी।
+No such books, all good	ऐसी कोई किताब नहीं, सब ठीक है
+Match	मेल खाता है
+Not sure, check it	पक्का नहीं, जाँच लें
+Adds: 	जोड़ेगा: 
+Your series stays: 	आपकी शृंखला बनी रहेगी: 
+Details	विवरण
+Other cover	दूसरा कवर
+This catalog needs a correct sign-in.	इस कैटलॉग के लिए सही लॉगिन चाहिए।
+Could not open the catalog. Check your internet connection.	कैटलॉग नहीं खुल सका। अपना इंटरनेट कनेक्शन जाँचें।
+Could not search this catalog.	इस कैटलॉग में खोज नहीं हो सकी।
+Pickbook can't open this file.	Pickbook यह फ़ाइल नहीं खोल सकता।
+Could not download the book.	किताब डाउनलोड नहीं हो सकी।
+From public-domain and open-access libraries	सार्वजनिक और खुली पहुँच वाली लाइब्रेरियों से
+Add a catalog	कैटलॉग जोड़ें
+These books are in the public domain or published as open access. Copyright can differ from country to country.	ये किताबें सार्वजनिक संपत्ति हैं या खुली पहुँच में प्रकाशित हैं। कॉपीराइट हर देश में अलग हो सकता है।
+Standard Ebooks membership	Standard Ebooks सदस्यता
+Your catalogs	आपके कैटलॉग
+Remove the catalog	कैटलॉग हटाएँ
+Search title or author	शीर्षक या लेखक खोजें
+No books here.	यहाँ कोई किताब नहीं।
+Download to the library	लाइब्रेरी में डाउनलोड करें
+Show more	और दिखाएँ
+Over 70,000 classics, mostly in English	70,000 से ज़्यादा क्लासिक, ज़्यादातर अंग्रेज़ी में
+The full catalog for your membership	आपकी सदस्यता का पूरा कैटलॉग
+The newest releases, beautifully made. Search and the full catalog are for members.	सबसे नई किताबें, सुंदर ढंग से बनी। खोज और पूरा कैटलॉग सदस्यों के लिए है।
+Free Arabic texts from Wikisource: literature, poetry and heritage	Wikisource से मुफ़्त अरबी पाठ: साहित्य, कविता और विरासत
+Free books under open licences such as Creative Commons	Creative Commons जैसे खुले लाइसेंस वाली मुफ़्त किताबें
+Read it now	अभी पढ़ें
+There is no file in a format Pickbook reads.	Pickbook के पढ़ने लायक फ़ॉर्मैट में कोई फ़ाइल नहीं है।
+Add an OPDS catalog	OPDS कैटलॉग जोड़ें
+Such as the Calibre server at home, or a library that offers an OPDS catalog.	जैसे घर का Calibre सर्वर, या OPDS कैटलॉग देने वाली कोई लाइब्रेरी।
+Name	नाम
+Address	पता
+User name (optional)	उपयोगकर्ता नाम (वैकल्पिक)
+Password (optional)	पासवर्ड (वैकल्पिक)
+Add	जोड़ें
+New releases are open to everyone. The full catalog is for Patrons Circle members: enter the email you donated with, no password.	नई किताबें सबके लिए खुली हैं। पूरा कैटलॉग Patrons Circle सदस्यों के लिए है: जिस ईमेल से दान किया था वह लिखें, पासवर्ड नहीं चाहिए।
+Email	ईमेल
+My shelves	मेरी शेल्फ़
+Favorites	पसंदीदा
+Shelf	शेल्फ़
+Rename the shelf	शेल्फ़ का नाम बदलें
+Delete the shelf	शेल्फ़ मिटाएँ
+Grid view	ग्रिड में देखें
+Shelf view	शेल्फ़ में देखें
+Search title, author or series	शीर्षक, लेखक या शृंखला खोजें
+Long-press a book to select several and add them to a series or a shelf	कई किताबें चुनकर शृंखला या शेल्फ़ में जोड़ने के लिए किसी किताब को देर तक दबाएँ
+Long-press books and choose "Add to series". Series stored inside EPUB files appear automatically.	किताबों को देर तक दबाएँ और "शृंखला में जोड़ें" चुनें। EPUB फ़ाइलों में लिखी शृंखलाएँ अपने आप दिखती हैं।
+No shelves yet	अभी कोई शेल्फ़ नहीं
+Long-press books, choose “Add to a shelf”, and name the shelf as you like.	किताबों को देर तक दबाएँ, “शेल्फ़ में जोड़ें” चुनें और शेल्फ़ का मनचाहा नाम रखें।
+Your library is empty	आपकी लाइब्रेरी खाली है
+The shelf is empty	शेल्फ़ खाली है
+No results	कोई नतीजा नहीं
+Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics	PDF, EPUB, AZW3, MOBI, FB2 किताबें या CBR/CBZ कॉमिक्स जोड़ें
+Long-press books in the library to add them.	जोड़ने के लिए लाइब्रेरी में किताबों को देर तक दबाएँ।
+Try another filter or search	दूसरा फ़िल्टर या खोज आज़माएँ
+{0} selected	{0} चुनी गईं
+Add to a series or shelf	शृंखला या शेल्फ़ में जोड़ें
+Favorite	पसंदीदा
+Share book	किताब साझा करें
+Could not prepare the file	फ़ाइल तैयार नहीं हो सकी
+Delete the shelf “{0}”?	शेल्फ़ “{0}” मिटाएँ?
+The books themselves stay in the library.	किताबें लाइब्रेरी में ही रहेंगी।
+Delete {0} books?	{0} किताबें मिटाएँ?
+They are removed from the library only; the files stay on your phone.	वे सिर्फ़ लाइब्रेरी से हटेंगी; फ़ाइलें आपके फ़ोन पर रहेंगी।
+Has an audiobook	ऑडियोबुक मौजूद है
+Read {0} of {1}	{1} में से {0} पढ़ीं
+Series name	शृंखला का नाम
+Existing series	मौजूदा शृंखलाएँ
+Number books from the number in their name	किताबों को उनके नाम की संख्या से क्रम दें
+Leave the name empty to remove books from their series.	किताबों को शृंखला से हटाने के लिए नाम खाली छोड़ें।
+Pick the audiobook	ऑडियोबुक चुनें
+Unlink	जोड़ हटाएँ
+Save all quotes to a file	सभी उद्धरण फ़ाइल में सहेजें
+Search your quotes	अपने उद्धरण खोजें
+No quotes yet	अभी कोई उद्धरण नहीं
+Long-press a word in a book, then pick a colour to highlight it.	किताब में किसी शब्द को देर तक दबाएँ, फिर हाइलाइट के लिए रंग चुनें।
+Try another word	दूसरा शब्द आज़माएँ
+Save this book's quotes to a file	इस किताब के उद्धरण फ़ाइल में सहेजें
+Share all quotes of this book	इस किताब के सभी उद्धरण साझा करें
+Quotes from	उद्धरण
+Save to a file	फ़ाइल में सहेजें
+Text file	टेक्स्ट फ़ाइल
+Markdown, for notes apps	Markdown, नोट ऐप के लिए
+File saved	फ़ाइल सहेजी गई
+Could not save the file	फ़ाइल सहेजी नहीं जा सकी
+New shelf	नई शेल्फ़
+For example: Travel, Reference, For the kids. A book can stand on several shelves.	जैसे: सफ़र, संदर्भ, बच्चों के लिए। एक किताब कई शेल्फ़ पर रह सकती है।
+Shelf name	शेल्फ़ का नाम
+Write a name no other shelf has	ऐसा नाम लिखें जो किसी और शेल्फ़ का न हो
+Add a book	किताब जोड़ें
+Add books you want and don't have yet. Once their file is in your library, they get a ✓.	वे किताबें जोड़ें जो आप चाहते हैं पर अभी आपके पास नहीं हैं। फ़ाइल लाइब्रेरी में आते ही उन पर ✓ लग जाता है।
+✓ In your library	✓ आपकी लाइब्रेरी में
+✓ In your audiobooks	✓ आपकी ऑडियोबुक में
+Add a book you want to read	जो किताब पढ़ना चाहते हैं, उसे जोड़ें
+Search online by title	इंटरनेट पर शीर्षक से खोजें
+Could not reach the internet. You can type the details yourself.	इंटरनेट नहीं मिला। आप विवरण ख़ुद लिख सकते हैं।
+No results. Type the details yourself.	कोई नतीजा नहीं। विवरण ख़ुद लिखें।
+Note (who suggested it, for example)	नोट (जैसे किसने सुझाई)
+Add to the list	सूची में जोड़ें
+Note	नोट
+Remove from the list	सूची से हटाएँ
+Words: {0} • learned: {1}	शब्द: {0} • सीखे: {1}
+No words yet	अभी कोई शब्द नहीं
+Select a word in a book and tap Define or Translate. It is kept here to practise.	किताब में शब्द चुनें और "अर्थ" या "अनुवाद" पर टैप करें। अभ्यास के लिए वह यहाँ रहेगा।
+Practise all	सबका अभ्यास करें
+Practise today ({0})	आज का अभ्यास ({0})
+ • learned ✓	 • सीखा ✓
+The meaning in your words	आपके शब्दों में अर्थ
+Define	अर्थ
+Translate	अनुवाद
+words you knew. The others come back soon.	शब्द आपको आते थे। बाकी जल्द लौटेंगे।
+Show the answer	उत्तर दिखाएँ
+I didn't know	मुझे नहीं पता था
+I knew it	मुझे पता था
+Characters	पात्र
+Who says this sentence?	यह वाक्य कौन बोलता है?
+Automatic	अपने आप
+A man	एक पुरुष
+A woman	एक महिला
+Voices of the characters	पात्रों की आवाज़ें
+Pickbook found no speakers' names. Add a name as it appears in the book.	Pickbook को बोलने वालों के नाम नहीं मिले। नाम वैसे ही जोड़ें जैसे किताब में है।
+Speaks {0} times	{0} बार बोलता है
+{0} deeper	{0}, भारी
+{0} higher	{0}, पतली
+Add a character's name	पात्र का नाम जोड़ें
+Last page of the chapter	अध्याय का आख़िरी पन्ना
+Under a minute left in the chapter	अध्याय में एक मिनट से कम बाकी
+1 minute left in the chapter	अध्याय में 1 मिनट बाकी
+2 minutes left in the chapter	अध्याय में 2 मिनट बाकी
+{0} minutes left in the chapter	अध्याय में {0} मिनट बाकी
+Reading brightness	पढ़ने की रोशनी
+Same as the phone	फ़ोन जैसी
+Phone brightness	फ़ोन की रोशनी
+Keep the screen on while reading	पढ़ते समय स्क्रीन चालू रखें
+Turn pages with the volume keys	वॉल्यूम बटन से पन्ने पलटें
+Off while the book plays sound, to set the volume	किताब की आवाज़ चलते समय बंद, ताकि वॉल्यूम बदल सकें
+Two pages side by side in landscape	आड़ी स्क्रीन में दो पन्ने साथ-साथ
+Warm light at night	रात में गर्म रोशनी
+Starts at, and ends at 6 in the morning:	शुरू होने का समय (सुबह 6 बजे ख़त्म):
+{0} pm	रात {0} बजे
+Strength	तीव्रता
+Reading comfort	पढ़ने का आराम
+Volume keys	वॉल्यूम बटन
+In text books, volume up goes to the previous page and volume down to the next.	पाठ वाली किताबों में वॉल्यूम बढ़ाने पर पिछला पन्ना और घटाने पर अगला पन्ना आता है।
+Page turn	पन्ना पलटना
+Slide	सरकना
+Paper	काग़ज़
+Fade	धुंधलाना
+None	कोई नहीं
+Page {0} of {1}	पन्ना {0} / {1}
+Drag to jump to a page	किसी पन्ने पर जाने के लिए खींचें
+Page {0}	पन्ना {0}
+Right to left	दाएँ से बाएँ
+Left to right	बाएँ से दाएँ
+Paused. Touch the word where the voice stopped.	रुका हुआ है। वह शब्द छुएँ जहाँ आवाज़ रुकी थी।
+The mark is a guess. If it runs ahead or behind, tap "Voice is here".	निशान अंदाज़े से है। आगे या पीछे हो जाए तो "आवाज़ यहाँ है" पर टैप करें।
+Voice is here	आवाज़ यहाँ है
+Stop following	साथ चलना बंद करें
+Could not translate. The first time needs the internet to download the language file.	अनुवाद नहीं हो सका। पहली बार भाषा फ़ाइल डाउनलोड करने के लिए इंटरनेट चाहिए।
+Downloading the language file once (about 30 MB); then it works offline…	भाषा फ़ाइल एक बार डाउनलोड हो रही है (करीब 30 MB); फिर बिना इंटरनेट चलेगा…
+Translating…	अनुवाद हो रहा है…
+Meaning	अर्थ
+The meaning needs the internet.	अर्थ के लिए इंटरनेट चाहिए।
+No meaning in Wiktionary.	Wiktionary में अर्थ नहीं मिला।
+Meanings from Wiktionary.	अर्थ Wiktionary से, अंग्रेज़ी में।
+Almaany	Almaany
+Highlight	हाइलाइट
+Say	उच्चारण
+Copy	कॉपी करें
+Chapters ({0})	अध्याय ({0})
+Bookmarks ({0})	बुकमार्क ({0})
+Notes ({0})	नोट ({0})
+No notes	कोई नोट नहीं
+Long-press a word, then pick a colour to highlight it.	किसी शब्द को देर तक दबाएँ, फिर हाइलाइट के लिए रंग चुनें।
+Tap the note button at the top to write a note on the page.	पन्ने पर नोट लिखने के लिए ऊपर नोट बटन पर टैप करें।
+No bookmarks	कोई बुकमार्क नहीं
+Tap the bookmark icon at the top to save your place.	अपनी जगह सहेजने के लिए ऊपर बुकमार्क आइकन पर टैप करें।
+Go to its place	उसकी जगह पर जाएँ
+Note on this page	इस पन्ने का नोट
+Light	हल्का
+Night	रात
+Stop reading	पढ़ना रोकें
+Read to me	मुझे पढ़कर सुनाओ
+Cream	क्रीम
+Green	हरा
+Coral	मूँगिया
+Dark	गहरा
+Violet	बैंगनी
+Teal	फ़िरोज़ी
+Classic	क्लासिक
+Cover behind	पीछे कवर
+Aurora	भोर
+Lotus	कमल
+Book page	किताब का पन्ना
+Ornate frame	सजी हुई चौखट
+Big mark	बड़ा चिह्न
+Square	चौकोर
+Post 4:5	पोस्ट 4:5
+Story 9:16	स्टोरी 9:16
+Wide	चौड़ा
+Saved to your pictures	आपके चित्रों में सहेजा गया
+Could not save the picture	चित्र सहेजा नहीं जा सका
+Share picture	चित्र साझा करें
+Save to pictures	चित्रों में सहेजें
+Share as text	पाठ के रूप में साझा करें
+Design	डिज़ाइन
+Colours	रंग
+From the cover	कवर से
+Size	आकार
+Text	पाठ
+Alignment	संरेखण
+Smaller	छोटा
+Larger	बड़ा
+Show	दिखाएँ
+Title and author	शीर्षक और लेखक
+Pickbook name	Pickbook का नाम
+Speed	गति
+Close listening	सुनना बंद करें
+Sepia	सीपिया
+Calm	शांत
+Mist	धुंध
+Dusk	साँझ
+Black	काला
+Book not found	किताब नहीं मिली
+Could not open the book: {0}	किताब नहीं खुल सकी: {0}
+Preparing the book…	किताब तैयार हो रही है…
+Can't open this book	यह किताब नहीं खुल सकती
+Where were you?	आप कहाँ थे?
+Last read {0} days ago • 	पिछली बार {0} दिन पहले पढ़ा • 
+About the last thing you read	पिछली बार पढ़े हिस्से के बारे में
+Who speaks in this part	इस भाग में कौन बोलता है
+Read on	आगे पढ़ें
+Pronunciation	उच्चारण
+Write the word the way it sounds. It is used in all your books and never changes their text.	शब्द वैसे लिखें जैसे बोला जाता है। यह आपकी सभी किताबों में लागू होता है और उनका पाठ कभी नहीं बदलता।
+The word as in the book	शब्द जैसा किताब में है
+How to say it	इसे कैसे बोलें
+Select a word in a book and tap Say, or add it here.	किताब में शब्द चुनें और "उच्चारण" पर टैप करें, या यहाँ जोड़ें।
+Add a pronunciation	उच्चारण जोड़ें
+Search in the book	किताब में खोजें
+Clear	साफ़ करें
+First {0} results	पहले {0} नतीजे
+Results: {0}	नतीजे: {0}
+20 min	20 मिनट
+End of chapter	अध्याय का अंत
+Choose the voice	आवाज़ चुनें
+ min	 मिनट
+Stop reading aloud	ज़ोर से पढ़ना बंद करें
+No voice engine	कोई वॉइस इंजन नहीं
+No voice for this language	इस भाषा की आवाज़ नहीं है
+Install a voice for the book's language in your phone's settings.	अपने फ़ोन की सेटिंग में किताब की भाषा की आवाज़ इंस्टॉल करें।
+Download a Pickbook voice from the voice button, or install one for the book's language in your phone's settings.	आवाज़ बटन से Pickbook की आवाज़ डाउनलोड करें, या फ़ोन की सेटिंग में किताब की भाषा की आवाज़ इंस्टॉल करें।
+Open settings	सेटिंग खोलें
+1 chapter	1 अध्याय
+2 chapters	2 अध्याय
+{0} chapters	{0} अध्याय
+Start of the part	भाग की शुरुआत
+Reading voice	पढ़ने की आवाज़
+Reading style	पढ़ने की शैली
+Plain	सादी
+Story	कहानी
+Chat	बातचीत
+Even reading at a normal pace.	सामान्य गति से एक-सा पढ़ना।
+Calmer and slower, with longer pauses.	ज़्यादा शांत और धीमा, लंबे विराम के साथ।
+Faster and livelier, with short pauses.	तेज़ और जीवंत, छोटे विराम के साथ।
+Dialogue is read in different voices. Pickbook finds it by quotation marks or dashes, and the speaker by words like "he said", so it can be wrong.	संवाद अलग-अलग आवाज़ों में पढ़े जाते हैं। Pickbook उन्हें उद्धरण चिह्नों या डैश से और बोलने वाले को "उसने कहा" जैसे शब्दों से पहचानता है, इसलिए गलती हो सकती है।
+ Download a man's and a woman's voice for the best result.	 सबसे अच्छे नतीजे के लिए एक पुरुष और एक महिला की आवाज़ डाउनलोड करें।
+Characters of the book	किताब के पात्र
+Pickbook's natural voices	Pickbook की स्वाभाविक आवाज़ें
+They run on your phone, offline once downloaded. When off, the phone's voice is used.	ये आपके फ़ोन पर चलती हैं, डाउनलोड के बाद बिना इंटरनेट। बंद होने पर फ़ोन की आवाज़ इस्तेमाल होती है।
+This voice cannot run on your phone; the phone's voice is used	यह आवाज़ आपके फ़ोन पर नहीं चल सकती; फ़ोन की आवाज़ इस्तेमाल होगी
+Automatic vowel marks	अपने आप मात्रा चिह्न
+Adds Arabic vowel marks before speaking. It can make mistakes, and never changes the book's text.	बोलने से पहले अरबी मात्रा चिह्न जोड़ता है। गलती हो सकती है, और किताब का पाठ कभी नहीं बदलता।
+Voice sources: 	आवाज़ों के स्रोत: 
+{0} MB	{0} MB
+ • for slower phones	 • धीमे फ़ोन के लिए
+Getting it ready…	तैयार हो रहा है…
+Downloading {0}%, keep the app open	{0}% डाउनलोड हुआ, ऐप खुला रखें
+Slow on your phone, try the light one	आपके फ़ोन पर धीमी है, हल्की वाली आज़माएँ
+Narrator ✓	वाचक ✓
+Ready, tap to make it the narrator	तैयार है, वाचक बनाने के लिए टैप करें
+Download failed. Check the connection and free space, then try again	डाउनलोड नहीं हुआ। कनेक्शन और खाली जगह जाँचें, फिर कोशिश करें
+Download {0}	{0} डाउनलोड करें
+Try {0}	{0} आज़माएँ
+Delete {0}	{0} मिटाएँ
+Could not open the audiobook	ऑडियोबुक नहीं खुल सकी
+There is no text before this place	इस जगह से पहले कोई पाठ नहीं है
+Saved. The text follows the voice from here.	सहेजा गया। पाठ यहाँ से आवाज़ के साथ चलेगा।
+Saved to My words	"मेरे शब्द" में सहेजा गया
+Page {0} of {1} • chapter {2} of {3}	पन्ना {0} / {1} • अध्याय {2} / {3}
+Listen with the book's voice	किताब की आवाज़ में सुनें
+Follow the audio	ऑडियो के साथ चलें
+Where was I?	मैं कहाँ था?
+Reading settings	पढ़ने की सेटिंग
+Smaller text	छोटा पाठ
+Font size %	अक्षर का आकार %
+Larger text	बड़ा पाठ
+Scroll	स्क्रॉल
+Tip: pinch the page with two fingers to resize text.	सुझाव: पाठ का आकार बदलने के लिए पन्ने पर दो उँगलियाँ फैलाएँ या सिकोड़ें।
+Line spacing	पंक्तियों की दूरी
+Less	कम
+More	ज़्यादा
+Justify text	पाठ दोनों ओर बराबर करें
+Background	पृष्ठभूमि
+Font	फ़ॉन्ट
+Book font	किताब का फ़ॉन्ट
+ Import font	 फ़ॉन्ट आयात करें
+Backup saved ({0} books)	बैकअप सहेजा गया ({0} किताबें)
+Could not save the backup	बैकअप सहेजा नहीं जा सका
+Backup	बैकअप
+One file with your progress, series, covers, bookmarks and settings. The book files themselves are not inside.	एक फ़ाइल जिसमें आपकी प्रगति, शृंखलाएँ, कवर, बुकमार्क और सेटिंग हैं। किताबों की फ़ाइलें इसमें नहीं हैं।
+Last backup: 	पिछला बैकअप: 
+Restore	वापस लाएँ
+Books waiting for their files: {0}. Add your books or audiobooks folder and their details come back by themselves.	अपनी फ़ाइल का इंतज़ार करती किताबें: {0}। अपना किताबों या ऑडियोबुक का फ़ोल्डर जोड़ें, विवरण अपने आप लौट आएगा।
+Stop waiting	इंतज़ार बंद करें
+Restore this backup?	यह बैकअप वापस लाएँ?
+The saved book details and settings replace the current ones. The newer reading progress is kept, and no book is deleted.	सहेजे गए विवरण और सेटिंग मौजूदा की जगह ले लेंगे। पढ़ने की नई प्रगति बनी रहेगी और कोई किताब नहीं मिटेगी।
+This file is not a Pickbook backup	यह फ़ाइल Pickbook का बैकअप नहीं है
+Restored ({0} books)	वापस लाया गया ({0} किताबें)
+{0} restored, {1} waiting for their files	{0} वापस लाई गईं, {1} अपनी फ़ाइल का इंतज़ार कर रही हैं
+Settings	सेटिंग
+Your name (for the greeting on the home screen)	आपका नाम (होम स्क्रीन पर अभिवादन के लिए)
+App language	ऐप की भाषा
+Appearance	दिखावट
+Follow system	सिस्टम के अनुसार
+App style	ऐप की शैली
+Soft	कोमल
+Matte	सपाट
+Aurora and Lotus are always dark; the light setting does not change them.	भोर और कमल हमेशा गहरे रहते हैं; हल्का मोड उन्हें नहीं बदलता।
+Your reading fonts	आपके पढ़ने के फ़ॉन्ट
+Import a font file (TTF or OTF) and it shows up in the reader settings.	फ़ॉन्ट फ़ाइल (TTF या OTF) आयात करें और वह पढ़ने की सेटिंग में दिखेगी।
+Import font	फ़ॉन्ट आयात करें
+Opening books	किताबें खोलना
+Go straight to reading instead of the book's page	किताब के पन्ने की जगह सीधे पढ़ना शुरू करें
+Home screen widget	होम स्क्रीन विजेट
+The cover of your last book, your progress, and a button to go on.	आपकी पिछली किताब का कवर, आपकी प्रगति, और आगे बढ़ने का बटन।
+Add to home screen	होम स्क्रीन पर जोड़ें
+Long-press your home screen, then choose Widgets and Pickbook	होम स्क्रीन को देर तक दबाएँ, फिर विजेट और Pickbook चुनें
+Voice of "Read to me"	"मुझे पढ़कर सुनाओ" की आवाज़
+Reading styles: story, chat and characters, and how words are said.	पढ़ने की शैलियाँ: कहानी, बातचीत और पात्र, और शब्दों का उच्चारण।
+Natural voices that work offline once downloaded, and reading styles: story, chat and characters.	स्वाभाविक आवाज़ें जो डाउनलोड के बाद बिना इंटरनेट चलती हैं, और पढ़ने की शैलियाँ: कहानी, बातचीत और पात्र।
+Series info is read from EPUB and FB2 files. To group any books, long-press a book in the library, select the others and choose "Add to series".	शृंखला की जानकारी EPUB और FB2 फ़ाइलों से ली जाती है। किताबों को साथ रखने के लिए लाइब्रेरी में एक को देर तक दबाएँ, बाकी चुनें और "शृंखला में जोड़ें" चुनें।
+Font added	फ़ॉन्ट जोड़ा गया
+Not a font file (TTF/OTF)	यह फ़ॉन्ट फ़ाइल नहीं है (TTF/OTF)
+{0} h {1} min	{0} घं {1} मि
+Reading time	पढ़ने का समय
+of {0} min today	आज {0} मिनट में से
+Lower the goal	लक्ष्य घटाएँ
+Goal: {0} min a day	लक्ष्य: दिन में {0} मिनट
+Raise the goal	लक्ष्य बढ़ाएँ
+Read today	आज पढ़ा
+Heard today	आज सुना
+Last 7 days	पिछले 7 दिन
+{0} report	{0} की रिपोर्ट
+Share the report	रिपोर्ट साझा करें
+My reading in {0}	{0} में मेरा पढ़ना
+Books finished: {0}	पूरी हुई किताबें: {0}
+Reading time: 	पढ़ने का समय: 
+Listening time: 	सुनने का समय: 
+Books finished	पूरी हुई किताबें
+Total time	कुल समय
+Days with reading	पढ़ने के दिन
+Longest streak	सबसे लंबा सिलसिला
+Best day	सबसे अच्छा दिन
+Most finished author	सबसे ज़्यादा पढ़ा गया लेखक
+Books you finished	आपकी पूरी की हुई किताबें
+read	पढ़ा
+heard	सुना
+The dashed line is your daily goal	टूटी रेखा आपका रोज़ का लक्ष्य है
+Tap a month to see its time	किसी महीने का समय देखने के लिए उस पर टैप करें
+My year in reading	पढ़ने का मेरा साल
+books finished	किताबें पूरी हुईं
+hours reading and listening	घंटे पढ़ा और सुना
+days with reading	दिन पढ़ा
+longest streak	सबसे लंबा सिलसिला
+Top author: 	पसंदीदा लेखक: 
+Best month: 	सबसे अच्छा महीना: 
+A new year, new books.	नया साल, नई किताबें।
+Your year in reading	पढ़ने का आपका साल
+Skip	छोड़ें
+Next	आगे
+Welcome to Pickbook	Pickbook में आपका स्वागत है
+I have a backup	मेरे पास बैकअप है
+Read\nyour way	अपने तरीके से\nपढ़ें
+Every kind of book	हर तरह की किताब
+EPUB, PDF, Kindle and comics	EPUB, PDF, Kindle और कॉमिक्स
+Pages as you like them	पन्ने जैसे आपको पसंद हों
+Fonts, colours, warm light and page turns	फ़ॉन्ट, रंग, गर्म रोशनी और पन्ना पलटना
+Notes without losing your place	जगह खोए बिना टिप्पणियाँ
+Footnotes, highlights and bookmarks	फ़ुटनोट, हाइलाइट और बुकमार्क
+Meaning and translation	अर्थ और अनुवाद
+Long-press any word	किसी भी शब्द को देर तक दबाएँ
+Listen\nanywhere	कहीं भी\nसुनें
+Chapters, speed and a sleep timer	अध्याय, गति और स्लीप टाइमर
+Any text book, read aloud	पाठ वाली कोई भी किताब, ज़ोर से
+Book and audiobook together	किताब और ऑडियोबुक साथ-साथ
+Go from the page to the voice	पन्ने से आवाज़ पर जाएँ
+Android Auto and your lock screen	Android Auto और आपकी लॉक स्क्रीन
+Keep\nreading	पढ़ते\nरहें
+Shelves and series	शेल्फ़ और शृंखलाएँ
+Your library, arranged your way	आपकी लाइब्रेरी, आपके ढंग से
+Daily goal and reminder	रोज़ का लक्ष्य और रिमाइंडर
+And see your days in a row	और अपने लगातार दिन देखें
+Quotes as pictures	चित्रों में उद्धरण
+Share them or save them to a file	साझा करें या फ़ाइल में सहेजें
+Yours alone	सिर्फ़ आपका
+No account. Your books stay on your phone	कोई खाता नहीं। किताबें आपके फ़ोन पर रहती हैं
+What is your name?	आपका नाम क्या है?
+Only used to greet you. It stays on your phone.	सिर्फ़ अभिवादन के लिए। यह आपके फ़ोन पर रहता है।
+Type your name	अपना नाम लिखें
+Make it yours	इसे अपना बनाएँ
+You can change this later in the settings.	इसे बाद में सेटिंग में बदल सकते हैं।
+Style	शैली
+Pick a book to start	शुरू करने के लिए किताब चुनें
+Today's goal done: {0} min	आज का लक्ष्य पूरा: {0} मिनट
+Today: {0} of {1} min	आज: {0} / {1} मिनट
+Day page	दिन का पन्ना
+Night page	रात का पन्ना
+Like the app	ऐप जैसा
+Day	दिन
+Ivory	हाथीदाँत
+Ink	स्याही
+Pure	शुद्ध
+This PDF file is damaged or incomplete	यह PDF फ़ाइल ख़राब या अधूरी है
+This PDF file is password protected	यह PDF फ़ाइल पासवर्ड से सुरक्षित है
+This file is password protected	यह फ़ाइल पासवर्ड से सुरक्षित है
+This book file is damaged or its download did not finish. Download it again, then add it.	किताब की यह फ़ाइल ख़राब है या पूरी डाउनलोड नहीं हुई। इसे फिर से डाउनलोड करें, फिर जोड़ें।
+Day and night for every look	हर रूप के लिए दिन और रात
+Every app style and every reading page has a light and a dark version.	ऐप के हर रूप और पढ़ने के हर पन्ने का एक हल्का और एक गहरा संस्करण है।

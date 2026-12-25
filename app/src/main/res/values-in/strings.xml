@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Lanjutkan membaca</string>
+    <string name="widget_about">Buku terakhir yang Anda baca atau dengarkan, dengan tombol untuk melanjutkan</string>
+    <string name="widget_big_name">Lanjutkan membaca (besar)</string>
+    <string name="widget_big_about">Sampul besar, kemajuan buku, dan bacaan hari ini terhadap target</string>
+</resources>

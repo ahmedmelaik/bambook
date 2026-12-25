@@ -4,16 +4,43 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import java.util.Calendar
+import java.util.Locale
 
-enum class AppLang { AR, EN }
+/** The app's languages, in the order they are offered. [own] is the language's name in itself. Saved by the entry's name. */
+enum class AppLang(val code: String, val own: String, val rtl: Boolean = false) {
+    EN("en", "English"),
+    AR("ar", "العربية", true),
+    FR("fr", "Français"),
+    ES("es", "Español"),
+    DE("de", "Deutsch"),
+    PT("pt", "Português"),
+    TR("tr", "Türkçe"),
+    ID("id", "Bahasa Indonesia"),
+    RU("ru", "Русский"),
+    HI("hi", "हिन्दी"),
+    UR("ur", "اردو", true),
+    FA("fa", "فارسی", true),
+    ;
 
-/** Very small i18n helper: every UI string is written inline in both languages. */
+    val locale: Locale get() = Locale(code)
+}
+
+/**
+ * Very small i18n helper: every UI string is written inline in Arabic and English. The other languages are looked up
+ * by the English sentence in [Translations]; a sentence that is missing there stays English.
+ */
 class Strings(val lang: AppLang) {
     val isAr get() = lang == AppLang.AR
-    fun t(ar: String, en: String) = if (isAr) ar else en
+    val isRtl get() = lang.rtl
+    val locale: Locale get() = lang.locale
+    fun t(ar: String, en: String) = when (lang) {
+        AppLang.AR -> ar
+        AppLang.EN -> en
+        else -> Translations.of(lang).say(en)
+    }
     fun greeting(hour: Int, name: String = ""): String {
-        val hello = if (hour in 4..11) t("صباح الخير", "Good morning") else t("مساء الخير", if (hour in 12..16) "Good afternoon" else "Good evening")
-        return if (name.isBlank()) hello else hello + t("، ", ", ") + name
+        val hello = if (hour in 4..11) t("صباح الخير", "Good morning") else if (hour in 12..16) t("مساء الخير", "Good afternoon") else t("مساء الخير", "Good evening")
+        return if (name.isBlank()) hello else hello + (if (isRtl) "، " else ", ") + name
     }
     fun part(i: Int) = t("الجزء $i", "Part $i")
     fun books(n: Int) = t(
@@ -29,7 +56,7 @@ class Strings(val lang: AppLang) {
 
 fun currentHour(): Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
 
-val LocalStrings = staticCompositionLocalOf { Strings(AppLang.AR) }
+val LocalStrings = staticCompositionLocalOf { Strings(AppLang.EN) }
 
 @Composable
 @ReadOnlyComposable

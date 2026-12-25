@@ -1,6 +1,6 @@
 # Pickbook — Handoff
 
-Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Arabic-first (RTL) with an English (LTR) option.
+Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is in 12 languages; a new install starts in English.
 
 **Name:** the app was called Bambook until 23 Dec 2026 and is now **Pickbook**. Only what people see changed. The repo, the packages (`com.bambook.app`, `.store`), the signing key, the class names, `bambook.db` and the `"app": "bambook"` mark in backup files keep the old name, so updates install over the old app and old backups still open. Do not rename them.
 
@@ -11,7 +11,7 @@ Android ebook + audiobook reader. Owner writes in Egyptian Arabic; the app is Ar
 - v0.4.0 was checked on an Android 14 emulator inside GitHub Actions (temporary branch + `reactivecircus/android-emulator-runner`): upgrade from v0.3.0 with data, all main screens, audio series. It has not been tested on a real device by the developer. The owner tests each APK and reports back with screenshots.
 
 ## Build
-- Kotlin 2.0.21, AGP 8.7.3, Gradle 8.11.1, compile/target SDK 35, min SDK 26, JVM 17.
+- Kotlin 2.0.21, AGP 8.10.1, Gradle 8.11.1, compile/target SDK 36, min SDK 26, JVM 17.
 - Libraries: Compose BOM 2024.12.01 (Material3, icons-extended), Room 2.6.1 (KSP), Media3 1.5.1, Coil 2.7, junrar, commons-compress + xz, navigation-compose.
 - The Claude cloud container cannot reach `dl.google.com`, so the app **cannot be compiled locally there**. Instead:
   1. Run ktlint (`ktlint "app/src/**/*.kt"`) and fix any "Not a valid Kotlin file" errors.
@@ -172,3 +172,10 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 
 ## v0.26.1
 - EPUB and CBZ are unpacked by `formats/BookZip.kt`, from the list at the end of the zip. `ZipInputStream` stopped with "invalid stored block lengths" at empty folders or files marked as compressed. A damaged part no longer stops the book: a damaged chapter shows a page that says so, and an unfinished download gets a clear message.
+
+## v0.27
+- **Languages:** 12, in `AppLang`. Sentences are still written inline in Arabic and English; the other ten are looked up by the English sentence in `assets/i18n/<code>.txt` (`Translations.kt`). A new or changed sentence needs a line in all ten files: `python3 tests/strings.py check` fails the build otherwise. Use `isRtl` for direction and `isAr` only for Arabic wording. The translations were written by Claude and no native speaker has checked them.
+- A new install starts in English, in the Soft style, following the phone's light or dark mode. An app that was already in use keeps its language.
+- **First run:** six pages in `WelcomeScreen` (language, read, listen, keep reading, name, look).
+- **About:** `ui/about/`. `Publish.kt` holds the owner's name, e-mail, Play page and policy address. The privacy policy must say what the app really does: change it in `AboutPages.kt`, then run `python3 tools/policy.py` to renew `docs/privacy-policy.html`.
+- **Google Play:** target SDK 36 (AGP 8.10.1). Steps, answers and texts are in `docs/play/`. The bundle is built only when the `UPLOAD_*` secrets exist.

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Pickbook</string>
-    <string name="widget_name">متابعة القراءة</string>
-    <string name="widget_about">آخر كتاب قرأته أو استمعت إليه، مع زر للمتابعة</string>
-    <string name="widget_big_name">متابعة القراءة (كبير)</string>
-    <string name="widget_big_about">غلاف كبير وتقدّم الكتاب ودقائق القراءة اليوم من هدفك</string>
+    <string name="app_name" translatable="false">Pickbook</string>
+    <!-- Under the icon. Long on purpose: the phone's search matches the start of each word, so "book" must be a word of its own. -->
+    <string name="app_label" translatable="false">Pickbook - Pdf epub book reader</string>
+    <string name="widget_name">Continue reading</string>
+    <string name="widget_about">The last book you read or heard, with a button to go on</string>
+    <string name="widget_big_name">Continue reading (large)</string>
+    <string name="widget_big_about">A large cover, the book’s progress and today’s reading against your goal</string>
 </resources>

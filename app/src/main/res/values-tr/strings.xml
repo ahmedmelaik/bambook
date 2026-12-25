@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Okumaya devam</string>
+    <string name="widget_about">Son okuduğunuz veya dinlediğiniz kitap ve devam düğmesi</string>
+    <string name="widget_big_name">Okumaya devam (büyük)</string>
+    <string name="widget_big_about">Büyük kapak, kitaptaki ilerlemeniz ve hedefinize göre bugünkü okuma</string>
+</resources>

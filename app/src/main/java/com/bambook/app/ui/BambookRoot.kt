@@ -88,6 +88,9 @@ object Routes {
     const val WORDS = "words"
     const val WISHES = "wishes"
     const val FREE = "free"
+    const val ABOUT = "about"
+    const val ABOUT_PAGE = "about/{page}"
+    fun about(page: com.bambook.app.ui.about.AboutPage) = "about/${page.name}"
     fun reader(id: Long, mark: Long = 0) = "reader/$id?mark=$mark"
     fun bookEdit(id: Long) = "book/$id/edit"
     fun book(id: Long) = "bookpage/$id"
@@ -101,7 +104,7 @@ fun BambookRoot(container: AppContainer, incomingUri: MutableState<List<Uri>>, i
     val strings = remember(lang) { Strings(lang) }
     CompositionLocalProvider(
         LocalStrings provides strings,
-        LocalLayoutDirection provides if (lang == AppLang.AR) LayoutDirection.Rtl else LayoutDirection.Ltr,
+        LocalLayoutDirection provides if (lang.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
     ) {
         val welcomed by container.settings.welcomed.collectAsStateWithLifecycle()
         Crossfade(welcomed, label = "welcome") { done ->
@@ -197,7 +200,11 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             }
             composable(Routes.ENRICH) { EnrichScreen(container) { nav.popBackStack() } }
             composable(Routes.AUDIO) { AudioLibraryScreen(container, nav) }
-            composable(Routes.SETTINGS) { SettingsScreen(container, onBack = { nav.popBackStack() }) }
+            composable(Routes.SETTINGS) { SettingsScreen(container, onBack = { nav.popBackStack() }, onAbout = { nav.navigate(Routes.ABOUT) }) }
+            composable(Routes.ABOUT) { com.bambook.app.ui.about.AboutScreen(nav) }
+            composable(Routes.ABOUT_PAGE, arguments = listOf(navArgument("page") { type = NavType.StringType })) {
+                com.bambook.app.ui.about.AboutPageScreen(com.bambook.app.ui.about.AboutPage.valueOf(it.arguments!!.getString("page")!!)) { nav.popBackStack() }
+            }
             composable(Routes.STATS) { StatsScreen(container, nav) }
             composable(Routes.WORDS) { WordsScreen(nav) }
             composable(Routes.WISHES) { WishScreen(container, nav) }

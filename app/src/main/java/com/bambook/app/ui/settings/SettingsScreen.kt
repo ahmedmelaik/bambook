@@ -1,5 +1,9 @@
 package com.bambook.app.ui.settings
 
+import com.bambook.app.ui.theme.KufiFamily
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import android.provider.OpenableColumns
 import android.widget.Toast
 import android.appwidget.AppWidgetManager
@@ -25,7 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material3.Icon
@@ -37,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bambook.app.AppContainer
@@ -61,12 +63,9 @@ import com.bambook.app.speech.Voice
 import com.bambook.app.ui.theme.AppStyle
 import com.bambook.app.ui.theme.Bam
 import com.bambook.app.ui.theme.paletteFor
-import com.bambook.app.ui.theme.KufiFamily
-import com.bambook.app.ui.theme.UbuntuFamily
 
 @Composable
-fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
-    val lang by container.settings.lang.collectAsStateWithLifecycle()
+fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onAbout: () -> Unit) {
     val fonts by container.settings.userFonts.collectAsStateWithLifecycle()
     val s = LocalStrings.current
     val context = LocalContext.current
@@ -80,10 +79,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
         }
 
         Text(tr("لغة التطبيق", "App language"), style = MaterialTheme.typography.titleLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LangCard("العربية", "من اليمين إلى اليسار", lang == AppLang.AR, Modifier.weight(1f), isAr = true) { container.settings.setLang(AppLang.AR) }
-            LangCard("English", "Left to right", lang == AppLang.EN, Modifier.weight(1f), isAr = false) { container.settings.setLang(AppLang.EN) }
-        }
+        LanguageChips(container)
 
         Text(tr("المظهر", "Appearance"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         val mode by container.settings.themeMode.collectAsStateWithLifecycle()
@@ -160,6 +156,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             ),
             color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
         )
+        PillButton(tr("عن Pickbook", "About Pickbook"), Icons.Rounded.Info, Modifier.fillMaxWidth().padding(top = 16.dp), dark = false, onClick = onAbout)
         Text("Pickbook " + remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }, color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 20.dp))
     }
 }
@@ -191,22 +188,14 @@ internal fun StyleCard(style: AppStyle, title: String, selected: Boolean, modifi
     }
 }
 
+/** Every language by its own name; used here and on the first welcome page. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LangCard(title: String, sub: String, selected: Boolean, modifier: Modifier, isAr: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
-    Column(
-        modifier.clip(shape).background(if (selected) Bam.Forest else Bam.Paper)
-            .border(1.dp, if (selected) Bam.Forest else Bam.Stroke, shape)
-            .clickable(onClick = onClick).padding(16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                title, color = if (selected) Bam.OnDark else Bam.Ink, fontWeight = FontWeight.Bold,
-                fontFamily = if (isAr) KufiFamily else UbuntuFamily, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f),
-            )
-            if (selected) Icon(Icons.Rounded.Check, null, tint = Bam.Coral)
-        }
-        Text(sub, color = if (selected) Bam.OnDark.copy(alpha = 0.7f) else Bam.Muted, fontFamily = if (isAr) KufiFamily else UbuntuFamily, style = MaterialTheme.typography.bodySmall)
+fun LanguageChips(container: AppContainer) {
+    val lang by container.settings.lang.collectAsStateWithLifecycle()
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // One height for all scripts, and the app's own Arabic font also while the app is in another language.
+        AppLang.entries.forEach { l -> Chip(l.own, l == lang, minHeight = 46.dp, font = if (l.rtl) KufiFamily else null) { container.settings.setLang(l) } }
     }
 }
 

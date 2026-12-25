@@ -1,5 +1,7 @@
 package com.bambook.app.ui.reader
 
+import com.bambook.app.ui.i18n.AppLang
+import com.google.mlkit.nl.languageid.LanguageIdentification
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -107,18 +109,33 @@ object Lookup {
         } finally { c.disconnect() }
     }
 
+    /** The language of the words: a short one is guessed from its letters, a longer one is recognised on the phone. */
+    private suspend fun languageOf(text: String): String {
+        val byLetters = when {
+            text.any { it in '\u0600'..'\u06FF' } -> TranslateLanguage.ARABIC
+            text.any { it in '\u0400'..'\u04FF' } -> TranslateLanguage.RUSSIAN
+            text.any { it in '\u0900'..'\u097F' } -> TranslateLanguage.HINDI
+            else -> TranslateLanguage.ENGLISH
+        }
+        if (text.trim().split(Regex("\\s+")).size < 4) return byLetters
+        val client = LanguageIdentification.getClient()
+        return try {
+            runCatching { client.identifyLanguage(text).await() }.getOrNull()?.let { TranslateLanguage.fromLanguageTag(it) } ?: byLetters
+        } finally { client.close() }
+    }
+
+    /** Into the app's language; a text already in it goes to English, and an English one to Arabic. */
+    fun target(from: String, app: AppLang): String = if (app.code != from) app.code else if (from == "en") "ar" else "en"
+
     /** Translates on the phone; the first time per language it downloads the language file. */
-    suspend fun translate(text: String, onDownloading: () -> Unit): String {
-        val rtl = HtmlUtil.looksRtl(text)
-        val opts = TranslatorOptions.Builder()
-            .setSourceLanguage(if (rtl) TranslateLanguage.ARABIC else TranslateLanguage.ENGLISH)
-            .setTargetLanguage(if (rtl) TranslateLanguage.ENGLISH else TranslateLanguage.ARABIC).build()
-        val tr = Translation.getClient(opts)
+    suspend fun translate(text: String, app: AppLang, onDownloading: () -> Unit): String {
+        val from = languageOf(text)
+        val to = target(from, app)
+        val tr = Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(from).setTargetLanguage(to).build())
         try {
             val models = com.google.mlkit.common.model.RemoteModelManager.getInstance()
-            val target = com.google.mlkit.nl.translate.TranslateRemoteModel.Builder(if (rtl) TranslateLanguage.ENGLISH else TranslateLanguage.ARABIC).build()
-            val source = com.google.mlkit.nl.translate.TranslateRemoteModel.Builder(if (rtl) TranslateLanguage.ARABIC else TranslateLanguage.ENGLISH).build()
-            if (!models.isModelDownloaded(target).await() || !models.isModelDownloaded(source).await()) onDownloading()
+            val missing = listOf(from, to).any { !models.isModelDownloaded(com.google.mlkit.nl.translate.TranslateRemoteModel.Builder(it).build()).await() }
+            if (missing) onDownloading()
             tr.downloadModelIfNeeded(DownloadConditions.Builder().build()).await()
             return tr.translate(text).await()
         } finally { tr.close() }
@@ -141,7 +158,7 @@ fun LookupHost() {
     var senses by remember(t) { mutableStateOf<List<Lookup.Sense>?>(null) }
     var defFailed by remember(t) { mutableStateOf(false) }
     LaunchedEffect(t) {
-        runCatching { Lookup.translate(t) { downloading = true } }.onSuccess { translation = it }.onFailure { trFailed = true }
+        runCatching { Lookup.translate(t, s.lang) { downloading = true } }.onSuccess { translation = it }.onFailure { trFailed = true }
         downloading = false
     }
     LaunchedEffect(t) { if (short) runCatching { Lookup.define(word) }.onSuccess { senses = it }.onFailure { defFailed = true } }
@@ -157,7 +174,7 @@ fun LookupHost() {
             )
             Section(Icons.Rounded.Translate, s.t("الترجمة", "Translation")) {
                 when {
-                    translation != null -> Text(translation!!, style = MaterialTheme.typography.titleMedium.copy(textDirection = if (rtl) TextDirection.Ltr else TextDirection.Rtl), modifier = Modifier.fillMaxWidth())
+                    translation != null -> Text(translation!!, style = MaterialTheme.typography.titleMedium.copy(textDirection = if (HtmlUtil.looksRtl(translation!!)) TextDirection.Rtl else TextDirection.Ltr), modifier = Modifier.fillMaxWidth())
                     trFailed -> Text(s.t("تعذّرت الترجمة. تحتاج أول مرة إلى الإنترنت لتنزيل ملف اللغة.", "Could not translate. The first time needs the internet to download the language file."), color = Bam.Muted)
                     else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         CircularProgressIndicator(Modifier.size(20.dp), color = Bam.Coral, strokeWidth = 2.dp)
@@ -188,7 +205,7 @@ fun LookupHost() {
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 PillButton(s.t("المعاني", "Almaany"), Icons.Rounded.OpenInNew, dark = false) { openDictionary(context, t) }
-                PillButton("Google Translate", Icons.Rounded.OpenInNew, dark = false) { openTranslate(context, t) }
+                PillButton("Google Translate", Icons.Rounded.OpenInNew, dark = false) { openTranslate(context, t, s.lang) }
             }
         }
     }

@@ -144,9 +144,9 @@ val UbuntuFamily = FontFamily(
 var SerifDisplay: FontFamily = KufiFamily
     private set
 
-private fun typography(f: FontFamily, ar: Boolean): Typography {
-    // Kufi has tall Arabic glyphs, so give it a little more line height.
-    val lh = if (ar) 1.12f else 1f
+private fun typography(f: FontFamily, tall: Boolean): Typography {
+    // Kufi and Devanagari have tall signs, so they get a little more line height.
+    val lh = if (tall) 1.12f else 1f
     return Typography(
         displaySmall = TextStyle(fontFamily = f, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = (42 * lh).sp),
         headlineMedium = TextStyle(fontFamily = f, fontWeight = FontWeight.Bold, fontSize = 25.sp, lineHeight = (36 * lh).sp),
@@ -164,10 +164,10 @@ private fun typography(f: FontFamily, ar: Boolean): Typography {
 }
 
 @Composable
-fun BambookTheme(lang: AppLang = AppLang.AR, dark: Boolean = false, style: AppStyle = AppStyle.SOFT, content: @Composable () -> Unit) {
+fun BambookTheme(lang: AppLang = AppLang.EN, dark: Boolean = false, style: AppStyle = AppStyle.SOFT, content: @Composable () -> Unit) {
     Bam.palette = paletteFor(style, dark)
     Bam.style = style
-    val family = if (lang == AppLang.AR) KufiFamily else UbuntuFamily
+    val family = if (lang.rtl) KufiFamily else UbuntuFamily
     SerifDisplay = family
     MaterialTheme(
         colorScheme = (if (dark) androidx.compose.material3.darkColorScheme() else lightColorScheme()).copy(
@@ -194,7 +194,7 @@ fun BambookTheme(lang: AppLang = AppLang.AR, dark: Boolean = false, style: AppSt
             outline = Bam.Stroke,
             outlineVariant = Bam.Stroke,
         ),
-        typography = typography(family, lang == AppLang.AR),
+        typography = typography(family, lang.rtl || lang == AppLang.HI),
         content = content,
     )
 }

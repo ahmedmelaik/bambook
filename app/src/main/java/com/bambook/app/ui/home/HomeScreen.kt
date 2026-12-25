@@ -218,7 +218,7 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 ) {
                     Text("🔥", fontSize = 15.sp)
                     Text(
-                        if (s.isAr) (if (row == 2) " يومان متتاليان" else if (row <= 10) " $row أيام متتالية" else " $row يومًا متتاليًا") else " $row days in a row",
+                        " " + s.t(if (row == 2) "يومان متتاليان" else if (row <= 10) "$row أيام متتالية" else "$row يومًا متتاليًا", "$row days in a row"),
                         color = Tone.CORAL.colors.fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
                     )
                 }
@@ -370,7 +370,7 @@ private fun StatDial(value: Int, fraction: Float, label: String, modifier: Modif
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             val size = with(LocalDensity.current) { (d * (if (value > 999) 0.19f else 0.24f)).toSp() }
             Text("$value", fontSize = size, lineHeight = size * 1.1f, fontWeight = FontWeight.SemiBold, color = Bam.Ink, maxLines = 1)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = Bam.Muted, maxLines = 1, modifier = Modifier.offset(y = -(d * 0.05f)))
+            Text(label, style = MaterialTheme.typography.labelSmall, color = Bam.Muted, maxLines = 1, modifier = Modifier.offset(y = if (LocalStrings.current.isRtl) -(d * 0.05f) else 0.dp))
         }
     }
 }

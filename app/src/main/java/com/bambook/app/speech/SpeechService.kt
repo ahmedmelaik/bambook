@@ -29,7 +29,7 @@ import com.bambook.app.R
 import com.bambook.app.data.ReadingStats
 import com.bambook.app.formats.HtmlUtil
 import com.bambook.app.formats.Sentence
-import com.bambook.app.ui.i18n.AppLang
+import com.bambook.app.ui.i18n.Strings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -389,7 +389,7 @@ class SpeechService : Service() {
         super.onDestroy()
     }
 
-    private fun text(ar: String, en: String) = if (container.settings.lang.value == AppLang.AR) ar else en
+    private fun text(ar: String, en: String) = Strings(container.settings.lang.value).t(ar, en)
 
     private fun action(icon: Int, label: String, name: String): Notification.Action {
         val intent = Intent(this, SpeechService::class.java).setAction(name)
