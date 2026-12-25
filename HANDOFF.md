@@ -170,6 +170,9 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 - Fixes: last audiobook place saved when the service ends; skipping before the length is known; no more silent wipe of the database when a migration is missing (**always write a migration**); another file with the same name no longer replaces an imported book; a failed cover keeps the old one; the reading-aloud wake lock is let go; PDFs with a password or damaged ones show a message; comics whose cached pages were cleared are unpacked again; a locked book locks again when the app was left; scripts in a book cannot open web pages; the reader survives the loss of the WebView process.
 - `LooksTest` checks contrast of every palette and page theme.
 
+## v0.26.1
+- EPUB and CBZ are unpacked by `formats/BookZip.kt`, from the list at the end of the zip. `ZipInputStream` stopped with "invalid stored block lengths" at empty folders or files marked as compressed. A damaged part no longer stops the book: a damaged chapter shows a page that says so, and an unfinished download gets a clear message.
+
 ## v0.27
 - **Languages:** 12, in `AppLang`. Sentences are still written inline in Arabic and English; the other ten are looked up by the English sentence in `assets/i18n/<code>.txt` (`Translations.kt`). A new or changed sentence needs a line in all ten files: `python3 tests/strings.py check` fails the build otherwise. Use `isRtl` for direction and `isAr` only for Arabic wording. The translations were written by Claude and no native speaker has checked them.
 - A new install starts in English, in the Soft style, following the phone's light or dark mode. An app that was already in use keeps its language.

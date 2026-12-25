@@ -62,7 +62,7 @@ class BookPreparer(private val context: Context) {
                 }
                 dir.deleteRecursively(); dir.mkdirs()
                 val book = when (format) {
-                    BookFormat.EPUB -> { EpubParser.unzip(open(uri), File(dir, "epub")); EpubParser.parse(File(dir, "epub")) }
+                    BookFormat.EPUB -> File(dir, "epub").let { EpubParser.parse(it, EpubParser.unzip(open(uri), it)) }
                     BookFormat.MOBI, BookFormat.AZW3 -> {
                         val bytes = open(uri).use { it.readBytes() }
                         if (!MobiParser.isMobi(bytes)) {
