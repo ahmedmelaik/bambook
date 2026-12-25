@@ -80,7 +80,7 @@ fun AboutScreen(nav: NavController) {
             val icon = remember { context.packageManager.getApplicationIcon(context.packageName).toBitmap(216, 216).asImageBitmap() }
             Image(icon, null, Modifier.size(82.dp).clip(RoundedCornerShape(24.dp)))
             Text("Pickbook", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 10.dp))
-            Text(s.t("الإصدار ${version(context)}", "Version ${version(context)}"), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
+            Text(s.t("الإصدار ${version(context)}", "Version ${version(context)}"), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
             Text(
                 s.t("مكتبتك للكتب المقروءة والمسموعة.", "Your library for books you read and listen to."), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp),

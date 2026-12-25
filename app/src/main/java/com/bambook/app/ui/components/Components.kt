@@ -1,5 +1,7 @@
 package com.bambook.app.ui.components
 
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -86,16 +88,16 @@ fun PillButton(
 
 /** Filter pill; [count] follows the label in a lighter, smaller text. */
 @Composable
-fun Chip(text: String, selected: Boolean, count: Int? = null, icon: ImageVector? = null, tone: Tone? = null, onClick: () -> Unit) {
+fun Chip(text: String, selected: Boolean, count: Int? = null, icon: ImageVector? = null, tone: Tone? = null, minHeight: Dp = 0.dp, font: FontFamily? = null, onClick: () -> Unit) {
     val t = tone ?: if (selected) Tone.SELECTED else Tone.LIGHT
     val fg = t.colors.fg
     Row(
-        Modifier.soft(t, RoundedCornerShape(50), 4.dp).clickable(onClick = onClick).padding(horizontal = 17.dp, vertical = 10.dp),
+        Modifier.heightIn(min = minHeight).soft(t, RoundedCornerShape(50), 4.dp).clickable(onClick = onClick).padding(horizontal = 17.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(17.dp))
-        Text(text, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(text, color = fg, style = MaterialTheme.typography.labelLarge.let { if (font == null) it else it.copy(fontFamily = font) }, maxLines = 1)
         if (count != null) Text("$count", color = fg.copy(alpha = 0.6f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }

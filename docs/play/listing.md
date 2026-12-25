@@ -2,7 +2,7 @@
 
 ## English (default)
 
-**App name (30):** Pickbook: Books & Audiobooks
+**App name (30):** Pickbook: Pdf epub book reader
 
 **Short description (80):** Read EPUB, PDF, Kindle and comics, and listen to audiobooks. No account needed.
 
@@ -42,7 +42,7 @@ Pickbook does not open copy-protected (DRM) books.
 
 ## العربية
 
-**الاسم (30):** Pickbook: كتب مقروءة ومسموعة
+**الاسم (30):** Pickbook: Pdf epub book reader
 
 **الوصف القصير (80):** اقرأ كتب EPUB وPDF وKindle والكوميكس، واستمع إلى كتبك الصوتية، بلا حساب.
 

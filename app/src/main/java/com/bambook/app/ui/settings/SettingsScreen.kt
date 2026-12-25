@@ -1,5 +1,6 @@
 package com.bambook.app.ui.settings
 
+import com.bambook.app.ui.theme.KufiFamily
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -193,7 +194,8 @@ internal fun StyleCard(style: AppStyle, title: String, selected: Boolean, modifi
 fun LanguageChips(container: AppContainer) {
     val lang by container.settings.lang.collectAsStateWithLifecycle()
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AppLang.entries.forEach { l -> Chip(l.own, l == lang) { container.settings.setLang(l) } }
+        // One height for all scripts, and the app's own Arabic font also while the app is in another language.
+        AppLang.entries.forEach { l -> Chip(l.own, l == lang, minHeight = 46.dp, font = if (l.rtl) KufiFamily else null) { container.settings.setLang(l) } }
     }
 }
 
