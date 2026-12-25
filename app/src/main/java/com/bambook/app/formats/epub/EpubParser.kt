@@ -1,5 +1,6 @@
 package com.bambook.app.formats.epub
 
+import com.bambook.app.formats.BookZip
 import com.bambook.app.formats.Chapter
 import com.bambook.app.formats.HtmlUtil
 import com.bambook.app.formats.ReflowBook
@@ -17,22 +18,14 @@ import java.net.URLDecoder
 import java.util.zip.ZipInputStream
 
 object EpubParser {
+    private const val DAMAGED_PAGE = """<html xmlns="http://www.w3.org/1999/xhtml"><head><title></title></head><body>
+<p dir="rtl">هذا الجزء تالف في ملف الكتاب ولا يمكن عرضه.</p>
+<p dir="ltr">This part is damaged in the book file and cannot be shown.</p></body></html>"""
 
-    /** Unzip [input] into [dir] (guarding against zip-slip). */
-    fun unzip(input: InputStream, dir: File) {
-        dir.mkdirs()
+    /** Unzip [input] into [dir] (guarding against zip-slip). Returns the files that are damaged, for [parse]. */
+    fun unzip(input: InputStream, dir: File): Set<File> {
         val root = dir.canonicalPath + File.separator
-        ZipInputStream(input.buffered()).use { zis ->
-            while (true) {
-                val e = zis.nextEntry ?: break
-                val out = File(dir, e.name)
-                if (!out.canonicalPath.startsWith(root)) continue
-                if (e.isDirectory) out.mkdirs() else {
-                    out.parentFile?.mkdirs()
-                    out.outputStream().use { zis.copyTo(it) }
-                }
-            }
-        }
+        return BookZip.extract(input, dir) { name -> File(dir, name).canonicalFile.takeIf { it.path.startsWith(root) } }
     }
 
     /** Reads only the OPF inside the zip to get the series, without extracting the book. */
@@ -59,7 +52,8 @@ object EpubParser {
         return null
     }
 
-    fun parse(dir: File): ReflowBook {
+    /** A chapter that is in [damaged] keeps its place in the book, with a page that says so. */
+    fun parse(dir: File, damaged: Set<File> = emptySet()): ReflowBook {
         if (File(dir, "META-INF/encryption.xml").exists() && isDrm(File(dir, "META-INF/encryption.xml"))) {
             throw UnsupportedBookException("هذا الكتاب محمي بـ DRM ولا يمكن فتحه", "This book is DRM protected and cannot be opened")
         }
@@ -103,6 +97,7 @@ object EpubParser {
             .filter { it.attr("linear") != "no" }
             .mapNotNull { byId[it.attr("idref")] }
             .map { File(opfDir, it.href) }
+            .onEach { if (it.canonicalFile in damaged) it.writeText(DAMAGED_PAGE) }
             .filter { it.exists() }
             .map { Chapter(it, "") }
             .ifEmpty { throw UnsupportedBookException("لا يحتوي الكتاب على صفحات", "The book has no pages") }
