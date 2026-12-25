@@ -108,6 +108,8 @@ class SpeechService : Service() {
             isActive = true
         }
         wake = (getSystemService(POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bambook:speech")
+            // Taken again for every sentence, let go once: without this the phone would stay awake for hours.
+            .apply { setReferenceCounted(false) }
         ContextCompat.registerReceiver(this, unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
         Voices.load(this)
         Sayings.load(this)

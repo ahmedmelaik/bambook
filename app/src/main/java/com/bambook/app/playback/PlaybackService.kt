@@ -102,8 +102,9 @@ class PlaybackService : MediaLibraryService() {
         if (bookId <= 0) return
         val track = player.currentMediaItemIndex
         val pos = player.currentPosition
-        val repo = (application as BambookApp).container.audio
-        scope.launch(Dispatchers.IO) { repo.savePosition(bookId, track, pos) }
+        val container = (application as BambookApp).container
+        // Not in the service's own scope: that one is cancelled in onDestroy, and the last place would be lost.
+        container.appScope.launch(Dispatchers.IO) { container.audio.savePosition(bookId, track, pos) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session

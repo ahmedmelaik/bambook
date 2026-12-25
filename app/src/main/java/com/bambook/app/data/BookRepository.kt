@@ -13,12 +13,48 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.InputStream
 
 class BookRepository(private val context: Context, private val dao: BookDao, private val marks: BookmarkDao, private val notes: MarkDao) {
     /** Called after new books came in, so a restored backup can fill them. */
     var onAdded: suspend () -> Unit = {}
 
     internal companion object {
+        /**
+         * Writes [input] into [dir] as [name]. The same file again gives the copy we have; another file with that name
+         * gets a number, so it never takes the place of an earlier book.
+         */
+        fun keepCopy(input: InputStream, dir: File, name: String): File {
+            dir.mkdirs()
+            val fresh = File.createTempFile("new", ".part", dir)
+            try {
+                fresh.outputStream().use { input.copyTo(it) }
+                val clean = name.replace('/', '_')
+                val stem = clean.substringBeforeLast('.')
+                val ext = clean.substring(stem.length)
+                var n = 1
+                var f = File(dir, clean)
+                while (f.exists() && !sameBytes(f, fresh)) f = File(dir, "$stem (${++n})$ext")
+                if (!f.exists()) check(fresh.renameTo(f))
+                return f
+            } finally {
+                fresh.delete()
+            }
+        }
+
+        private fun sameBytes(a: File, b: File): Boolean {
+            if (a.length() != b.length()) return false
+            a.inputStream().buffered().use { x ->
+                b.inputStream().buffered().use { y ->
+                    while (true) {
+                        val c = x.read()
+                        if (c != y.read()) return false
+                        if (c < 0) return true
+                    }
+                }
+            }
+        }
+
         val NUMBER = Regex("\\d+(\\.\\d+)?")
         /** Arabic-Indic digits → ASCII so "٦٣" sorts as 63. */
         fun ascii(s: String) = buildString {
@@ -54,12 +90,7 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
                 // Opened from a file manager or shared: access is temporary, so keep our own copy.
                 val (name, size) = queryNameSize(uri)
                 val local = runCatching {
-                    val f = File(context.filesDir, "imported/${name.replace('/', '_')}")
-                    f.parentFile?.mkdirs()
-                    if (!f.exists() || f.length() != size) {
-                        context.contentResolver.openInputStream(uri)!!.use { i -> f.outputStream().use { i.copyTo(it) } }
-                    }
-                    f
+                    context.contentResolver.openInputStream(uri)!!.use { keepCopy(it, File(context.filesDir, "imported"), name) }
                 }.getOrNull()
                 if (local != null) importOne(Uri.fromFile(local), local.name, local.length()) else importOne(uri, name, size)
             }
@@ -222,8 +253,8 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
 
     suspend fun setCover(book: Book, image: Uri) = withContext(Dispatchers.IO) {
         val f = File(context.filesDir, "covers/book_${book.id}_${System.currentTimeMillis()}.jpg")
-        f.parentFile?.mkdirs()
-        context.contentResolver.openInputStream(image)?.use { input -> f.outputStream().use { input.copyTo(it) } }
+        // The old cover goes only once the new one is safe.
+        if (!copyPicture(context, image, f)) return@withContext
         book.coverPath?.let { File(it).delete() }
         dao.update(book.copy(coverPath = f.path))
     }

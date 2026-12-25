@@ -232,7 +232,7 @@ fun ProgressLine(progress: Float, modifier: Modifier = Modifier, track: Color = 
 
 /** Decorative audio waveform like the "Now playing" card in the reference. */
 @Composable
-fun Waveform(progress: Float, modifier: Modifier = Modifier, bars: Int = 34, active: Color = Bam.Coral, idle: Color = Color.White.copy(alpha = 0.35f)) {
+fun Waveform(progress: Float, modifier: Modifier = Modifier, bars: Int = 34, active: Color = Bam.CoralOnDark, idle: Color = Color.White.copy(alpha = 0.35f)) {
     val heights = remember(bars) { List(bars) { i -> 0.25f + 0.75f * abs(sin(i * 0.9f) * sin(i * 0.37f + 1f)) } }
     Canvas(modifier) {
         val gap = size.width / bars

@@ -62,10 +62,10 @@ fun FollowBar(playing: Boolean, fixing: Boolean, onPlay: () -> Unit, onFix: () -
         Text(
             if (fixing) s.t("أوقفتُ الصوت. المس الكلمة التي توقف عندها.", "Paused. Touch the word where the voice stopped.")
             else s.t("التلوين تقريبي. إن سبق الصوت أو تأخر، اضغط «الصوت هنا».", "The mark is a guess. If it runs ahead or behind, tap \"Voice is here\"."),
-            color = if (fixing) Bam.Coral else Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center,
+            color = if (fixing) Bam.CoralOnDark else Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center,
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Key(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) s.t("إيقاف مؤقت", "Pause") else s.t("تشغيل", "Play"), Bam.Coral, onPlay)
+            Key(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) s.t("إيقاف مؤقت", "Pause") else s.t("تشغيل", "Play"), Bam.CoralOnDark, onPlay)
             Row(
                 Modifier.clip(RoundedCornerShape(20.dp)).background(if (fixing) Bam.Coral else Color.White.copy(alpha = 0.12f)).clickable(onClick = onFix).padding(horizontal = 14.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,

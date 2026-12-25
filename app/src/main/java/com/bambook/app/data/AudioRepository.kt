@@ -413,8 +413,8 @@ class AudioRepository(private val context: Context, private val dao: AudioDao, p
 
     suspend fun setCover(book: AudioBook, image: Uri) = withContext(Dispatchers.IO) {
         val f = File(context.filesDir, "covers/audio_${book.id}_${System.currentTimeMillis()}.jpg")
-        f.parentFile?.mkdirs()
-        context.contentResolver.openInputStream(image)?.use { input -> f.outputStream().use { input.copyTo(it) } }
+        // The old cover goes only once the new one is safe.
+        if (!copyPicture(context, image, f)) return@withContext
         book.coverPath?.let { File(it).delete() }
         dao.updateBook(book.copy(coverPath = f.path))
     }

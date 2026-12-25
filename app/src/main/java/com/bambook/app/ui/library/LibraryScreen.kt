@@ -308,7 +308,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                             shape = RoundedCornerShape(50),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedContainerColor = Bam.Paper, unfocusedContainerColor = Bam.Paper,
-                                focusedBorderColor = Bam.Forest, unfocusedBorderColor = Bam.Stroke,
+                                focusedBorderColor = Bam.Accent, unfocusedBorderColor = Bam.Stroke,
                             ),
                         )
                     }

@@ -103,10 +103,6 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             StyleCard(AppStyle.AURORA, s.t("فجر", "Aurora"), style == AppStyle.AURORA, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.AURORA) }
             StyleCard(AppStyle.LOTUS, s.t("لوتس", "Lotus"), style == AppStyle.LOTUS, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.LOTUS) }
         }
-        if (style.glass) Text(
-            s.t("فجر ولوتس ليليّان دائمًا، فلا يغيّرهما اختيار الوضع الفاتح.", "Aurora and Lotus are always dark; the light setting does not change them."),
-            color = Bam.Muted, style = MaterialTheme.typography.bodySmall,
-        )
 
         Text(tr("خطوط القراءة الخاصة بك", "Your reading fonts"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         Text(
@@ -171,10 +167,10 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
 /** Small live sample of one style. */
 @Composable
 internal fun StyleCard(style: AppStyle, title: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val dark = Bam.palette.dark || style.glass
+    val dark = Bam.palette.dark
     val shape = RoundedCornerShape(24.dp)
     Box(modifier.clip(shape)) {
-    if (style.glass) com.bambook.app.ui.theme.Backdrop(style, Modifier.matchParentSize())
+    if (style.glass) com.bambook.app.ui.theme.Backdrop(style, dark, Modifier.matchParentSize())
     Column(
         Modifier.then(if (style.glass) Modifier else Modifier.background(paletteFor(style, dark).cream))
             .border(if (selected) 2.dp else 1.dp, if (selected) Bam.Coral else Bam.Stroke, shape).clickable(onClick = onClick).padding(16.dp),
@@ -189,7 +185,7 @@ internal fun StyleCard(style: AppStyle, title: String, selected: Boolean, modifi
         Box(Modifier.fillMaxWidth().height(26.dp).soft(if (style == AppStyle.SOFT || style.glass) Tone.LIGHT else Tone.DEEP, RoundedCornerShape(50), 3.dp, style, dark))
         Text(
             title, style = MaterialTheme.typography.titleSmall,
-            color = if (selected) Bam.Coral else if (style.glass) paletteFor(style, true).ink else paletteFor(style, dark).ink,
+            color = if (selected) Bam.Coral else paletteFor(style, dark).ink,
         )
     }
     }

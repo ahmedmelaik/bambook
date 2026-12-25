@@ -28,6 +28,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,6 +78,22 @@ fun VolumeTurns(turn: (next: Boolean) -> Unit) {
 private tailrec fun Context.activity(): Activity? = this as? Activity ?: (this as? ContextWrapper)?.baseContext?.activity()
 
 private fun Activity.bright(value: Float) { window.attributes = window.attributes.apply { screenBrightness = if (value < 0) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE else value.coerceIn(0.01f, 1f) } }
+
+/** The clock and the other icons of the phone stand on the book's page, so they follow its colour and not the app's. */
+@Composable
+fun PageBars(dark: Boolean) {
+    val view = LocalView.current
+    val bars = remember(view) { view.context.activity()?.let { WindowCompat.getInsetsController(it.window, view) } } ?: return
+    val app by rememberUpdatedState(Bam.palette.dark)
+    fun set(night: Boolean) { bars.isAppearanceLightStatusBars = !night; bars.isAppearanceLightNavigationBars = !night }
+    LaunchedEffect(dark, app) {
+        set(dark)
+        // The app sets its own icons when its mode changes: have the last word.
+        withFrameNanos { }
+        set(dark)
+    }
+    DisposableEffect(bars) { onDispose { set(app) } }
+}
 
 /** Brightness and a screen that stays on, only while a book is open. */
 @Composable

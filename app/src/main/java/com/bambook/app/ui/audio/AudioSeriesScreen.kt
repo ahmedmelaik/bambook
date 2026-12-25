@@ -154,7 +154,7 @@ fun AudioSeriesScreen(container: AppContainer, name: String, nav: NavController)
                         },
                         color = sub, style = MaterialTheme.typography.bodySmall,
                     )
-                    if (b.started) ProgressLine(b.progress, Modifier.fillMaxWidth().padding(top = 5.dp), track = if (active) Color.White.copy(alpha = 0.2f) else Bam.Stroke)
+                    if (b.started) ProgressLine(b.progress, Modifier.fillMaxWidth().padding(top = 5.dp), track = if (active) Color.White.copy(alpha = 0.2f) else Bam.Stroke, bar = if (active) Bam.CoralOnDark else Bam.Coral)
                 }
                 if (b.finished && !active) Icon(Icons.Rounded.CheckCircle, s.t("مكتمل", "Finished"), tint = Color(0xFF3F8A60), modifier = Modifier.padding(8.dp).size(26.dp))
                 else RoundButton(

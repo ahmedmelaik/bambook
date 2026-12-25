@@ -104,5 +104,5 @@ fun ChromeIcon(icon: ImageVector, label: String, tint: Color = Tone.FLOAT.colors
 
 @Composable
 fun ReaderSlider(value: Float, onChange: (Float) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
-    ThinSlider(value, onChange, onDone, modifier, track = Color.White.copy(alpha = 0.18f))
+    ThinSlider(value, onChange, onDone, modifier, track = Color.White.copy(alpha = 0.18f), bar = Bam.CoralOnDark)
 }

@@ -67,10 +67,10 @@ fun BulkLinkDialog(books: List<Book>, audio: List<AudioBook>, onDismiss: () -> U
                             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                 Text(b.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Rounded.Headphones, null, tint = if (a != null) Bam.Forest else Bam.Muted, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Rounded.Headphones, null, tint = if (a != null) Bam.Accent else Bam.Muted, modifier = Modifier.size(14.dp))
                                     Text(
                                         a?.title ?: s.t("بلا نسخة صوتية", "No audiobook"),
-                                        color = if (a != null) Bam.Forest else Bam.Muted, style = MaterialTheme.typography.bodySmall,
+                                        color = if (a != null) Bam.Accent else Bam.Muted, style = MaterialTheme.typography.bodySmall,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp),
                                     )
                                 }

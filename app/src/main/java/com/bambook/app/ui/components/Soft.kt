@@ -70,6 +70,7 @@ class ToneLook(val bg: Color, val fg: Color, val surface: Surface = Surface.FLAT
 
 private val Black = Color(0xFF1F2321)
 private val CreamText = Color(0xFFECE6DC)
+private val Peach = Color(0xFFFFC08A)
 
 /**
  * LIGHT: normal button, CARD: list row, SELECTED: chosen filter, INK: main action, HOT: play, DEEP: dark panel (both modes),
@@ -85,7 +86,7 @@ enum class Tone {
         val text = if (dark) CreamText else Color(0xFF2D3832)
         val strong = if (dark) ToneLook(CreamText, Black) else ToneLook(Black, Color.White)
         val soft = style == AppStyle.SOFT
-        if (style.glass) return glassLook(style, p)
+        if (style.glass) return glassLook(style, p, dark)
         return when (this) {
             LIGHT -> if (soft) ToneLook(p.cream, text, Surface.RAISED) else ToneLook(p.creamDeep, text)
             CARD -> if (soft) ToneLook(p.cream, text, Surface.RAISED) else ToneLook(p.paper, text)
@@ -102,30 +103,30 @@ enum class Tone {
 }
 
 /** The glass styles: see-through panels with a light edge; the chosen one glows (Aurora) or takes a gradient (Lotus). */
-private fun Tone.glassLook(style: AppStyle, p: com.bambook.app.ui.theme.Palette): ToneLook {
+private fun Tone.glassLook(style: AppStyle, p: com.bambook.app.ui.theme.Palette, dark: Boolean): ToneLook {
     val aurora = style == AppStyle.AURORA
     val text = p.ink
     val night = if (aurora) Color(0xFF120E2A) else Color(0xFF06181C)
     return when (this) {
         Tone.LIGHT, Tone.CARD -> ToneLook(Color.White, text, Surface.GLASS)
         Tone.FLOAT -> ToneLook(p.paper, text, Surface.FLOAT)
-        Tone.SELECTED -> ToneLook(p.coral, if (aurora) Color(0xFFFFC08A) else Color.White, Surface.GLOW)
-        Tone.INK -> ToneLook(p.coral, night)
-        Tone.HOT -> ToneLook(p.coral, p.coral, Surface.GLOW)
+        Tone.SELECTED -> ToneLook(p.coral, if (!aurora) Color.White else if (dark) Peach else p.coral, Surface.GLOW)
+        Tone.INK -> ToneLook(p.coral, if (dark) night else Color.White)
+        Tone.HOT -> ToneLook(p.coral, if (dark || aurora) p.coral else Color.White, Surface.GLOW)
         Tone.DEEP -> ToneLook(if (aurora) Color(0xFF1E1846) else Color(0xFF0E2A31), Color.White, Surface.FLOAT)
-        Tone.NIGHT -> ToneLook(if (aurora) Color(0xFF2C2560) else Color(0xFF1A3E46), text)
-        Tone.CORAL -> ToneLook(if (aurora) Color(0xFF4A2F3A) else Color(0xFF1E4A47), if (aurora) Color(0xFFFFC08A) else Color(0xFF9FF3E0))
-        Tone.SUN -> ToneLook(Color(0xFF4A3F22), Color(0xFFF3D98A))
+        Tone.NIGHT -> ToneLook(if (aurora) Color(0xFF2C2560) else Color(0xFF1A3E46), paletteFor(style, true).ink)
+        Tone.CORAL -> if (dark) ToneLook(if (aurora) Color(0xFF4A2F3A) else Color(0xFF1E4A47), if (aurora) Peach else Color(0xFF9FF3E0)) else ToneLook(p.coralSoft, if (aurora) Color(0xFF8F3A0A) else Color(0xFF0B5B54))
+        Tone.SUN -> if (dark) ToneLook(Color(0xFF4A3F22), Color(0xFFF3D98A)) else ToneLook(Color(0xFFF3E3B4), Color(0xFF6E5210))
     }
 }
 
-/** A frosted panel: faint white fill brighter at the top, a thin light edge and a soft dark shadow. */
-private fun Modifier.glassy(shape: Shape, elevation: Dp) = drawWithCache {
+/** A frosted panel: white fill brighter at the top (faint by night, milky by day) and a thin edge. */
+private fun Modifier.glassy(shape: Shape, edgeByDay: Color, dark: Boolean) = drawWithCache {
     val outline = shape.createOutline(size, layoutDirection, this)
     val path = outline.toPath()
-    val fill = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.04f)))
-    val edge = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.08f)))
-    // No blurred shadow: on the dark pictures it hardly shows and it is costly to draw while scrolling.
+    val fill = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) 0.13f else 0.85f), Color.White.copy(alpha = if (dark) 0.04f else 0.62f)))
+    val edge = androidx.compose.ui.graphics.Brush.verticalGradient(if (dark) listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.08f)) else listOf(edgeByDay, edgeByDay))
+    // No blurred shadow: at night it hardly shows, and it is costly to draw while scrolling.
     onDrawBehind {
         drawPath(path, fill)
         drawPath(path, edge, style = Stroke(1.dp.toPx()))
@@ -133,16 +134,15 @@ private fun Modifier.glassy(shape: Shape, elevation: Dp) = drawWithCache {
 }
 
 /** The chosen panel: in Aurora an orange edge that glows; in Lotus a teal-to-violet fill. */
-private fun Modifier.glowing(shape: Shape, accent: Color) = drawWithCache {
+private fun Modifier.glowing(shape: Shape, accent: Color, aurora: Boolean, dark: Boolean) = drawWithCache {
     val path = shape.createOutline(size, layoutDirection, this).toPath()
-    val aurora = Bam.style == AppStyle.AURORA
-    val glow = shadowPaint(Color.Transparent, accent.copy(alpha = 0.75f), 12.dp.toPx(), 0f).apply {
+    val glow = shadowPaint(Color.Transparent, accent.copy(alpha = if (dark) 0.75f else 0.3f), 12.dp.toPx(), 0f).apply {
         style = android.graphics.Paint.Style.STROKE
         strokeWidth = 1.5.dp.toPx()
         color = accent.toArgb()
     }
-    val fill = if (aurora) androidx.compose.ui.graphics.Brush.verticalGradient(listOf(accent.copy(alpha = 0.26f), Color.White.copy(alpha = 0.04f)))
-    else androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xCC2F7C78), Color(0xCC5A4B8F)))
+    val fill = if (aurora) androidx.compose.ui.graphics.Brush.verticalGradient(if (dark) listOf(accent.copy(alpha = 0.26f), Color.White.copy(alpha = 0.04f)) else listOf(Color(0xFFFFEADB), Color(0xFFFFF6EF)))
+    else androidx.compose.ui.graphics.Brush.linearGradient(if (dark) listOf(Color(0xCC2F7C78), Color(0xCC5A4B8F)) else listOf(Color(0xFF2A746F), Color(0xFF5F5196)))
     onDrawBehind {
         drawPath(path, fill)
         if (aurora) drawIntoCanvas { it.nativeCanvas.drawPath(path.asAndroidPath(), glow) }
@@ -204,8 +204,8 @@ fun Modifier.soft(tone: Tone, shape: Shape, elevation: Dp = 5.dp, style: AppStyl
     // Shadow layers on shapes need Android 9; older phones get the normal system shadow.
     val layers = Build.VERSION.SDK_INT >= 28
     return when {
-        c.surface == Surface.GLASS -> glassy(shape, elevation).clip(shape)
-        c.surface == Surface.GLOW -> glowing(shape, c.bg).clip(shape)
+        c.surface == Surface.GLASS -> glassy(shape, paletteFor(style, dark).stroke, dark).clip(shape)
+        c.surface == Surface.GLOW -> glowing(shape, c.bg, style == AppStyle.AURORA, dark).clip(shape)
         c.surface == Surface.RAISED && layers -> raised(shape, c.bg, elevation, dark).clip(shape)
         c.surface == Surface.INSET && layers -> inset(shape, c.bg, dark).clip(shape)
         c.surface == Surface.INSET -> clip(shape).background(Bam.CreamDeep)
@@ -265,7 +265,7 @@ fun LitDial(
     val f by animateFloatAsState(target, tween(900), label = "dial")
     val soft = Bam.style == AppStyle.SOFT
     val track = if (night) Color.White.copy(alpha = 0.14f) else Bam.Stroke
-    val bar = if (soft || night) Bam.Coral else Tone.INK.colors.bg
+    val bar = if (night) Bam.CoralOnDark else if (soft) Bam.Coral else Tone.INK.colors.bg
     BoxWithConstraints(modifier.aspectRatio(1f), contentAlignment = Alignment.Center) {
         val d = maxWidth
         Box(

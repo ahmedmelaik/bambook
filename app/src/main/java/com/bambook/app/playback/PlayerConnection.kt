@@ -72,6 +72,9 @@ internal fun bookItems(book: AudioBook, tracks: List<AudioTrack>): List<MediaIte
 internal fun placeIn(book: AudioBook, count: Int): Pair<Int, Long> =
     if (book.progress >= 0.999f) 0 to 0L else book.currentTrack.coerceIn(0, (count - 1).coerceAtLeast(0)) to book.positionMs
 
+/** Where a skip lands. While the length is still unknown (below 0) there is no end to stop at. */
+internal fun skipTarget(at: Long, delta: Long, duration: Long): Long = (at + delta).coerceAtLeast(0).let { if (duration > 0) it.coerceAtMost(duration) else it }
+
 /** App-wide connection to [PlaybackService]. */
 object PlayerConnection {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -166,7 +169,7 @@ object PlayerConnection {
     }
     fun seekTo(ms: Long) { controller?.seekTo(ms) }
     fun skip(deltaMs: Long) {
-        controller?.let { it.seekTo((it.currentPosition + deltaMs).coerceIn(0, maxOf(0, it.duration))) }
+        controller?.let { it.seekTo(skipTarget(it.currentPosition, deltaMs, it.duration)) }
     }
     fun next() { controller?.seekToNextMediaItem() }
     fun previous() { controller?.let { if (it.currentPosition > 5000) it.seekTo(0) else it.seekToPreviousMediaItem() } }

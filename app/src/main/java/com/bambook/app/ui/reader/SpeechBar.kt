@@ -83,12 +83,12 @@ fun SpeechBar(st: SpeechState, modifier: Modifier = Modifier) {
                 }
             }
             Key(Icons.Rounded.SkipPrevious, tr("الجملة السابقة", "Previous sentence")) { Speech.previous(context) }
-            Key(if (st.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (st.playing) tr("إيقاف مؤقت", "Pause") else tr("متابعة", "Play"), Bam.Coral) { Speech.toggle(context) }
+            Key(if (st.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (st.playing) tr("إيقاف مؤقت", "Pause") else tr("متابعة", "Play"), Bam.CoralOnDark) { Speech.toggle(context) }
             Key(Icons.Rounded.SkipNext, tr("الجملة التالية", "Next sentence")) { Speech.next(context) }
             Key(Icons.Rounded.RecordVoiceOver, tr("اختيار الصوت", "Choose the voice")) { voices = true }
             Box {
                 val on = st.sleepAt != 0L
-                Key(Icons.Rounded.Bedtime, tr("مؤقت النوم", "Sleep timer"), if (on) Bam.Coral else Color.White) { sleeping = true }
+                Key(Icons.Rounded.Bedtime, tr("مؤقت النوم", "Sleep timer"), if (on) Bam.CoralOnDark else Color.White) { sleeping = true }
                 DropdownMenu(sleeping, { sleeping = false }) {
                     if (st.sleepAt > 0) Text(
                         tr("المتبقي: ", "Left: ") + ((st.sleepAt - SystemClock.elapsedRealtime()) / 60_000 + 1).coerceAtLeast(1) + tr(" د", " min"), color = Bam.Coral,

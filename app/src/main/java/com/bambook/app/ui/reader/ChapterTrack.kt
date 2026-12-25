@@ -55,7 +55,7 @@ fun ChapterTrack(value: Float, chapters: Int, modifier: Modifier = Modifier, lef
     Column(modifier) {
         Row(Modifier.fillMaxWidth()) {
             Text(left, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), maxLines = 1)
-            Text(pageText, color = Bam.Coral, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Text(pageText, color = Bam.CoralOnDark, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
         }
         Box(
             Modifier.fillMaxWidth().height(30.dp)
@@ -75,7 +75,7 @@ fun ChapterTrack(value: Float, chapters: Int, modifier: Modifier = Modifier, lef
                 val w = size.width
                 fun x(f: Float) = if (rtl) w * (1 - f) else w * f
                 drawLine(Color.White.copy(alpha = 0.18f), Offset(0f, y), Offset(w, y), 4.dp.toPx(), StrokeCap.Round)
-                drawLine(Bam.Coral, Offset(x(0f), y), Offset(x(shown.coerceIn(0f, 1f)), y), 4.dp.toPx(), StrokeCap.Round)
+                drawLine(Bam.CoralOnDark, Offset(x(0f), y), Offset(x(shown.coerceIn(0f, 1f)), y), 4.dp.toPx(), StrokeCap.Round)
                 // A tick where each chapter starts (too many would be a blur, so only up to 60).
                 if (chapters in 2..60) for (i in 1 until chapters) {
                     val f = i.toFloat() / chapters
@@ -84,7 +84,7 @@ fun ChapterTrack(value: Float, chapters: Int, modifier: Modifier = Modifier, lef
                         Offset(x(f), y - 5.dp.toPx()), Offset(x(f), y + 5.dp.toPx()), 1.5.dp.toPx(), StrokeCap.Round,
                     )
                 }
-                drawCircle(Bam.Coral, if (drag != null) 10.dp.toPx() else 8.dp.toPx(), Offset(x(shown.coerceIn(0f, 1f)), y))
+                drawCircle(Bam.CoralOnDark, if (drag != null) 10.dp.toPx() else 8.dp.toPx(), Offset(x(shown.coerceIn(0f, 1f)), y))
                 drawCircle(Color.White, 3.dp.toPx(), Offset(x(shown.coerceIn(0f, 1f)), y))
             }
         }
