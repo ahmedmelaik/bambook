@@ -1,0 +1,788 @@
+Turning books into audio	Conversion de livres en audio
+The audiobook is ready. Add its folder in Audio.	Le livre audio est prêt. Ajoutez son dossier dans Audio.
+It stopped. Start it again to go on from there.	Interrompu. Relancez pour reprendre où cela s'est arrêté.
+Turning the book into audio: {0}%	Conversion du livre en audio : {0} %
+Stop	Arrêter
+Turn the book into an audiobook	Transformer le livre en livre audio
+{0}: chapter {1} of {2}. You can leave the app.	{0} : chapitre {1} sur {2}. Vous pouvez quitter l'application.
+"{0}" is ready. Add its folder in Audio to listen.	« {0} » est prêt. Ajoutez son dossier dans Audio pour l'écouter.
+It stopped. Start again with the same folder to go on from there.	Interrompu. Relancez avec le même dossier pour reprendre où cela s'est arrêté.
+One M4A file per chapter, in the chosen voice and style, in a folder you pick. A long book can take hours.	Un fichier M4A par chapitre, avec la voix et le style choisis, dans un dossier de votre choix. Un long livre peut prendre des heures.
+Pick a folder and start	Choisir un dossier et commencer
+Download a voice and switch on Pickbook's voices first.	Téléchargez d'abord une voix et activez les voix de Pickbook.
+Kareem • Arabic	Kareem • arabe
+Dii • Arabic, female	Dii • arabe, voix féminine
+Ryan • English	Ryan • anglais
+Ryan Light • English	Ryan léger • anglais
+Kristin • English, female	Kristin • anglais, voix féminine
+Unknown Kindle format	Format Kindle inconnu
+Unsupported format	Format non pris en charge
+Could not open the file. It may have been moved or deleted.	Impossible d'ouvrir le fichier. Il a peut-être été déplacé ou supprimé.
+KFX/KFLX is Amazon's closed format and no open library can read it on a phone. Convert the book to EPUB or AZW3 with Calibre and the KFX Input plugin, then open it here.	KFX/KFLX est le format fermé d'Amazon et aucune bibliothèque libre ne peut le lire sur un téléphone. Convertissez le livre en EPUB ou AZW3 avec Calibre et le module KFX Input, puis ouvrez-le ici.
+No images found in this comic	Aucune image dans cette bande dessinée
+This RAR file is password protected	Ce fichier RAR est protégé par un mot de passe
+RAR5 archives are not supported yet. Convert it to CBZ.	Les archives RAR5 ne sont pas encore prises en charge. Convertissez-la en CBZ.
+Empty FB2 file	Fichier FB2 vide
+This book is DRM protected and cannot be opened	Ce livre est protégé par DRM et ne peut pas être ouvert
+Damaged EPUB file (no OPF)	Fichier EPUB endommagé (sans OPF)
+The book has no pages	Le livre n'a aucune page
+Not a valid Kindle/MOBI file	Fichier Kindle/MOBI non valide
+Unsupported compression	Compression non prise en charge
+Keep listening	Continuer l'écoute
+All audiobooks	Tous les livres audio
+Reading reminder	Rappel de lecture
+One notification a day at the time you choose. It stays away when today's goal ({0} min) is already reached.	Une notification par jour à l'heure choisie. Elle n'apparaît pas si l'objectif du jour ({0} min) est déjà atteint.
+Remind me every day	Me le rappeler chaque jour
+Time: 	Heure : 
+Notifications for Pickbook are off on your phone, so the reminder cannot show.	Les notifications de Pickbook sont désactivées sur votre téléphone : le rappel ne peut pas s'afficher.
+Allow notifications	Autoriser les notifications
+Reminder time	Heure du rappel
+Save	Enregistrer
+Cancel	Annuler
+1 minute	1 minute
+{0} minutes	{0} minutes
+Time to read	C'est l'heure de lire
+Go on with “{0}”	Continuez « {0} »
+{0} left to reach today's goal	Encore {0} pour atteindre l'objectif du jour
+Today's goal: {0}	Objectif du jour : {0}
+Reading aloud	Lecture à voix haute
+Previous sentence	Phrase précédente
+Pause	Pause
+Play	Lecture
+Next sentence	Phrase suivante
+Close	Fermer
+Use your phone's lock to come in.	Utilisez le verrouillage de votre téléphone pour entrer.
+Home	Accueil
+Library	Bibliothèque
+Audio	Audio
+You finished “{0}”!	Vous avez terminé « {0} » !
+Book number {0} this year. Well done!	Livre numéro {0} cette année. Bravo !
+Today's goal reached!	Objectif du jour atteint !
+You read {0} minutes today.	Vous avez lu {0} minutes aujourd'hui.
+Share	Partager
+I just finished “{0}” 📚	Je viens de terminer « {0} » 📚
+Great	Super
+Unlock	Déverrouiller
+This book is locked	Ce livre est verrouillé
+Use your phone's lock to open it.	Utilisez le verrouillage de votre téléphone pour l'ouvrir.
+Unlock the book	Déverrouiller le livre
+Lock this book	Verrouiller ce livre
+Your phone's lock is asked when it opens.	Le verrouillage du téléphone est demandé à l'ouverture.
+Lock	Verrouillage
+Turn on the lock	Activer le verrouillage
+Turn off the lock	Désactiver le verrouillage
+Lock the app	Verrouiller l'application
+With fingerprint, face or the phone's code, on opening and a minute after you leave. To lock one book, open its details.	Par empreinte, visage ou code du téléphone, à l'ouverture et une minute après votre départ. Pour verrouiller un seul livre, ouvrez ses détails.
+Set a screen lock on your phone first.	Définissez d'abord un verrouillage d'écran sur votre téléphone.
+Keep reading	Continuer la lecture
+A random book	Un livre au hasard
+What's new	Nouveautés
+Privacy policy	Politique de confidentialité
+Terms of use	Conditions d'utilisation
+Open-source licences	Licences open source
+Sources and credits	Sources et remerciements
+Last updated: {0}	Dernière mise à jour : {0}
+Read it on the web	Lire sur le web
+Pickbook is built with open-source software and fonts. Tap one to read its licence.	Pickbook s'appuie sur des logiciels et des polices open source. Touchez-en un pour lire sa licence.
+12 languages	12 langues
+Choose the app's language in the settings.	Choisissez la langue de l'application dans les réglages.
+Notes in place	Notes sur place
+Touch a footnote's number and its words open over the page.	Touchez le numéro d'une note : son texte s'ouvre par-dessus la page.
+Your own shelves	Vos propres étagères
+Arrange your books on shelves you name yourself.	Rangez vos livres sur des étagères que vous nommez.
+One notification a day, at the time you choose.	Une notification par jour, à l'heure de votre choix.
+In the car	En voiture
+Your audiobooks in Android Auto.	Vos livres audio dans Android Auto.
+Your quotes in a file	Vos citations dans un fichier
+Save highlights and notes as a text or Markdown file.	Enregistrez surlignages et notes en fichier texte ou Markdown.
+Search in PDF files	Recherche dans les PDF
+Search and read-aloud in PDF files, on every phone.	Recherche et lecture à voix haute des PDF, sur tous les téléphones.
+The short version	En bref
+Your books, notes and reading history stay on your phone. Pickbook needs no account, shows no ads, and none of your data reaches us.	Vos livres, vos notes et votre historique de lecture restent sur votre téléphone. Pickbook ne demande aucun compte, n'affiche aucune publicité et aucune de vos données ne nous parvient.
+When Pickbook goes online	Quand Pickbook se connecte à Internet
+Only when you ask for something that needs it. Every site it reaches sees your internet address, as with any visit to a site.	Seulement quand vous demandez quelque chose qui en a besoin. Chaque site contacté voit votre adresse Internet, comme lors de toute visite d'un site.
+Covers and book details	Couvertures et informations sur les livres
+When you search for them, the book's title and author are sent to Google Books, Open Library and Apple. You can also open Google Images inside the app.	Lorsque vous les recherchez, le titre et l'auteur du livre sont envoyés à Google Books, Open Library et Apple. Vous pouvez aussi ouvrir Google Images dans l'application.
+Free books	Livres gratuits
+The catalog you open receives your search words and the books you download. The password of a catalog you add is kept on your phone and sent only to that catalog.	Le catalogue que vous ouvrez reçoit vos mots de recherche et les livres que vous téléchargez. Le mot de passe d'un catalogue que vous ajoutez est conservé sur votre téléphone et n'est envoyé qu'à ce catalogue.
+Word meanings	Sens des mots
+The word you select is sent to Wiktionary. If you open another site, such as Almaany or Google Translate, it receives the text you selected.	Le mot sélectionné est envoyé au Wiktionnaire. Si vous ouvrez un autre site, comme Almaany ou Google Traduction, il reçoit le texte sélectionné.
+Translation	Traduction
+Texts are translated on your phone by Google's ML Kit and are not sent anywhere. From this tool Google may collect the phone's model, the app's version, the languages chosen, an identifier and performance data, for diagnostics and usage analytics.	Les textes sont traduits sur votre téléphone par ML Kit de Google et ne sont envoyés nulle part. Par cet outil, Google peut recueillir le modèle du téléphone, la version de l'application, les langues choisies, un identifiant et des données de performance, à des fins de diagnostic et d'analyse d'utilisation.
+Pickbook's voices	Voix de Pickbook
+Voices are downloaded from GitHub when you ask for them, and then run on your phone.	Les voix sont téléchargées depuis GitHub quand vous les demandez, puis fonctionnent sur votre téléphone.
+Reading aloud with the phone's voice	Lecture avec la voix du téléphone
+This is done by the voice engine installed on your phone, which has its maker's own privacy policy.	Elle est assurée par le moteur vocal installé sur votre téléphone, qui a la politique de confidentialité de son éditeur.
+Permissions	Autorisations
+Notifications for playback and reminders, only the folders you choose, the internet for what is written above, and starting after a restart to set the reminder. The fingerprint lock is your phone's own; Pickbook never sees your fingerprint.	Les notifications pour la lecture et les rappels, uniquement les dossiers que vous choisissez, Internet pour ce qui est décrit ci-dessus, et le démarrage après un redémarrage pour programmer le rappel. Le verrouillage par empreinte est celui de votre téléphone ; Pickbook ne voit jamais votre empreinte.
+Backups	Sauvegardes
+The backup file is saved where you choose and never reaches us. If your phone's own backup is on, Android may keep the app's data in your Google account.	Le fichier de sauvegarde est enregistré où vous le voulez et ne nous parvient jamais. Si la sauvegarde de votre téléphone est activée, Android peut conserver les données de l'application dans votre compte Google.
+Deleting your data	Supprimer vos données
+Remove a book from the library, clear the app's data, or uninstall it, and the data is gone from your phone. We hold no copy that you would need to ask us to delete.	Retirez un livre de la bibliothèque, effacez les données de l'application ou désinstallez-la : les données disparaissent de votre téléphone. Nous n'en gardons aucune copie dont vous auriez à demander la suppression.
+Children	Enfants
+Pickbook is a general app, not directed to children, and we do not knowingly collect any data from them.	Pickbook est une application généraliste, qui ne s'adresse pas aux enfants, et nous ne recueillons sciemment aucune donnée les concernant.
+Changes and contact	Modifications et contact
+If this policy changes, its new text appears here with its date. For any question, write to {0} at {1}.	Si cette politique change, son nouveau texte paraît ici avec sa date. Pour toute question, écrivez à {0}, {1}.
+Using Pickbook	Utiliser Pickbook
+You may use Pickbook to read and listen to your books. By using it you agree to these terms.	Vous pouvez utiliser Pickbook pour lire et écouter vos livres. En l'utilisant, vous acceptez ces conditions.
+Your books	Vos livres
+Add only books you have the right to use. Pickbook does not open copy-protected books or help remove their protection.	N'ajoutez que des livres que vous avez le droit d'utiliser. Pickbook n'ouvre pas les livres protégés contre la copie et n'aide pas à retirer leur protection.
+Free books and other sites	Livres gratuits et autres sites
+Free books, covers and meanings come from sites we do not run. Copyright differs from country to country, so check the law where you live before you download.	Les livres gratuits, les couvertures et les définitions viennent de sites que nous ne gérons pas. Le droit d'auteur varie d'un pays à l'autre : vérifiez la loi de votre pays avant de télécharger.
+Sharing quotes	Partager des citations
+You are responsible for what you share from books. Respect the rights of their authors.	Vous êtes responsable de ce que vous partagez de vos livres. Respectez les droits de leurs auteurs.
+No warranty	Aucune garantie
+The app is provided as it is. We do our best to make it work well, but we do not promise that it is free of errors or that translations and meanings are right. Keep a copy of files that matter to you. This does not limit rights the law of your country gives you.	L'application est fournie telle quelle. Nous faisons de notre mieux pour qu'elle fonctionne bien, sans promettre qu'elle soit sans erreur ni que les traductions et définitions soient exactes. Gardez une copie des fichiers importants. Cela ne limite pas les droits que vous donne la loi de votre pays.
+These terms may change with the app; the new text appears here with its date. For any question, write to {0}.	Ces conditions peuvent évoluer avec l'application ; le nouveau texte paraît ici avec sa date. Pour toute question, écrivez à {0}.
+Word meanings, under CC BY-SA	Sens des mots, sous CC BY-SA
+Free Arabic texts	Textes arabes libres
+Classics, carefully made	Des classiques édités avec soin
+Books under open licences	Livres sous licences libres
+Over 70,000 classics	Plus de 70 000 classiques
+Names and marks	Noms et marques
+The names and marks mentioned belong to their owners, who are not connected with Pickbook.	Les noms et marques cités appartiennent à leurs propriétaires, qui n'ont aucun lien avec Pickbook.
+Write to us at {0}	Écrivez-nous à {0}
+About Pickbook	À propos de Pickbook
+Version {0}	Version {0}
+Your library for books you read and listen to.	Votre bibliothèque de livres à lire et à écouter.
+Rate on Google Play	Noter sur Google Play
+Share Pickbook	Partager Pickbook
+I read and listen to my books in Pickbook	Je lis et j'écoute mes livres avec Pickbook
+Contact us	Nous contacter
+Audiobook details	Détails du livre audio
+Search online	Chercher en ligne
+From phone	Depuis le téléphone
+Title	Titre
+Author	Auteur
+Narrator	Narrateur
+Series	Série
+No.	N°
+Genre	Genre
+Year	Année
+Description	Description
+Folder: one novel or more?	Dossier : un roman ou plusieurs ?
+Remove from library	Retirer de la bibliothèque
+Remove this audiobook?	Retirer ce livre audio ?
+The files on your phone are not deleted. The book comes back when you refresh the folder.	Les fichiers du téléphone ne sont pas supprimés. Le livre revient quand vous actualisez le dossier.
+Remove	Retirer
+Unknown author	Auteur inconnu
+Back	Retour
+Audiobooks	Livres audio
+Series: {0}	Série : {0}
+Refresh	Actualiser
+Pick folder	Choisir un dossier
+Looking for audiobooks…	Recherche de livres audio…
+All	Tous
+Authors	Auteurs
+Listening	En écoute
+Finished	Terminés
+Covers, details	Couvertures, détails
+Tap the folder's name to say if it is one novel or more. Long-press a book to make a series.	Touchez le nom du dossier pour indiquer s'il contient un roman ou plusieurs. Appuyez longuement sur un livre pour créer une série.
+No audiobooks yet	Aucun livre audio
+Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details.	Touchez le bouton de dossier ci-dessus et choisissez votre dossier de livres audio. Nous demandons s'il contient un roman ou plusieurs, et vous pouvez modifier la couverture et les détails de chaque livre.
+No series yet	Aucune série
+Go to All, long-press the books, then choose "Add to series".	Allez dans Tous, appuyez longuement sur les livres, puis choisissez « Ajouter à une série ».
+Nothing here yet	Rien ici pour l'instant
+Try another filter	Essayez un autre filtre
+Single books	Livres seuls
+Edit	Modifier
+Folder type	Type de dossier
+Select all	Tout sélectionner
+Add to series	Ajouter à une série
+Remove this folder?	Retirer ce dossier ?
+Its books ({0}) and your positions in them leave the app. The files stay on the phone.	Ses livres ({0}) et votre position dans chacun quittent l'application. Les fichiers restent sur le téléphone.
+Heard {0} of {1}	Écouté {0} sur {1}
+Read by {0}	Lu par {0}
+File not found	Fichier introuvable
+Edit the note	Modifier la note
+Bookmark at {0}	Signet à {0}
+Note (optional)	Note (facultatif)
+Delete	Supprimer
+Sound	Son
+Skip silence	Sauter les silences
+For all audiobooks	Pour tous les livres audio
+Volume boost	Amplifier le volume
+For this book only, for quiet recordings	Pour ce livre seulement, si l'enregistrement est faible
+Off	Désactivé
+Done	OK
+10 min	10 min
+15 min	15 min
+30 min	30 min
+45 min	45 min
+1 hour	1 heure
+Now playing	Lecture en cours
+Audiobook	Livre audio
+Chapter {0} of {1}	Chapitre {0} sur {1}
+Previous chapter	Chapitre précédent
+Back 10 seconds	Reculer de 10 secondes
+Forward 30 seconds	Avancer de 30 secondes
+Next chapter	Chapitre suivant
+Left 	Reste 
+Sleep timer	Minuterie de sommeil
+Bookmark	Signet
+Opening the book…	Ouverture du livre…
+Read on from here	Continuer à lire d'ici
+Bookmarks	Signets
+Chapters	Chapitres
+Audio series	Série audio
+Edit details of all books	Modifier les détails de tous les livres
+Rename series	Renommer la série
+Pause book {0}	Mettre en pause le livre {0}
+Listen again	Réécouter
+Continue book {0}	Continuer le livre {0}
+Start book {0}	Commencer le livre {0}
+Finished • 	Terminé • 
+Left: 	Reste : 
+One novel	Un roman
+Several novels	Plusieurs romans
+A series	Une série
+All the files inside are chapters of one novel	Tous les fichiers sont les chapitres d'un seul roman
+Each file is a novel, and so is each folder inside	Chaque fichier est un roman, et chaque sous-dossier aussi
+Like several novels, grouped in order under the folder's name	Comme plusieurs romans, regroupés dans l'ordre sous le nom du dossier
+What is in this folder?	Que contient ce dossier ?
+Audio files: {0} • Folders: {1}	Fichiers audio : {0} • Dossiers : {1}
+Apply	Appliquer
+Can't open the audio file: access was lost or it was moved	Impossible d'ouvrir le fichier audio : accès perdu ou fichier déplacé
+This phone can't play this file's format	Ce téléphone ne peut pas lire ce format
+Pick the audiobooks folder again. Your positions and covers stay.	Choisissez à nouveau le dossier de livres audio. Vos positions et couvertures sont conservées.
+{0} hours	{0} heures
+ {0} min	 {0} min
+{0} min	{0} min
+Read-aloud book	Livre avec narration intégrée
+Dark mode	Mode sombre
+Add book files	Ajouter des fichiers de livres
+Import a books folder	Importer un dossier de livres
+Settings & language	Réglages et langue
+What will you\nread today?	Que lirez-vous\naujourd'hui ?
+{0} days in a row	{0} jours d'affilée
+Importing: {0}	Importation : {0}
+Continue reading	Reprendre la lecture
+Add your first book	Ajoutez votre premier livre
+Reading	En lecture
+All books	Tous les livres
+Collections	Collections
+eBooks	Livres numériques
+{0} series	{0} séries
+Comics	Bandes dessinées
+My quotes	Mes citations
+Highlights and notes: {0}	Surlignages et notes : {0}
+My words	Mes mots
+To practise: {0}	À réviser : {0}
+Words: {0}	Mots : {0}
+Want to read	À lire
+Classics and open books	Classiques et livres libres
+Recently added	Ajouts récents
+Import a whole folder	Importer un dossier entier
+We find every book inside it	Nous trouvons tous les livres qu'il contient
+Today's goal is done	L'objectif du jour est atteint
+Today's goal	Objectif du jour
+{0} of {1} min	{0} sur {1} min
+Day streak	Jours d'affilée
+New	Nouveau
+Add books	Ajouter des livres
+Pick your audiobooks folder	Choisissez votre dossier de livres audio
+How about this one?	Et pourquoi pas celui-ci ?
+Books	Livres
+No unfinished books here.	Aucun livre non terminé ici.
+Another	Un autre
+Listen	Écouter
+Read it	Le lire
+Good morning	Bonjour
+Good afternoon	Bon après-midi
+Good evening	Bonsoir
+Part {0}	Partie {0}
+1 book	1 livre
+{0} books	{0} livres
+Edit book	Modifier le livre
+From file	Depuis le fichier
+Link an audiobook	Associer un livre audio
+Audiobook: 	Livre audio : 
+File: 	Fichier : 
+Share the book	Partager le livre
+Could not share.	Partage impossible.
+Edit details	Modifier les détails
+From the series “{0}”	De la série « {0} »
+Read	Lu
+Last read	Dernière lecture
+Added	Ajouté
+Notes	Notes
+Highlights	Surlignages
+Add to a shelf	Ajouter à une étagère
+The audiobook	Le livre audio
+Start reading	Commencer la lecture
+Today	Aujourd'hui
+Yesterday	Hier
+{0} days ago	Il y a {0} jours
+{0} mo ago	Il y a {0} mois
+{0} y ago	Il y a {0} ans
+Edit details ({0} books)	Modifier les détails ({0} livres)
+Only the fields you change are saved. The rest stay as they are in each book.	Seuls les champs modifiés sont enregistrés. Les autres restent tels quels dans chaque livre.
+ (different values)	 (valeurs différentes)
+Link to audiobooks	Associer à des livres audio
+There are no audiobooks in the app yet.	Il n'y a pas encore de livres audio dans l'application.
+Each book has the closest audiobook. Touch a book to change it.	Chaque livre est associé au livre audio le plus proche. Touchez un livre pour changer.
+No audiobook	Aucun livre audio
+Link ({0})	Associer ({0})
+Find a cover	Trouver une couverture
+Book and author	Livre et auteur
+Search	Rechercher
+Book sites	Sites de livres
+Google Images	Google Images
+Couldn't download this picture, try another	Impossible de télécharger cette image, essayez-en une autre
+Long-press the picture you like. Open it first for better quality.	Appuyez longuement sur l'image qui vous plaît. Ouvrez-la d'abord pour une meilleure qualité.
+book cover	couverture de livre
+No connection	Pas de connexion
+Check the internet and try again	Vérifiez Internet et réessayez
+Try again	Réessayer
+No cover found	Aucune couverture trouvée
+Try a shorter name, or Google Images	Essayez un nom plus court, ou Google Images
+Cover	Couverture
+Use this	Utiliser
+Covers and details online	Couvertures et détails en ligne
+New search	Nouvelle recherche
+Checked {0} of {1}	{0} vérifiés sur {1}
+ • saved {0}	 • {0} enregistrés
+The connection dropped, refresh to try again	Connexion interrompue, actualisez pour réessayer
+All done	Terminé
+Covers and details are saved	Couvertures et détails enregistrés
+Nothing found	Aucun résultat
+Try each book on its own in Google Images	Essayez chaque livre séparément dans Google Images
+Nothing found for	Sans résultat
+Search yourself	Chercher vous-même
+Saving…	Enregistrement…
+Save selected ({0})	Enregistrer la sélection ({0})
+Looks for the cover, author, description, genre and year. You review before saving.	Cherche la couverture, l'auteur, la description, le genre et l'année. Vous vérifiez avant d'enregistrer.
+Details only go into empty fields. A series you made never changes.	Les détails ne remplissent que les champs vides. Une série que vous avez créée ne change jamais.
+No cover	Sans couverture
+No author	Sans auteur
+Start	Commencer
+About 4 seconds per book. You can leave this screen; the search goes on while the app is open.	Environ 4 secondes par livre. Vous pouvez quitter cet écran ; la recherche continue tant que l'application est ouverte.
+No such books, all good	Aucun livre concerné, tout va bien
+Match	Correspond
+Not sure, check it	Incertain, à vérifier
+Adds: 	Ajoute : 
+Your series stays: 	Votre série reste : 
+Details	Détails
+Other cover	Autre couverture
+This catalog needs a correct sign-in.	Ce catalogue demande une identification correcte.
+Could not open the catalog. Check your internet connection.	Impossible d'ouvrir le catalogue. Vérifiez votre connexion Internet.
+Could not search this catalog.	Impossible de chercher dans ce catalogue.
+Pickbook can't open this file.	Pickbook ne peut pas ouvrir ce fichier.
+Could not download the book.	Impossible de télécharger le livre.
+From public-domain and open-access libraries	Issus de bibliothèques du domaine public et en accès libre
+Add a catalog	Ajouter un catalogue
+These books are in the public domain or published as open access. Copyright can differ from country to country.	Ces livres sont dans le domaine public ou publiés en accès libre. Le droit d'auteur peut varier d'un pays à l'autre.
+Standard Ebooks membership	Adhésion Standard Ebooks
+Your catalogs	Vos catalogues
+Remove the catalog	Retirer le catalogue
+Search title or author	Chercher un titre ou un auteur
+No books here.	Aucun livre ici.
+Download to the library	Télécharger dans la bibliothèque
+Show more	Afficher plus
+Over 70,000 classics, mostly in English	Plus de 70 000 classiques, surtout en anglais
+The full catalog for your membership	Le catalogue complet de votre adhésion
+The newest releases, beautifully made. Search and the full catalog are for members.	Les dernières parutions, joliment éditées. La recherche et le catalogue complet sont réservés aux membres.
+Free Arabic texts from Wikisource: literature, poetry and heritage	Textes arabes libres de Wikisource : littérature, poésie et patrimoine
+Free books under open licences such as Creative Commons	Livres gratuits sous licences libres comme Creative Commons
+Read it now	Le lire maintenant
+There is no file in a format Pickbook reads.	Aucun fichier dans un format lisible par Pickbook.
+Add an OPDS catalog	Ajouter un catalogue OPDS
+Such as the Calibre server at home, or a library that offers an OPDS catalog.	Par exemple le serveur Calibre à la maison, ou une bibliothèque qui propose un catalogue OPDS.
+Name	Nom
+Address	Adresse
+User name (optional)	Nom d'utilisateur (facultatif)
+Password (optional)	Mot de passe (facultatif)
+Add	Ajouter
+New releases are open to everyone. The full catalog is for Patrons Circle members: enter the email you donated with, no password.	Les nouveautés sont ouvertes à tous. Le catalogue complet est réservé aux membres du Patrons Circle : saisissez l'e-mail de votre don, sans mot de passe.
+Email	E-mail
+My shelves	Mes étagères
+Favorites	Favoris
+Shelf	Étagère
+Rename the shelf	Renommer l'étagère
+Delete the shelf	Supprimer l'étagère
+Grid view	Vue en grille
+Shelf view	Vue en étagères
+Search title, author or series	Chercher un titre, un auteur ou une série
+Long-press a book to select several and add them to a series or a shelf	Appuyez longuement sur un livre pour en sélectionner plusieurs et les ajouter à une série ou une étagère
+Long-press books and choose "Add to series". Series stored inside EPUB files appear automatically.	Appuyez longuement sur des livres et choisissez « Ajouter à une série ». Les séries inscrites dans les fichiers EPUB apparaissent automatiquement.
+No shelves yet	Aucune étagère
+Long-press books, choose “Add to a shelf”, and name the shelf as you like.	Appuyez longuement sur des livres, choisissez « Ajouter à une étagère » et donnez-lui le nom que vous voulez.
+Your library is empty	Votre bibliothèque est vide
+The shelf is empty	L'étagère est vide
+No results	Aucun résultat
+Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics	Ajoutez des livres PDF, EPUB, AZW3, MOBI, FB2 ou des BD CBR/CBZ
+Long-press books in the library to add them.	Appuyez longuement sur des livres de la bibliothèque pour les ajouter.
+Try another filter or search	Essayez un autre filtre ou une autre recherche
+{0} selected	{0} sélectionnés
+Add to a series or shelf	Ajouter à une série ou une étagère
+Favorite	Favori
+Share book	Partager le livre
+Could not prepare the file	Impossible de préparer le fichier
+Delete the shelf “{0}”?	Supprimer l'étagère « {0} » ?
+The books themselves stay in the library.	Les livres restent dans la bibliothèque.
+Delete {0} books?	Supprimer {0} livres ?
+They are removed from the library only; the files stay on your phone.	Ils sont seulement retirés de la bibliothèque ; les fichiers restent sur votre téléphone.
+Has an audiobook	A un livre audio
+Read {0} of {1}	Lu {0} sur {1}
+Series name	Nom de la série
+Existing series	Séries existantes
+Number books from the number in their name	Numéroter les livres d'après le nombre dans leur nom
+Leave the name empty to remove books from their series.	Laissez le nom vide pour retirer les livres de leur série.
+Pick the audiobook	Choisir le livre audio
+Unlink	Dissocier
+Save all quotes to a file	Enregistrer toutes les citations dans un fichier
+Search your quotes	Chercher dans vos citations
+No quotes yet	Aucune citation
+Long-press a word in a book, then pick a colour to highlight it.	Appuyez longuement sur un mot dans un livre, puis choisissez une couleur pour le surligner.
+Try another word	Essayez un autre mot
+Save this book's quotes to a file	Enregistrer les citations de ce livre dans un fichier
+Share all quotes of this book	Partager toutes les citations de ce livre
+Quotes from	Citations de
+Save to a file	Enregistrer dans un fichier
+Text file	Fichier texte
+Markdown, for notes apps	Markdown, pour les applis de notes
+File saved	Fichier enregistré
+Could not save the file	Impossible d'enregistrer le fichier
+New shelf	Nouvelle étagère
+For example: Travel, Reference, For the kids. A book can stand on several shelves.	Par exemple : Voyage, Référence, Pour les enfants. Un livre peut être sur plusieurs étagères.
+Shelf name	Nom de l'étagère
+Write a name no other shelf has	Écrivez un nom qu'aucune autre étagère ne porte
+Add a book	Ajouter un livre
+Add books you want and don't have yet. Once their file is in your library, they get a ✓.	Ajoutez les livres que vous voulez et n'avez pas encore. Dès que leur fichier est dans la bibliothèque, ils reçoivent un ✓.
+✓ In your library	✓ Dans votre bibliothèque
+✓ In your audiobooks	✓ Dans vos livres audio
+Add a book you want to read	Ajouter un livre que vous voulez lire
+Search online by title	Chercher en ligne par titre
+Could not reach the internet. You can type the details yourself.	Internet est inaccessible. Vous pouvez saisir les détails vous-même.
+No results. Type the details yourself.	Aucun résultat. Saisissez les détails vous-même.
+Note (who suggested it, for example)	Note (qui l'a conseillé, par exemple)
+Add to the list	Ajouter à la liste
+Note	Note
+Remove from the list	Retirer de la liste
+Words: {0} • learned: {1}	Mots : {0} • appris : {1}
+No words yet	Aucun mot
+Select a word in a book and tap Define or Translate. It is kept here to practise.	Sélectionnez un mot dans un livre et touchez Définir ou Traduire. Il est gardé ici pour révision.
+Practise all	Tout réviser
+Practise today ({0})	Réviser aujourd'hui ({0})
+ • learned ✓	 • appris ✓
+The meaning in your words	Le sens avec vos mots
+Define	Définir
+Translate	Traduire
+words you knew. The others come back soon.	mots que vous connaissiez. Les autres reviendront bientôt.
+Show the answer	Montrer la réponse
+I didn't know	Je ne savais pas
+I knew it	Je savais
+Characters	Personnages
+Who says this sentence?	Qui dit cette phrase ?
+Automatic	Automatique
+A man	Un homme
+A woman	Une femme
+Voices of the characters	Voix des personnages
+Pickbook found no speakers' names. Add a name as it appears in the book.	Pickbook n'a trouvé aucun nom de locuteur. Ajoutez un nom tel qu'il apparaît dans le livre.
+Speaks {0} times	Parle {0} fois
+{0} deeper	{0} plus grave
+{0} higher	{0} plus aigu
+Add a character's name	Ajouter le nom d'un personnage
+Last page of the chapter	Dernière page du chapitre
+Under a minute left in the chapter	Moins d'une minute avant la fin du chapitre
+1 minute left in the chapter	1 minute avant la fin du chapitre
+2 minutes left in the chapter	2 minutes avant la fin du chapitre
+{0} minutes left in the chapter	{0} minutes avant la fin du chapitre
+Reading brightness	Luminosité de lecture
+Same as the phone	Comme le téléphone
+Phone brightness	Luminosité du téléphone
+Keep the screen on while reading	Garder l'écran allumé pendant la lecture
+Turn pages with the volume keys	Tourner les pages avec les touches de volume
+Off while the book plays sound, to set the volume	Désactivé quand le livre joue du son, pour régler le volume
+Two pages side by side in landscape	Deux pages côte à côte en mode paysage
+Warm light at night	Lumière chaude la nuit
+Starts at, and ends at 6 in the morning:	Commence à, et se termine à 6 h du matin :
+{0} pm	{0} h du soir
+Strength	Intensité
+Reading comfort	Confort de lecture
+Volume keys	Touches de volume
+In text books, volume up goes to the previous page and volume down to the next.	Dans les livres texte, volume + va à la page précédente et volume − à la suivante.
+Page turn	Changement de page
+Slide	Glissement
+Paper	Papier
+Fade	Fondu
+None	Aucun
+Page {0} of {1}	Page {0} sur {1}
+Drag to jump to a page	Glissez pour aller à une page
+Page {0}	Page {0}
+Right to left	De droite à gauche
+Left to right	De gauche à droite
+Paused. Touch the word where the voice stopped.	En pause. Touchez le mot où la voix s'est arrêtée.
+The mark is a guess. If it runs ahead or behind, tap "Voice is here".	La marque est une estimation. Si elle avance ou retarde, touchez « La voix est ici ».
+Voice is here	La voix est ici
+Stop following	Ne plus suivre
+Could not translate. The first time needs the internet to download the language file.	Traduction impossible. La première fois, Internet est nécessaire pour télécharger le fichier de langue.
+Downloading the language file once (about 30 MB); then it works offline…	Téléchargement unique du fichier de langue (environ 30 Mo) ; ensuite, cela marche hors ligne…
+Translating…	Traduction en cours…
+Meaning	Sens
+The meaning needs the internet.	Le sens nécessite Internet.
+No meaning in Wiktionary.	Aucun sens dans le Wiktionnaire.
+Meanings from Wiktionary.	Définitions du Wiktionnaire, en anglais.
+Almaany	Almaany
+Highlight	Surligner
+Say	Prononcer
+Copy	Copier
+Chapters ({0})	Chapitres ({0})
+Bookmarks ({0})	Signets ({0})
+Notes ({0})	Notes ({0})
+No notes	Aucune note
+Long-press a word, then pick a colour to highlight it.	Appuyez longuement sur un mot, puis choisissez une couleur pour le surligner.
+Tap the note button at the top to write a note on the page.	Touchez le bouton de note en haut pour écrire une note sur la page.
+No bookmarks	Aucun signet
+Tap the bookmark icon at the top to save your place.	Touchez l'icône de signet en haut pour garder votre place.
+Go to its place	Aller à son emplacement
+Note on this page	Note sur cette page
+Light	Clair
+Night	Nuit
+Stop reading	Arrêter la lecture
+Read to me	Lis-moi
+Cream	Crème
+Green	Vert
+Coral	Corail
+Dark	Sombre
+Violet	Violet
+Teal	Turquoise
+Classic	Classique
+Cover behind	Couverture en fond
+Aurora	Aurore
+Lotus	Lotus
+Book page	Page de livre
+Ornate frame	Cadre orné
+Big mark	Grand guillemet
+Square	Carré
+Post 4:5	Publication 4:5
+Story 9:16	Story 9:16
+Wide	Large
+Saved to your pictures	Enregistré dans vos images
+Could not save the picture	Impossible d'enregistrer l'image
+Share picture	Partager l'image
+Save to pictures	Enregistrer dans les images
+Share as text	Partager en texte
+Design	Modèle
+Colours	Couleurs
+From the cover	De la couverture
+Size	Taille
+Text	Texte
+Alignment	Alignement
+Smaller	Plus petit
+Larger	Plus grand
+Show	Afficher
+Title and author	Titre et auteur
+Pickbook name	Nom de Pickbook
+Speed	Vitesse
+Close listening	Fermer l'écoute
+Sepia	Sépia
+Calm	Calme
+Mist	Brume
+Dusk	Crépuscule
+Black	Noir
+Book not found	Livre introuvable
+Could not open the book: {0}	Impossible d'ouvrir le livre : {0}
+Preparing the book…	Préparation du livre…
+Can't open this book	Impossible d'ouvrir ce livre
+Where were you?	Où en étiez-vous ?
+Last read {0} days ago • 	Dernière lecture il y a {0} jours • 
+About the last thing you read	À propos de ce que vous avez lu en dernier
+Who speaks in this part	Qui parle dans ce passage
+Read on	Continuer à lire
+Pronunciation	Prononciation
+Write the word the way it sounds. It is used in all your books and never changes their text.	Écrivez le mot comme il se prononce. Cela sert dans tous vos livres et ne change jamais leur texte.
+The word as in the book	Le mot tel qu'il est dans le livre
+How to say it	Comment le dire
+Select a word in a book and tap Say, or add it here.	Sélectionnez un mot dans un livre et touchez Prononcer, ou ajoutez-le ici.
+Add a pronunciation	Ajouter une prononciation
+Search in the book	Chercher dans le livre
+Clear	Effacer
+First {0} results	{0} premiers résultats
+Results: {0}	Résultats : {0}
+20 min	20 min
+End of chapter	Fin du chapitre
+Choose the voice	Choisir la voix
+ min	 min
+Stop reading aloud	Arrêter la lecture à voix haute
+No voice engine	Aucun moteur vocal
+No voice for this language	Aucune voix pour cette langue
+Install a voice for the book's language in your phone's settings.	Installez une voix pour la langue du livre dans les réglages de votre téléphone.
+Download a Pickbook voice from the voice button, or install one for the book's language in your phone's settings.	Téléchargez une voix Pickbook avec le bouton de voix, ou installez-en une pour la langue du livre dans les réglages du téléphone.
+Open settings	Ouvrir les réglages
+1 chapter	1 chapitre
+2 chapters	2 chapitres
+{0} chapters	{0} chapitres
+Start of the part	Début de la partie
+Reading voice	Voix de lecture
+Reading style	Style de lecture
+Plain	Simple
+Story	Récit
+Chat	Conversation
+Even reading at a normal pace.	Lecture régulière à un rythme normal.
+Calmer and slower, with longer pauses.	Plus calme et plus lente, avec de longues pauses.
+Faster and livelier, with short pauses.	Plus rapide et plus vive, avec de courtes pauses.
+Dialogue is read in different voices. Pickbook finds it by quotation marks or dashes, and the speaker by words like "he said", so it can be wrong.	Les dialogues sont lus par des voix différentes. Pickbook les repère aux guillemets ou aux tirets, et le locuteur à des mots comme « dit-il » : il peut donc se tromper.
+ Download a man's and a woman's voice for the best result.	 Téléchargez une voix d'homme et une voix de femme pour un meilleur résultat.
+Characters of the book	Personnages du livre
+Pickbook's natural voices	Voix naturelles de Pickbook
+They run on your phone, offline once downloaded. When off, the phone's voice is used.	Elles fonctionnent sur votre téléphone, hors ligne une fois téléchargées. Désactivées, c'est la voix du téléphone qui lit.
+This voice cannot run on your phone; the phone's voice is used	Cette voix ne peut pas fonctionner sur votre téléphone ; la voix du téléphone est utilisée
+Automatic vowel marks	Voyelles arabes automatiques
+Adds Arabic vowel marks before speaking. It can make mistakes, and never changes the book's text.	Ajoute les voyelles arabes avant de parler. Peut se tromper, et ne change jamais le texte du livre.
+Voice sources: 	Sources des voix : 
+{0} MB	{0} Mo
+ • for slower phones	 • pour les téléphones plus lents
+Getting it ready…	Préparation…
+Downloading {0}%, keep the app open	Téléchargement {0} %, gardez l'application ouverte
+Slow on your phone, try the light one	Lente sur votre téléphone, essayez la légère
+Narrator ✓	Narrateur ✓
+Ready, tap to make it the narrator	Prête, touchez pour en faire le narrateur
+Download failed. Check the connection and free space, then try again	Échec du téléchargement. Vérifiez la connexion et l'espace libre, puis réessayez
+Download {0}	Télécharger {0}
+Try {0}	Essayer {0}
+Delete {0}	Supprimer {0}
+Could not open the audiobook	Impossible d'ouvrir le livre audio
+There is no text before this place	Il n'y a pas de texte avant cet endroit
+Saved. The text follows the voice from here.	Enregistré. Le texte suit la voix à partir d'ici.
+Saved to My words	Enregistré dans Mes mots
+Page {0} of {1} • chapter {2} of {3}	Page {0} sur {1} • chapitre {2} sur {3}
+Listen with the book's voice	Écouter avec la voix du livre
+Follow the audio	Suivre l'audio
+Where was I?	Où en étais-je ?
+Reading settings	Réglages de lecture
+Smaller text	Texte plus petit
+Font size %	Taille du texte %
+Larger text	Texte plus grand
+Scroll	Défilement
+Tip: pinch the page with two fingers to resize text.	Astuce : pincez la page avec deux doigts pour changer la taille du texte.
+Line spacing	Interligne
+Less	Moins
+More	Plus
+Justify text	Justifier le texte
+Background	Arrière-plan
+Font	Police
+Book font	Police du livre
+ Import font	 Importer une police
+Backup saved ({0} books)	Sauvegarde enregistrée ({0} livres)
+Could not save the backup	Impossible d'enregistrer la sauvegarde
+Backup	Sauvegarde
+One file with your progress, series, covers, bookmarks and settings. The book files themselves are not inside.	Un seul fichier avec votre progression, vos séries, couvertures, signets et réglages. Les fichiers des livres n'y sont pas.
+Last backup: 	Dernière sauvegarde : 
+Restore	Restaurer
+Books waiting for their files: {0}. Add your books or audiobooks folder and their details come back by themselves.	Livres en attente de leur fichier : {0}. Ajoutez votre dossier de livres ou de livres audio et leurs détails reviennent d'eux-mêmes.
+Stop waiting	Ne plus attendre
+Restore this backup?	Restaurer cette sauvegarde ?
+The saved book details and settings replace the current ones. The newer reading progress is kept, and no book is deleted.	Les détails et réglages sauvegardés remplacent les actuels. La progression la plus récente est conservée et aucun livre n'est supprimé.
+This file is not a Pickbook backup	Ce fichier n'est pas une sauvegarde Pickbook
+Restored ({0} books)	Restauré ({0} livres)
+{0} restored, {1} waiting for their files	{0} restaurés, {1} en attente de leur fichier
+Settings	Réglages
+Your name (for the greeting on the home screen)	Votre nom (pour l'accueil sur l'écran principal)
+App language	Langue de l'application
+Appearance	Apparence
+Follow system	Suivre le système
+App style	Style de l'application
+Soft	Doux
+Matte	Mat
+Aurora and Lotus are always dark; the light setting does not change them.	Aurore et Lotus sont toujours sombres ; le mode clair ne les change pas.
+Your reading fonts	Vos polices de lecture
+Import a font file (TTF or OTF) and it shows up in the reader settings.	Importez un fichier de police (TTF ou OTF) : il apparaît dans les réglages de lecture.
+Import font	Importer une police
+Opening books	Ouverture des livres
+Go straight to reading instead of the book's page	Aller directement à la lecture au lieu de la page du livre
+Home screen widget	Widget d'écran d'accueil
+The cover of your last book, your progress, and a button to go on.	La couverture de votre dernier livre, votre progression et un bouton pour continuer.
+Add to home screen	Ajouter à l'écran d'accueil
+Long-press your home screen, then choose Widgets and Pickbook	Appuyez longuement sur l'écran d'accueil, puis choisissez Widgets et Pickbook
+Voice of "Read to me"	Voix de « Lis-moi »
+Reading styles: story, chat and characters, and how words are said.	Styles de lecture : récit, conversation et personnages, et prononciation des mots.
+Natural voices that work offline once downloaded, and reading styles: story, chat and characters.	Voix naturelles qui fonctionnent hors ligne une fois téléchargées, et styles de lecture : récit, conversation et personnages.
+Series info is read from EPUB and FB2 files. To group any books, long-press a book in the library, select the others and choose "Add to series".	Les séries sont lues dans les fichiers EPUB et FB2. Pour regrouper des livres, appuyez longuement sur l'un d'eux, sélectionnez les autres et choisissez « Ajouter à une série ».
+Font added	Police ajoutée
+Not a font file (TTF/OTF)	Ce n'est pas un fichier de police (TTF/OTF)
+{0} h {1} min	{0} h {1} min
+Reading time	Temps de lecture
+of {0} min today	sur {0} min aujourd'hui
+Lower the goal	Baisser l'objectif
+Goal: {0} min a day	Objectif : {0} min par jour
+Raise the goal	Augmenter l'objectif
+Read today	Lu aujourd'hui
+Heard today	Écouté aujourd'hui
+Last 7 days	7 derniers jours
+{0} report	Bilan {0}
+Share the report	Partager le bilan
+My reading in {0}	Mes lectures en {0}
+Books finished: {0}	Livres terminés : {0}
+Reading time: 	Temps de lecture : 
+Listening time: 	Temps d'écoute : 
+Books finished	Livres terminés
+Total time	Temps total
+Days with reading	Jours de lecture
+Longest streak	Plus longue série
+Best day	Meilleur jour
+Most finished author	Auteur le plus lu
+Books you finished	Livres que vous avez terminés
+read	lu
+heard	écouté
+The dashed line is your daily goal	La ligne pointillée est votre objectif quotidien
+Tap a month to see its time	Touchez un mois pour voir son temps
+My year in reading	Mon année de lecture
+books finished	livres terminés
+hours reading and listening	heures de lecture et d'écoute
+days with reading	jours de lecture
+longest streak	plus longue série
+Top author: 	Auteur préféré : 
+Best month: 	Meilleur mois : 
+A new year, new books.	Une nouvelle année, de nouveaux livres.
+Your year in reading	Votre année de lecture
+Skip	Passer
+Next	Suivant
+Welcome to Pickbook	Bienvenue dans Pickbook
+I have a backup	J'ai une sauvegarde
+Read\nyour way	Lisez\nà votre façon
+Every kind of book	Tous les types de livres
+EPUB, PDF, Kindle and comics	EPUB, PDF, Kindle et bandes dessinées
+Pages as you like them	Des pages à votre goût
+Fonts, colours, warm light and page turns	Polices, couleurs, lumière chaude et effets de page
+Notes without losing your place	Des notes sans perdre votre place
+Footnotes, highlights and bookmarks	Notes de bas de page, surlignages et signets
+Meaning and translation	Sens et traduction
+Long-press any word	Appuyez longuement sur un mot
+Listen\nanywhere	Écoutez\npartout
+Chapters, speed and a sleep timer	Chapitres, vitesse et minuterie de sommeil
+Any text book, read aloud	Tout livre texte, lu à voix haute
+Book and audiobook together	Le livre et sa version audio ensemble
+Go from the page to the voice	Passez de la page à la voix
+Android Auto and your lock screen	Android Auto et votre écran verrouillé
+Keep\nreading	Gardez\nle rythme
+Shelves and series	Étagères et séries
+Your library, arranged your way	Votre bibliothèque, rangée à votre façon
+Daily goal and reminder	Objectif quotidien et rappel
+And see your days in a row	Et suivez vos jours d'affilée
+Quotes as pictures	Citations en images
+Share them or save them to a file	Partagez-les ou enregistrez-les dans un fichier
+Yours alone	Rien qu'à vous
+No account. Your books stay on your phone	Aucun compte. Vos livres restent sur votre téléphone
+What is your name?	Comment vous appelez-vous ?
+Only used to greet you. It stays on your phone.	Seulement pour vous saluer. Il reste sur votre téléphone.
+Type your name	Écrivez votre nom
+Make it yours	À votre image
+You can change this later in the settings.	Vous pourrez changer cela plus tard dans les réglages.
+Style	Style
+Pick a book to start	Choisissez un livre pour commencer
+Today's goal done: {0} min	Objectif du jour atteint : {0} min
+Today: {0} of {1} min	Aujourd'hui : {0} sur {1} min
+Day page	Page de jour
+Night page	Page de nuit
+Like the app	Comme l'application
+Day	Jour
+Ivory	Ivoire
+Ink	Encre
+Pure	Pur
+This PDF file is damaged or incomplete	Ce fichier PDF est endommagé ou incomplet
+This PDF file is password protected	Ce fichier PDF est protégé par un mot de passe
+This file is password protected	Ce fichier est protégé par un mot de passe
+This book file is damaged or its download did not finish. Download it again, then add it.	Le fichier de ce livre est endommagé ou son téléchargement n'est pas allé au bout. Téléchargez-le à nouveau, puis ajoutez-le.
+Day and night for every look	Jour et nuit pour chaque style
+Every app style and every reading page has a light and a dark version.	Chaque style de l'application et chaque page de lecture a une version claire et une version sombre.

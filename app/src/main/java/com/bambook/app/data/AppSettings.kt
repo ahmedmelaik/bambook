@@ -11,8 +11,11 @@ import java.io.File
 class AppSettings(private val context: Context) {
     private val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
 
+    /** A new install starts in English. A phone from before languages were saved was reading Arabic, and goes on so. */
     private val _lang = MutableStateFlow(
-        prefs.getString("lang", null)?.let { runCatching { AppLang.valueOf(it) }.getOrNull() } ?: AppLang.AR,
+        prefs.getString("lang", null)?.let { runCatching { AppLang.valueOf(it) }.getOrNull() }
+            ?: (if (prefs.getBoolean("welcomed", false) || context.getDatabasePath("bambook.db").exists()) AppLang.AR else AppLang.EN)
+                .also { prefs.edit().putString("lang", it.name).apply() },
     )
     val lang: StateFlow<AppLang> = _lang
 

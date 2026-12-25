@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Продолжить чтение</string>
+    <string name="widget_about">Последняя книга, которую вы читали или слушали, и кнопка продолжения</string>
+    <string name="widget_big_name">Продолжить чтение (большой)</string>
+    <string name="widget_big_about">Крупная обложка, прогресс книги и чтение за сегодня относительно цели</string>
+</resources>

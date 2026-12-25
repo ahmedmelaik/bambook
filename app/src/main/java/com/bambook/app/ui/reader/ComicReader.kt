@@ -109,7 +109,7 @@ fun ComicReader(host: ReaderHost, pages: List<File>) {
             },
             tools = {
                 Chip(s.t("العلامات", "Bookmarks"), false, icon = Icons.AutoMirrored.Rounded.List, tone = Tone.NIGHT) { navSheet = true }
-                Chip(s.t("الإضاءة", "Light"), false, icon = androidx.compose.material.icons.Icons.Rounded.BrightnessMedium, tone = Tone.NIGHT) { comfort = true }
+                Chip(s.t("إضاءة القراءة", "Reading brightness"), false, icon = androidx.compose.material.icons.Icons.Rounded.BrightnessMedium, tone = Tone.NIGHT) { comfort = true }
                 Chip(if (rtl) s.t("من اليمين", "Right to left") else s.t("من اليسار", "Left to right"), false, icon = Icons.Rounded.SwapHoriz, tone = Tone.NIGHT) { rtl = !rtl; prefs.comicRtl = rtl }
             },
         )

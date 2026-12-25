@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,9 +34,18 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.CollectionsBookmark
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,7 +79,7 @@ import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.components.soft
-import com.bambook.app.ui.i18n.AppLang
+import com.bambook.app.ui.settings.LanguageChips
 import com.bambook.app.ui.i18n.currentHour
 import com.bambook.app.ui.i18n.tr
 import com.bambook.app.ui.i18n.LocalStrings
@@ -82,10 +92,10 @@ import kotlinx.coroutines.launch
 private val Green = Color(0xFF1D3A30)
 private val OnGreen = Color(0xFFF4EEE4)
 private val OnGreenSoft = Color(0xFFB9C7BF)
-private const val PAGES = 4
-private const val NAME_PAGE = 2
+private const val PAGES = 6
+private const val NAME_PAGE = 4
 
-/** Shown once, on the first start of a new install: language, what the app does, the reader's name and the look. */
+/** Shown once, on the first start of a new install: language, what the app does (reading, listening, keeping at it), the reader's name and the look. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WelcomeScreen(container: AppContainer) {
@@ -110,7 +120,9 @@ fun WelcomeScreen(container: AppContainer) {
             HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !typing) { page ->
                 when (page) {
                     0 -> HelloPage(container)
-                    1 -> FeaturesPage()
+                    1 -> ReadPage()
+                    2 -> ListenPage()
+                    3 -> KeepPage()
                     NAME_PAGE -> NamePage(name, typing, { name = it.replace("\n", " ").take(AppSettings.MAX_NAME) }) { next() }
                     else -> ThemePage(container)
                 }
@@ -171,19 +183,15 @@ private fun SheetTitle(title: String, sub: String) {
 
 @Composable
 private fun HelloPage(container: AppContainer) {
-    val lang by container.settings.lang.collectAsStateWithLifecycle()
-    Page(0.56f, header = {
-        Box(Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.Center) {
-            FakeCover(Color(0xFF8A6A52), Color(0xFF5E4636), 84.dp, 9f, Modifier.size(132.dp, 196.dp))
-            FakeCover(Color(0xFFE98A68), Color(0xFFC9512F), (-84).dp, -9f, Modifier.size(132.dp, 196.dp))
-            FakeCover(Color(0xFF3A7561), Color(0xFF234E40), 0.dp, 0f, Modifier.size(146.dp, 218.dp), Icons.AutoMirrored.Rounded.MenuBook)
+    Page(0.42f, header = {
+        Box(Modifier.fillMaxWidth().height(230.dp), contentAlignment = Alignment.Center) {
+            FakeCover(Color(0xFF8A6A52), Color(0xFF5E4636), 78.dp, 9f, Modifier.size(112.dp, 166.dp))
+            FakeCover(Color(0xFFE98A68), Color(0xFFC9512F), (-78).dp, -9f, Modifier.size(112.dp, 166.dp))
+            FakeCover(Color(0xFF3A7561), Color(0xFF234E40), 0.dp, 0f, Modifier.size(126.dp, 188.dp), Icons.AutoMirrored.Rounded.MenuBook)
         }
     }) {
         SheetTitle(tr("أهلًا بك في Pickbook", "Welcome to Pickbook"), tr("مكتبتك للكتب المقروءة والمسموعة.", "Your library for books you read and listen to."))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Chip("العربية", lang == AppLang.AR) { container.settings.setLang(AppLang.AR) }
-            Chip("English", lang == AppLang.EN) { container.settings.setLang(AppLang.EN) }
-        }
+        LanguageChips(container)
         val restore = rememberRestore(container) { container.settings.finishWelcome() }
         Text(
             tr("لديّ نسخة احتياطية", "I have a backup"), color = Bam.Coral, style = MaterialTheme.typography.labelLarge,
@@ -202,19 +210,37 @@ private fun FakeCover(from: Color, to: Color, x: Dp, tilt: Float, modifier: Modi
 }
 
 @Composable
-private fun FeaturesPage() {
-    Page(0.3f, header = { PanelTitle(tr("كل ما تحتاجه\nللقراءة", "Everything you\nneed to read"), null) }) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(bottom = 12.dp)) {
-            Feature(Icons.AutoMirrored.Rounded.MenuBook, tr("كل كتبك في مكان واحد", "All your books in one place"), tr("EPUB وPDF وKindle والكوميكس", "EPUB, PDF, Kindle and comics"))
-            Feature(Icons.Rounded.Headphones, tr("كتب صوتية", "Audiobooks"), tr("بالفصول، وتتابع من حيث توقفت", "With chapters, and they resume where you stopped"))
-            Feature(Icons.AutoMirrored.Rounded.LibraryBooks, tr("سلاسل مرتبة", "Tidy series"), tr("مع أغلفة وبيانات عبر الإنترنت", "With covers and details found online"))
-        }
-    }
+private fun ReadPage() = Features(tr("اقرأ\nكما تحب", "Read\nyour way")) {
+    Feature(Icons.AutoMirrored.Rounded.MenuBook, tr("كل أنواع الكتب", "Every kind of book"), tr("EPUB وPDF وKindle والكوميكس", "EPUB, PDF, Kindle and comics"))
+    Feature(Icons.Rounded.TextFields, tr("صفحات كما تحبها", "Pages as you like them"), tr("الخطوط والألوان والضوء الدافئ وحركة التقليب", "Fonts, colours, warm light and page turns"))
+    Feature(Icons.Rounded.EditNote, tr("ملاحظات دون أن تترك مكانك", "Notes without losing your place"), tr("الهوامش والتظليل والعلامات", "Footnotes, highlights and bookmarks"))
+    Feature(Icons.Rounded.Translate, tr("المعنى والترجمة", "Meaning and translation"), tr("اضغط مطولًا على أي كلمة", "Long-press any word"))
+}
+
+@Composable
+private fun ListenPage() = Features(tr("استمع\nأينما كنت", "Listen\nanywhere")) {
+    Feature(Icons.Rounded.Headphones, tr("كتب صوتية", "Audiobooks"), tr("بالفصول والسرعة ومؤقت النوم", "Chapters, speed and a sleep timer"))
+    Feature(Icons.Rounded.RecordVoiceOver, tr("اقرأ لي", "Read to me"), tr("أي كتاب نصي بصوت مسموع", "Any text book, read aloud"))
+    Feature(Icons.Rounded.Link, tr("الكتاب ونسخته الصوتية معًا", "Book and audiobook together"), tr("انتقل من الصفحة إلى الصوت", "Go from the page to the voice"))
+    Feature(Icons.Rounded.DirectionsCar, tr("في السيارة", "In the car"), tr("عبر Android Auto وشاشة القفل", "Android Auto and your lock screen"))
+}
+
+@Composable
+private fun KeepPage() = Features(tr("داوم على\nالقراءة", "Keep\nreading")) {
+    Feature(Icons.Rounded.CollectionsBookmark, tr("رفوف وسلاسل", "Shelves and series"), tr("مكتبتك بالترتيب الذي تريده", "Your library, arranged your way"))
+    Feature(Icons.Rounded.LocalFireDepartment, tr("هدف يومي وتذكير", "Daily goal and reminder"), tr("وتابع أيامك المتتالية", "And see your days in a row"))
+    Feature(Icons.Rounded.FormatQuote, tr("اقتباسات في صور", "Quotes as pictures"), tr("شاركها أو احفظها في ملف", "Share them or save them to a file"))
+    Feature(Icons.Rounded.Lock, tr("لك وحدك", "Yours alone"), tr("بلا حساب، وكتبك تبقى على هاتفك", "No account. Your books stay on your phone"))
+}
+
+@Composable
+private fun Features(title: String, list: @Composable () -> Unit) = Page(0.3f, header = { PanelTitle(title, null) }) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(bottom = 12.dp)) { list() }
 }
 
 @Composable
 private fun Feature(icon: ImageVector, title: String, sub: String) {
-    Row(Modifier.fillMaxWidth().soft(Tone.CARD, RoundedCornerShape(24.dp)).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().soft(Tone.CARD, RoundedCornerShape(24.dp)).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(48.dp).soft(Tone.LIGHT, CircleShape, 3.dp), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Bam.Coral, modifier = Modifier.size(23.dp)) }
         Column(Modifier.padding(start = 14.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Bam.Ink)
@@ -254,6 +280,7 @@ private fun NamePage(name: String, typing: Boolean, onName: (String) -> Unit, on
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ThemePage(container: AppContainer) {
     val style by container.settings.style.collectAsStateWithLifecycle()
@@ -269,8 +296,8 @@ private fun ThemePage(container: AppContainer) {
             StyleCard(AppStyle.LOTUS, tr("لوتس", "Lotus"), style == AppStyle.LOTUS, Modifier.weight(1f)) { container.settings.setStyle(AppStyle.LOTUS) }
         }
         Text(tr("المظهر", "Appearance"), style = MaterialTheme.typography.titleMedium, color = Bam.Ink, modifier = Modifier.padding(top = 24.dp, bottom = 12.dp))
-        Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Chip(tr("تلقائي", "Auto"), mode == "system") { container.settings.setThemeMode("system") }
+        FlowRow(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Chip(tr("تلقائي حسب الهاتف", "Follow system"), mode == "system") { container.settings.setThemeMode("system") }
             Chip(tr("فاتح", "Light"), mode == "light") { container.settings.setThemeMode("light") }
             Chip(tr("ليلي", "Dark"), mode == "dark") { container.settings.setThemeMode("dark") }
         }

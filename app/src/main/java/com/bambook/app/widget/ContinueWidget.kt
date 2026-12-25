@@ -18,7 +18,7 @@ import android.widget.RemoteViews
 import com.bambook.app.BambookApp
 import com.bambook.app.MainActivity
 import com.bambook.app.R
-import com.bambook.app.ui.i18n.AppLang
+import com.bambook.app.ui.i18n.Strings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -48,7 +48,7 @@ open class ContinueWidget : AppWidgetProvider() {
 
         private suspend fun draw(context: Context, manager: AppWidgetManager, ids: IntArray, big: Boolean) {
             val c = (context as BambookApp).container
-            val ar = c.settings.lang.value == AppLang.AR
+            val s = Strings(c.settings.lang.value)
             val dark = when (c.settings.themeMode.value) {
                 "dark" -> true
                 "light" -> false
@@ -64,7 +64,7 @@ open class ContinueWidget : AppWidgetProvider() {
 
             val v = RemoteViews(context.packageName, if (big) R.layout.widget_big else R.layout.widget_continue)
             v.setInt(R.id.widget_root, "setBackgroundResource", if (dark) R.drawable.widget_bg_dark else R.drawable.widget_bg)
-            v.setInt(R.id.widget_root, "setLayoutDirection", if (ar) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
+            v.setInt(R.id.widget_root, "setLayoutDirection", if (s.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
             v.setTextColor(R.id.widget_title, if (dark) 0xFFECE6DC.toInt() else 0xFF1F2321.toInt())
             v.setTextColor(R.id.widget_label, if (dark) 0xFFA7A399.toInt() else 0xFF6F6B62.toInt())
             val percent = (progress * 100).toInt()
@@ -72,11 +72,11 @@ open class ContinueWidget : AppWidgetProvider() {
                 R.id.widget_label,
                 when {
                     title == null -> "Pickbook"
-                    listen -> if (ar) "تابع الاستماع • $percent%" else "Keep listening • $percent%"
-                    else -> if (ar) "تابع القراءة • $percent%" else "Keep reading • $percent%"
+                    listen -> s.t("تابع الاستماع", "Keep listening") + " • $percent%"
+                    else -> s.t("تابع القراءة", "Keep reading") + " • $percent%"
                 },
             )
-            v.setTextViewText(R.id.widget_title, title ?: if (ar) "اختر كتابًا لتبدأ" else "Pick a book to start")
+            v.setTextViewText(R.id.widget_title, title ?: s.t("اختر كتابًا لتبدأ", "Pick a book to start"))
             v.setProgressBar(R.id.widget_progress, 100, percent, false)
             v.setViewVisibility(R.id.widget_progress, if (title == null) View.GONE else View.VISIBLE)
             v.setImageViewResource(R.id.widget_go, if (listen) R.drawable.ic_widget_play else R.drawable.ic_widget_book)
@@ -88,12 +88,11 @@ open class ContinueWidget : AppWidgetProvider() {
                 val today = java.time.LocalDate.now().toEpochDay()
                 val minutes = (c.stats.observe().first().filter { it.day == today }.sumOf { it.ms } / 60_000).toInt()
                 val goal = c.settings.goalMin.value
-                val n = if (ar) arabic(minutes) else minutes.toString()
-                val g = if (ar) arabic(goal) else goal.toString()
+                val n = if (s.isAr) arabic(minutes) else minutes.toString()
+                val g = if (s.isAr) arabic(goal) else goal.toString()
                 v.setTextViewText(
                     R.id.widget_today,
-                    if (minutes >= goal) (if (ar) "أتممت هدف اليوم: $n دقيقة" else "Today's goal done: $n min")
-                    else if (ar) "اليوم: $n من $g دقيقة" else "Today: $n of $g min",
+                    if (minutes >= goal) s.t("أتممت هدف اليوم: $n دقيقة", "Today's goal done: $n min") else s.t("اليوم: $n من $g دقيقة", "Today: $n of $g min"),
                 )
                 v.setTextColor(R.id.widget_today, if (dark) 0xFFECE6DC.toInt() else 0xFF1F2321.toInt())
                 v.setProgressBar(R.id.widget_goal, goal, minutes.coerceAtMost(goal), false)

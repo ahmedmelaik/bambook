@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Weiterlesen</string>
+    <string name="widget_about">Das zuletzt gelesene oder gehörte Buch, mit einem Knopf zum Fortsetzen</string>
+    <string name="widget_big_name">Weiterlesen (groß)</string>
+    <string name="widget_big_about">Ein großes Cover, dein Fortschritt und die heutige Lesezeit zum Tagesziel</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">पढ़ना जारी रखें</string>
+    <string name="widget_about">आपकी पिछली पढ़ी या सुनी किताब, आगे बढ़ने के बटन के साथ</string>
+    <string name="widget_big_name">पढ़ना जारी रखें (बड़ा)</string>
+    <string name="widget_big_about">बड़ा कवर, किताब की प्रगति और लक्ष्य के मुकाबले आज का पढ़ना</string>
+</resources>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickbook: Privacy policy</title>
+<style>
+:root { color-scheme: light dark; --paper: #f4efe7; --ink: #22302a; --muted: #6b746f; --accent: #c04a2c; --line: #ddd5c8 }
+@media (prefers-color-scheme: dark) { :root { --paper: #14201b; --ink: #ece6db; --muted: #a3afa8; --accent: #f28d70; --line: #2c3b34 } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Kufi Arabic", sans-serif }
+main { max-width: 680px; margin: 0 auto; padding: 24px 20px 64px }
+h1 { font-size: 1.7rem; line-height: 1.35; margin: 28px 0 4px }
+h2 { font-size: 1.1rem; margin: 28px 0 4px }
+p { margin: 0; overflow-wrap: anywhere }
+.day { color: var(--muted) }
+a { color: var(--accent) }
+select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; min-height: 44px }
+option { color: #22302a; background: #fff }
+</style>
+</head>
+<body>
+<main>
+<select id="lang" aria-label="Language">
+<!--options-->
+</select>
+<!--articles-->
+</main>
+<script>
+const pick = document.getElementById("lang"), all = [...document.querySelectorAll("article")];
+function show(code) {
+  if (!all.some(a => a.id === "p-" + code)) code = "en";
+  all.forEach(a => a.hidden = a.id !== "p-" + code);
+  pick.value = code; document.documentElement.lang = code; pick.dir = document.getElementById("p-" + code).dir;
+  document.title = document.querySelector("#p-" + code + " h1").textContent;
+}
+document.querySelectorAll("time").forEach(t => { try { t.textContent = new Date(t.dateTime + "T12:00:00").toLocaleDateString(t.dataset.lang, { dateStyle: "long" }) } catch (e) {} });
+pick.onchange = () => { show(pick.value); history.replaceState(null, "", "#" + pick.value) };
+show(location.hash.slice(1) || "en");
+</script>
+</body>
+</html>

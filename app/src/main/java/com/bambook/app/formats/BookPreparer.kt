@@ -37,7 +37,7 @@ class BookPreparer(private val context: Context) {
         val dir = workDir(bookId)
         val ready = File(dir, ".ready")
         return when {
-            format == BookFormat.KFX -> throw UnsupportedBookException(KFX_MESSAGE)
+            format == BookFormat.KFX -> throw UnsupportedBookException(KFX_MESSAGE, KFX_MESSAGE_EN)
             format == BookFormat.PDF -> PreparedBook.Pdf(pdfSource(bookId, uri))
             format.isComic -> {
                 val pagesDir = File(dir, "pages")
@@ -67,7 +67,7 @@ class BookPreparer(private val context: Context) {
                         val bytes = open(uri).use { it.readBytes() }
                         if (!MobiParser.isMobi(bytes)) {
                             if (bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte())
-                                throw UnsupportedBookException(KFX_MESSAGE)
+                                throw UnsupportedBookException(KFX_MESSAGE, KFX_MESSAGE_EN)
                             throw UnsupportedBookException("الملف ليس بصيغة Kindle معروفة", "Unknown Kindle format")
                         }
                         MobiParser(bytes).extractTo(File(dir, "mobi"))

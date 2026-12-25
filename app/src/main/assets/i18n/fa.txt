@@ -1,0 +1,788 @@
+Turning books into audio	تبدیل کتاب‌ها به صدا
+The audiobook is ready. Add its folder in Audio.	کتاب صوتی آماده است. پوشهٔ آن را در بخش صوتی اضافه کنید.
+It stopped. Start it again to go on from there.	متوقف شد. برای ادامه از همان‌جا دوباره شروع کنید.
+Turning the book into audio: {0}%	در حال تبدیل کتاب به صدا: {0}٪
+Stop	توقف
+Turn the book into an audiobook	تبدیل کتاب به کتاب صوتی
+{0}: chapter {1} of {2}. You can leave the app.	{0}: فصل {1} از {2}. می‌توانید از برنامه خارج شوید.
+"{0}" is ready. Add its folder in Audio to listen.	«{0}» آماده است. برای شنیدن، پوشهٔ آن را در بخش صوتی اضافه کنید.
+It stopped. Start again with the same folder to go on from there.	متوقف شد. برای ادامه از همان‌جا، با همان پوشه دوباره شروع کنید.
+One M4A file per chapter, in the chosen voice and style, in a folder you pick. A long book can take hours.	برای هر فصل یک فایل M4A، با صدا و سبک انتخابی، در پوشه‌ای که برمی‌گزینید. کتاب بلند ممکن است ساعت‌ها طول بکشد.
+Pick a folder and start	انتخاب پوشه و شروع
+Download a voice and switch on Pickbook's voices first.	ابتدا یک صدا بارگیری کنید و صداهای Pickbook را روشن کنید.
+Kareem • Arabic	Kareem • عربی
+Dii • Arabic, female	Dii • عربی، زن
+Ryan • English	Ryan • انگلیسی
+Ryan Light • English	Ryan سبک • انگلیسی
+Kristin • English, female	Kristin • انگلیسی، زن
+Unknown Kindle format	قالب Kindle ناشناخته
+Unsupported format	قالب پشتیبانی نمی‌شود
+Could not open the file. It may have been moved or deleted.	فایل باز نشد. شاید جابه‌جا یا حذف شده باشد.
+KFX/KFLX is Amazon's closed format and no open library can read it on a phone. Convert the book to EPUB or AZW3 with Calibre and the KFX Input plugin, then open it here.	KFX/KFLX قالب بستهٔ آمازون است و هیچ کتابخانهٔ آزادی نمی‌تواند آن را روی گوشی بخواند. کتاب را با Calibre و افزونهٔ KFX Input به EPUB یا AZW3 تبدیل و سپس اینجا باز کنید.
+No images found in this comic	در این کمیک تصویری پیدا نشد
+This RAR file is password protected	این فایل RAR با گذرواژه محافظت شده است
+RAR5 archives are not supported yet. Convert it to CBZ.	بایگانی‌های RAR5 هنوز پشتیبانی نمی‌شوند. آن را به CBZ تبدیل کنید.
+Empty FB2 file	فایل FB2 خالی است
+This book is DRM protected and cannot be opened	این کتاب با DRM محافظت شده و باز نمی‌شود
+Damaged EPUB file (no OPF)	فایل EPUB آسیب دیده است (بدون OPF)
+The book has no pages	کتاب هیچ صفحه‌ای ندارد
+Not a valid Kindle/MOBI file	فایل Kindle/MOBI معتبر نیست
+Unsupported compression	این فشرده‌سازی پشتیبانی نمی‌شود
+Keep listening	ادامهٔ شنیدن
+All audiobooks	همهٔ کتاب‌های صوتی
+Reading reminder	یادآور مطالعه
+One notification a day at the time you choose. It stays away when today's goal ({0} min) is already reached.	روزی یک اعلان در زمانی که انتخاب می‌کنید. اگر هدف امروز ({0} دقیقه) کامل شده باشد نمایش داده نمی‌شود.
+Remind me every day	هر روز به من یادآوری کن
+Time: 	زمان: 
+Notifications for Pickbook are off on your phone, so the reminder cannot show.	اعلان‌های Pickbook در گوشی شما خاموش است، پس یادآور نمایش داده نمی‌شود.
+Allow notifications	اجازه به اعلان‌ها
+Reminder time	زمان یادآور
+Save	ذخیره
+Cancel	لغو
+1 minute	۱ دقیقه
+{0} minutes	{0} دقیقه
+Time to read	وقت مطالعه است
+Go on with “{0}”	«{0}» را ادامه دهید
+{0} left to reach today's goal	{0} تا هدف امروز مانده است
+Today's goal: {0}	هدف امروز: {0}
+Reading aloud	خواندن با صدای بلند
+Previous sentence	جملهٔ قبلی
+Pause	مکث
+Play	پخش
+Next sentence	جملهٔ بعدی
+Close	بستن
+Use your phone's lock to come in.	برای ورود از قفل گوشی خود استفاده کنید.
+Home	خانه
+Library	کتابخانه
+Audio	صوتی
+You finished “{0}”!	«{0}» را تمام کردید!
+Book number {0} this year. Well done!	کتاب شمارهٔ {0} در این سال. آفرین!
+Today's goal reached!	هدف امروز کامل شد!
+You read {0} minutes today.	امروز {0} دقیقه خواندید.
+Share	هم‌رسانی
+I just finished “{0}” 📚	همین حالا «{0}» را تمام کردم 📚
+Great	عالی
+Unlock	باز کردن قفل
+This book is locked	این کتاب قفل است
+Use your phone's lock to open it.	برای باز کردن آن از قفل گوشی خود استفاده کنید.
+Unlock the book	باز کردن قفل کتاب
+Lock this book	قفل کردن این کتاب
+Your phone's lock is asked when it opens.	هنگام باز شدن، قفل گوشی شما پرسیده می‌شود.
+Lock	قفل
+Turn on the lock	روشن کردن قفل
+Turn off the lock	خاموش کردن قفل
+Lock the app	قفل کردن برنامه
+With fingerprint, face or the phone's code, on opening and a minute after you leave. To lock one book, open its details.	با اثر انگشت، چهره یا رمز گوشی، هنگام باز شدن و یک دقیقه پس از خروج. برای قفل کردن یک کتاب، جزئیات آن را باز کنید.
+Set a screen lock on your phone first.	ابتدا برای گوشی خود قفل صفحه بگذارید.
+Keep reading	ادامهٔ مطالعه
+A random book	یک کتاب تصادفی
+What's new	تازه‌ها
+Privacy policy	سیاست حریم خصوصی
+Terms of use	شرایط استفاده
+Open-source licences	مجوزهای متن‌باز
+Sources and credits	منابع و قدردانی
+Last updated: {0}	آخرین به‌روزرسانی: {0}
+Read it on the web	خواندن در وب
+Pickbook is built with open-source software and fonts. Tap one to read its licence.	Pickbook با نرم‌افزارها و قلم‌های متن‌باز ساخته شده است. برای خواندن مجوز، روی یکی بزنید.
+12 languages	۱۲ زبان
+Choose the app's language in the settings.	زبان برنامه را در تنظیمات انتخاب کنید.
+Notes in place	پانویس‌ها در همان‌جا
+Touch a footnote's number and its words open over the page.	شمارهٔ پانویس را لمس کنید تا متن آن روی صفحه باز شود.
+Your own shelves	قفسه‌های خودتان
+Arrange your books on shelves you name yourself.	کتاب‌ها را در قفسه‌هایی با نام دلخواه بچینید.
+One notification a day, at the time you choose.	روزی یک اعلان، در زمانی که انتخاب می‌کنید.
+In the car	در خودرو
+Your audiobooks in Android Auto.	کتاب‌های صوتی شما در Android Auto.
+Your quotes in a file	نقل‌قول‌های شما در یک فایل
+Save highlights and notes as a text or Markdown file.	برجسته‌سازی‌ها و یادداشت‌ها را در فایل متنی یا Markdown ذخیره کنید.
+Search in PDF files	جست‌وجو در فایل‌های PDF
+Search and read-aloud in PDF files, on every phone.	جست‌وجو و خواندن با صدای بلند در فایل‌های PDF، روی هر گوشی.
+The short version	به‌طور خلاصه
+Your books, notes and reading history stay on your phone. Pickbook needs no account, shows no ads, and none of your data reaches us.	کتاب‌ها، یادداشت‌ها و سابقهٔ مطالعهٔ شما روی گوشی خودتان می‌ماند. Pickbook به حساب کاربری نیاز ندارد، تبلیغ نشان نمی‌دهد و هیچ داده‌ای از شما به ما نمی‌رسد.
+When Pickbook goes online	چه وقت Pickbook به اینترنت وصل می‌شود
+Only when you ask for something that needs it. Every site it reaches sees your internet address, as with any visit to a site.	فقط وقتی چیزی بخواهید که به آن نیاز دارد. هر سایتی که به آن وصل می‌شود نشانی اینترنتی شما را می‌بیند، مانند هر بازدید دیگری از یک سایت.
+Covers and book details	جلدها و مشخصات کتاب
+When you search for them, the book's title and author are sent to Google Books, Open Library and Apple. You can also open Google Images inside the app.	وقتی آن‌ها را جست‌وجو می‌کنید، عنوان و نویسندهٔ کتاب به Google Books و Open Library و Apple فرستاده می‌شود. می‌توانید تصاویر Google را هم در برنامه باز کنید.
+Free books	کتاب‌های رایگان
+The catalog you open receives your search words and the books you download. The password of a catalog you add is kept on your phone and sent only to that catalog.	فهرستی که باز می‌کنید واژه‌های جست‌وجو و کتاب‌هایی را که بارگیری می‌کنید دریافت می‌کند. گذرواژهٔ فهرستی که اضافه می‌کنید روی گوشی شما می‌ماند و فقط به همان فهرست فرستاده می‌شود.
+Word meanings	معنی واژه‌ها
+The word you select is sent to Wiktionary. If you open another site, such as Almaany or Google Translate, it receives the text you selected.	واژه‌ای که انتخاب می‌کنید به ویکی‌واژه فرستاده می‌شود. اگر سایت دیگری مانند Almaany یا مترجم Google را باز کنید، متن انتخاب‌شده به آن می‌رسد.
+Translation	ترجمه
+Texts are translated on your phone by Google's ML Kit and are not sent anywhere. From this tool Google may collect the phone's model, the app's version, the languages chosen, an identifier and performance data, for diagnostics and usage analytics.	ترجمه با ML Kit گوگل روی گوشی شما انجام می‌شود و متن به جایی فرستاده نمی‌شود. گوگل ممکن است از راه این ابزار مدل گوشی، نسخهٔ برنامه، زبان‌های انتخاب‌شده، یک شناسه و داده‌های کارایی را برای عیب‌یابی و تحلیل استفاده گردآوری کند.
+Pickbook's voices	صداهای Pickbook
+Voices are downloaded from GitHub when you ask for them, and then run on your phone.	صداها هنگام درخواست شما از GitHub بارگیری می‌شوند و سپس روی گوشی شما کار می‌کنند.
+Reading aloud with the phone's voice	خواندن با صدای گوشی
+This is done by the voice engine installed on your phone, which has its maker's own privacy policy.	این کار را موتور گفتار نصب‌شده روی گوشی شما انجام می‌دهد که سیاست حریم خصوصی سازندهٔ خود را دارد.
+Permissions	مجوزها
+Notifications for playback and reminders, only the folders you choose, the internet for what is written above, and starting after a restart to set the reminder. The fingerprint lock is your phone's own; Pickbook never sees your fingerprint.	اعلان‌ها برای پخش و یادآور، فقط پوشه‌هایی که انتخاب می‌کنید، اینترنت برای آنچه در بالا آمد، و اجرا پس از روشن شدن دوبارهٔ گوشی برای تنظیم یادآور. قفل اثر انگشت از خود گوشی است و Pickbook هرگز اثر انگشت شما را نمی‌بیند.
+Backups	نسخه‌های پشتیبان
+The backup file is saved where you choose and never reaches us. If your phone's own backup is on, Android may keep the app's data in your Google account.	فایل پشتیبان در جایی که انتخاب می‌کنید ذخیره می‌شود و هرگز به ما نمی‌رسد. اگر پشتیبان‌گیری خود گوشی روشن باشد، Android ممکن است داده‌های برنامه را در حساب Google شما نگه دارد.
+Deleting your data	حذف داده‌های شما
+Remove a book from the library, clear the app's data, or uninstall it, and the data is gone from your phone. We hold no copy that you would need to ask us to delete.	کتابی را از کتابخانه بردارید، داده‌های برنامه را پاک کنید یا برنامه را حذف کنید تا داده‌ها از گوشی شما پاک شود. ما نسخه‌ای نگه نمی‌داریم که لازم باشد حذفش را بخواهید.
+Children	کودکان
+Pickbook is a general app, not directed to children, and we do not knowingly collect any data from them.	Pickbook برنامه‌ای عمومی است و برای کودکان ساخته نشده، و ما آگاهانه هیچ داده‌ای از آن‌ها گردآوری نمی‌کنیم.
+Changes and contact	تغییرات و تماس
+If this policy changes, its new text appears here with its date. For any question, write to {0} at {1}.	اگر این سیاست تغییر کند، متن تازه با تاریخ آن همین‌جا نمایش داده می‌شود. برای هر پرسشی به {0} به نشانی {1} بنویسید.
+Using Pickbook	استفاده از Pickbook
+You may use Pickbook to read and listen to your books. By using it you agree to these terms.	می‌توانید از Pickbook برای خواندن و شنیدن کتاب‌های خود استفاده کنید. با استفاده از آن، این شرایط را می‌پذیرید.
+Your books	کتاب‌های شما
+Add only books you have the right to use. Pickbook does not open copy-protected books or help remove their protection.	فقط کتاب‌هایی را اضافه کنید که حق استفاده از آن‌ها را دارید. Pickbook کتاب‌های محافظت‌شده را باز نمی‌کند و در برداشتن محافظت آن‌ها کمکی نمی‌کند.
+Free books and other sites	کتاب‌های رایگان و سایت‌های دیگر
+Free books, covers and meanings come from sites we do not run. Copyright differs from country to country, so check the law where you live before you download.	کتاب‌های رایگان، جلدها و معنی‌ها از سایت‌هایی می‌آیند که ما اداره نمی‌کنیم. حق نشر در هر کشور فرق دارد، پس پیش از بارگیری قانون کشور خود را ببینید.
+Sharing quotes	هم‌رسانی نقل‌قول
+You are responsible for what you share from books. Respect the rights of their authors.	مسئولیت آنچه از کتاب‌ها هم‌رسانی می‌کنید با شماست. حقوق نویسندگان را رعایت کنید.
+No warranty	بدون ضمانت
+The app is provided as it is. We do our best to make it work well, but we do not promise that it is free of errors or that translations and meanings are right. Keep a copy of files that matter to you. This does not limit rights the law of your country gives you.	برنامه همان‌گونه که هست ارائه می‌شود. می‌کوشیم خوب کار کند، اما قول نمی‌دهیم بدون خطا باشد یا ترجمه‌ها و معنی‌ها درست باشند. از فایل‌های مهم خود نسخه‌ای نگه دارید. این بند حقوقی را که قانون کشورتان به شما می‌دهد محدود نمی‌کند.
+These terms may change with the app; the new text appears here with its date. For any question, write to {0}.	این شرایط ممکن است همراه برنامه تغییر کند؛ متن تازه با تاریخ آن همین‌جا نمایش داده می‌شود. برای هر پرسشی به {0} بنویسید.
+Word meanings, under CC BY-SA	معنی واژه‌ها، با مجوز CC BY-SA
+Free Arabic texts	متن‌های آزاد عربی
+Classics, carefully made	آثار کلاسیک با ویرایش دقیق
+Books under open licences	کتاب‌هایی با مجوز آزاد
+Over 70,000 classics	بیش از ۷۰ هزار اثر کلاسیک
+Names and marks	نام‌ها و نشان‌ها
+The names and marks mentioned belong to their owners, who are not connected with Pickbook.	نام‌ها و نشان‌های یادشده متعلق به صاحبان آن‌هاست که ارتباطی با Pickbook ندارند.
+Write to us at {0}	به ما بنویسید: {0}
+About Pickbook	دربارهٔ Pickbook
+Version {0}	نسخهٔ {0}
+Your library for books you read and listen to.	کتابخانهٔ شما برای خواندن و شنیدن.
+Rate on Google Play	امتیاز در Google Play
+Share Pickbook	معرفی Pickbook به دیگران
+I read and listen to my books in Pickbook	کتاب‌هایم را در Pickbook می‌خوانم و می‌شنوم
+Contact us	تماس با ما
+Audiobook details	مشخصات کتاب صوتی
+Search online	جست‌وجو در اینترنت
+From phone	از گوشی
+Title	عنوان
+Author	نویسنده
+Narrator	گوینده
+Series	مجموعه
+No.	شماره
+Genre	ژانر
+Year	سال
+Description	توضیحات
+Folder: one novel or more?	پوشه: یک رمان یا بیشتر؟
+Remove from library	برداشتن از کتابخانه
+Remove this audiobook?	این کتاب صوتی برداشته شود؟
+The files on your phone are not deleted. The book comes back when you refresh the folder.	فایل‌های گوشی حذف نمی‌شوند. با تازه‌سازی پوشه، کتاب برمی‌گردد.
+Remove	برداشتن
+Unknown author	نویسندهٔ ناشناس
+Back	بازگشت
+Audiobooks	کتاب‌های صوتی
+Series: {0}	مجموعه: {0}
+Refresh	تازه‌سازی
+Pick folder	انتخاب پوشه
+Looking for audiobooks…	در جست‌وجوی کتاب‌های صوتی…
+All	همه
+Authors	نویسندگان
+Listening	در حال شنیدن
+Finished	تمام‌شده
+Covers, details	جلدها، مشخصات
+Tap the folder's name to say if it is one novel or more. Long-press a book to make a series.	روی نام پوشه بزنید تا مشخص کنید یک رمان است یا بیشتر. برای ساختن مجموعه، کتابی را نگه دارید.
+No audiobooks yet	هنوز کتاب صوتی ندارید
+Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details.	روی دکمهٔ پوشه در بالا بزنید و پوشهٔ کتاب‌های صوتی خود را انتخاب کنید. می‌پرسیم یک رمان است یا بیشتر، و می‌توانید جلد و مشخصات هر کتاب را تغییر دهید.
+No series yet	هنوز مجموعه‌ای نیست
+Go to All, long-press the books, then choose "Add to series".	به «همه» بروید، کتاب‌ها را نگه دارید و «افزودن به مجموعه» را بزنید.
+Nothing here yet	هنوز چیزی اینجا نیست
+Try another filter	پالایهٔ دیگری را امتحان کنید
+Single books	کتاب‌های تکی
+Edit	ویرایش
+Folder type	نوع پوشه
+Select all	انتخاب همه
+Add to series	افزودن به مجموعه
+Remove this folder?	این پوشه برداشته شود؟
+Its books ({0}) and your positions in them leave the app. The files stay on the phone.	کتاب‌های آن ({0}) و جای شما در آن‌ها از برنامه برداشته می‌شود. فایل‌ها روی گوشی می‌مانند.
+Heard {0} of {1}	{0} از {1} شنیده شد
+Read by {0}	با صدای {0}
+File not found	فایل پیدا نشد
+Edit the note	ویرایش یادداشت
+Bookmark at {0}	نشانک در {0}
+Note (optional)	یادداشت (اختیاری)
+Delete	حذف
+Sound	صدا
+Skip silence	رد کردن سکوت‌ها
+For all audiobooks	برای همهٔ کتاب‌های صوتی
+Volume boost	بلندتر کردن صدا
+For this book only, for quiet recordings	فقط برای این کتاب، برای ضبط‌های آرام
+Off	خاموش
+Done	تمام
+10 min	۱۰ دقیقه
+15 min	۱۵ دقیقه
+30 min	۳۰ دقیقه
+45 min	۴۵ دقیقه
+1 hour	۱ ساعت
+Now playing	در حال پخش
+Audiobook	کتاب صوتی
+Chapter {0} of {1}	فصل {0} از {1}
+Previous chapter	فصل قبلی
+Back 10 seconds	۱۰ ثانیه عقب
+Forward 30 seconds	۳۰ ثانیه جلو
+Next chapter	فصل بعدی
+Left 	مانده 
+Sleep timer	زمان‌سنج خواب
+Bookmark	نشانک
+Opening the book…	در حال باز کردن کتاب…
+Read on from here	ادامهٔ مطالعه از اینجا
+Bookmarks	نشانک‌ها
+Chapters	فصل‌ها
+Audio series	مجموعهٔ صوتی
+Edit details of all books	ویرایش مشخصات همهٔ کتاب‌ها
+Rename series	تغییر نام مجموعه
+Pause book {0}	مکث کتاب {0}
+Listen again	شنیدن دوباره
+Continue book {0}	ادامهٔ کتاب {0}
+Start book {0}	شروع کتاب {0}
+Finished • 	تمام‌شده • 
+Left: 	مانده: 
+One novel	یک رمان
+Several novels	چند رمان
+A series	یک مجموعه
+All the files inside are chapters of one novel	همهٔ فایل‌های درون آن فصل‌های یک رمان‌اند
+Each file is a novel, and so is each folder inside	هر فایل یک رمان است، و هر پوشهٔ درون آن نیز
+Like several novels, grouped in order under the folder's name	مانند چند رمان، به‌ترتیب زیر نام پوشه
+What is in this folder?	در این پوشه چیست؟
+Audio files: {0} • Folders: {1}	فایل‌های صوتی: {0} • پوشه‌ها: {1}
+Apply	اعمال
+Can't open the audio file: access was lost or it was moved	فایل صوتی باز نمی‌شود: دسترسی از دست رفته یا فایل جابه‌جا شده است
+This phone can't play this file's format	این گوشی نمی‌تواند این قالب را پخش کند
+Pick the audiobooks folder again. Your positions and covers stay.	پوشهٔ کتاب‌های صوتی را دوباره انتخاب کنید. جای شما و جلدها می‌ماند.
+{0} hours	{0} ساعت
+ {0} min	 {0} دقیقه
+{0} min	{0} دقیقه
+Read-aloud book	کتاب با صدای خودش
+Dark mode	حالت تاریک
+Add book files	افزودن فایل کتاب
+Import a books folder	وارد کردن پوشهٔ کتاب‌ها
+Settings & language	تنظیمات و زبان
+What will you\nread today?	امروز چه\nمی‌خوانید؟
+{0} days in a row	{0} روز پیاپی
+Importing: {0}	در حال وارد کردن: {0}
+Continue reading	ادامهٔ مطالعه
+Add your first book	نخستین کتاب خود را اضافه کنید
+Reading	در حال مطالعه
+All books	همهٔ کتاب‌ها
+Collections	مجموعه‌ها
+eBooks	کتاب‌های الکترونیکی
+{0} series	{0} مجموعه
+Comics	کمیک‌ها
+My quotes	نقل‌قول‌های من
+Highlights and notes: {0}	برجسته‌ها و یادداشت‌ها: {0}
+My words	واژه‌های من
+To practise: {0}	برای تمرین: {0}
+Words: {0}	واژه‌ها: {0}
+Want to read	می‌خواهم بخوانم
+Classics and open books	آثار کلاسیک و کتاب‌های آزاد
+Recently added	تازه اضافه‌شده
+Import a whole folder	وارد کردن یک پوشهٔ کامل
+We find every book inside it	همهٔ کتاب‌های درون آن را پیدا می‌کنیم
+Today's goal is done	هدف امروز کامل شد
+Today's goal	هدف امروز
+{0} of {1} min	{0} از {1} دقیقه
+Day streak	روزهای پیاپی
+New	تازه
+Add books	افزودن کتاب
+Pick your audiobooks folder	پوشهٔ کتاب‌های صوتی خود را انتخاب کنید
+How about this one?	این یکی چطور است؟
+Books	کتاب‌ها
+No unfinished books here.	اینجا کتاب ناتمامی نیست.
+Another	یکی دیگر
+Listen	شنیدن
+Read it	بخوان
+Good morning	صبح بخیر
+Good afternoon	روز بخیر
+Good evening	عصر بخیر
+Part {0}	بخش {0}
+1 book	۱ کتاب
+{0} books	{0} کتاب
+Edit book	ویرایش کتاب
+From file	از فایل
+Link an audiobook	پیوند با کتاب صوتی
+Audiobook: 	کتاب صوتی: 
+File: 	فایل: 
+Share the book	هم‌رسانی کتاب
+Could not share.	هم‌رسانی نشد.
+Edit details	ویرایش مشخصات
+From the series “{0}”	از مجموعهٔ «{0}»
+Read	خوانده‌شده
+Last read	آخرین مطالعه
+Added	افزوده‌شده
+Notes	یادداشت‌ها
+Highlights	برجسته‌ها
+Add to a shelf	افزودن به قفسه
+The audiobook	کتاب صوتی آن
+Start reading	شروع مطالعه
+Today	امروز
+Yesterday	دیروز
+{0} days ago	{0} روز پیش
+{0} mo ago	{0} ماه پیش
+{0} y ago	{0} سال پیش
+Edit details ({0} books)	ویرایش مشخصات ({0} کتاب)
+Only the fields you change are saved. The rest stay as they are in each book.	فقط بخش‌هایی که تغییر می‌دهید ذخیره می‌شود. بقیه در هر کتاب همان‌طور می‌ماند.
+ (different values)	 (مقدارهای متفاوت)
+Link to audiobooks	پیوند با کتاب‌های صوتی
+There are no audiobooks in the app yet.	هنوز کتاب صوتی در برنامه نیست.
+Each book has the closest audiobook. Touch a book to change it.	برای هر کتاب نزدیک‌ترین کتاب صوتی پیدا شده است. برای تغییر، کتاب را لمس کنید.
+No audiobook	بدون کتاب صوتی
+Link ({0})	پیوند ({0})
+Find a cover	یافتن جلد
+Book and author	کتاب و نویسنده
+Search	جست‌وجو
+Book sites	سایت‌های کتاب
+Google Images	تصاویر Google
+Couldn't download this picture, try another	این تصویر بارگیری نشد، یکی دیگر را امتحان کنید
+Long-press the picture you like. Open it first for better quality.	تصویر دلخواه را نگه دارید. برای کیفیت بهتر ابتدا آن را باز کنید.
+book cover	جلد کتاب
+No connection	بدون اتصال
+Check the internet and try again	اینترنت را بررسی و دوباره تلاش کنید
+Try again	تلاش دوباره
+No cover found	جلدی پیدا نشد
+Try a shorter name, or Google Images	نام کوتاه‌تر یا تصاویر Google را امتحان کنید
+Cover	جلد
+Use this	استفاده از این
+Covers and details online	جلدها و مشخصات از اینترنت
+New search	جست‌وجوی تازه
+Checked {0} of {1}	{0} از {1} بررسی شد
+ • saved {0}	 • {0} ذخیره شد
+The connection dropped, refresh to try again	اتصال قطع شد، برای تلاش دوباره تازه‌سازی کنید
+All done	همه انجام شد
+Covers and details are saved	جلدها و مشخصات ذخیره شد
+Nothing found	چیزی پیدا نشد
+Try each book on its own in Google Images	هر کتاب را جداگانه در تصاویر Google امتحان کنید
+Nothing found for	بدون نتیجه
+Search yourself	خودتان جست‌وجو کنید
+Saving…	در حال ذخیره…
+Save selected ({0})	ذخیرهٔ انتخاب‌شده‌ها ({0})
+Looks for the cover, author, description, genre and year. You review before saving.	جلد، نویسنده، توضیحات، ژانر و سال را می‌جوید. پیش از ذخیره آن‌ها را بازبینی می‌کنید.
+Details only go into empty fields. A series you made never changes.	مشخصات فقط در بخش‌های خالی نوشته می‌شود. مجموعه‌ای که ساخته‌اید هرگز تغییر نمی‌کند.
+No cover	بدون جلد
+No author	بدون نویسنده
+Start	شروع
+About 4 seconds per book. You can leave this screen; the search goes on while the app is open.	حدود ۴ ثانیه برای هر کتاب. می‌توانید از این صفحه خارج شوید؛ تا برنامه باز است جست‌وجو ادامه دارد.
+No such books, all good	چنین کتابی نیست، همه‌چیز خوب است
+Match	مطابق
+Not sure, check it	مطمئن نیستیم، بررسی کنید
+Adds: 	اضافه می‌کند: 
+Your series stays: 	مجموعهٔ شما می‌ماند: 
+Details	مشخصات
+Other cover	جلد دیگر
+This catalog needs a correct sign-in.	این فهرست به نام کاربری و گذرواژهٔ درست نیاز دارد.
+Could not open the catalog. Check your internet connection.	فهرست باز نشد. اتصال اینترنت را بررسی کنید.
+Could not search this catalog.	جست‌وجو در این فهرست ممکن نشد.
+Pickbook can't open this file.	Pickbook نمی‌تواند این فایل را باز کند.
+Could not download the book.	کتاب بارگیری نشد.
+From public-domain and open-access libraries	از کتابخانه‌های مالکیت عمومی و دسترسی آزاد
+Add a catalog	افزودن فهرست
+These books are in the public domain or published as open access. Copyright can differ from country to country.	این کتاب‌ها در مالکیت عمومی یا با دسترسی آزاد منتشر شده‌اند. حق نشر در کشورها می‌تواند فرق کند.
+Standard Ebooks membership	عضویت Standard Ebooks
+Your catalogs	فهرست‌های شما
+Remove the catalog	برداشتن فهرست
+Search title or author	جست‌وجوی عنوان یا نویسنده
+No books here.	اینجا کتابی نیست.
+Download to the library	بارگیری به کتابخانه
+Show more	نمایش بیشتر
+Over 70,000 classics, mostly in English	بیش از ۷۰ هزار اثر کلاسیک، بیشتر به انگلیسی
+The full catalog for your membership	فهرست کامل برای عضویت شما
+The newest releases, beautifully made. Search and the full catalog are for members.	تازه‌ترین انتشارها، با ویرایشی زیبا. جست‌وجو و فهرست کامل برای اعضاست.
+Free Arabic texts from Wikisource: literature, poetry and heritage	متن‌های آزاد عربی از ویکی‌نبشته: ادبیات، شعر و میراث
+Free books under open licences such as Creative Commons	کتاب‌های رایگان با مجوزهای آزاد مانند Creative Commons
+Read it now	همین حالا بخوان
+There is no file in a format Pickbook reads.	فایلی در قالبی که Pickbook می‌خواند وجود ندارد.
+Add an OPDS catalog	افزودن فهرست OPDS
+Such as the Calibre server at home, or a library that offers an OPDS catalog.	مانند سرور Calibre در خانه، یا کتابخانه‌ای که فهرست OPDS دارد.
+Name	نام
+Address	نشانی
+User name (optional)	نام کاربری (اختیاری)
+Password (optional)	گذرواژه (اختیاری)
+Add	افزودن
+New releases are open to everyone. The full catalog is for Patrons Circle members: enter the email you donated with, no password.	تازه‌ها برای همه باز است. فهرست کامل برای اعضای Patrons Circle است: ایمیلی را که با آن کمک مالی کرده‌اید وارد کنید، بدون گذرواژه.
+Email	ایمیل
+My shelves	قفسه‌های من
+Favorites	برگزیده‌ها
+Shelf	قفسه
+Rename the shelf	تغییر نام قفسه
+Delete the shelf	حذف قفسه
+Grid view	نمای شبکه‌ای
+Shelf view	نمای قفسه‌ای
+Search title, author or series	جست‌وجوی عنوان، نویسنده یا مجموعه
+Long-press a book to select several and add them to a series or a shelf	برای انتخاب چند کتاب و افزودن آن‌ها به مجموعه یا قفسه، کتابی را نگه دارید
+Long-press books and choose "Add to series". Series stored inside EPUB files appear automatically.	کتاب‌ها را نگه دارید و «افزودن به مجموعه» را بزنید. مجموعه‌های ثبت‌شده در فایل‌های EPUB خودبه‌خود نمایش داده می‌شوند.
+No shelves yet	هنوز قفسه‌ای نیست
+Long-press books, choose “Add to a shelf”, and name the shelf as you like.	کتاب‌ها را نگه دارید، «افزودن به قفسه» را بزنید و هر نامی می‌خواهید بگذارید.
+Your library is empty	کتابخانهٔ شما خالی است
+The shelf is empty	قفسه خالی است
+No results	نتیجه‌ای نیست
+Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics	کتاب‌های PDF، EPUB، AZW3، MOBI، FB2 یا کمیک‌های CBR/CBZ اضافه کنید
+Long-press books in the library to add them.	برای افزودن، کتاب‌ها را در کتابخانه نگه دارید.
+Try another filter or search	پالایه یا جست‌وجوی دیگری را امتحان کنید
+{0} selected	{0} انتخاب شد
+Add to a series or shelf	افزودن به مجموعه یا قفسه
+Favorite	برگزیده
+Share book	هم‌رسانی کتاب
+Could not prepare the file	فایل آماده نشد
+Delete the shelf “{0}”?	قفسهٔ «{0}» حذف شود؟
+The books themselves stay in the library.	خود کتاب‌ها در کتابخانه می‌مانند.
+Delete {0} books?	{0} کتاب حذف شود؟
+They are removed from the library only; the files stay on your phone.	فقط از کتابخانه برداشته می‌شوند؛ فایل‌ها روی گوشی شما می‌مانند.
+Has an audiobook	کتاب صوتی دارد
+Read {0} of {1}	{0} از {1} خوانده شد
+Series name	نام مجموعه
+Existing series	مجموعه‌های موجود
+Number books from the number in their name	شماره‌گذاری کتاب‌ها از روی عدد نامشان
+Leave the name empty to remove books from their series.	برای برداشتن کتاب‌ها از مجموعه، نام را خالی بگذارید.
+Pick the audiobook	انتخاب کتاب صوتی
+Unlink	برداشتن پیوند
+Save all quotes to a file	ذخیرهٔ همهٔ نقل‌قول‌ها در فایل
+Search your quotes	جست‌وجو در نقل‌قول‌ها
+No quotes yet	هنوز نقل‌قولی نیست
+Long-press a word in a book, then pick a colour to highlight it.	واژه‌ای را در کتاب نگه دارید، سپس رنگی برای برجسته کردن آن انتخاب کنید.
+Try another word	واژهٔ دیگری را امتحان کنید
+Save this book's quotes to a file	ذخیرهٔ نقل‌قول‌های این کتاب در فایل
+Share all quotes of this book	هم‌رسانی همهٔ نقل‌قول‌های این کتاب
+Quotes from	نقل‌قول‌های
+Save to a file	ذخیره در فایل
+Text file	فایل متنی
+Markdown, for notes apps	Markdown، برای برنامه‌های یادداشت
+File saved	فایل ذخیره شد
+Could not save the file	فایل ذخیره نشد
+New shelf	قفسهٔ تازه
+For example: Travel, Reference, For the kids. A book can stand on several shelves.	برای نمونه: سفر، مرجع، برای بچه‌ها. یک کتاب می‌تواند در چند قفسه باشد.
+Shelf name	نام قفسه
+Write a name no other shelf has	نامی بنویسید که قفسهٔ دیگری نداشته باشد
+Add a book	افزودن کتاب
+Add books you want and don't have yet. Once their file is in your library, they get a ✓.	کتاب‌هایی را که می‌خواهید و هنوز ندارید اضافه کنید. وقتی فایلشان به کتابخانه بیاید ✓ می‌گیرند.
+✓ In your library	✓ در کتابخانهٔ شما
+✓ In your audiobooks	✓ در کتاب‌های صوتی شما
+Add a book you want to read	کتابی را که می‌خواهید بخوانید اضافه کنید
+Search online by title	جست‌وجوی عنوان در اینترنت
+Could not reach the internet. You can type the details yourself.	به اینترنت دسترسی نیست. می‌توانید مشخصات را خودتان بنویسید.
+No results. Type the details yourself.	نتیجه‌ای نیست. مشخصات را خودتان بنویسید.
+Note (who suggested it, for example)	یادداشت (مثلاً چه کسی پیشنهاد داد)
+Add to the list	افزودن به فهرست
+Note	یادداشت
+Remove from the list	برداشتن از فهرست
+Words: {0} • learned: {1}	واژه‌ها: {0} • آموخته: {1}
+No words yet	هنوز واژه‌ای نیست
+Select a word in a book and tap Define or Translate. It is kept here to practise.	واژه‌ای را در کتاب انتخاب کنید و «معنی» یا «ترجمه» را بزنید. برای تمرین همین‌جا می‌ماند.
+Practise all	تمرین همه
+Practise today ({0})	تمرین امروز ({0})
+ • learned ✓	 • آموخته ✓
+The meaning in your words	معنی به زبان خودتان
+Define	معنی
+Translate	ترجمه
+words you knew. The others come back soon.	واژه را می‌دانستید. بقیه به‌زودی برمی‌گردند.
+Show the answer	نمایش پاسخ
+I didn't know	نمی‌دانستم
+I knew it	می‌دانستم
+Characters	شخصیت‌ها
+Who says this sentence?	این جمله را چه کسی می‌گوید؟
+Automatic	خودکار
+A man	یک مرد
+A woman	یک زن
+Voices of the characters	صداهای شخصیت‌ها
+Pickbook found no speakers' names. Add a name as it appears in the book.	Pickbook نام گویندگان را پیدا نکرد. نامی را همان‌طور که در کتاب آمده اضافه کنید.
+Speaks {0} times	{0} بار سخن می‌گوید
+{0} deeper	{0}، بم‌تر
+{0} higher	{0}، زیرتر
+Add a character's name	افزودن نام شخصیت
+Last page of the chapter	آخرین صفحهٔ فصل
+Under a minute left in the chapter	کمتر از یک دقیقه تا پایان فصل
+1 minute left in the chapter	۱ دقیقه تا پایان فصل
+2 minutes left in the chapter	۲ دقیقه تا پایان فصل
+{0} minutes left in the chapter	{0} دقیقه تا پایان فصل
+Reading brightness	روشنایی مطالعه
+Same as the phone	مانند گوشی
+Phone brightness	روشنایی گوشی
+Keep the screen on while reading	روشن ماندن صفحه هنگام مطالعه
+Turn pages with the volume keys	ورق زدن با دکمه‌های صدا
+Off while the book plays sound, to set the volume	هنگام پخش صدای کتاب خاموش است تا بتوانید بلندی صدا را تنظیم کنید
+Two pages side by side in landscape	دو صفحه کنار هم در حالت افقی
+Warm light at night	نور گرم در شب
+Starts at, and ends at 6 in the morning:	شروع از ساعت، و پایان در ۶ صبح:
+{0} pm	{0} شب
+Strength	شدت
+Reading comfort	آسایش مطالعه
+Volume keys	دکمه‌های صدا
+In text books, volume up goes to the previous page and volume down to the next.	در کتاب‌های متنی، افزایش صدا به صفحهٔ قبل و کاهش صدا به صفحهٔ بعد می‌رود.
+Page turn	ورق زدن
+Slide	لغزش
+Paper	کاغذ
+Fade	محو شدن
+None	هیچ
+Page {0} of {1}	صفحهٔ {0} از {1}
+Drag to jump to a page	برای رفتن به یک صفحه بکشید
+Page {0}	صفحهٔ {0}
+Right to left	راست به چپ
+Left to right	چپ به راست
+Paused. Touch the word where the voice stopped.	مکث شد. واژه‌ای را که صدا در آن ایستاد لمس کنید.
+The mark is a guess. If it runs ahead or behind, tap "Voice is here".	نشان حدسی است. اگر جلو یا عقب افتاد، «صدا اینجاست» را بزنید.
+Voice is here	صدا اینجاست
+Stop following	دنبال نکردن
+Could not translate. The first time needs the internet to download the language file.	ترجمه نشد. بار نخست برای بارگیری فایل زبان به اینترنت نیاز است.
+Downloading the language file once (about 30 MB); then it works offline…	فایل زبان یک بار بارگیری می‌شود (حدود ۳۰ مگابایت)؛ سپس بدون اینترنت کار می‌کند…
+Translating…	در حال ترجمه…
+Meaning	معنا
+The meaning needs the internet.	برای معنی به اینترنت نیاز است.
+No meaning in Wiktionary.	در ویکی‌واژه معنایی نیست.
+Meanings from Wiktionary.	معنی‌ها از ویکی‌واژه، به انگلیسی.
+Almaany	Almaany
+Highlight	برجسته کردن
+Say	تلفظ
+Copy	رونوشت
+Chapters ({0})	فصل‌ها ({0})
+Bookmarks ({0})	نشانک‌ها ({0})
+Notes ({0})	یادداشت‌ها ({0})
+No notes	یادداشتی نیست
+Long-press a word, then pick a colour to highlight it.	واژه‌ای را نگه دارید، سپس رنگی برای برجسته کردن آن انتخاب کنید.
+Tap the note button at the top to write a note on the page.	برای نوشتن یادداشت روی صفحه، دکمهٔ یادداشت بالا را بزنید.
+No bookmarks	نشانکی نیست
+Tap the bookmark icon at the top to save your place.	برای ذخیرهٔ جای خود، نماد نشانک بالا را بزنید.
+Go to its place	رفتن به جای آن
+Note on this page	یادداشت این صفحه
+Light	روشن
+Night	شب
+Stop reading	توقف خواندن
+Read to me	برایم بخوان
+Cream	کرم
+Green	سبز
+Coral	مرجانی
+Dark	تیره
+Violet	بنفش
+Teal	فیروزه‌ای
+Classic	کلاسیک
+Cover behind	جلد در پس‌زمینه
+Aurora	سپیده
+Lotus	نیلوفر
+Book page	صفحهٔ کتاب
+Ornate frame	قاب آراسته
+Big mark	نشان بزرگ
+Square	مربع
+Post 4:5	پست ۴:۵
+Story 9:16	استوری ۹:۱۶
+Wide	پهن
+Saved to your pictures	در تصاویر شما ذخیره شد
+Could not save the picture	تصویر ذخیره نشد
+Share picture	هم‌رسانی تصویر
+Save to pictures	ذخیره در تصاویر
+Share as text	هم‌رسانی به‌صورت متن
+Design	طرح
+Colours	رنگ‌ها
+From the cover	از جلد
+Size	اندازه
+Text	متن
+Alignment	چینش
+Smaller	کوچک‌تر
+Larger	بزرگ‌تر
+Show	نمایش
+Title and author	عنوان و نویسنده
+Pickbook name	نام Pickbook
+Speed	سرعت
+Close listening	بستن پخش
+Sepia	سپیا
+Calm	آرام
+Mist	مه
+Dusk	غروب
+Black	سیاه
+Book not found	کتاب پیدا نشد
+Could not open the book: {0}	کتاب باز نشد: {0}
+Preparing the book…	در حال آماده‌سازی کتاب…
+Can't open this book	این کتاب باز نمی‌شود
+Where were you?	کجا بودید؟
+Last read {0} days ago • 	آخرین مطالعه {0} روز پیش • 
+About the last thing you read	دربارهٔ آخرین چیزی که خواندید
+Who speaks in this part	چه کسی در این بخش سخن می‌گوید
+Read on	ادامهٔ خواندن
+Pronunciation	تلفظ
+Write the word the way it sounds. It is used in all your books and never changes their text.	واژه را همان‌طور که گفته می‌شود بنویسید. در همهٔ کتاب‌ها به کار می‌رود و هرگز متن آن‌ها را تغییر نمی‌دهد.
+The word as in the book	واژه همان‌طور که در کتاب است
+How to say it	چگونه گفته شود
+Select a word in a book and tap Say, or add it here.	واژه‌ای را در کتاب انتخاب کنید و «تلفظ» را بزنید، یا اینجا اضافه کنید.
+Add a pronunciation	افزودن تلفظ
+Search in the book	جست‌وجو در کتاب
+Clear	پاک کردن
+First {0} results	{0} نتیجهٔ نخست
+Results: {0}	نتیجه‌ها: {0}
+20 min	۲۰ دقیقه
+End of chapter	پایان فصل
+Choose the voice	انتخاب صدا
+ min	 دقیقه
+Stop reading aloud	توقف خواندن با صدای بلند
+No voice engine	موتور گفتار نیست
+No voice for this language	برای این زبان صدایی نیست
+Install a voice for the book's language in your phone's settings.	در تنظیمات گوشی صدایی برای زبان کتاب نصب کنید.
+Download a Pickbook voice from the voice button, or install one for the book's language in your phone's settings.	با دکمهٔ صدا یکی از صداهای Pickbook را بارگیری کنید، یا در تنظیمات گوشی صدایی برای زبان کتاب نصب کنید.
+Open settings	باز کردن تنظیمات
+1 chapter	۱ فصل
+2 chapters	۲ فصل
+{0} chapters	{0} فصل
+Start of the part	آغاز بخش
+Reading voice	صدای خواندن
+Reading style	سبک خواندن
+Plain	ساده
+Story	داستان
+Chat	گفت‌وگو
+Even reading at a normal pace.	خواندن یکنواخت با سرعت معمول.
+Calmer and slower, with longer pauses.	آرام‌تر و آهسته‌تر، با مکث‌های بلندتر.
+Faster and livelier, with short pauses.	تندتر و سرزنده‌تر، با مکث‌های کوتاه.
+Dialogue is read in different voices. Pickbook finds it by quotation marks or dashes, and the speaker by words like "he said", so it can be wrong.	گفت‌وگوها با صداهای گوناگون خوانده می‌شود. Pickbook آن‌ها را از گیومه یا خط تیره، و گوینده را از واژه‌هایی مانند «گفت» می‌شناسد، پس ممکن است اشتباه کند.
+ Download a man's and a woman's voice for the best result.	 برای بهترین نتیجه یک صدای مرد و یک صدای زن بارگیری کنید.
+Characters of the book	شخصیت‌های کتاب
+Pickbook's natural voices	صداهای طبیعی Pickbook
+They run on your phone, offline once downloaded. When off, the phone's voice is used.	روی گوشی شما و پس از بارگیری بدون اینترنت کار می‌کنند. اگر خاموش باشند، صدای گوشی به کار می‌رود.
+This voice cannot run on your phone; the phone's voice is used	این صدا روی گوشی شما کار نمی‌کند؛ صدای گوشی به کار می‌رود
+Automatic vowel marks	اعراب‌گذاری خودکار
+Adds Arabic vowel marks before speaking. It can make mistakes, and never changes the book's text.	پیش از خواندن به متن عربی اعراب می‌افزاید. ممکن است اشتباه کند و هرگز متن کتاب را تغییر نمی‌دهد.
+Voice sources: 	منابع صداها: 
+{0} MB	{0} مگابایت
+ • for slower phones	 • برای گوشی‌های کندتر
+Getting it ready…	در حال آماده‌سازی…
+Downloading {0}%, keep the app open	{0}٪ بارگیری شد، برنامه را باز نگه دارید
+Slow on your phone, try the light one	روی گوشی شما کند است، نوع سبک را امتحان کنید
+Narrator ✓	گوینده ✓
+Ready, tap to make it the narrator	آماده است، بزنید تا گوینده شود
+Download failed. Check the connection and free space, then try again	بارگیری نشد. اتصال و فضای خالی را بررسی و دوباره تلاش کنید
+Download {0}	بارگیری {0}
+Try {0}	امتحان {0}
+Delete {0}	حذف {0}
+Could not open the audiobook	کتاب صوتی باز نشد
+There is no text before this place	پیش از اینجا متنی نیست
+Saved. The text follows the voice from here.	ذخیره شد. متن از اینجا صدا را دنبال می‌کند.
+Saved to My words	در «واژه‌های من» ذخیره شد
+Page {0} of {1} • chapter {2} of {3}	صفحهٔ {0} از {1} • فصل {2} از {3}
+Listen with the book's voice	شنیدن با صدای کتاب
+Follow the audio	دنبال کردن صدا
+Where was I?	کجا بودم؟
+Reading settings	تنظیمات مطالعه
+Smaller text	متن کوچک‌تر
+Font size %	اندازهٔ قلم ٪
+Larger text	متن بزرگ‌تر
+Scroll	پیمایش
+Tip: pinch the page with two fingers to resize text.	نکته: برای تغییر اندازهٔ متن، دو انگشت را روی صفحه باز یا جمع کنید.
+Line spacing	فاصلهٔ خط‌ها
+Less	کمتر
+More	بیشتر
+Justify text	تراز کردن متن از دو سو
+Background	پس‌زمینه
+Font	قلم
+Book font	قلم کتاب
+ Import font	 وارد کردن قلم
+Backup saved ({0} books)	پشتیبان ذخیره شد ({0} کتاب)
+Could not save the backup	پشتیبان ذخیره نشد
+Backup	پشتیبان
+One file with your progress, series, covers, bookmarks and settings. The book files themselves are not inside.	یک فایل با پیشرفت، مجموعه‌ها، جلدها، نشانک‌ها و تنظیمات شما. خود فایل‌های کتاب در آن نیست.
+Last backup: 	آخرین پشتیبان: 
+Restore	بازگردانی
+Books waiting for their files: {0}. Add your books or audiobooks folder and their details come back by themselves.	کتاب‌های چشم‌به‌راه فایل: {0}. پوشهٔ کتاب‌ها یا کتاب‌های صوتی خود را اضافه کنید تا مشخصاتشان خودبه‌خود برگردد.
+Stop waiting	دیگر منتظر نمان
+Restore this backup?	این پشتیبان بازگردانی شود؟
+The saved book details and settings replace the current ones. The newer reading progress is kept, and no book is deleted.	مشخصات و تنظیمات ذخیره‌شده جایگزین موارد کنونی می‌شود. پیشرفت تازه‌تر مطالعه می‌ماند و هیچ کتابی حذف نمی‌شود.
+This file is not a Pickbook backup	این فایل پشتیبان Pickbook نیست
+Restored ({0} books)	بازگردانی شد ({0} کتاب)
+{0} restored, {1} waiting for their files	{0} بازگردانی شد، {1} چشم‌به‌راه فایل خود است
+Settings	تنظیمات
+Your name (for the greeting on the home screen)	نام شما (برای خوشامدگویی در صفحهٔ خانه)
+App language	زبان برنامه
+Appearance	ظاهر
+Follow system	مانند سیستم
+App style	سبک برنامه
+Soft	نرم
+Matte	تخت
+Aurora and Lotus are always dark; the light setting does not change them.	سپیده و نیلوفر همیشه تیره‌اند؛ حالت روشن آن‌ها را تغییر نمی‌دهد.
+Your reading fonts	قلم‌های مطالعهٔ شما
+Import a font file (TTF or OTF) and it shows up in the reader settings.	فایل قلم (TTF یا OTF) را وارد کنید تا در تنظیمات مطالعه نمایش داده شود.
+Import font	وارد کردن قلم
+Opening books	باز کردن کتاب‌ها
+Go straight to reading instead of the book's page	رفتن مستقیم به مطالعه به‌جای صفحهٔ کتاب
+Home screen widget	ابزارک صفحهٔ اصلی
+The cover of your last book, your progress, and a button to go on.	جلد آخرین کتاب، پیشرفت شما و دکمه‌ای برای ادامه.
+Add to home screen	افزودن به صفحهٔ اصلی
+Long-press your home screen, then choose Widgets and Pickbook	صفحهٔ اصلی گوشی را نگه دارید، سپس ابزارک‌ها و Pickbook را انتخاب کنید
+Voice of "Read to me"	صدای «برایم بخوان»
+Reading styles: story, chat and characters, and how words are said.	سبک‌های خواندن: داستان، گفت‌وگو و شخصیت‌ها، و شیوهٔ گفتن واژه‌ها.
+Natural voices that work offline once downloaded, and reading styles: story, chat and characters.	صداهای طبیعی که پس از بارگیری بدون اینترنت کار می‌کنند، و سبک‌های خواندن: داستان، گفت‌وگو و شخصیت‌ها.
+Series info is read from EPUB and FB2 files. To group any books, long-press a book in the library, select the others and choose "Add to series".	اطلاعات مجموعه از فایل‌های EPUB و FB2 خوانده می‌شود. برای گروه‌بندی کتاب‌ها، یکی را در کتابخانه نگه دارید، بقیه را انتخاب کنید و «افزودن به مجموعه» را بزنید.
+Font added	قلم اضافه شد
+Not a font file (TTF/OTF)	فایل قلم نیست (TTF/OTF)
+{0} h {1} min	{0} ساعت و {1} دقیقه
+Reading time	زمان مطالعه
+of {0} min today	از {0} دقیقه امروز
+Lower the goal	کاهش هدف
+Goal: {0} min a day	هدف: روزی {0} دقیقه
+Raise the goal	افزایش هدف
+Read today	خوانده‌شدهٔ امروز
+Heard today	شنیده‌شدهٔ امروز
+Last 7 days	۷ روز گذشته
+{0} report	گزارش {0}
+Share the report	هم‌رسانی گزارش
+My reading in {0}	مطالعهٔ من در {0}
+Books finished: {0}	کتاب‌های تمام‌شده: {0}
+Reading time: 	زمان مطالعه: 
+Listening time: 	زمان شنیدن: 
+Books finished	کتاب‌های تمام‌شده
+Total time	کل زمان
+Days with reading	روزهای مطالعه
+Longest streak	طولانی‌ترین پیاپی
+Best day	بهترین روز
+Most finished author	پرخوانده‌ترین نویسنده
+Books you finished	کتاب‌هایی که تمام کردید
+read	خواندن
+heard	شنیدن
+The dashed line is your daily goal	خط‌چین هدف روزانهٔ شماست
+Tap a month to see its time	برای دیدن زمان هر ماه روی آن بزنید
+My year in reading	سال مطالعهٔ من
+books finished	کتاب تمام‌شده
+hours reading and listening	ساعت خواندن و شنیدن
+days with reading	روز مطالعه
+longest streak	طولانی‌ترین پیاپی
+Top author: 	نویسندهٔ برتر: 
+Best month: 	بهترین ماه: 
+A new year, new books.	سالی تازه، کتاب‌هایی تازه.
+Your year in reading	سال مطالعهٔ شما
+Skip	رد کردن
+Next	بعدی
+Welcome to Pickbook	به Pickbook خوش آمدید
+I have a backup	نسخهٔ پشتیبان دارم
+Read\nyour way	به شیوهٔ خودت\nبخوان
+Every kind of book	هر نوع کتابی
+EPUB, PDF, Kindle and comics	EPUB، PDF، Kindle و کمیک
+Pages as you like them	صفحه‌ها به دلخواه شما
+Fonts, colours, warm light and page turns	قلم‌ها، رنگ‌ها، نور گرم و ورق زدن
+Notes without losing your place	یادداشت بدون گم کردن جای خود
+Footnotes, highlights and bookmarks	پانویس، برجسته‌سازی و نشانک
+Meaning and translation	معنی و ترجمه
+Long-press any word	هر واژه‌ای را نگه دارید
+Listen\nanywhere	هر جا\nبشنو
+Chapters, speed and a sleep timer	فصل‌ها، سرعت و زمان‌سنج خواب
+Any text book, read aloud	هر کتاب متنی با صدای بلند
+Book and audiobook together	کتاب و کتاب صوتی با هم
+Go from the page to the voice	از صفحه به صدا بروید
+Android Auto and your lock screen	Android Auto و صفحهٔ قفل شما
+Keep\nreading	به خواندن\nادامه بده
+Shelves and series	قفسه‌ها و مجموعه‌ها
+Your library, arranged your way	کتابخانهٔ شما، به چیدمان خودتان
+Daily goal and reminder	هدف روزانه و یادآور
+And see your days in a row	و روزهای پیاپی خود را ببینید
+Quotes as pictures	نقل‌قول‌ها به‌صورت تصویر
+Share them or save them to a file	هم‌رسانی یا در فایل ذخیره کنید
+Yours alone	فقط برای شما
+No account. Your books stay on your phone	بدون حساب کاربری. کتاب‌ها روی گوشی شما می‌مانند
+What is your name?	نام شما چیست؟
+Only used to greet you. It stays on your phone.	فقط برای خوشامدگویی. روی گوشی شما می‌ماند.
+Type your name	نام خود را بنویسید
+Make it yours	به سلیقهٔ خودتان
+You can change this later in the settings.	بعداً می‌توانید آن را در تنظیمات تغییر دهید.
+Style	سبک
+Pick a book to start	برای شروع کتابی انتخاب کنید
+Today's goal done: {0} min	هدف امروز کامل شد: {0} دقیقه
+Today: {0} of {1} min	امروز: {0} از {1} دقیقه
+Day page	صفحهٔ روز
+Night page	صفحهٔ شب
+Like the app	مانند برنامه
+Day	روز
+Ivory	عاجی
+Ink	مرکب
+Pure	خالص
+This PDF file is damaged or incomplete	این فایل PDF آسیب دیده یا ناقص است
+This PDF file is password protected	این فایل PDF با گذرواژه محافظت شده است
+This file is password protected	این فایل با گذرواژه محافظت شده است
+This book file is damaged or its download did not finish. Download it again, then add it.	فایل این کتاب آسیب دیده یا دانلود آن کامل نشده است. دوباره دانلودش کنید و سپس اضافه کنید.
+Day and night for every look	روز و شب برای هر ظاهر
+Every app style and every reading page has a light and a dark version.	هر ظاهر برنامه و هر صفحهٔ مطالعه یک نسخهٔ روشن و یک نسخهٔ تیره دارد.

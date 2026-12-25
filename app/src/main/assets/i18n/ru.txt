@@ -1,0 +1,788 @@
+Turning books into audio	Преобразование книг в аудио
+The audiobook is ready. Add its folder in Audio.	Аудиокнига готова. Добавьте её папку в разделе «Аудио».
+It stopped. Start it again to go on from there.	Остановлено. Запустите снова, чтобы продолжить с этого места.
+Turning the book into audio: {0}%	Книга преобразуется в аудио: {0} %
+Stop	Остановить
+Turn the book into an audiobook	Превратить книгу в аудиокнигу
+{0}: chapter {1} of {2}. You can leave the app.	{0}: глава {1} из {2}. Из приложения можно выйти.
+"{0}" is ready. Add its folder in Audio to listen.	«{0}» готова. Добавьте её папку в разделе «Аудио», чтобы слушать.
+It stopped. Start again with the same folder to go on from there.	Остановлено. Запустите снова с той же папкой, чтобы продолжить с этого места.
+One M4A file per chapter, in the chosen voice and style, in a folder you pick. A long book can take hours.	Один файл M4A на главу, выбранным голосом и стилем, в указанной вами папке. Длинная книга может занять часы.
+Pick a folder and start	Выбрать папку и начать
+Download a voice and switch on Pickbook's voices first.	Сначала скачайте голос и включите голоса Pickbook.
+Kareem • Arabic	Kareem • арабский
+Dii • Arabic, female	Dii • арабский, женский
+Ryan • English	Ryan • английский
+Ryan Light • English	Ryan, лёгкий • английский
+Kristin • English, female	Kristin • английский, женский
+Unknown Kindle format	Неизвестный формат Kindle
+Unsupported format	Формат не поддерживается
+Could not open the file. It may have been moved or deleted.	Не удалось открыть файл. Возможно, он перемещён или удалён.
+KFX/KFLX is Amazon's closed format and no open library can read it on a phone. Convert the book to EPUB or AZW3 with Calibre and the KFX Input plugin, then open it here.	KFX/KFLX — закрытый формат Amazon, и ни одна открытая библиотека не читает его на телефоне. Преобразуйте книгу в EPUB или AZW3 в Calibre с плагином KFX Input и откройте её здесь.
+No images found in this comic	В этом комиксе нет изображений
+This RAR file is password protected	Этот файл RAR защищён паролем
+RAR5 archives are not supported yet. Convert it to CBZ.	Архивы RAR5 пока не поддерживаются. Преобразуйте в CBZ.
+Empty FB2 file	Пустой файл FB2
+This book is DRM protected and cannot be opened	Эта книга защищена DRM, открыть её нельзя
+Damaged EPUB file (no OPF)	Повреждённый файл EPUB (нет OPF)
+The book has no pages	В книге нет страниц
+Not a valid Kindle/MOBI file	Недействительный файл Kindle/MOBI
+Unsupported compression	Сжатие не поддерживается
+Keep listening	Продолжить слушать
+All audiobooks	Все аудиокниги
+Reading reminder	Напоминание о чтении
+One notification a day at the time you choose. It stays away when today's goal ({0} min) is already reached.	Одно уведомление в день в выбранное время. Оно не появится, если цель дня ({0} мин) уже достигнута.
+Remind me every day	Напоминать каждый день
+Time: 	Время: 
+Notifications for Pickbook are off on your phone, so the reminder cannot show.	Уведомления Pickbook отключены на телефоне, поэтому напоминание не появится.
+Allow notifications	Разрешить уведомления
+Reminder time	Время напоминания
+Save	Сохранить
+Cancel	Отмена
+1 minute	1 минута
+{0} minutes	{0} мин
+Time to read	Пора читать
+Go on with “{0}”	Продолжайте «{0}»
+{0} left to reach today's goal	До цели на сегодня осталось: {0}
+Today's goal: {0}	Цель на сегодня: {0}
+Reading aloud	Чтение вслух
+Previous sentence	Предыдущее предложение
+Pause	Пауза
+Play	Воспроизвести
+Next sentence	Следующее предложение
+Close	Закрыть
+Use your phone's lock to come in.	Войдите с помощью блокировки телефона.
+Home	Главная
+Library	Библиотека
+Audio	Аудио
+You finished “{0}”!	Вы дочитали «{0}»!
+Book number {0} this year. Well done!	Книга номер {0} в этом году. Отлично!
+Today's goal reached!	Цель на сегодня достигнута!
+You read {0} minutes today.	Сегодня прочитано минут: {0}.
+Share	Поделиться
+I just finished “{0}” 📚	Я только что дочитал(а) «{0}» 📚
+Great	Отлично
+Unlock	Разблокировать
+This book is locked	Эта книга заблокирована
+Use your phone's lock to open it.	Откройте её с помощью блокировки телефона.
+Unlock the book	Разблокировать книгу
+Lock this book	Заблокировать эту книгу
+Your phone's lock is asked when it opens.	При открытии запрашивается блокировка телефона.
+Lock	Блокировка
+Turn on the lock	Включить блокировку
+Turn off the lock	Выключить блокировку
+Lock the app	Заблокировать приложение
+With fingerprint, face or the phone's code, on opening and a minute after you leave. To lock one book, open its details.	По отпечатку, лицу или коду телефона, при открытии и через минуту после выхода. Чтобы заблокировать одну книгу, откройте её сведения.
+Set a screen lock on your phone first.	Сначала настройте блокировку экрана на телефоне.
+Keep reading	Продолжить чтение
+A random book	Случайная книга
+What's new	Что нового
+Privacy policy	Политика конфиденциальности
+Terms of use	Условия использования
+Open-source licences	Лицензии открытого ПО
+Sources and credits	Источники и благодарности
+Last updated: {0}	Обновлено: {0}
+Read it on the web	Читать в браузере
+Pickbook is built with open-source software and fonts. Tap one to read its licence.	Pickbook создан на открытых программах и шрифтах. Нажмите, чтобы прочитать лицензию.
+12 languages	12 языков
+Choose the app's language in the settings.	Выберите язык приложения в настройках.
+Notes in place	Примечания на месте
+Touch a footnote's number and its words open over the page.	Коснитесь номера сноски, и её текст откроется поверх страницы.
+Your own shelves	Ваши собственные полки
+Arrange your books on shelves you name yourself.	Расставьте книги по полкам с любыми названиями.
+One notification a day, at the time you choose.	Одно уведомление в день, в выбранное вами время.
+In the car	В машине
+Your audiobooks in Android Auto.	Ваши аудиокниги в Android Auto.
+Your quotes in a file	Ваши цитаты в файле
+Save highlights and notes as a text or Markdown file.	Сохраняйте выделения и заметки в текстовый файл или Markdown.
+Search in PDF files	Поиск в файлах PDF
+Search and read-aloud in PDF files, on every phone.	Поиск и чтение вслух в файлах PDF на любом телефоне.
+The short version	Коротко
+Your books, notes and reading history stay on your phone. Pickbook needs no account, shows no ads, and none of your data reaches us.	Ваши книги, заметки и история чтения остаются на вашем телефоне. Pickbook не требует учётной записи, не показывает рекламу, и никакие ваши данные к нам не попадают.
+When Pickbook goes online	Когда Pickbook выходит в интернет
+Only when you ask for something that needs it. Every site it reaches sees your internet address, as with any visit to a site.	Только когда вы просите то, для чего он нужен. Каждый сайт видит ваш интернет-адрес, как при любом посещении сайта.
+Covers and book details	Обложки и сведения о книгах
+When you search for them, the book's title and author are sent to Google Books, Open Library and Apple. You can also open Google Images inside the app.	Когда вы их ищете, название и автор книги отправляются в Google Books, Open Library и Apple. Также можно открыть Google Картинки внутри приложения.
+Free books	Бесплатные книги
+The catalog you open receives your search words and the books you download. The password of a catalog you add is kept on your phone and sent only to that catalog.	Открытый вами каталог получает слова поиска и сведения о скачанных книгах. Пароль добавленного каталога хранится на телефоне и отправляется только в этот каталог.
+Word meanings	Значения слов
+The word you select is sent to Wiktionary. If you open another site, such as Almaany or Google Translate, it receives the text you selected.	Выбранное слово отправляется в Викисловарь. Если вы открываете другой сайт, например Almaany или Google Переводчик, он получает выделенный текст.
+Translation	Перевод
+Texts are translated on your phone by Google's ML Kit and are not sent anywhere. From this tool Google may collect the phone's model, the app's version, the languages chosen, an identifier and performance data, for diagnostics and usage analytics.	Тексты переводятся на вашем телефоне с помощью Google ML Kit и никуда не отправляются. Через этот инструмент Google может собирать модель телефона, версию приложения, выбранные языки, идентификатор и данные о производительности для диагностики и анализа использования.
+Pickbook's voices	Голоса Pickbook
+Voices are downloaded from GitHub when you ask for them, and then run on your phone.	Голоса скачиваются с GitHub по вашему запросу, а затем работают на телефоне.
+Reading aloud with the phone's voice	Чтение вслух голосом телефона
+This is done by the voice engine installed on your phone, which has its maker's own privacy policy.	Этим занимается синтезатор речи, установленный на телефоне; у него своя политика конфиденциальности.
+Permissions	Разрешения
+Notifications for playback and reminders, only the folders you choose, the internet for what is written above, and starting after a restart to set the reminder. The fingerprint lock is your phone's own; Pickbook never sees your fingerprint.	Уведомления для воспроизведения и напоминаний, только выбранные вами папки, интернет для описанного выше и запуск после перезагрузки, чтобы установить напоминание. Блокировка по отпечатку принадлежит телефону; Pickbook никогда не видит ваш отпечаток.
+Backups	Резервные копии
+The backup file is saved where you choose and never reaches us. If your phone's own backup is on, Android may keep the app's data in your Google account.	Файл резервной копии сохраняется там, где вы укажете, и никогда не попадает к нам. Если на телефоне включено резервное копирование, Android может хранить данные приложения в вашем аккаунте Google.
+Deleting your data	Удаление ваших данных
+Remove a book from the library, clear the app's data, or uninstall it, and the data is gone from your phone. We hold no copy that you would need to ask us to delete.	Уберите книгу из библиотеки, очистите данные приложения или удалите его, и данные исчезнут с телефона. У нас нет копии, об удалении которой нужно было бы просить.
+Children	Дети
+Pickbook is a general app, not directed to children, and we do not knowingly collect any data from them.	Pickbook — приложение общего назначения, не предназначенное для детей, и мы сознательно не собираем их данные.
+Changes and contact	Изменения и связь
+If this policy changes, its new text appears here with its date. For any question, write to {0} at {1}.	Если политика изменится, новый текст появится здесь с датой. По любым вопросам пишите: {0}, {1}.
+Using Pickbook	Использование Pickbook
+You may use Pickbook to read and listen to your books. By using it you agree to these terms.	Вы можете использовать Pickbook, чтобы читать и слушать свои книги. Пользуясь им, вы принимаете эти условия.
+Your books	Ваши книги
+Add only books you have the right to use. Pickbook does not open copy-protected books or help remove their protection.	Добавляйте только те книги, которыми вы вправе пользоваться. Pickbook не открывает книги с защитой от копирования и не помогает её снимать.
+Free books and other sites	Бесплатные книги и другие сайты
+Free books, covers and meanings come from sites we do not run. Copyright differs from country to country, so check the law where you live before you download.	Бесплатные книги, обложки и значения берутся с сайтов, которыми мы не управляем. Авторское право в разных странах различается; перед скачиванием проверьте закон своей страны.
+Sharing quotes	Обмен цитатами
+You are responsible for what you share from books. Respect the rights of their authors.	Вы отвечаете за то, чем делитесь из книг. Уважайте права их авторов.
+No warranty	Без гарантий
+The app is provided as it is. We do our best to make it work well, but we do not promise that it is free of errors or that translations and meanings are right. Keep a copy of files that matter to you. This does not limit rights the law of your country gives you.	Приложение предоставляется как есть. Мы стараемся, чтобы оно работало хорошо, но не обещаем отсутствия ошибок или точности переводов и значений. Храните копии важных файлов. Это не ограничивает прав, которые даёт вам закон вашей страны.
+These terms may change with the app; the new text appears here with its date. For any question, write to {0}.	Условия могут меняться вместе с приложением; новый текст появится здесь с датой. По любым вопросам пишите: {0}.
+Word meanings, under CC BY-SA	Значения слов, по лицензии CC BY-SA
+Free Arabic texts	Свободные арабские тексты
+Classics, carefully made	Классика, тщательно подготовленная
+Books under open licences	Книги под открытыми лицензиями
+Over 70,000 classics	Более 70 000 классических книг
+Names and marks	Названия и знаки
+The names and marks mentioned belong to their owners, who are not connected with Pickbook.	Упомянутые названия и знаки принадлежат их владельцам, не связанным с Pickbook.
+Write to us at {0}	Напишите нам: {0}
+About Pickbook	О Pickbook
+Version {0}	Версия {0}
+Your library for books you read and listen to.	Ваша библиотека книг для чтения и прослушивания.
+Rate on Google Play	Оценить в Google Play
+Share Pickbook	Поделиться Pickbook
+I read and listen to my books in Pickbook	Я читаю и слушаю книги в Pickbook
+Contact us	Связаться с нами
+Audiobook details	Сведения об аудиокниге
+Search online	Искать в интернете
+From phone	С телефона
+Title	Название
+Author	Автор
+Narrator	Чтец
+Series	Серия
+No.	№
+Genre	Жанр
+Year	Год
+Description	Описание
+Folder: one novel or more?	Папка: один роман или несколько?
+Remove from library	Убрать из библиотеки
+Remove this audiobook?	Убрать эту аудиокнигу?
+The files on your phone are not deleted. The book comes back when you refresh the folder.	Файлы на телефоне не удаляются. Книга вернётся, когда вы обновите папку.
+Remove	Убрать
+Unknown author	Неизвестный автор
+Back	Назад
+Audiobooks	Аудиокниги
+Series: {0}	Серия: {0}
+Refresh	Обновить
+Pick folder	Выбрать папку
+Looking for audiobooks…	Поиск аудиокниг…
+All	Все
+Authors	Авторы
+Listening	Слушаю
+Finished	Завершённые
+Covers, details	Обложки, сведения
+Tap the folder's name to say if it is one novel or more. Long-press a book to make a series.	Нажмите на название папки, чтобы указать, один в ней роман или несколько. Удерживайте книгу, чтобы создать серию.
+No audiobooks yet	Аудиокниг пока нет
+Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details.	Нажмите кнопку папки вверху и выберите папку с аудиокнигами. Мы спросим, один в ней роман или несколько, а обложку и сведения каждой книги можно изменить.
+No series yet	Серий пока нет
+Go to All, long-press the books, then choose "Add to series".	Откройте «Все», удерживайте книги и выберите «Добавить в серию».
+Nothing here yet	Здесь пока пусто
+Try another filter	Попробуйте другой фильтр
+Single books	Отдельные книги
+Edit	Изменить
+Folder type	Тип папки
+Select all	Выбрать все
+Add to series	Добавить в серию
+Remove this folder?	Убрать эту папку?
+Its books ({0}) and your positions in them leave the app. The files stay on the phone.	Её книги ({0}) и ваши места в них исчезнут из приложения. Файлы останутся на телефоне.
+Heard {0} of {1}	Прослушано {0} из {1}
+Read by {0}	Читает {0}
+File not found	Файл не найден
+Edit the note	Изменить заметку
+Bookmark at {0}	Закладка на {0}
+Note (optional)	Заметка (необязательно)
+Delete	Удалить
+Sound	Звук
+Skip silence	Пропускать тишину
+For all audiobooks	Для всех аудиокниг
+Volume boost	Усилить громкость
+For this book only, for quiet recordings	Только для этой книги, если запись тихая
+Off	Выкл.
+Done	Готово
+10 min	10 мин
+15 min	15 мин
+30 min	30 мин
+45 min	45 мин
+1 hour	1 час
+Now playing	Сейчас играет
+Audiobook	Аудиокнига
+Chapter {0} of {1}	Глава {0} из {1}
+Previous chapter	Предыдущая глава
+Back 10 seconds	Назад на 10 секунд
+Forward 30 seconds	Вперёд на 30 секунд
+Next chapter	Следующая глава
+Left 	Осталось 
+Sleep timer	Таймер сна
+Bookmark	Закладка
+Opening the book…	Книга открывается…
+Read on from here	Читать дальше отсюда
+Bookmarks	Закладки
+Chapters	Главы
+Audio series	Аудиосерия
+Edit details of all books	Изменить сведения всех книг
+Rename series	Переименовать серию
+Pause book {0}	Пауза: книга {0}
+Listen again	Слушать снова
+Continue book {0}	Продолжить книгу {0}
+Start book {0}	Начать книгу {0}
+Finished • 	Завершено • 
+Left: 	Осталось: 
+One novel	Один роман
+Several novels	Несколько романов
+A series	Серия
+All the files inside are chapters of one novel	Все файлы внутри — главы одного романа
+Each file is a novel, and so is each folder inside	Каждый файл — роман, и каждая вложенная папка тоже
+Like several novels, grouped in order under the folder's name	Как несколько романов, по порядку под названием папки
+What is in this folder?	Что в этой папке?
+Audio files: {0} • Folders: {1}	Аудиофайлы: {0} • Папки: {1}
+Apply	Применить
+Can't open the audio file: access was lost or it was moved	Не удаётся открыть аудиофайл: доступ потерян или файл перемещён
+This phone can't play this file's format	Этот телефон не воспроизводит такой формат
+Pick the audiobooks folder again. Your positions and covers stay.	Выберите папку с аудиокнигами ещё раз. Ваши места и обложки сохранятся.
+{0} hours	{0} ч
+ {0} min	 {0} мин
+{0} min	{0} мин
+Read-aloud book	Книга со встроенной озвучкой
+Dark mode	Тёмный режим
+Add book files	Добавить файлы книг
+Import a books folder	Импортировать папку с книгами
+Settings & language	Настройки и язык
+What will you\nread today?	Что почитаем\nсегодня?
+{0} days in a row	Дней подряд: {0}
+Importing: {0}	Импорт: {0}
+Continue reading	Продолжить чтение
+Add your first book	Добавьте первую книгу
+Reading	Читаю
+All books	Все книги
+Collections	Коллекции
+eBooks	Электронные книги
+{0} series	Серий: {0}
+Comics	Комиксы
+My quotes	Мои цитаты
+Highlights and notes: {0}	Выделения и заметки: {0}
+My words	Мои слова
+To practise: {0}	Повторить: {0}
+Words: {0}	Слов: {0}
+Want to read	Хочу прочитать
+Classics and open books	Классика и открытые книги
+Recently added	Недавно добавленные
+Import a whole folder	Импортировать всю папку
+We find every book inside it	Мы найдём в ней каждую книгу
+Today's goal is done	Цель на сегодня выполнена
+Today's goal	Цель на сегодня
+{0} of {1} min	{0} из {1} мин
+Day streak	Дней подряд
+New	Новые
+Add books	Добавить книги
+Pick your audiobooks folder	Выберите папку с аудиокнигами
+How about this one?	Как насчёт этой?
+Books	Книги
+No unfinished books here.	Незаконченных книг здесь нет.
+Another	Другую
+Listen	Слушать
+Read it	Читать
+Good morning	Доброе утро
+Good afternoon	Добрый день
+Good evening	Добрый вечер
+Part {0}	Часть {0}
+1 book	1 книга
+{0} books	Книг: {0}
+Edit book	Изменить книгу
+From file	Из файла
+Link an audiobook	Связать с аудиокнигой
+Audiobook: 	Аудиокнига: 
+File: 	Файл: 
+Share the book	Поделиться книгой
+Could not share.	Не удалось поделиться.
+Edit details	Изменить сведения
+From the series “{0}”	Из серии «{0}»
+Read	Прочитано
+Last read	Последнее чтение
+Added	Добавлено
+Notes	Заметки
+Highlights	Выделения
+Add to a shelf	Поставить на полку
+The audiobook	Аудиокнига
+Start reading	Начать чтение
+Today	Сегодня
+Yesterday	Вчера
+{0} days ago	{0} дн. назад
+{0} mo ago	{0} мес. назад
+{0} y ago	{0} г. назад
+Edit details ({0} books)	Изменить сведения (книг: {0})
+Only the fields you change are saved. The rest stay as they are in each book.	Сохраняются только изменённые поля. Остальное в каждой книге останется как есть.
+ (different values)	 (разные значения)
+Link to audiobooks	Связать с аудиокнигами
+There are no audiobooks in the app yet.	В приложении пока нет аудиокниг.
+Each book has the closest audiobook. Touch a book to change it.	Для каждой книги подобрана самая похожая аудиокнига. Коснитесь книги, чтобы изменить.
+No audiobook	Без аудиокниги
+Link ({0})	Связать ({0})
+Find a cover	Найти обложку
+Book and author	Книга и автор
+Search	Поиск
+Book sites	Книжные сайты
+Google Images	Google Картинки
+Couldn't download this picture, try another	Не удалось скачать это изображение, попробуйте другое
+Long-press the picture you like. Open it first for better quality.	Удерживайте понравившееся изображение. Сначала откройте его для лучшего качества.
+book cover	обложка книги
+No connection	Нет соединения
+Check the internet and try again	Проверьте интернет и попробуйте снова
+Try again	Повторить
+No cover found	Обложка не найдена
+Try a shorter name, or Google Images	Попробуйте более короткое название или Google Картинки
+Cover	Обложка
+Use this	Выбрать эту
+Covers and details online	Обложки и сведения из интернета
+New search	Новый поиск
+Checked {0} of {1}	Проверено {0} из {1}
+ • saved {0}	 • сохранено {0}
+The connection dropped, refresh to try again	Связь прервалась, обновите, чтобы повторить
+All done	Всё готово
+Covers and details are saved	Обложки и сведения сохранены
+Nothing found	Ничего не найдено
+Try each book on its own in Google Images	Попробуйте каждую книгу отдельно в Google Картинках
+Nothing found for	Без результатов
+Search yourself	Искать самому
+Saving…	Сохранение…
+Save selected ({0})	Сохранить выбранное ({0})
+Looks for the cover, author, description, genre and year. You review before saving.	Ищет обложку, автора, описание, жанр и год. Вы проверяете перед сохранением.
+Details only go into empty fields. A series you made never changes.	Сведения заполняют только пустые поля. Созданная вами серия никогда не меняется.
+No cover	Без обложки
+No author	Без автора
+Start	Начать
+About 4 seconds per book. You can leave this screen; the search goes on while the app is open.	Около 4 секунд на книгу. Этот экран можно закрыть; поиск продолжается, пока приложение открыто.
+No such books, all good	Таких книг нет, всё в порядке
+Match	Совпадает
+Not sure, check it	Не уверены, проверьте
+Adds: 	Добавит: 
+Your series stays: 	Ваша серия останется: 
+Details	Сведения
+Other cover	Другая обложка
+This catalog needs a correct sign-in.	Этому каталогу нужны верные данные для входа.
+Could not open the catalog. Check your internet connection.	Не удалось открыть каталог. Проверьте подключение к интернету.
+Could not search this catalog.	Не удалось выполнить поиск в этом каталоге.
+Pickbook can't open this file.	Pickbook не может открыть этот файл.
+Could not download the book.	Не удалось скачать книгу.
+From public-domain and open-access libraries	Из библиотек общественного достояния и открытого доступа
+Add a catalog	Добавить каталог
+These books are in the public domain or published as open access. Copyright can differ from country to country.	Эти книги в общественном достоянии или в открытом доступе. Авторское право в разных странах может различаться.
+Standard Ebooks membership	Подписка Standard Ebooks
+Your catalogs	Ваши каталоги
+Remove the catalog	Убрать каталог
+Search title or author	Искать название или автора
+No books here.	Книг здесь нет.
+Download to the library	Скачать в библиотеку
+Show more	Показать ещё
+Over 70,000 classics, mostly in English	Более 70 000 классических книг, в основном на английском
+The full catalog for your membership	Полный каталог по вашей подписке
+The newest releases, beautifully made. Search and the full catalog are for members.	Новейшие издания, прекрасно оформленные. Поиск и полный каталог — для участников.
+Free Arabic texts from Wikisource: literature, poetry and heritage	Свободные арабские тексты из Викитеки: литература, поэзия и наследие
+Free books under open licences such as Creative Commons	Бесплатные книги под открытыми лицензиями, такими как Creative Commons
+Read it now	Читать сейчас
+There is no file in a format Pickbook reads.	Нет файла в формате, который читает Pickbook.
+Add an OPDS catalog	Добавить каталог OPDS
+Such as the Calibre server at home, or a library that offers an OPDS catalog.	Например, домашний сервер Calibre или библиотека с каталогом OPDS.
+Name	Название
+Address	Адрес
+User name (optional)	Имя пользователя (необязательно)
+Password (optional)	Пароль (необязательно)
+Add	Добавить
+New releases are open to everyone. The full catalog is for Patrons Circle members: enter the email you donated with, no password.	Новинки открыты для всех. Полный каталог — для участников Patrons Circle: введите e-mail, с которого вы жертвовали, без пароля.
+Email	Эл. почта
+My shelves	Мои полки
+Favorites	Избранное
+Shelf	Полка
+Rename the shelf	Переименовать полку
+Delete the shelf	Удалить полку
+Grid view	Вид сеткой
+Shelf view	Вид полками
+Search title, author or series	Искать название, автора или серию
+Long-press a book to select several and add them to a series or a shelf	Удерживайте книгу, чтобы выбрать несколько и добавить их в серию или на полку
+Long-press books and choose "Add to series". Series stored inside EPUB files appear automatically.	Удерживайте книги и выберите «Добавить в серию». Серии, записанные в файлах EPUB, появляются сами.
+No shelves yet	Полок пока нет
+Long-press books, choose “Add to a shelf”, and name the shelf as you like.	Удерживайте книги, выберите «Поставить на полку» и назовите полку как хотите.
+Your library is empty	Ваша библиотека пуста
+The shelf is empty	Полка пуста
+No results	Нет результатов
+Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics	Добавьте книги PDF, EPUB, AZW3, MOBI, FB2 или комиксы CBR/CBZ
+Long-press books in the library to add them.	Удерживайте книги в библиотеке, чтобы добавить их.
+Try another filter or search	Попробуйте другой фильтр или запрос
+{0} selected	Выбрано: {0}
+Add to a series or shelf	Добавить в серию или на полку
+Favorite	В избранное
+Share book	Поделиться книгой
+Could not prepare the file	Не удалось подготовить файл
+Delete the shelf “{0}”?	Удалить полку «{0}»?
+The books themselves stay in the library.	Сами книги останутся в библиотеке.
+Delete {0} books?	Удалить книги ({0})?
+They are removed from the library only; the files stay on your phone.	Они исчезнут только из библиотеки; файлы останутся на телефоне.
+Has an audiobook	Есть аудиокнига
+Read {0} of {1}	Прочитано {0} из {1}
+Series name	Название серии
+Existing series	Существующие серии
+Number books from the number in their name	Нумеровать книги по числу в названии
+Leave the name empty to remove books from their series.	Оставьте название пустым, чтобы убрать книги из серии.
+Pick the audiobook	Выбрать аудиокнигу
+Unlink	Отвязать
+Save all quotes to a file	Сохранить все цитаты в файл
+Search your quotes	Искать в цитатах
+No quotes yet	Цитат пока нет
+Long-press a word in a book, then pick a colour to highlight it.	Удерживайте слово в книге и выберите цвет, чтобы выделить его.
+Try another word	Попробуйте другое слово
+Save this book's quotes to a file	Сохранить цитаты этой книги в файл
+Share all quotes of this book	Поделиться всеми цитатами книги
+Quotes from	Цитаты из
+Save to a file	Сохранить в файл
+Text file	Текстовый файл
+Markdown, for notes apps	Markdown, для приложений заметок
+File saved	Файл сохранён
+Could not save the file	Не удалось сохранить файл
+New shelf	Новая полка
+For example: Travel, Reference, For the kids. A book can stand on several shelves.	Например: В дорогу, Справочники, Для детей. Книга может стоять на нескольких полках.
+Shelf name	Название полки
+Write a name no other shelf has	Введите название, которого нет у других полок
+Add a book	Добавить книгу
+Add books you want and don't have yet. Once their file is in your library, they get a ✓.	Добавьте книги, которые хотите, но ещё не имеете. Когда их файл появится в библиотеке, они получат ✓.
+✓ In your library	✓ В вашей библиотеке
+✓ In your audiobooks	✓ Среди ваших аудиокниг
+Add a book you want to read	Добавьте книгу, которую хотите прочитать
+Search online by title	Искать по названию в интернете
+Could not reach the internet. You can type the details yourself.	Нет доступа к интернету. Сведения можно ввести самостоятельно.
+No results. Type the details yourself.	Нет результатов. Введите сведения самостоятельно.
+Note (who suggested it, for example)	Заметка (например, кто посоветовал)
+Add to the list	Добавить в список
+Note	Заметка
+Remove from the list	Убрать из списка
+Words: {0} • learned: {1}	Слов: {0} • выучено: {1}
+No words yet	Слов пока нет
+Select a word in a book and tap Define or Translate. It is kept here to practise.	Выделите слово в книге и нажмите «Значение» или «Перевести». Оно сохранится здесь для повторения.
+Practise all	Повторить все
+Practise today ({0})	Повторить сегодня ({0})
+ • learned ✓	 • выучено ✓
+The meaning in your words	Значение вашими словами
+Define	Значение
+Translate	Перевести
+words you knew. The others come back soon.	— столько слов вы знали. Остальные скоро вернутся.
+Show the answer	Показать ответ
+I didn't know	Не знаю
+I knew it	Знаю
+Characters	Персонажи
+Who says this sentence?	Кто произносит это предложение?
+Automatic	Автоматически
+A man	Мужчина
+A woman	Женщина
+Voices of the characters	Голоса персонажей
+Pickbook found no speakers' names. Add a name as it appears in the book.	Pickbook не нашёл имён говорящих. Добавьте имя так, как оно встречается в книге.
+Speaks {0} times	Реплик: {0}
+{0} deeper	{0}, ниже
+{0} higher	{0}, выше
+Add a character's name	Добавить имя персонажа
+Last page of the chapter	Последняя страница главы
+Under a minute left in the chapter	До конца главы меньше минуты
+1 minute left in the chapter	До конца главы 1 минута
+2 minutes left in the chapter	До конца главы 2 минуты
+{0} minutes left in the chapter	До конца главы {0} мин
+Reading brightness	Яркость чтения
+Same as the phone	Как на телефоне
+Phone brightness	Яркость телефона
+Keep the screen on while reading	Не гасить экран при чтении
+Turn pages with the volume keys	Листать кнопками громкости
+Off while the book plays sound, to set the volume	Отключается, пока книга звучит, чтобы менять громкость
+Two pages side by side in landscape	Две страницы рядом в альбомном режиме
+Warm light at night	Тёплый свет ночью
+Starts at, and ends at 6 in the morning:	Начало (окончание в 6 утра):
+{0} pm	{0} вечера
+Strength	Сила
+Reading comfort	Комфорт чтения
+Volume keys	Кнопки громкости
+In text books, volume up goes to the previous page and volume down to the next.	В текстовых книгах увеличение громкости открывает предыдущую страницу, уменьшение — следующую.
+Page turn	Перелистывание
+Slide	Сдвиг
+Paper	Бумага
+Fade	Затухание
+None	Нет
+Page {0} of {1}	Страница {0} из {1}
+Drag to jump to a page	Потяните, чтобы перейти к странице
+Page {0}	Страница {0}
+Right to left	Справа налево
+Left to right	Слева направо
+Paused. Touch the word where the voice stopped.	Пауза. Коснитесь слова, на котором остановился голос.
+The mark is a guess. If it runs ahead or behind, tap "Voice is here".	Отметка приблизительная. Если она спешит или отстаёт, нажмите «Голос здесь».
+Voice is here	Голос здесь
+Stop following	Не следовать
+Could not translate. The first time needs the internet to download the language file.	Не удалось перевести. В первый раз нужен интернет, чтобы скачать файл языка.
+Downloading the language file once (about 30 MB); then it works offline…	Файл языка скачивается один раз (около 30 МБ); затем работает без интернета…
+Translating…	Перевод выполняется…
+Meaning	Значение
+The meaning needs the internet.	Для значения нужен интернет.
+No meaning in Wiktionary.	В Викисловаре нет значения.
+Meanings from Wiktionary.	Значения из Викисловаря, на английском.
+Almaany	Almaany
+Highlight	Выделить
+Say	Произношение
+Copy	Копировать
+Chapters ({0})	Главы ({0})
+Bookmarks ({0})	Закладки ({0})
+Notes ({0})	Заметки ({0})
+No notes	Нет заметок
+Long-press a word, then pick a colour to highlight it.	Удерживайте слово и выберите цвет, чтобы выделить его.
+Tap the note button at the top to write a note on the page.	Нажмите кнопку заметки вверху, чтобы написать заметку к странице.
+No bookmarks	Нет закладок
+Tap the bookmark icon at the top to save your place.	Нажмите значок закладки вверху, чтобы сохранить место.
+Go to its place	Перейти к месту
+Note on this page	Заметка к этой странице
+Light	Светлая
+Night	Ночь
+Stop reading	Прекратить чтение
+Read to me	Читай мне
+Cream	Кремовый
+Green	Зелёный
+Coral	Коралловый
+Dark	Тёмный
+Violet	Фиолетовый
+Teal	Бирюзовый
+Classic	Классика
+Cover behind	Обложка на фоне
+Aurora	Рассвет
+Lotus	Лотос
+Book page	Страница книги
+Ornate frame	Нарядная рамка
+Big mark	Большая кавычка
+Square	Квадрат
+Post 4:5	Пост 4:5
+Story 9:16	История 9:16
+Wide	Широкий
+Saved to your pictures	Сохранено в изображениях
+Could not save the picture	Не удалось сохранить изображение
+Share picture	Поделиться изображением
+Save to pictures	Сохранить в изображения
+Share as text	Поделиться текстом
+Design	Оформление
+Colours	Цвета
+From the cover	С обложки
+Size	Размер
+Text	Текст
+Alignment	Выравнивание
+Smaller	Меньше
+Larger	Больше
+Show	Показывать
+Title and author	Название и автор
+Pickbook name	Имя Pickbook
+Speed	Скорость
+Close listening	Закрыть прослушивание
+Sepia	Сепия
+Calm	Спокойный
+Mist	Туман
+Dusk	Сумерки
+Black	Чёрный
+Book not found	Книга не найдена
+Could not open the book: {0}	Не удалось открыть книгу: {0}
+Preparing the book…	Книга готовится…
+Can't open this book	Не удаётся открыть эту книгу
+Where were you?	На чём вы остановились?
+Last read {0} days ago • 	Последнее чтение {0} дн. назад • 
+About the last thing you read	О том, что вы читали в последний раз
+Who speaks in this part	Кто говорит в этой части
+Read on	Читать дальше
+Pronunciation	Произношение
+Write the word the way it sounds. It is used in all your books and never changes their text.	Напишите слово так, как оно звучит. Это действует во всех книгах и никогда не меняет их текст.
+The word as in the book	Слово, как в книге
+How to say it	Как его произносить
+Select a word in a book and tap Say, or add it here.	Выделите слово в книге и нажмите «Произношение» или добавьте его здесь.
+Add a pronunciation	Добавить произношение
+Search in the book	Поиск в книге
+Clear	Очистить
+First {0} results	Первые результаты: {0}
+Results: {0}	Результатов: {0}
+20 min	20 мин
+End of chapter	Конец главы
+Choose the voice	Выбрать голос
+ min	 мин
+Stop reading aloud	Прекратить чтение вслух
+No voice engine	Нет синтезатора речи
+No voice for this language	Нет голоса для этого языка
+Install a voice for the book's language in your phone's settings.	Установите голос для языка книги в настройках телефона.
+Download a Pickbook voice from the voice button, or install one for the book's language in your phone's settings.	Скачайте голос Pickbook кнопкой голоса или установите голос для языка книги в настройках телефона.
+Open settings	Открыть настройки
+1 chapter	1 глава
+2 chapters	2 главы
+{0} chapters	Глав: {0}
+Start of the part	Начало части
+Reading voice	Голос чтения
+Reading style	Стиль чтения
+Plain	Обычный
+Story	Рассказ
+Chat	Беседа
+Even reading at a normal pace.	Ровное чтение в обычном темпе.
+Calmer and slower, with longer pauses.	Спокойнее и медленнее, с долгими паузами.
+Faster and livelier, with short pauses.	Быстрее и живее, с короткими паузами.
+Dialogue is read in different voices. Pickbook finds it by quotation marks or dashes, and the speaker by words like "he said", so it can be wrong.	Диалоги читаются разными голосами. Pickbook находит их по кавычкам или тире, а говорящего — по словам вроде «сказал он», поэтому может ошибаться.
+ Download a man's and a woman's voice for the best result.	 Для лучшего результата скачайте мужской и женский голос.
+Characters of the book	Персонажи книги
+Pickbook's natural voices	Естественные голоса Pickbook
+They run on your phone, offline once downloaded. When off, the phone's voice is used.	Работают на телефоне, после скачивания без интернета. Если выключены, используется голос телефона.
+This voice cannot run on your phone; the phone's voice is used	Этот голос не работает на вашем телефоне; используется голос телефона
+Automatic vowel marks	Автоматические огласовки
+Adds Arabic vowel marks before speaking. It can make mistakes, and never changes the book's text.	Добавляет арабские огласовки перед чтением. Может ошибаться и никогда не меняет текст книги.
+Voice sources: 	Источники голосов: 
+{0} MB	{0} МБ
+ • for slower phones	 • для медленных телефонов
+Getting it ready…	Подготовка…
+Downloading {0}%, keep the app open	Скачивание {0} %, не закрывайте приложение
+Slow on your phone, try the light one	Медленно на вашем телефоне, попробуйте лёгкий
+Narrator ✓	Рассказчик ✓
+Ready, tap to make it the narrator	Готово, нажмите, чтобы сделать рассказчиком
+Download failed. Check the connection and free space, then try again	Не удалось скачать. Проверьте соединение и свободное место и попробуйте снова
+Download {0}	Скачать {0}
+Try {0}	Попробовать {0}
+Delete {0}	Удалить {0}
+Could not open the audiobook	Не удалось открыть аудиокнигу
+There is no text before this place	Перед этим местом нет текста
+Saved. The text follows the voice from here.	Сохранено. Отсюда текст следует за голосом.
+Saved to My words	Сохранено в «Мои слова»
+Page {0} of {1} • chapter {2} of {3}	Страница {0} из {1} • глава {2} из {3}
+Listen with the book's voice	Слушать голосом книги
+Follow the audio	Следовать за аудио
+Where was I?	На чём я остановился?
+Reading settings	Настройки чтения
+Smaller text	Текст мельче
+Font size %	Размер шрифта %
+Larger text	Текст крупнее
+Scroll	Прокрутка
+Tip: pinch the page with two fingers to resize text.	Совет: сведите или разведите два пальца на странице, чтобы изменить размер текста.
+Line spacing	Межстрочный интервал
+Less	Меньше
+More	Больше
+Justify text	Выровнять по ширине
+Background	Фон
+Font	Шрифт
+Book font	Шрифт книги
+ Import font	 Импортировать шрифт
+Backup saved ({0} books)	Копия сохранена (книг: {0})
+Could not save the backup	Не удалось сохранить копию
+Backup	Резервная копия
+One file with your progress, series, covers, bookmarks and settings. The book files themselves are not inside.	Один файл с вашим прогрессом, сериями, обложками, закладками и настройками. Самих файлов книг в нём нет.
+Last backup: 	Последняя копия: 
+Restore	Восстановить
+Books waiting for their files: {0}. Add your books or audiobooks folder and their details come back by themselves.	Книг, ожидающих свои файлы: {0}. Добавьте папку с книгами или аудиокнигами, и их сведения вернутся сами.
+Stop waiting	Не ждать
+Restore this backup?	Восстановить эту копию?
+The saved book details and settings replace the current ones. The newer reading progress is kept, and no book is deleted.	Сохранённые сведения и настройки заменят текущие. Более новый прогресс чтения сохранится, и ни одна книга не удалится.
+This file is not a Pickbook backup	Этот файл не является копией Pickbook
+Restored ({0} books)	Восстановлено (книг: {0})
+{0} restored, {1} waiting for their files	Восстановлено: {0}, ожидают файла: {1}
+Settings	Настройки
+Your name (for the greeting on the home screen)	Ваше имя (для приветствия на главном экране)
+App language	Язык приложения
+Appearance	Внешний вид
+Follow system	Как в системе
+App style	Стиль приложения
+Soft	Мягкий
+Matte	Матовый
+Aurora and Lotus are always dark; the light setting does not change them.	«Рассвет» и «Лотос» всегда тёмные; светлый режим их не меняет.
+Your reading fonts	Ваши шрифты для чтения
+Import a font file (TTF or OTF) and it shows up in the reader settings.	Импортируйте файл шрифта (TTF или OTF), и он появится в настройках чтения.
+Import font	Импортировать шрифт
+Opening books	Открытие книг
+Go straight to reading instead of the book's page	Сразу переходить к чтению, минуя страницу книги
+Home screen widget	Виджет на главный экран
+The cover of your last book, your progress, and a button to go on.	Обложка последней книги, ваш прогресс и кнопка, чтобы продолжить.
+Add to home screen	Добавить на главный экран
+Long-press your home screen, then choose Widgets and Pickbook	Удерживайте главный экран, затем выберите «Виджеты» и Pickbook
+Voice of "Read to me"	Голос «Читай мне»
+Reading styles: story, chat and characters, and how words are said.	Стили чтения: рассказ, беседа и персонажи, а также произношение слов.
+Natural voices that work offline once downloaded, and reading styles: story, chat and characters.	Естественные голоса, работающие без интернета после скачивания, и стили чтения: рассказ, беседа и персонажи.
+Series info is read from EPUB and FB2 files. To group any books, long-press a book in the library, select the others and choose "Add to series".	Серии читаются из файлов EPUB и FB2. Чтобы сгруппировать книги, удерживайте одну в библиотеке, выберите остальные и нажмите «Добавить в серию».
+Font added	Шрифт добавлен
+Not a font file (TTF/OTF)	Это не файл шрифта (TTF/OTF)
+{0} h {1} min	{0} ч {1} мин
+Reading time	Время чтения
+of {0} min today	из {0} мин сегодня
+Lower the goal	Уменьшить цель
+Goal: {0} min a day	Цель: {0} мин в день
+Raise the goal	Увеличить цель
+Read today	Прочитано сегодня
+Heard today	Прослушано сегодня
+Last 7 days	Последние 7 дней
+{0} report	Отчёт за {0}
+Share the report	Поделиться отчётом
+My reading in {0}	Моё чтение за {0}
+Books finished: {0}	Дочитано книг: {0}
+Reading time: 	Время чтения: 
+Listening time: 	Время прослушивания: 
+Books finished	Дочитано книг
+Total time	Всего времени
+Days with reading	Дней с чтением
+Longest streak	Самая длинная серия дней
+Best day	Лучший день
+Most finished author	Самый дочитываемый автор
+Books you finished	Дочитанные книги
+read	чтение
+heard	прослушивание
+The dashed line is your daily goal	Пунктир — ваша дневная цель
+Tap a month to see its time	Нажмите на месяц, чтобы увидеть его время
+My year in reading	Мой год чтения
+books finished	книг дочитано
+hours reading and listening	часов чтения и прослушивания
+days with reading	дней с чтением
+longest streak	самая длинная серия дней
+Top author: 	Главный автор: 
+Best month: 	Лучший месяц: 
+A new year, new books.	Новый год, новые книги.
+Your year in reading	Ваш год чтения
+Skip	Пропустить
+Next	Далее
+Welcome to Pickbook	Добро пожаловать в Pickbook
+I have a backup	У меня есть резервная копия
+Read\nyour way	Читайте\nпо-своему
+Every kind of book	Любые книги
+EPUB, PDF, Kindle and comics	EPUB, PDF, Kindle и комиксы
+Pages as you like them	Страницы по вашему вкусу
+Fonts, colours, warm light and page turns	Шрифты, цвета, тёплый свет и перелистывание
+Notes without losing your place	Заметки, не теряя места
+Footnotes, highlights and bookmarks	Сноски, выделения и закладки
+Meaning and translation	Значение и перевод
+Long-press any word	Удерживайте любое слово
+Listen\nanywhere	Слушайте\nвезде
+Chapters, speed and a sleep timer	Главы, скорость и таймер сна
+Any text book, read aloud	Любая текстовая книга вслух
+Book and audiobook together	Книга и аудиокнига вместе
+Go from the page to the voice	Переходите от страницы к голосу
+Android Auto and your lock screen	Android Auto и экран блокировки
+Keep\nreading	Читайте\nкаждый день
+Shelves and series	Полки и серии
+Your library, arranged your way	Ваша библиотека в вашем порядке
+Daily goal and reminder	Цель на день и напоминание
+And see your days in a row	И следите за днями подряд
+Quotes as pictures	Цитаты картинками
+Share them or save them to a file	Делитесь ими или сохраняйте в файл
+Yours alone	Только ваше
+No account. Your books stay on your phone	Без учётной записи. Книги остаются на телефоне
+What is your name?	Как вас зовут?
+Only used to greet you. It stays on your phone.	Только для приветствия. Остаётся на телефоне.
+Type your name	Введите имя
+Make it yours	Сделайте по-своему
+You can change this later in the settings.	Это можно изменить позже в настройках.
+Style	Стиль
+Pick a book to start	Выберите книгу, чтобы начать
+Today's goal done: {0} min	Цель на сегодня выполнена: {0} мин
+Today: {0} of {1} min	Сегодня: {0} из {1} мин
+Day page	Дневная страница
+Night page	Ночная страница
+Like the app	Как в приложении
+Day	День
+Ivory	Слоновая кость
+Ink	Чернила
+Pure	Чистый
+This PDF file is damaged or incomplete	Этот файл PDF повреждён или неполон
+This PDF file is password protected	Этот файл PDF защищён паролем
+This file is password protected	Этот файл защищён паролем
+This book file is damaged or its download did not finish. Download it again, then add it.	Файл книги повреждён или загружен не полностью. Скачайте его заново и добавьте.
+Day and night for every look	День и ночь для каждого стиля
+Every app style and every reading page has a light and a dark version.	У каждого стиля приложения и каждой страницы для чтения есть светлая и тёмная версия.

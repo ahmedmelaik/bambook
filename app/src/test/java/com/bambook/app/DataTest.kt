@@ -15,6 +15,8 @@ import com.bambook.app.data.UserShelf
 import com.bambook.app.data.WikiSource
 import com.bambook.app.formats.TocEntry
 import com.bambook.app.remind.ReminderTime
+import com.bambook.app.ui.i18n.AppLang
+import com.bambook.app.ui.i18n.Strings
 import com.bambook.app.ui.reader.tocGroups
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -98,10 +100,10 @@ class DataTest {
 
     @Test fun whatTheReminderSays() {
         assertEquals(0, ReminderTime.left(20 * 60_000L, 20))
-        assertEquals("3 دقائق", ReminderTime.minutes(3, true))
-        assertEquals("12 دقيقة", ReminderTime.minutes(12, true))
-        assertEquals("تابع «س»" to "المتبقي لإتمام هدف اليوم: دقيقتان", ReminderTime.words("س", 18 * 60_000L, 20, true))
-        assertEquals("Time to read", ReminderTime.words(null, 0, 20, false).first)
+        assertEquals("3 دقائق", ReminderTime.minutes(3, Strings(AppLang.AR)))
+        assertEquals("12 دقيقة", ReminderTime.minutes(12, Strings(AppLang.AR)))
+        assertEquals("تابع «س»" to "المتبقي لإتمام هدف اليوم: دقيقتان", ReminderTime.words("س", 18 * 60_000L, 20, Strings(AppLang.AR)))
+        assertEquals("Time to read", ReminderTime.words(null, 0, 20, Strings(AppLang.EN)).first)
     }
 
     // ---- numbers

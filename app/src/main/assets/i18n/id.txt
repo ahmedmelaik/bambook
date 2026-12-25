@@ -1,0 +1,788 @@
+Turning books into audio	Mengubah buku menjadi audio
+The audiobook is ready. Add its folder in Audio.	Buku audio sudah siap. Tambahkan foldernya di Audio.
+It stopped. Start it again to go on from there.	Berhenti. Mulai lagi untuk melanjutkan dari sana.
+Turning the book into audio: {0}%	Mengubah buku menjadi audio: {0}%
+Stop	Hentikan
+Turn the book into an audiobook	Ubah buku menjadi buku audio
+{0}: chapter {1} of {2}. You can leave the app.	{0}: bab {1} dari {2}. Anda boleh keluar dari aplikasi.
+"{0}" is ready. Add its folder in Audio to listen.	"{0}" sudah siap. Tambahkan foldernya di Audio untuk mendengarkan.
+It stopped. Start again with the same folder to go on from there.	Berhenti. Mulai lagi dengan folder yang sama untuk melanjutkan dari sana.
+One M4A file per chapter, in the chosen voice and style, in a folder you pick. A long book can take hours.	Satu file M4A per bab, dengan suara dan gaya pilihan, di folder yang Anda pilih. Buku panjang bisa butuh berjam-jam.
+Pick a folder and start	Pilih folder dan mulai
+Download a voice and switch on Pickbook's voices first.	Unduh suara dan aktifkan suara Pickbook terlebih dahulu.
+Kareem • Arabic	Kareem • Arab
+Dii • Arabic, female	Dii • Arab, perempuan
+Ryan • English	Ryan • Inggris
+Ryan Light • English	Ryan Ringan • Inggris
+Kristin • English, female	Kristin • Inggris, perempuan
+Unknown Kindle format	Format Kindle tidak dikenal
+Unsupported format	Format tidak didukung
+Could not open the file. It may have been moved or deleted.	File tidak dapat dibuka. Mungkin sudah dipindahkan atau dihapus.
+KFX/KFLX is Amazon's closed format and no open library can read it on a phone. Convert the book to EPUB or AZW3 with Calibre and the KFX Input plugin, then open it here.	KFX/KFLX adalah format tertutup Amazon dan tidak ada pustaka terbuka yang bisa membacanya di ponsel. Ubah buku ke EPUB atau AZW3 dengan Calibre dan plugin KFX Input, lalu buka di sini.
+No images found in this comic	Tidak ada gambar dalam komik ini
+This RAR file is password protected	File RAR ini dilindungi kata sandi
+RAR5 archives are not supported yet. Convert it to CBZ.	Arsip RAR5 belum didukung. Ubah ke CBZ.
+Empty FB2 file	File FB2 kosong
+This book is DRM protected and cannot be opened	Buku ini dilindungi DRM dan tidak dapat dibuka
+Damaged EPUB file (no OPF)	File EPUB rusak (tanpa OPF)
+The book has no pages	Buku ini tidak punya halaman
+Not a valid Kindle/MOBI file	Bukan file Kindle/MOBI yang valid
+Unsupported compression	Kompresi tidak didukung
+Keep listening	Lanjut mendengarkan
+All audiobooks	Semua buku audio
+Reading reminder	Pengingat membaca
+One notification a day at the time you choose. It stays away when today's goal ({0} min) is already reached.	Satu notifikasi per hari pada waktu pilihan Anda. Tidak muncul jika target hari ini ({0} mnt) sudah tercapai.
+Remind me every day	Ingatkan saya setiap hari
+Time: 	Waktu: 
+Notifications for Pickbook are off on your phone, so the reminder cannot show.	Notifikasi Pickbook dimatikan di ponsel Anda, jadi pengingat tidak bisa muncul.
+Allow notifications	Izinkan notifikasi
+Reminder time	Waktu pengingat
+Save	Simpan
+Cancel	Batal
+1 minute	1 menit
+{0} minutes	{0} menit
+Time to read	Waktunya membaca
+Go on with “{0}”	Lanjutkan “{0}”
+{0} left to reach today's goal	{0} lagi untuk mencapai target hari ini
+Today's goal: {0}	Target hari ini: {0}
+Reading aloud	Membaca nyaring
+Previous sentence	Kalimat sebelumnya
+Pause	Jeda
+Play	Putar
+Next sentence	Kalimat berikutnya
+Close	Tutup
+Use your phone's lock to come in.	Gunakan kunci ponsel Anda untuk masuk.
+Home	Beranda
+Library	Pustaka
+Audio	Audio
+You finished “{0}”!	Anda menyelesaikan “{0}”!
+Book number {0} this year. Well done!	Buku ke-{0} tahun ini. Hebat!
+Today's goal reached!	Target hari ini tercapai!
+You read {0} minutes today.	Anda membaca {0} menit hari ini.
+Share	Bagikan
+I just finished “{0}” 📚	Saya baru selesai membaca “{0}” 📚
+Great	Bagus
+Unlock	Buka kunci
+This book is locked	Buku ini terkunci
+Use your phone's lock to open it.	Gunakan kunci ponsel Anda untuk membukanya.
+Unlock the book	Buka kunci buku
+Lock this book	Kunci buku ini
+Your phone's lock is asked when it opens.	Kunci ponsel Anda diminta saat buku dibuka.
+Lock	Kunci
+Turn on the lock	Aktifkan kunci
+Turn off the lock	Matikan kunci
+Lock the app	Kunci aplikasi
+With fingerprint, face or the phone's code, on opening and a minute after you leave. To lock one book, open its details.	Dengan sidik jari, wajah, atau kode ponsel, saat dibuka dan semenit setelah Anda keluar. Untuk mengunci satu buku, buka detailnya.
+Set a screen lock on your phone first.	Atur kunci layar di ponsel Anda terlebih dahulu.
+Keep reading	Lanjut membaca
+A random book	Buku acak
+What's new	Yang baru
+Privacy policy	Kebijakan privasi
+Terms of use	Ketentuan penggunaan
+Open-source licences	Lisensi sumber terbuka
+Sources and credits	Sumber dan kredit
+Last updated: {0}	Terakhir diperbarui: {0}
+Read it on the web	Baca di web
+Pickbook is built with open-source software and fonts. Tap one to read its licence.	Pickbook dibuat dengan perangkat lunak dan font sumber terbuka. Ketuk salah satu untuk membaca lisensinya.
+12 languages	12 bahasa
+Choose the app's language in the settings.	Pilih bahasa aplikasi di setelan.
+Notes in place	Catatan di tempatnya
+Touch a footnote's number and its words open over the page.	Sentuh nomor catatan kaki dan isinya terbuka di atas halaman.
+Your own shelves	Rak Anda sendiri
+Arrange your books on shelves you name yourself.	Susun buku di rak yang Anda beri nama sendiri.
+One notification a day, at the time you choose.	Satu notifikasi per hari, pada waktu pilihan Anda.
+In the car	Di mobil
+Your audiobooks in Android Auto.	Buku audio Anda di Android Auto.
+Your quotes in a file	Kutipan Anda dalam file
+Save highlights and notes as a text or Markdown file.	Simpan sorotan dan catatan sebagai file teks atau Markdown.
+Search in PDF files	Cari di file PDF
+Search and read-aloud in PDF files, on every phone.	Pencarian dan baca nyaring di file PDF, di semua ponsel.
+The short version	Singkatnya
+Your books, notes and reading history stay on your phone. Pickbook needs no account, shows no ads, and none of your data reaches us.	Buku, catatan, dan riwayat baca Anda tetap di ponsel Anda. Pickbook tidak butuh akun, tidak menampilkan iklan, dan tidak ada data Anda yang sampai kepada kami.
+When Pickbook goes online	Kapan Pickbook terhubung ke internet
+Only when you ask for something that needs it. Every site it reaches sees your internet address, as with any visit to a site.	Hanya saat Anda meminta sesuatu yang membutuhkannya. Setiap situs yang dihubungi melihat alamat internet Anda, seperti saat mengunjungi situs apa pun.
+Covers and book details	Sampul dan detail buku
+When you search for them, the book's title and author are sent to Google Books, Open Library and Apple. You can also open Google Images inside the app.	Saat Anda mencarinya, judul dan penulis buku dikirim ke Google Books, Open Library, dan Apple. Anda juga bisa membuka Google Gambar di dalam aplikasi.
+Free books	Buku gratis
+The catalog you open receives your search words and the books you download. The password of a catalog you add is kept on your phone and sent only to that catalog.	Katalog yang Anda buka menerima kata pencarian dan buku yang Anda unduh. Kata sandi katalog yang Anda tambahkan disimpan di ponsel Anda dan hanya dikirim ke katalog itu.
+Word meanings	Arti kata
+The word you select is sent to Wiktionary. If you open another site, such as Almaany or Google Translate, it receives the text you selected.	Kata yang Anda pilih dikirim ke Wiktionary. Jika Anda membuka situs lain, seperti Almaany atau Google Terjemahan, situs itu menerima teks yang Anda pilih.
+Translation	Terjemahan
+Texts are translated on your phone by Google's ML Kit and are not sent anywhere. From this tool Google may collect the phone's model, the app's version, the languages chosen, an identifier and performance data, for diagnostics and usage analytics.	Teks diterjemahkan di ponsel Anda oleh ML Kit dari Google dan tidak dikirim ke mana pun. Lewat alat ini Google dapat mengumpulkan model ponsel, versi aplikasi, bahasa yang dipilih, pengenal, dan data performa, untuk diagnostik dan analisis penggunaan.
+Pickbook's voices	Suara Pickbook
+Voices are downloaded from GitHub when you ask for them, and then run on your phone.	Suara diunduh dari GitHub saat Anda memintanya, lalu berjalan di ponsel Anda.
+Reading aloud with the phone's voice	Membaca nyaring dengan suara ponsel
+This is done by the voice engine installed on your phone, which has its maker's own privacy policy.	Ini dilakukan oleh mesin suara yang terpasang di ponsel Anda, yang memiliki kebijakan privasi dari pembuatnya.
+Permissions	Izin
+Notifications for playback and reminders, only the folders you choose, the internet for what is written above, and starting after a restart to set the reminder. The fingerprint lock is your phone's own; Pickbook never sees your fingerprint.	Notifikasi untuk pemutaran dan pengingat, hanya folder yang Anda pilih, internet untuk hal-hal di atas, dan mulai setelah ponsel dinyalakan ulang untuk memasang pengingat. Kunci sidik jari adalah milik ponsel Anda; Pickbook tidak pernah melihat sidik jari Anda.
+Backups	Cadangan
+The backup file is saved where you choose and never reaches us. If your phone's own backup is on, Android may keep the app's data in your Google account.	File cadangan disimpan di tempat pilihan Anda dan tidak pernah sampai kepada kami. Jika pencadangan ponsel Anda aktif, Android dapat menyimpan data aplikasi di Akun Google Anda.
+Deleting your data	Menghapus data Anda
+Remove a book from the library, clear the app's data, or uninstall it, and the data is gone from your phone. We hold no copy that you would need to ask us to delete.	Hapus buku dari pustaka, bersihkan data aplikasi, atau copot pemasangannya, dan data hilang dari ponsel Anda. Kami tidak menyimpan salinan yang perlu Anda minta untuk dihapus.
+Children	Anak-anak
+Pickbook is a general app, not directed to children, and we do not knowingly collect any data from them.	Pickbook adalah aplikasi umum, tidak ditujukan untuk anak-anak, dan kami tidak dengan sengaja mengumpulkan data mereka.
+Changes and contact	Perubahan dan kontak
+If this policy changes, its new text appears here with its date. For any question, write to {0} at {1}.	Jika kebijakan ini berubah, teks barunya muncul di sini dengan tanggalnya. Untuk pertanyaan, tulis ke {0} di {1}.
+Using Pickbook	Menggunakan Pickbook
+You may use Pickbook to read and listen to your books. By using it you agree to these terms.	Anda boleh menggunakan Pickbook untuk membaca dan mendengarkan buku Anda. Dengan menggunakannya, Anda menyetujui ketentuan ini.
+Your books	Buku Anda
+Add only books you have the right to use. Pickbook does not open copy-protected books or help remove their protection.	Tambahkan hanya buku yang berhak Anda gunakan. Pickbook tidak membuka buku berpelindung salinan dan tidak membantu menghapus pelindungnya.
+Free books and other sites	Buku gratis dan situs lain
+Free books, covers and meanings come from sites we do not run. Copyright differs from country to country, so check the law where you live before you download.	Buku gratis, sampul, dan arti kata berasal dari situs yang tidak kami kelola. Hak cipta berbeda di tiap negara, jadi periksa hukum di tempat Anda sebelum mengunduh.
+Sharing quotes	Membagikan kutipan
+You are responsible for what you share from books. Respect the rights of their authors.	Anda bertanggung jawab atas apa yang Anda bagikan dari buku. Hormati hak para penulisnya.
+No warranty	Tanpa jaminan
+The app is provided as it is. We do our best to make it work well, but we do not promise that it is free of errors or that translations and meanings are right. Keep a copy of files that matter to you. This does not limit rights the law of your country gives you.	Aplikasi disediakan apa adanya. Kami berusaha agar berjalan baik, tetapi tidak menjanjikan bebas kesalahan atau bahwa terjemahan dan arti kata selalu benar. Simpan salinan file yang penting bagi Anda. Ini tidak membatasi hak yang diberikan hukum negara Anda.
+These terms may change with the app; the new text appears here with its date. For any question, write to {0}.	Ketentuan ini dapat berubah bersama aplikasi; teks barunya muncul di sini dengan tanggalnya. Untuk pertanyaan, tulis ke {0}.
+Word meanings, under CC BY-SA	Arti kata, berlisensi CC BY-SA
+Free Arabic texts	Teks Arab bebas
+Classics, carefully made	Karya klasik, dibuat dengan teliti
+Books under open licences	Buku berlisensi terbuka
+Over 70,000 classics	Lebih dari 70.000 karya klasik
+Names and marks	Nama dan merek
+The names and marks mentioned belong to their owners, who are not connected with Pickbook.	Nama dan merek yang disebut adalah milik pemiliknya, yang tidak terkait dengan Pickbook.
+Write to us at {0}	Tulis kepada kami di {0}
+About Pickbook	Tentang Pickbook
+Version {0}	Versi {0}
+Your library for books you read and listen to.	Pustaka untuk buku yang Anda baca dan dengarkan.
+Rate on Google Play	Beri nilai di Google Play
+Share Pickbook	Bagikan Pickbook
+I read and listen to my books in Pickbook	Saya membaca dan mendengarkan buku di Pickbook
+Contact us	Hubungi kami
+Audiobook details	Detail buku audio
+Search online	Cari di internet
+From phone	Dari ponsel
+Title	Judul
+Author	Penulis
+Narrator	Narator
+Series	Seri
+No.	No.
+Genre	Genre
+Year	Tahun
+Description	Deskripsi
+Folder: one novel or more?	Folder: satu novel atau lebih?
+Remove from library	Hapus dari pustaka
+Remove this audiobook?	Hapus buku audio ini?
+The files on your phone are not deleted. The book comes back when you refresh the folder.	File di ponsel Anda tidak dihapus. Buku kembali saat Anda menyegarkan folder.
+Remove	Hapus
+Unknown author	Penulis tidak dikenal
+Back	Kembali
+Audiobooks	Buku audio
+Series: {0}	Seri: {0}
+Refresh	Segarkan
+Pick folder	Pilih folder
+Looking for audiobooks…	Mencari buku audio…
+All	Semua
+Authors	Penulis
+Listening	Didengarkan
+Finished	Selesai
+Covers, details	Sampul, detail
+Tap the folder's name to say if it is one novel or more. Long-press a book to make a series.	Ketuk nama folder untuk menentukan apakah isinya satu novel atau lebih. Tekan lama sebuah buku untuk membuat seri.
+No audiobooks yet	Belum ada buku audio
+Tap the folder button above and choose your audiobooks folder. We ask whether it is one novel or more, and you can change each book's cover and details.	Ketuk tombol folder di atas dan pilih folder buku audio Anda. Kami menanyakan apakah isinya satu novel atau lebih, dan Anda bisa mengubah sampul serta detail tiap buku.
+No series yet	Belum ada seri
+Go to All, long-press the books, then choose "Add to series".	Buka Semua, tekan lama buku, lalu pilih "Tambahkan ke seri".
+Nothing here yet	Belum ada apa-apa di sini
+Try another filter	Coba filter lain
+Single books	Buku lepas
+Edit	Edit
+Folder type	Jenis folder
+Select all	Pilih semua
+Add to series	Tambahkan ke seri
+Remove this folder?	Hapus folder ini?
+Its books ({0}) and your positions in them leave the app. The files stay on the phone.	Buku-bukunya ({0}) dan posisi Anda di dalamnya keluar dari aplikasi. File tetap di ponsel.
+Heard {0} of {1}	Didengar {0} dari {1}
+Read by {0}	Dibacakan oleh {0}
+File not found	File tidak ditemukan
+Edit the note	Edit catatan
+Bookmark at {0}	Penanda di {0}
+Note (optional)	Catatan (opsional)
+Delete	Hapus
+Sound	Suara
+Skip silence	Lewati bagian hening
+For all audiobooks	Untuk semua buku audio
+Volume boost	Keraskan volume
+For this book only, for quiet recordings	Hanya untuk buku ini, untuk rekaman pelan
+Off	Mati
+Done	Selesai
+10 min	10 mnt
+15 min	15 mnt
+30 min	30 mnt
+45 min	45 mnt
+1 hour	1 jam
+Now playing	Sedang diputar
+Audiobook	Buku audio
+Chapter {0} of {1}	Bab {0} dari {1}
+Previous chapter	Bab sebelumnya
+Back 10 seconds	Mundur 10 detik
+Forward 30 seconds	Maju 30 detik
+Next chapter	Bab berikutnya
+Left 	Sisa 
+Sleep timer	Pengatur waktu tidur
+Bookmark	Penanda
+Opening the book…	Membuka buku…
+Read on from here	Lanjut membaca dari sini
+Bookmarks	Penanda
+Chapters	Bab
+Audio series	Seri audio
+Edit details of all books	Edit detail semua buku
+Rename series	Ganti nama seri
+Pause book {0}	Jeda buku {0}
+Listen again	Dengarkan lagi
+Continue book {0}	Lanjutkan buku {0}
+Start book {0}	Mulai buku {0}
+Finished • 	Selesai • 
+Left: 	Sisa: 
+One novel	Satu novel
+Several novels	Beberapa novel
+A series	Sebuah seri
+All the files inside are chapters of one novel	Semua file di dalamnya adalah bab dari satu novel
+Each file is a novel, and so is each folder inside	Tiap file adalah novel, begitu pula tiap folder di dalamnya
+Like several novels, grouped in order under the folder's name	Seperti beberapa novel, dikelompokkan berurutan dengan nama folder
+What is in this folder?	Apa isi folder ini?
+Audio files: {0} • Folders: {1}	File audio: {0} • Folder: {1}
+Apply	Terapkan
+Can't open the audio file: access was lost or it was moved	File audio tidak dapat dibuka: akses hilang atau file dipindahkan
+This phone can't play this file's format	Ponsel ini tidak bisa memutar format file ini
+Pick the audiobooks folder again. Your positions and covers stay.	Pilih lagi folder buku audio. Posisi dan sampul Anda tetap ada.
+{0} hours	{0} jam
+ {0} min	 {0} mnt
+{0} min	{0} mnt
+Read-aloud book	Buku dengan narasi bawaan
+Dark mode	Mode gelap
+Add book files	Tambahkan file buku
+Import a books folder	Impor folder buku
+Settings & language	Setelan & bahasa
+What will you\nread today?	Mau baca apa\nhari ini?
+{0} days in a row	{0} hari berturut-turut
+Importing: {0}	Mengimpor: {0}
+Continue reading	Lanjutkan membaca
+Add your first book	Tambahkan buku pertama Anda
+Reading	Dibaca
+All books	Semua buku
+Collections	Koleksi
+eBooks	Buku digital
+{0} series	{0} seri
+Comics	Komik
+My quotes	Kutipan saya
+Highlights and notes: {0}	Sorotan dan catatan: {0}
+My words	Kata saya
+To practise: {0}	Untuk dilatih: {0}
+Words: {0}	Kata: {0}
+Want to read	Ingin dibaca
+Classics and open books	Klasik dan buku terbuka
+Recently added	Baru ditambahkan
+Import a whole folder	Impor satu folder penuh
+We find every book inside it	Kami menemukan semua buku di dalamnya
+Today's goal is done	Target hari ini tercapai
+Today's goal	Target hari ini
+{0} of {1} min	{0} dari {1} mnt
+Day streak	Hari beruntun
+New	Baru
+Add books	Tambahkan buku
+Pick your audiobooks folder	Pilih folder buku audio Anda
+How about this one?	Bagaimana dengan yang ini?
+Books	Buku
+No unfinished books here.	Tidak ada buku yang belum selesai di sini.
+Another	Yang lain
+Listen	Dengarkan
+Read it	Baca ini
+Good morning	Selamat pagi
+Good afternoon	Selamat siang
+Good evening	Selamat malam
+Part {0}	Bagian {0}
+1 book	1 buku
+{0} books	{0} buku
+Edit book	Edit buku
+From file	Dari file
+Link an audiobook	Tautkan buku audio
+Audiobook: 	Buku audio: 
+File: 	File: 
+Share the book	Bagikan buku
+Could not share.	Tidak dapat membagikan.
+Edit details	Edit detail
+From the series “{0}”	Dari seri “{0}”
+Read	Dibaca
+Last read	Terakhir dibaca
+Added	Ditambahkan
+Notes	Catatan
+Highlights	Sorotan
+Add to a shelf	Tambahkan ke rak
+The audiobook	Buku audionya
+Start reading	Mulai membaca
+Today	Hari ini
+Yesterday	Kemarin
+{0} days ago	{0} hari lalu
+{0} mo ago	{0} bln lalu
+{0} y ago	{0} thn lalu
+Edit details ({0} books)	Edit detail ({0} buku)
+Only the fields you change are saved. The rest stay as they are in each book.	Hanya kolom yang Anda ubah yang disimpan. Sisanya tetap seperti semula di tiap buku.
+ (different values)	 (nilai berbeda)
+Link to audiobooks	Tautkan ke buku audio
+There are no audiobooks in the app yet.	Belum ada buku audio di aplikasi.
+Each book has the closest audiobook. Touch a book to change it.	Tiap buku dipasangkan dengan buku audio terdekat. Sentuh buku untuk mengubahnya.
+No audiobook	Tanpa buku audio
+Link ({0})	Tautkan ({0})
+Find a cover	Cari sampul
+Book and author	Buku dan penulis
+Search	Cari
+Book sites	Situs buku
+Google Images	Google Gambar
+Couldn't download this picture, try another	Gambar ini tidak bisa diunduh, coba yang lain
+Long-press the picture you like. Open it first for better quality.	Tekan lama gambar yang Anda suka. Buka dulu untuk kualitas lebih baik.
+book cover	sampul buku
+No connection	Tidak ada koneksi
+Check the internet and try again	Periksa internet dan coba lagi
+Try again	Coba lagi
+No cover found	Sampul tidak ditemukan
+Try a shorter name, or Google Images	Coba nama yang lebih pendek, atau Google Gambar
+Cover	Sampul
+Use this	Pakai ini
+Covers and details online	Sampul dan detail dari internet
+New search	Pencarian baru
+Checked {0} of {1}	Diperiksa {0} dari {1}
+ • saved {0}	 • {0} disimpan
+The connection dropped, refresh to try again	Koneksi terputus, segarkan untuk mencoba lagi
+All done	Semua selesai
+Covers and details are saved	Sampul dan detail sudah disimpan
+Nothing found	Tidak ada yang ditemukan
+Try each book on its own in Google Images	Coba tiap buku satu per satu di Google Gambar
+Nothing found for	Tidak ada hasil untuk
+Search yourself	Cari sendiri
+Saving…	Menyimpan…
+Save selected ({0})	Simpan yang dipilih ({0})
+Looks for the cover, author, description, genre and year. You review before saving.	Mencari sampul, penulis, deskripsi, genre, dan tahun. Anda meninjau sebelum menyimpan.
+Details only go into empty fields. A series you made never changes.	Detail hanya mengisi kolom kosong. Seri buatan Anda tidak pernah berubah.
+No cover	Tanpa sampul
+No author	Tanpa penulis
+Start	Mulai
+About 4 seconds per book. You can leave this screen; the search goes on while the app is open.	Sekitar 4 detik per buku. Anda boleh meninggalkan layar ini; pencarian berjalan selama aplikasi terbuka.
+No such books, all good	Tidak ada buku seperti itu, semua beres
+Match	Cocok
+Not sure, check it	Belum pasti, periksa
+Adds: 	Menambahkan: 
+Your series stays: 	Seri Anda tetap: 
+Details	Detail
+Other cover	Sampul lain
+This catalog needs a correct sign-in.	Katalog ini membutuhkan data masuk yang benar.
+Could not open the catalog. Check your internet connection.	Katalog tidak dapat dibuka. Periksa koneksi internet Anda.
+Could not search this catalog.	Tidak dapat mencari di katalog ini.
+Pickbook can't open this file.	Pickbook tidak bisa membuka file ini.
+Could not download the book.	Buku tidak dapat diunduh.
+From public-domain and open-access libraries	Dari pustaka domain publik dan akses terbuka
+Add a catalog	Tambahkan katalog
+These books are in the public domain or published as open access. Copyright can differ from country to country.	Buku-buku ini berada di domain publik atau diterbitkan sebagai akses terbuka. Hak cipta bisa berbeda di tiap negara.
+Standard Ebooks membership	Keanggotaan Standard Ebooks
+Your catalogs	Katalog Anda
+Remove the catalog	Hapus katalog
+Search title or author	Cari judul atau penulis
+No books here.	Tidak ada buku di sini.
+Download to the library	Unduh ke pustaka
+Show more	Tampilkan lagi
+Over 70,000 classics, mostly in English	Lebih dari 70.000 karya klasik, kebanyakan berbahasa Inggris
+The full catalog for your membership	Katalog lengkap untuk keanggotaan Anda
+The newest releases, beautifully made. Search and the full catalog are for members.	Terbitan terbaru yang dibuat dengan indah. Pencarian dan katalog lengkap untuk anggota.
+Free Arabic texts from Wikisource: literature, poetry and heritage	Teks Arab bebas dari Wikisource: sastra, puisi, dan warisan budaya
+Free books under open licences such as Creative Commons	Buku gratis berlisensi terbuka seperti Creative Commons
+Read it now	Baca sekarang
+There is no file in a format Pickbook reads.	Tidak ada file dalam format yang bisa dibaca Pickbook.
+Add an OPDS catalog	Tambahkan katalog OPDS
+Such as the Calibre server at home, or a library that offers an OPDS catalog.	Misalnya server Calibre di rumah, atau perpustakaan yang menyediakan katalog OPDS.
+Name	Nama
+Address	Alamat
+User name (optional)	Nama pengguna (opsional)
+Password (optional)	Kata sandi (opsional)
+Add	Tambah
+New releases are open to everyone. The full catalog is for Patrons Circle members: enter the email you donated with, no password.	Terbitan baru terbuka untuk semua. Katalog lengkap untuk anggota Patrons Circle: masukkan email yang dipakai berdonasi, tanpa kata sandi.
+Email	Email
+My shelves	Rak saya
+Favorites	Favorit
+Shelf	Rak
+Rename the shelf	Ganti nama rak
+Delete the shelf	Hapus rak
+Grid view	Tampilan kisi
+Shelf view	Tampilan rak
+Search title, author or series	Cari judul, penulis, atau seri
+Long-press a book to select several and add them to a series or a shelf	Tekan lama buku untuk memilih beberapa dan menambahkannya ke seri atau rak
+Long-press books and choose "Add to series". Series stored inside EPUB files appear automatically.	Tekan lama buku dan pilih "Tambahkan ke seri". Seri yang tersimpan dalam file EPUB muncul otomatis.
+No shelves yet	Belum ada rak
+Long-press books, choose “Add to a shelf”, and name the shelf as you like.	Tekan lama buku, pilih “Tambahkan ke rak”, dan beri nama rak sesuka Anda.
+Your library is empty	Pustaka Anda kosong
+The shelf is empty	Rak ini kosong
+No results	Tidak ada hasil
+Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics	Tambahkan buku PDF, EPUB, AZW3, MOBI, FB2 atau komik CBR/CBZ
+Long-press books in the library to add them.	Tekan lama buku di pustaka untuk menambahkannya.
+Try another filter or search	Coba filter atau pencarian lain
+{0} selected	{0} dipilih
+Add to a series or shelf	Tambahkan ke seri atau rak
+Favorite	Favorit
+Share book	Bagikan buku
+Could not prepare the file	File tidak dapat disiapkan
+Delete the shelf “{0}”?	Hapus rak “{0}”?
+The books themselves stay in the library.	Bukunya sendiri tetap di pustaka.
+Delete {0} books?	Hapus {0} buku?
+They are removed from the library only; the files stay on your phone.	Buku hanya dihapus dari pustaka; file tetap di ponsel Anda.
+Has an audiobook	Punya buku audio
+Read {0} of {1}	Dibaca {0} dari {1}
+Series name	Nama seri
+Existing series	Seri yang ada
+Number books from the number in their name	Beri nomor buku dari angka pada namanya
+Leave the name empty to remove books from their series.	Kosongkan nama untuk mengeluarkan buku dari serinya.
+Pick the audiobook	Pilih buku audio
+Unlink	Lepas tautan
+Save all quotes to a file	Simpan semua kutipan ke file
+Search your quotes	Cari kutipan Anda
+No quotes yet	Belum ada kutipan
+Long-press a word in a book, then pick a colour to highlight it.	Tekan lama sebuah kata di buku, lalu pilih warna untuk menyorotnya.
+Try another word	Coba kata lain
+Save this book's quotes to a file	Simpan kutipan buku ini ke file
+Share all quotes of this book	Bagikan semua kutipan buku ini
+Quotes from	Kutipan dari
+Save to a file	Simpan ke file
+Text file	File teks
+Markdown, for notes apps	Markdown, untuk aplikasi catatan
+File saved	File disimpan
+Could not save the file	File tidak dapat disimpan
+New shelf	Rak baru
+For example: Travel, Reference, For the kids. A book can stand on several shelves.	Misalnya: Perjalanan, Rujukan, Untuk anak. Satu buku bisa ada di beberapa rak.
+Shelf name	Nama rak
+Write a name no other shelf has	Tulis nama yang tidak dipakai rak lain
+Add a book	Tambahkan buku
+Add books you want and don't have yet. Once their file is in your library, they get a ✓.	Tambahkan buku yang Anda inginkan dan belum punya. Setelah filenya ada di pustaka, buku mendapat tanda ✓.
+✓ In your library	✓ Di pustaka Anda
+✓ In your audiobooks	✓ Di buku audio Anda
+Add a book you want to read	Tambahkan buku yang ingin Anda baca
+Search online by title	Cari judul di internet
+Could not reach the internet. You can type the details yourself.	Internet tidak terjangkau. Anda bisa mengetik detailnya sendiri.
+No results. Type the details yourself.	Tidak ada hasil. Ketik detailnya sendiri.
+Note (who suggested it, for example)	Catatan (misalnya siapa yang menyarankan)
+Add to the list	Tambahkan ke daftar
+Note	Catatan
+Remove from the list	Hapus dari daftar
+Words: {0} • learned: {1}	Kata: {0} • dikuasai: {1}
+No words yet	Belum ada kata
+Select a word in a book and tap Define or Translate. It is kept here to practise.	Pilih kata di buku lalu ketuk Definisi atau Terjemahkan. Kata disimpan di sini untuk dilatih.
+Practise all	Latih semua
+Practise today ({0})	Latih hari ini ({0})
+ • learned ✓	 • dikuasai ✓
+The meaning in your words	Artinya dengan kata-kata Anda
+Define	Definisi
+Translate	Terjemahkan
+words you knew. The others come back soon.	kata yang Anda tahu. Yang lain akan segera muncul lagi.
+Show the answer	Tampilkan jawaban
+I didn't know	Saya tidak tahu
+I knew it	Saya tahu
+Characters	Tokoh
+Who says this sentence?	Siapa yang mengucapkan kalimat ini?
+Automatic	Otomatis
+A man	Seorang pria
+A woman	Seorang wanita
+Voices of the characters	Suara para tokoh
+Pickbook found no speakers' names. Add a name as it appears in the book.	Pickbook tidak menemukan nama pembicara. Tambahkan nama seperti tertulis di buku.
+Speaks {0} times	Berbicara {0} kali
+{0} deeper	{0} lebih rendah
+{0} higher	{0} lebih tinggi
+Add a character's name	Tambahkan nama tokoh
+Last page of the chapter	Halaman terakhir bab ini
+Under a minute left in the chapter	Kurang dari semenit lagi di bab ini
+1 minute left in the chapter	1 menit lagi di bab ini
+2 minutes left in the chapter	2 menit lagi di bab ini
+{0} minutes left in the chapter	{0} menit lagi di bab ini
+Reading brightness	Kecerahan membaca
+Same as the phone	Sama dengan ponsel
+Phone brightness	Kecerahan ponsel
+Keep the screen on while reading	Layar tetap menyala saat membaca
+Turn pages with the volume keys	Balik halaman dengan tombol volume
+Off while the book plays sound, to set the volume	Mati saat buku memutar suara, agar volume bisa diatur
+Two pages side by side in landscape	Dua halaman berdampingan saat mendatar
+Warm light at night	Cahaya hangat di malam hari
+Starts at, and ends at 6 in the morning:	Mulai pukul, dan berakhir pukul 6 pagi:
+{0} pm	{0} malam
+Strength	Kekuatan
+Reading comfort	Kenyamanan membaca
+Volume keys	Tombol volume
+In text books, volume up goes to the previous page and volume down to the next.	Di buku teks, volume naik membuka halaman sebelumnya dan volume turun halaman berikutnya.
+Page turn	Balik halaman
+Slide	Geser
+Paper	Kertas
+Fade	Pudar
+None	Tidak ada
+Page {0} of {1}	Halaman {0} dari {1}
+Drag to jump to a page	Seret untuk melompat ke halaman
+Page {0}	Halaman {0}
+Right to left	Kanan ke kiri
+Left to right	Kiri ke kanan
+Paused. Touch the word where the voice stopped.	Dijeda. Sentuh kata tempat suara berhenti.
+The mark is a guess. If it runs ahead or behind, tap "Voice is here".	Tandanya perkiraan. Jika terlalu cepat atau lambat, ketuk "Suara di sini".
+Voice is here	Suara di sini
+Stop following	Berhenti mengikuti
+Could not translate. The first time needs the internet to download the language file.	Tidak dapat menerjemahkan. Pertama kali butuh internet untuk mengunduh file bahasa.
+Downloading the language file once (about 30 MB); then it works offline…	Mengunduh file bahasa sekali saja (sekitar 30 MB); setelah itu bisa tanpa internet…
+Translating…	Menerjemahkan…
+Meaning	Arti
+The meaning needs the internet.	Arti kata membutuhkan internet.
+No meaning in Wiktionary.	Tidak ada arti di Wiktionary.
+Meanings from Wiktionary.	Arti dari Wiktionary, dalam bahasa Inggris.
+Almaany	Almaany
+Highlight	Sorot
+Say	Lafal
+Copy	Salin
+Chapters ({0})	Bab ({0})
+Bookmarks ({0})	Penanda ({0})
+Notes ({0})	Catatan ({0})
+No notes	Tidak ada catatan
+Long-press a word, then pick a colour to highlight it.	Tekan lama sebuah kata, lalu pilih warna untuk menyorotnya.
+Tap the note button at the top to write a note on the page.	Ketuk tombol catatan di atas untuk menulis catatan di halaman ini.
+No bookmarks	Tidak ada penanda
+Tap the bookmark icon at the top to save your place.	Ketuk ikon penanda di atas untuk menyimpan posisi Anda.
+Go to its place	Ke tempatnya
+Note on this page	Catatan di halaman ini
+Light	Terang
+Night	Malam
+Stop reading	Berhenti membaca
+Read to me	Bacakan untuk saya
+Cream	Krem
+Green	Hijau
+Coral	Koral
+Dark	Gelap
+Violet	Ungu
+Teal	Hijau kebiruan
+Classic	Klasik
+Cover behind	Sampul di belakang
+Aurora	Fajar
+Lotus	Teratai
+Book page	Halaman buku
+Ornate frame	Bingkai berhias
+Big mark	Tanda besar
+Square	Persegi
+Post 4:5	Postingan 4:5
+Story 9:16	Cerita 9:16
+Wide	Lebar
+Saved to your pictures	Disimpan di gambar Anda
+Could not save the picture	Gambar tidak dapat disimpan
+Share picture	Bagikan gambar
+Save to pictures	Simpan ke gambar
+Share as text	Bagikan sebagai teks
+Design	Desain
+Colours	Warna
+From the cover	Dari sampul
+Size	Ukuran
+Text	Teks
+Alignment	Perataan
+Smaller	Lebih kecil
+Larger	Lebih besar
+Show	Tampilkan
+Title and author	Judul dan penulis
+Pickbook name	Nama Pickbook
+Speed	Kecepatan
+Close listening	Tutup pemutaran
+Sepia	Sepia
+Calm	Tenang
+Mist	Kabut
+Dusk	Senja
+Black	Hitam
+Book not found	Buku tidak ditemukan
+Could not open the book: {0}	Buku tidak dapat dibuka: {0}
+Preparing the book…	Menyiapkan buku…
+Can't open this book	Buku ini tidak bisa dibuka
+Where were you?	Sampai di mana Anda?
+Last read {0} days ago • 	Terakhir dibaca {0} hari lalu • 
+About the last thing you read	Tentang yang terakhir Anda baca
+Who speaks in this part	Siapa yang berbicara di bagian ini
+Read on	Lanjut membaca
+Pronunciation	Pelafalan
+Write the word the way it sounds. It is used in all your books and never changes their text.	Tulis kata seperti bunyinya. Berlaku di semua buku Anda dan tidak pernah mengubah teksnya.
+The word as in the book	Kata seperti di buku
+How to say it	Cara mengucapkannya
+Select a word in a book and tap Say, or add it here.	Pilih kata di buku lalu ketuk Lafal, atau tambahkan di sini.
+Add a pronunciation	Tambahkan pelafalan
+Search in the book	Cari di dalam buku
+Clear	Hapus
+First {0} results	{0} hasil pertama
+Results: {0}	Hasil: {0}
+20 min	20 mnt
+End of chapter	Akhir bab
+Choose the voice	Pilih suara
+ min	 mnt
+Stop reading aloud	Berhenti membaca nyaring
+No voice engine	Tidak ada mesin suara
+No voice for this language	Tidak ada suara untuk bahasa ini
+Install a voice for the book's language in your phone's settings.	Pasang suara untuk bahasa buku ini di setelan ponsel Anda.
+Download a Pickbook voice from the voice button, or install one for the book's language in your phone's settings.	Unduh suara Pickbook dari tombol suara, atau pasang suara untuk bahasa buku ini di setelan ponsel.
+Open settings	Buka setelan
+1 chapter	1 bab
+2 chapters	2 bab
+{0} chapters	{0} bab
+Start of the part	Awal bagian
+Reading voice	Suara pembaca
+Reading style	Gaya membaca
+Plain	Polos
+Story	Cerita
+Chat	Obrolan
+Even reading at a normal pace.	Pembacaan merata dengan tempo normal.
+Calmer and slower, with longer pauses.	Lebih tenang dan lambat, dengan jeda lebih panjang.
+Faster and livelier, with short pauses.	Lebih cepat dan hidup, dengan jeda pendek.
+Dialogue is read in different voices. Pickbook finds it by quotation marks or dashes, and the speaker by words like "he said", so it can be wrong.	Dialog dibacakan dengan suara berbeda. Pickbook mengenalinya dari tanda kutip atau tanda pisah, dan pembicaranya dari kata seperti "katanya", jadi bisa keliru.
+ Download a man's and a woman's voice for the best result.	 Unduh suara pria dan wanita untuk hasil terbaik.
+Characters of the book	Tokoh dalam buku
+Pickbook's natural voices	Suara alami Pickbook
+They run on your phone, offline once downloaded. When off, the phone's voice is used.	Berjalan di ponsel Anda, tanpa internet setelah diunduh. Jika dimatikan, suara ponsel yang dipakai.
+This voice cannot run on your phone; the phone's voice is used	Suara ini tidak bisa berjalan di ponsel Anda; suara ponsel yang dipakai
+Automatic vowel marks	Harakat otomatis
+Adds Arabic vowel marks before speaking. It can make mistakes, and never changes the book's text.	Menambahkan harakat Arab sebelum berbicara. Bisa keliru, dan tidak pernah mengubah teks buku.
+Voice sources: 	Sumber suara: 
+{0} MB	{0} MB
+ • for slower phones	 • untuk ponsel yang lebih lambat
+Getting it ready…	Menyiapkan…
+Downloading {0}%, keep the app open	Mengunduh {0}%, biarkan aplikasi terbuka
+Slow on your phone, try the light one	Lambat di ponsel Anda, coba yang ringan
+Narrator ✓	Narator ✓
+Ready, tap to make it the narrator	Siap, ketuk untuk menjadikannya narator
+Download failed. Check the connection and free space, then try again	Gagal mengunduh. Periksa koneksi dan ruang kosong, lalu coba lagi
+Download {0}	Unduh {0}
+Try {0}	Coba {0}
+Delete {0}	Hapus {0}
+Could not open the audiobook	Buku audio tidak dapat dibuka
+There is no text before this place	Tidak ada teks sebelum tempat ini
+Saved. The text follows the voice from here.	Disimpan. Teks mengikuti suara mulai dari sini.
+Saved to My words	Disimpan ke Kata saya
+Page {0} of {1} • chapter {2} of {3}	Halaman {0} dari {1} • bab {2} dari {3}
+Listen with the book's voice	Dengarkan dengan suara buku
+Follow the audio	Ikuti audio
+Where was I?	Sampai di mana saya?
+Reading settings	Setelan membaca
+Smaller text	Teks lebih kecil
+Font size %	Ukuran huruf %
+Larger text	Teks lebih besar
+Scroll	Gulir
+Tip: pinch the page with two fingers to resize text.	Tips: cubit halaman dengan dua jari untuk mengubah ukuran teks.
+Line spacing	Jarak baris
+Less	Kurangi
+More	Tambah
+Justify text	Ratakan teks
+Background	Latar
+Font	Font
+Book font	Font buku
+ Import font	 Impor font
+Backup saved ({0} books)	Cadangan disimpan ({0} buku)
+Could not save the backup	Cadangan tidak dapat disimpan
+Backup	Cadangan
+One file with your progress, series, covers, bookmarks and settings. The book files themselves are not inside.	Satu file berisi kemajuan, seri, sampul, penanda, dan setelan Anda. File bukunya sendiri tidak ada di dalamnya.
+Last backup: 	Cadangan terakhir: 
+Restore	Pulihkan
+Books waiting for their files: {0}. Add your books or audiobooks folder and their details come back by themselves.	Buku yang menunggu filenya: {0}. Tambahkan folder buku atau buku audio Anda dan detailnya kembali sendiri.
+Stop waiting	Berhenti menunggu
+Restore this backup?	Pulihkan cadangan ini?
+The saved book details and settings replace the current ones. The newer reading progress is kept, and no book is deleted.	Detail buku dan setelan yang disimpan menggantikan yang sekarang. Kemajuan membaca yang lebih baru dipertahankan, dan tidak ada buku yang dihapus.
+This file is not a Pickbook backup	File ini bukan cadangan Pickbook
+Restored ({0} books)	Dipulihkan ({0} buku)
+{0} restored, {1} waiting for their files	{0} dipulihkan, {1} menunggu filenya
+Settings	Setelan
+Your name (for the greeting on the home screen)	Nama Anda (untuk sapaan di layar beranda)
+App language	Bahasa aplikasi
+Appearance	Tampilan
+Follow system	Ikuti sistem
+App style	Gaya aplikasi
+Soft	Lembut
+Matte	Datar
+Aurora and Lotus are always dark; the light setting does not change them.	Fajar dan Teratai selalu gelap; mode terang tidak mengubahnya.
+Your reading fonts	Font bacaan Anda
+Import a font file (TTF or OTF) and it shows up in the reader settings.	Impor file font (TTF atau OTF) dan font muncul di setelan membaca.
+Import font	Impor font
+Opening books	Membuka buku
+Go straight to reading instead of the book's page	Langsung membaca, bukan ke halaman buku
+Home screen widget	Widget layar utama
+The cover of your last book, your progress, and a button to go on.	Sampul buku terakhir Anda, kemajuan Anda, dan tombol untuk melanjutkan.
+Add to home screen	Tambahkan ke layar utama
+Long-press your home screen, then choose Widgets and Pickbook	Tekan lama layar utama, lalu pilih Widget dan Pickbook
+Voice of "Read to me"	Suara "Bacakan untuk saya"
+Reading styles: story, chat and characters, and how words are said.	Gaya membaca: cerita, obrolan, dan tokoh, serta cara mengucapkan kata.
+Natural voices that work offline once downloaded, and reading styles: story, chat and characters.	Suara alami yang berjalan tanpa internet setelah diunduh, dan gaya membaca: cerita, obrolan, dan tokoh.
+Series info is read from EPUB and FB2 files. To group any books, long-press a book in the library, select the others and choose "Add to series".	Info seri dibaca dari file EPUB dan FB2. Untuk mengelompokkan buku, tekan lama satu buku di pustaka, pilih yang lain, lalu pilih "Tambahkan ke seri".
+Font added	Font ditambahkan
+Not a font file (TTF/OTF)	Bukan file font (TTF/OTF)
+{0} h {1} min	{0} j {1} mnt
+Reading time	Waktu membaca
+of {0} min today	dari {0} mnt hari ini
+Lower the goal	Turunkan target
+Goal: {0} min a day	Target: {0} mnt sehari
+Raise the goal	Naikkan target
+Read today	Dibaca hari ini
+Heard today	Didengar hari ini
+Last 7 days	7 hari terakhir
+{0} report	Laporan {0}
+Share the report	Bagikan laporan
+My reading in {0}	Bacaan saya di {0}
+Books finished: {0}	Buku selesai: {0}
+Reading time: 	Waktu membaca: 
+Listening time: 	Waktu mendengarkan: 
+Books finished	Buku selesai
+Total time	Total waktu
+Days with reading	Hari membaca
+Longest streak	Rentetan terpanjang
+Best day	Hari terbaik
+Most finished author	Penulis paling sering diselesaikan
+Books you finished	Buku yang Anda selesaikan
+read	dibaca
+heard	didengar
+The dashed line is your daily goal	Garis putus-putus adalah target harian Anda
+Tap a month to see its time	Ketuk sebuah bulan untuk melihat waktunya
+My year in reading	Tahun membaca saya
+books finished	buku selesai
+hours reading and listening	jam membaca dan mendengarkan
+days with reading	hari membaca
+longest streak	rentetan terpanjang
+Top author: 	Penulis teratas: 
+Best month: 	Bulan terbaik: 
+A new year, new books.	Tahun baru, buku baru.
+Your year in reading	Tahun membaca Anda
+Skip	Lewati
+Next	Berikutnya
+Welcome to Pickbook	Selamat datang di Pickbook
+I have a backup	Saya punya cadangan
+Read\nyour way	Baca\ndengan cara Anda
+Every kind of book	Segala jenis buku
+EPUB, PDF, Kindle and comics	EPUB, PDF, Kindle, dan komik
+Pages as you like them	Halaman sesuai selera
+Fonts, colours, warm light and page turns	Font, warna, cahaya hangat, dan balik halaman
+Notes without losing your place	Catatan tanpa kehilangan tempat
+Footnotes, highlights and bookmarks	Catatan kaki, sorotan, dan penanda
+Meaning and translation	Arti dan terjemahan
+Long-press any word	Tekan lama kata apa pun
+Listen\nanywhere	Dengarkan\ndi mana saja
+Chapters, speed and a sleep timer	Bab, kecepatan, dan pengatur waktu tidur
+Any text book, read aloud	Buku teks apa pun, dibacakan nyaring
+Book and audiobook together	Buku dan buku audio bersama
+Go from the page to the voice	Beralih dari halaman ke suara
+Android Auto and your lock screen	Android Auto dan layar kunci Anda
+Keep\nreading	Terus\nmembaca
+Shelves and series	Rak dan seri
+Your library, arranged your way	Pustaka Anda, disusun sesuka Anda
+Daily goal and reminder	Target harian dan pengingat
+And see your days in a row	Dan lihat hari beruntun Anda
+Quotes as pictures	Kutipan sebagai gambar
+Share them or save them to a file	Bagikan atau simpan ke file
+Yours alone	Milik Anda saja
+No account. Your books stay on your phone	Tanpa akun. Buku Anda tetap di ponsel Anda
+What is your name?	Siapa nama Anda?
+Only used to greet you. It stays on your phone.	Hanya untuk menyapa Anda. Tetap di ponsel Anda.
+Type your name	Ketik nama Anda
+Make it yours	Jadikan milik Anda
+You can change this later in the settings.	Anda bisa mengubahnya nanti di setelan.
+Style	Gaya
+Pick a book to start	Pilih buku untuk memulai
+Today's goal done: {0} min	Target hari ini tercapai: {0} mnt
+Today: {0} of {1} min	Hari ini: {0} dari {1} mnt
+Day page	Halaman siang
+Night page	Halaman malam
+Like the app	Seperti aplikasi
+Day	Siang
+Ivory	Gading
+Ink	Tinta
+Pure	Murni
+This PDF file is damaged or incomplete	File PDF ini rusak atau tidak lengkap
+This PDF file is password protected	File PDF ini dilindungi kata sandi
+This file is password protected	File ini dilindungi kata sandi
+This book file is damaged or its download did not finish. Download it again, then add it.	File buku ini rusak atau unduhannya belum selesai. Unduh lagi, lalu tambahkan.
+Day and night for every look	Siang dan malam untuk setiap gaya
+Every app style and every reading page has a light and a dark version.	Setiap gaya aplikasi dan setiap halaman baca punya versi terang dan gelap.
