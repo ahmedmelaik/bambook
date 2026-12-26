@@ -114,20 +114,13 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, action: String? = 
 
 /** Book cover from a local file or a placeholder with the title. */
 @Composable
-fun Cover(path: String?, title: String, modifier: Modifier = Modifier, radius: Dp = 14.dp, label: String? = null, author: String = "") {
+fun Cover(path: String?, title: String, modifier: Modifier = Modifier, radius: Dp = 14.dp, author: String = "") {
     val shape = RoundedCornerShape(radius)
     Box(modifier.clip(shape).background(placeholderBrush(title))) {
         if (path != null) {
             AsyncImage(model = File(path), contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
             MadeCover(title, author, Modifier.fillMaxSize())
-        }
-        if (label != null) {
-            Text(
-                label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(6.dp))
-                    .background(Bam.Forest.copy(alpha = 0.75f)).padding(horizontal = 5.dp, vertical = 2.dp),
-            )
         }
     }
 }

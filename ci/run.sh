@@ -4,7 +4,7 @@ shot(){ sleep ${2:-3}; adb exec-out screencap -p > shots/$1.png; }
 tap(){ python3 ci/tap.py "$@" | tee -a shots/res.txt; sleep 1; }
 start(){ adb shell am start -W -n $A/.MainActivity >/dev/null; sleep 7; }
 own(){ adb shell "chown \$(stat -c %u:%g $D/files) $1; restorecon -R $D"; }
-pref(){ adb shell am force-stop $A; adb shell "sed -i -e '/name=\"$1\"/d' -e 's#</map>#<$2</map>#' $D/shared_prefs/app.xml"; own $D/shared_prefs/app.xml; }
+pref(){ adb shell am force-stop $A; adb shell "sed -i -e '/name=\"$1\"/d' -e 's#</map>#<$2\n</map>#' $D/shared_prefs/app.xml"; own $D/shared_prefs/app.xml; }
 look(){ pref style "string name=\"style\">$1</string>"; pref themeMode "string name=\"themeMode\">$2</string>"; start; }
 adb install new/Pickbook.apk; adb shell pm grant $A android.permission.POST_NOTIFICATIONS; start
 tap Start; tap Skip; tap "Start reading"; shot 00-empty-en
@@ -16,13 +16,11 @@ adb shell "sqlite3 $D/databases/bambook.db < /data/local/tmp/seed.sql; sqlite3 $
 ID=$(adb shell "sqlite3 $D/databases/bambook.db \"select id from books where title='حارس المنارة'\"" | tr -d '\r')
 printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><long name="t%s" value="5650000" /><float name="g%s" value="0.42" /><string name="c%s">الفصل الرابع</string></map>\n' $ID $ID $ID > pace.xml
 adb push pace.xml /data/local/tmp/pace.xml; adb shell "cp /data/local/tmp/pace.xml $D/shared_prefs/pace.xml"; own "$D/shared_prefs/pace.xml $D/databases/*"
-look SOFT light; shot 01-soft-day; adb shell input swipe 540 1900 540 900 500; shot 02-soft-day-down
-adb shell input swipe 540 900 540 1900 500; sleep 1; adb shell input swipe 700 600 420 600 400; shot 03-swiped
-tap صفحتي; shot 04-me-day; adb shell input swipe 540 1900 540 900 500; shot 05-me-day-down; tap المكتبة; shot 06-library; adb shell input swipe 540 1900 540 900 500; shot 07-library-down
+H(){ adb shell input swipe $1 600 $2 600 $3; }
+look SOFT light; shot 01-start 5; H 700 420 400; shot 02-drag-left; H 420 700 400; shot 03-drag-back; H 420 700 400; shot 04-drag-right; H 800 200 120; shot 05-fling
+adb shell input tap 250 600; shot 06-tap-side
+tap المكتبة; adb shell input swipe 540 1900 540 1100 500; shot 07-library
 look SOFT dark; shot 08-soft-night; tap صفحتي; shot 09-me-night
-look AURORA light; shot 10-violet-day; look AURORA dark; shot 11-violet-night; tap صفحتي; shot 12-violet-me
-look LOTUS light; shot 13-green-day; tap صفحتي; shot 14-green-me; look LOTUS dark; shot 15-green-night
-look MATTE light; shot 16-matte-day; look MATTE dark; shot 17-matte-night
-pref lang 'string name="lang">EN</string>'; look SOFT light; shot 18-english; tap "My page"; shot 19-english-me
-tap Home; tap "Continue reading"; shot 20-reader 8
+look AURORA dark; shot 10-violet-night; tap صفحتي; shot 11-violet-me; look LOTUS dark; shot 12-green-night; look MATTE dark; shot 13-matte-night
+cat /dev/null; adb shell cat $D/shared_prefs/app.xml >> shots/res.txt
 adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal" -A14 | grep -v UiAutomation | head -60 > shots/log.txt; exit 0
