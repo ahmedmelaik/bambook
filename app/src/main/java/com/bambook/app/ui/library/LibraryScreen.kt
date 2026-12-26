@@ -112,6 +112,7 @@ import com.bambook.app.ui.components.CoverFan
 import com.bambook.app.ui.components.RoundButton
 import androidx.compose.material.icons.rounded.Casino
 import com.bambook.app.ui.components.ScreenHeader
+import com.bambook.app.ui.components.LineCard
 import com.bambook.app.ui.components.SectionTitle
 import com.bambook.app.ui.components.Tone
 import com.bambook.app.ui.components.bleed
@@ -132,7 +133,7 @@ private fun filters(s: Strings) = listOf(
     "reading" to s.t("قيد القراءة", "Reading"),
     "ebook" to s.t("كتب إلكترونية", "eBooks"),
     "pdf" to "PDF",
-    "comic" to s.t("كوميكس", "Comics"),
+    "comic" to s.t("قصص مصورة", "Comics"),
     "fav" to s.t("المفضلة", "Favorites"),
     "done" to s.t("المكتملة", "Finished"),
 )
@@ -371,6 +372,9 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                         }
                     }
                 }
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    LineCard(Icons.Rounded.Public, s.t("كتب مجانية", "Free books"), s.t("كلاسيكيات وكتب مفتوحة", "Classics and open books")) { nav.navigate(Routes.FREE) }
+                }
                 item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(s.t("كل الكتب", "All books")) }
             }
             if (showSeriesGrid) {
@@ -404,7 +408,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
                         EmptyState(
                             Icons.Rounded.AutoStories,
                             if (books.isEmpty()) s.t("المكتبة فارغة", "Your library is empty") else if (openShelf != null) s.t("الرف فارغ", "The shelf is empty") else s.t("لا نتائج", "No results"),
-                            if (books.isEmpty()) s.t("أضف كتبًا بصيغة PDF أو EPUB أو AZW3 أو MOBI أو FB2 أو كوميكس CBR/CBZ", "Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics")
+                            if (books.isEmpty()) s.t("أضف كتبًا بصيغة PDF أو EPUB أو AZW3 أو MOBI أو FB2 أو قصصًا مصورة CBR/CBZ", "Add PDF, EPUB, AZW3, MOBI, FB2 books or CBR/CBZ comics")
                             else if (openShelf != null) s.t("أضف إليه كتبًا من المكتبة بالضغط المطول.", "Long-press books in the library to add them.")
                             else s.t("جرّب تصفية أو بحثًا مختلفًا", "Try another filter or search"),
                         )

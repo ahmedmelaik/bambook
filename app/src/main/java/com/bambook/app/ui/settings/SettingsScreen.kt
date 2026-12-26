@@ -128,13 +128,13 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onAbout: () -> U
 
         Text(s.t("فتح الكتب", "Opening books"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         val direct by container.settings.openDirect.collectAsStateWithLifecycle()
-        com.bambook.app.ui.reader.Toggle(s.t("ابدأ القراءة مباشرة بدل صفحة الكتاب", "Go straight to reading instead of the book's page"), direct) {
+        com.bambook.app.ui.reader.Toggle(s.t("ابدأ القراءة مباشرة بدلًا من صفحة الكتاب", "Go straight to reading instead of the book's page"), direct) {
             container.settings.setOpenDirect(it)
         }
 
         com.bambook.app.ui.reader.VolumeKeysSection()
 
-        Text(tr("ويدجت الشاشة الرئيسية", "Home screen widget"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
+        Text(tr("أداة الشاشة الرئيسية", "Home screen widget"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         Text(tr("غلاف آخر كتاب وتقدّمك فيه، مع زر للمتابعة.", "The cover of your last book, your progress, and a button to go on."), color = Bam.Muted, style = MaterialTheme.typography.bodyMedium)
         PillButton(tr("إضافة إلى الشاشة الرئيسية", "Add to home screen"), Icons.Rounded.Widgets, dark = false) {
             val m = AppWidgetManager.getInstance(context)
@@ -216,7 +216,7 @@ fun rememberFontPicker(container: AppContainer): () -> Unit {
             val ok = runCatching { container.settings.importFont(uri, name) }.getOrDefault(false)
             Toast.makeText(
                 context,
-                if (ok) s.t("تمت إضافة الخط", "Font added") else s.t("الملف ليس خطًا (TTF/OTF)", "Not a font file (TTF/OTF)"),
+                if (ok) s.t("أُضيف الخط", "Font added") else s.t("الملف ليس خطًا (TTF/OTF)", "Not a font file (TTF/OTF)"),
                 Toast.LENGTH_SHORT,
             ).show()
         }

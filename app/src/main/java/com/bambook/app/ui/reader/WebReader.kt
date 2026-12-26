@@ -924,6 +924,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     val tocIdx = inChapter.getOrNull(reached) ?: inChapter.firstOrNull()?.takeIf { inChapter.size > 1 }
         ?: reflow.toc.indexOfLast { it.chapterIndex <= chapter }.coerceAtLeast(0)
     val chTitle = reflow.toc.getOrNull(tocIdx)?.title?.ifBlank { null } ?: reflow.chapters[chapter].title.ifBlank { s.part(chapter + 1) }
+    LaunchedEffect(chTitle) { host.openedChapter(chTitle) }
     val position = "$chapter:${if (paged) (if (pages > 1) page.toFloat() / (pages - 1) else 0f) else fraction}"
     val marked = bookmarks.any { it.position.substringBefore(':') == chapter.toString() && abs(it.progress - overall()) < 0.002f }
 

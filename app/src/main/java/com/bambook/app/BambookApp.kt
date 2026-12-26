@@ -26,6 +26,7 @@ class BambookApp : Application() {
 
 /** Tiny manual DI container – the app is small enough not to need Hilt. */
 class AppContainer(app: Application) {
+    val context: android.content.Context = app
     val database: AppDatabase = AppDatabase.create(app)
     val settings = AppSettings(app)
     val books = BookRepository(app, database.bookDao(), database.bookmarkDao(), database.markDao())

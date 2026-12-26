@@ -116,7 +116,7 @@ private fun draw(context: Context, y: YearSummary, s: Strings): Bitmap {
         top += 194f
     }
     val lines = listOfNotNull(
-        y.author?.let { s.t("أكثر مؤلف: ", "Top author: ") + it },
+        y.author?.let { s.t("المؤلف الأكثر قراءة: ", "Top author: ") + it },
         y.bestMonth?.let { s.t("أفضل شهر: ", "Best month: ") + it },
     )
     lines.forEach { top = text(it, 34f, cream, kufi, SIDE, top + 6f, full) + 8f }

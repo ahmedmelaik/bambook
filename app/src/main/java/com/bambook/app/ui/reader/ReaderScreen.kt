@@ -29,6 +29,7 @@ import com.bambook.app.data.Book
 import com.bambook.app.playback.PlayerConnection
 import com.bambook.app.data.Bookmark
 import com.bambook.app.data.Highlight
+import com.bambook.app.data.Pace
 import com.bambook.app.data.ReadingStats
 import com.bambook.app.formats.PreparedBook
 import com.bambook.app.formats.UnsupportedBookException
@@ -87,14 +88,22 @@ class ReaderHost(val book: Book, private val container: AppContainer, val openAt
         while (true) {
             delay(10_000)
             val now = SystemClock.elapsedRealtime()
-            if (now - touchedAt < IDLE_MS && !Speech.state.value.playing && !(following && PlayerConnection.state.value.isPlaying)) container.stats.add(ReadingStats.READ, (now - last).coerceAtMost(15_000))
+            if (now - touchedAt < IDLE_MS && !Speech.state.value.playing && !(following && PlayerConnection.state.value.isPlaying)) {
+                val ms = (now - last).coerceAtMost(15_000)
+                container.stats.add(ReadingStats.READ, ms)
+                Pace.addTime(container.context, book.id, ms)
+            }
             last = now
         }
     }
+    private var at = book.progress
     fun save(progress: Float, position: String) {
         touchedAt = SystemClock.elapsedRealtime()
+        Pace.moved(container.context, book.id, at, progress)
+        at = progress
         container.appScope.launch { container.books.saveProgress(book.id, progress, position) }
     }
+    fun openedChapter(name: String) = Pace.setChapter(container.context, book.id, name)
     fun addBookmark(position: String, label: String, progress: Float) {
         container.appScope.launch { container.books.addBookmark(Bookmark(bookId = book.id, position = position, label = label, progress = progress)) }
     }

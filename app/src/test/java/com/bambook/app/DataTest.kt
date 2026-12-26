@@ -7,6 +7,7 @@ import com.bambook.app.data.BookLink
 import com.bambook.app.data.DailyTime
 import com.bambook.app.data.Highlight
 import com.bambook.app.data.MetaMatch
+import com.bambook.app.data.Pace
 import com.bambook.app.data.QuotesFile
 import com.bambook.app.data.ReadingStats
 import com.bambook.app.data.ShelfList
@@ -28,6 +29,27 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 class DataTest {
+    // ---- time left in a book
+    @Test fun timeLeftComesFromTheReadersOwnPace() {
+        assertNull(Pace.left(60_000, 0.2f, 0.2f)) // too little time to judge by
+        assertNull(Pace.left(3_600_000, 0f, 0.5f))
+        assertNull(Pace.left(3_600_000, 0.5f, 1f))
+        // An hour for a quarter of the book: two more hours for the half that is left.
+        assertEquals(7_200_000L, Pace.left(3_600_000, 0.25f, 0.5f))
+        // Never "0 minutes".
+        assertEquals(60_000L, Pace.left(300_000, 0.97f, 0.975f))
+    }
+
+    @Test fun timeLeftInFormalArabic() {
+        val s = Strings(AppLang.AR)
+        assertEquals("المتبقي ساعتان و10 دقائق", s.left(130 * 60_000L))
+        assertEquals("المتبقي 48 دقيقة", s.left(48 * 60_000L))
+        assertEquals("المتبقي 3 ساعات", s.left(180 * 60_000L))
+        assertEquals("المتبقي دقيقة", s.left(5_000))
+        assertEquals("2 h 10 min left", Strings(AppLang.EN).left(130 * 60_000L))
+        assertEquals(listOf("كتاب واحد", "كتابان", "7 كتب", "12 كتابًا", "100 كتاب", "105 كتب"), listOf(1, 2, 7, 12, 100, 105).map { s.books(it) })
+    }
+
     // ---- shelves
     @Test fun aBookStandsOnSeveralShelves() {
         var all = ShelfList.place(emptyList(), listOf("a.epub", "b.pdf"), on = listOf("للسفر"))

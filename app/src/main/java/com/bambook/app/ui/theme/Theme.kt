@@ -156,10 +156,10 @@ private fun typography(f: FontFamily, tall: Boolean): Typography {
         titleSmall = TextStyle(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = (20 * lh).sp),
         bodyLarge = TextStyle(fontFamily = f, fontSize = 15.sp, lineHeight = (24 * lh).sp),
         bodyMedium = TextStyle(fontFamily = f, fontSize = 13.sp, lineHeight = (21 * lh).sp),
-        bodySmall = TextStyle(fontFamily = f, fontSize = 11.sp, lineHeight = (17 * lh).sp),
+        bodySmall = TextStyle(fontFamily = f, fontSize = 12.sp, lineHeight = (18 * lh).sp),
         labelLarge = TextStyle(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = (19 * lh).sp),
         labelMedium = TextStyle(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = (17 * lh).sp),
-        labelSmall = TextStyle(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 10.sp, lineHeight = (15 * lh).sp),
+        labelSmall = TextStyle(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = (17 * lh).sp),
     )
 }
 

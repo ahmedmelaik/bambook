@@ -85,6 +85,7 @@ object Routes {
     fun library(filter: String = "") = "library?filter=$filter"
     const val QUOTES = "quotes"
     const val STATS = "stats"
+    const val ME = "me"
     const val WORDS = "words"
     const val WISHES = "wishes"
     const val FREE = "free"
@@ -190,7 +191,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
         }
     }
 
-    val showBar = route == Routes.HOME || route.startsWith("library") || route == Routes.AUDIO
+    val showBar = route == Routes.HOME || route.startsWith("library") || route == Routes.AUDIO || route == Routes.ME
     Surface(Modifier.fillMaxSize(), color = Bam.Cream, contentColor = Bam.Ink) { Box(Modifier.fillMaxSize()) {
         if (Bam.style.glass) com.bambook.app.ui.theme.Backdrop(Bam.style, Bam.palette.dark)
         NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.fillMaxSize()) {
@@ -205,6 +206,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             composable(Routes.ABOUT_PAGE, arguments = listOf(navArgument("page") { type = NavType.StringType })) {
                 com.bambook.app.ui.about.AboutPageScreen(com.bambook.app.ui.about.AboutPage.valueOf(it.arguments!!.getString("page")!!)) { nav.popBackStack() }
             }
+            composable(Routes.ME) { com.bambook.app.ui.me.MeScreen(container, nav) }
             composable(Routes.STATS) { StatsScreen(container, nav) }
             composable(Routes.WORDS) { WordsScreen(nav) }
             composable(Routes.WISHES) { WishScreen(container, nav) }

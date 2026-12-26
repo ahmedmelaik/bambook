@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
@@ -345,3 +346,20 @@ fun ThinSlider(value: Float, onChange: (Float) -> Unit, onDone: () -> Unit, modi
         },
     )
 }
+
+/** One line of a list: icon, title, a short note and an arrow (or [end] in its place). */
+@Composable
+fun LineRow(icon: ImageVector, title: String, note: String, modifier: Modifier = Modifier, end: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+    Row(modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = Bam.Coral, modifier = Modifier.size(24.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 14.dp))
+        if (note.isNotEmpty()) Text(note, color = Bam.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        if (end != null) end()
+        else Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Bam.Muted, modifier = Modifier.padding(start = 6.dp).size(20.dp))
+    }
+}
+
+/** A [LineRow] on a card of its own. */
+@Composable
+fun LineCard(icon: ImageVector, title: String, note: String, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    LineRow(icon, title, note, modifier.soft(Tone.CARD, androidx.compose.foundation.shape.RoundedCornerShape(26.dp), 6.dp), onClick = onClick)

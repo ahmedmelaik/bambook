@@ -127,8 +127,8 @@ fun rememberRestore(container: AppContainer, onBusy: (Boolean) -> Unit = {}, onD
                             context,
                             when {
                                 r == null -> s.t("هذا الملف ليس نسخة احتياطية من Pickbook", "This file is not a Pickbook backup")
-                                r.waiting == 0 -> s.t("تم الاسترجاع (عدد الكتب: ${r.restored})", "Restored (${r.restored} books)")
-                                else -> s.t("اُسترجع ${r.restored}، وينتظر ${r.waiting} إضافة ملفاته", "${r.restored} restored, ${r.waiting} waiting for their files")
+                                r.waiting == 0 -> s.t("اكتمل الاسترجاع (عدد الكتب: ${r.restored})", "Restored (${r.restored} books)")
+                                else -> s.t("استُرجع ${r.restored}، وينتظر ${r.waiting} إضافة ملفاته", "${r.restored} restored, ${r.waiting} waiting for their files")
                             },
                             Toast.LENGTH_LONG,
                         ).show()

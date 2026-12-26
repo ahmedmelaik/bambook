@@ -790,3 +790,12 @@ Paper mode	पेपर मोड
 Back to colours	रंगों पर वापस जाएँ
 Paper mode: the whole app in shades of grey	पेपर मोड: पूरा ऐप धूसर रंगों में
 One button turns the whole app grey, like ink running over the page.	एक बटन से पूरा ऐप धूसर हो जाता है, जैसे पन्ने पर स्याही फैल रही हो।
+My page	मेरा पेज
+Chapter {0}	अध्याय {0}
+{0} min left	{0} मिनट बाकी
+{0} h left	{0} घंटे बाकी
+{0} h {1} min left	{0} घंटे {1} मिनट बाकी
+All statistics	सभी आँकड़े
+1 day	1 दिन
+A new Home	नया होम
+Your books in the middle, and a page of your own for quotes, words and goals.	आपकी किताबें बीच में, और उद्धरण, शब्दों व लक्ष्यों के लिए आपका अपना पेज।

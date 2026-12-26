@@ -29,7 +29,7 @@ object ComicExtractor {
             else -> BookZip.extract(open(), dir) { name -> if (isImage(name)) target(dir, name) else null }
         }
         val pages = list(dir)
-        if (pages.isEmpty()) throw UnsupportedBookException("لا توجد صور داخل ملف الكوميكس", "No images found in this comic")
+        if (pages.isEmpty()) throw UnsupportedBookException("لا توجد صور داخل ملف القصص المصورة", "No images found in this comic")
         return pages
     }
 

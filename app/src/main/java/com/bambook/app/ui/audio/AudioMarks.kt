@@ -102,7 +102,7 @@ fun SoundDialog(skip: Boolean, onSkip: (Boolean) -> Unit, boost: Int, onBoost: (
                     Text(s.t("لهذا الكتاب فقط، للتسجيلات الضعيفة", "For this book only, for quiet recordings"), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0 to s.t("بدون", "Off"), 4 to "+1", 8 to "+2", 12 to "+3").forEach { (db, label) -> Chip(label, boost == db) { onBoost(db) } }
+                    listOf(0 to s.t("بلا تقوية", "Off"), 4 to "+1", 8 to "+2", 12 to "+3").forEach { (db, label) -> Chip(label, boost == db) { onBoost(db) } }
                 }
             }
         },
