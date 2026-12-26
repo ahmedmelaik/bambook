@@ -93,6 +93,9 @@ import com.bambook.app.speech.SpeechBook
 import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Headphones
@@ -449,6 +452,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     var showSettings by remember { mutableStateOf(false) }
     var viewport by remember { mutableStateOf(IntSize.Zero) } // WebView size in CSS px (dp)
     val density = LocalDensity.current.density
+    // Height of the phone's status bar in CSS px (dp).
+    val clock = WindowInsets.statusBars.asPaddingValues().calculateTopPadding().value.roundToInt()
 
     var fontSize by remember { mutableIntStateOf(prefs.fontSize) }
     var themeId by remember { mutableStateOf(prefs.theme) }
@@ -488,11 +493,15 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
             val two = spread && viewport.width > viewport.height && viewport.width >= 600
             val side = if (two) 48 else 22
             append("html{height:$vh !important;min-height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important}")
-            append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:54px ${side}px ${if (speaking || along != null) 88 else if (following) 120 else 54}px !important;")
+            append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:${maxOf(54, clock + 10)}px ${side}px ${if (speaking || along != null) 88 else if (following) 120 else 54}px !important;")
             append("column-width:auto !important;column-count:${if (two) 2 else 1} !important;column-gap:${side * 2}px !important;column-fill:auto !important;overflow:visible !important;float:none !important;position:static !important}")
             append("img,svg,video{max-width:100% !important;max-height:calc($vh - 120px) !important;object-fit:contain;break-inside:avoid}")
         } else {
-            append("body{margin:0 !important;padding:76px 22px 130px !important}")
+            append("body{margin:0 !important;padding:${maxOf(76, clock + 32)}px 22px 130px !important}")
+            // The text goes under a strip of the same paper, not behind the clock. Being fixed, the paper's pattern runs on without a seam.
+            append("html{scroll-padding-top:${clock + 10}px !important}")
+            append("html::before{content:'' !important;display:block !important;position:fixed !important;top:0 !important;left:0 !important;right:0 !important;width:auto !important;height:${clock}px !important;margin:0 !important;padding:0 !important;border:0 !important;")
+            append("z-index:2147483647 !important;pointer-events:none !important;background:${theme.bgCss} !important;background-attachment:fixed !important}")
             append("img,svg,video,table{max-width:100% !important;height:auto !important}")
             append("#bam-nav{text-align:center;margin:48px 0 0}")
             append("#bam-nav button{background:#F06A4A;color:#fff;border:0;border-radius:999px;padding:12px 30px;font-size:16px}")
@@ -852,7 +861,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     note?.let { x -> NoteSheet(x, onGo = { note = null; chrome = false; bridge.link(x.uri) }, onDismiss = { note = null }) }
 
     LaunchedEffect(chapter, webView) { webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString()) }
-    LaunchedEffect(webView, fontSize, themeId, pageMode, pageDark, lineHeight, fontId, paged, justify, userFonts, viewport, speaking, following, along != null) {
+    LaunchedEffect(webView, fontSize, themeId, pageMode, pageDark, lineHeight, fontId, paged, justify, userFonts, viewport, clock, speaking, following, along != null) {
         prefs.fontSize = fontSize; prefs.theme = themeId; prefs.pageMode = pageMode; prefs.lineHeight = lineHeight
         prefs.font = fontId; prefs.paged = paged; prefs.justify = justify
         webView.setBackgroundColor(theme.bg.toArgb())
@@ -964,7 +973,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
                 modifier = Modifier.align(if (sel.middle < 0.5f) Alignment.BottomCenter else Alignment.TopCenter).navigationBarsPadding().statusBarsPadding(),
             )
         }
-        if (marked) Icon(Icons.Rounded.Bookmark, null, tint = Bam.Coral, modifier = Modifier.align(Alignment.TopEnd).padding(top = 30.dp, end = 18.dp).size(26.dp))
+        if (marked) Icon(Icons.Rounded.Bookmark, null, tint = Bam.Coral, modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 4.dp, end = 18.dp).size(26.dp))
         ReaderChrome(
             visible = chrome,
             title = book.title,
