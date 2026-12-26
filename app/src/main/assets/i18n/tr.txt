@@ -786,3 +786,6 @@ This file is password protected	Bu dosya parola korumalı
 This book file is damaged or its download did not finish. Download it again, then add it.	Bu kitap dosyası bozuk veya indirme tamamlanmamış. Yeniden indirin, sonra ekleyin.
 Day and night for every look	Her görünüm için gündüz ve gece
 Every app style and every reading page has a light and a dark version.	Her uygulama stilinin ve her okuma sayfasının açık ve koyu bir sürümü var.
+Paper mode	Kâğıt modu
+Back to colours	Renklere dön
+Paper mode: the whole app in shades of grey	Kâğıt modu: tüm uygulama gri tonlarında

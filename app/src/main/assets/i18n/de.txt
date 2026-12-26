@@ -786,3 +786,6 @@ This file is password protected	Diese Datei ist passwortgeschützt
 This book file is damaged or its download did not finish. Download it again, then add it.	Diese Buchdatei ist beschädigt oder der Download wurde nicht abgeschlossen. Lade sie erneut herunter und füge sie dann hinzu.
 Day and night for every look	Tag und Nacht für jeden Stil
 Every app style and every reading page has a light and a dark version.	Jeder App-Stil und jede Leseseite hat eine helle und eine dunkle Version.
+Paper mode	Papiermodus
+Back to colours	Zurück zu Farben
+Paper mode: the whole app in shades of grey	Papiermodus: die ganze App in Graustufen

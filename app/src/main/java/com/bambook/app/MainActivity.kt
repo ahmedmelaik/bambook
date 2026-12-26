@@ -18,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import com.bambook.app.ui.BambookRoot
+import com.bambook.app.ui.PaperMode
 import com.bambook.app.ui.theme.BambookTheme
 import com.bambook.app.ui.reader.PageKeys
 import com.bambook.app.widget.ContinueWidget
@@ -44,6 +45,8 @@ class MainActivity : FragmentActivity() {
             val mode by container.settings.themeMode.collectAsState()
             val style by container.settings.style.collectAsState()
             val dark = when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+            val paper by container.settings.paper.collectAsState()
+            if (Edition.PERSONAL) LaunchedEffect(paper) { PaperMode.set(this@MainActivity, paper) }
             val welcomed by container.settings.welcomed.collectAsState()
             // Asked after the welcome pages, so the question does not cover them.
             LaunchedEffect(welcomed) {

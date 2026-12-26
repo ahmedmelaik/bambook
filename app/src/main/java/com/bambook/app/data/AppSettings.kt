@@ -2,6 +2,7 @@ package com.bambook.app.data
 
 import android.content.Context
 import android.net.Uri
+import com.bambook.app.Edition
 import com.bambook.app.ui.i18n.AppLang
 import com.bambook.app.ui.theme.AppStyle
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +51,15 @@ class AppSettings(private val context: Context) {
     fun setThemeMode(m: String) {
         prefs.edit().putString("themeMode", m).apply()
         _theme.value = m
+    }
+
+    /** The whole app in shades of grey. Only the personal edition has it. */
+    private val _paper = MutableStateFlow(readPaper())
+    val paper: StateFlow<Boolean> = _paper
+    private fun readPaper() = Edition.PERSONAL && prefs.getBoolean("paper", false)
+    fun setPaper(v: Boolean) {
+        prefs.edit().putBoolean("paper", v).apply()
+        _paper.value = Edition.PERSONAL && v
     }
 
     /** Soft or matte look. */
@@ -107,6 +117,7 @@ class AppSettings(private val context: Context) {
         _lang.value = prefs.getString("lang", null)?.let { runCatching { AppLang.valueOf(it) }.getOrNull() } ?: _lang.value
         _userName.value = prefs.getString("userName", "")!!
         _theme.value = prefs.getString("themeMode", "system")!!
+        _paper.value = readPaper()
         _style.value = prefs.getString("style", null)?.let { runCatching { AppStyle.valueOf(it) }.getOrNull() } ?: _style.value
         _goal.value = prefs.getInt("goalMin", 20)
         _openDirect.value = prefs.getBoolean("openDirect", false)

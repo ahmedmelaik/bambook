@@ -786,3 +786,6 @@ This file is password protected	این فایل با گذرواژه محافظت
 This book file is damaged or its download did not finish. Download it again, then add it.	فایل این کتاب آسیب دیده یا دانلود آن کامل نشده است. دوباره دانلودش کنید و سپس اضافه کنید.
 Day and night for every look	روز و شب برای هر ظاهر
 Every app style and every reading page has a light and a dark version.	هر ظاهر برنامه و هر صفحهٔ مطالعه یک نسخهٔ روشن و یک نسخهٔ تیره دارد.
+Paper mode	حالت کاغذ
+Back to colours	بازگشت به رنگ‌ها
+Paper mode: the whole app in shades of grey	حالت کاغذ: همهٔ برنامه در سایه‌های خاکستری

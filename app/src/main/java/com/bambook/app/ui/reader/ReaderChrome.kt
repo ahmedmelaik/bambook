@@ -15,7 +15,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bambook.app.BambookApp
+import com.bambook.app.Edition
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -81,8 +88,13 @@ fun BoxScope.ReaderChrome(
                     Text("${(progress * 100).toInt()}%", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Normal)
                 }
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                    Text(heading, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(subtitle, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(heading, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(subtitle, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        if (Edition.PERSONAL) PaperButton()
+                    }
                     detail()
                 }
             }
@@ -96,6 +108,17 @@ fun BoxScope.ReaderChrome(
             ) { more() }
         }
     }
+}
+
+/** Turns the whole app grey and back, in every kind of book. */
+@Composable
+private fun PaperButton() {
+    val settings = (LocalContext.current.applicationContext as BambookApp).container.settings
+    val paper by settings.paper.collectAsStateWithLifecycle()
+    RoundButton(
+        if (paper) Icons.Rounded.Palette else Icons.Rounded.Contrast, if (paper) tr("إعادة الألوان", "Back to colours") else tr("وضع الورق", "Paper mode"),
+        Modifier.padding(start = 8.dp), tone = Tone.NIGHT,
+    ) { settings.setPaper(!paper) }
 }
 
 @Composable

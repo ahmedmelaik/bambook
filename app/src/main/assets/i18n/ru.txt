@@ -786,3 +786,6 @@ This file is password protected	Этот файл защищён паролем
 This book file is damaged or its download did not finish. Download it again, then add it.	Файл книги повреждён или загружен не полностью. Скачайте его заново и добавьте.
 Day and night for every look	День и ночь для каждого стиля
 Every app style and every reading page has a light and a dark version.	У каждого стиля приложения и каждой страницы для чтения есть светлая и тёмная версия.
+Paper mode	Режим бумаги
+Back to colours	Вернуть цвета
+Paper mode: the whole app in shades of grey	Режим бумаги: всё приложение в оттенках серого
