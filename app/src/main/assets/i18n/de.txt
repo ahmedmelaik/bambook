@@ -789,3 +789,4 @@ Every app style and every reading page has a light and a dark version.	Jeder App
 Paper mode	Papiermodus
 Back to colours	Zurück zu Farben
 Paper mode: the whole app in shades of grey	Papiermodus: die ganze App in Graustufen
+One button turns the whole app grey, like ink running over the page.	Eine Taste taucht die ganze App in Grau, wie Tinte, die über die Seite läuft.

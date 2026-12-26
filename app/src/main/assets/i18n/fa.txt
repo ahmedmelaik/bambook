@@ -789,3 +789,4 @@ Every app style and every reading page has a light and a dark version.	هر ظا
 Paper mode	حالت کاغذ
 Back to colours	بازگشت به رنگ‌ها
 Paper mode: the whole app in shades of grey	حالت کاغذ: همهٔ برنامه در سایه‌های خاکستری
+One button turns the whole app grey, like ink running over the page.	با یک دکمه همهٔ برنامه خاکستری می‌شود، مانند مرکبی که روی صفحه پخش شود.

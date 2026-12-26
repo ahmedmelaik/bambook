@@ -21,7 +21,7 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 /**
- * Paper mode: the whole app in shades of grey, like an e-ink page. Personal edition only (see [com.bambook.app.Edition]).
+ * Paper mode: the whole app in shades of grey, like an e-ink page.
  *
  * Menus, sheets and dialogs are windows of their own, so each of them is made grey too. A window that opens takes the focus
  * from the one below it, and that is when the new one is found.

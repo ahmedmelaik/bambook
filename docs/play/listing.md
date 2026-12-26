@@ -13,6 +13,7 @@ Pickbook keeps the books you read and the books you listen to in one library, on
 READ
 • EPUB, PDF, MOBI, AZW3, FB2, and CBR or CBZ comics
 • Fonts, colours, warm light and several page turns
+• Paper mode: the whole app in grey, with one button
 • Two pages side by side on a wide screen
 • Footnotes open over the page, so you never lose your place
 • Highlights, notes and bookmarks
@@ -53,6 +54,7 @@ Pickbook does not open copy-protected (DRM) books.
 اقرأ
 • كتب EPUB وPDF وMOBI وAZW3 وFB2، وكوميكس CBR وCBZ
 • خطوط وألوان وضوء دافئ وأكثر من حركة لتقليب الصفحات
+• وضع الورق: التطبيق كله بدرجات الرمادي بضغطة زر
 • صفحتان متجاورتان على الشاشة العريضة
 • الهوامش تُفتح فوق الصفحة فلا تفقد مكانك
 • تظليل وملاحظات وعلامات

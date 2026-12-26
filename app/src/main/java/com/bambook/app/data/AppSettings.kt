@@ -2,7 +2,6 @@ package com.bambook.app.data
 
 import android.content.Context
 import android.net.Uri
-import com.bambook.app.Edition
 import com.bambook.app.ui.i18n.AppLang
 import com.bambook.app.ui.theme.AppStyle
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,13 +52,13 @@ class AppSettings(private val context: Context) {
         _theme.value = m
     }
 
-    /** The whole app in shades of grey. Only the personal edition has it. */
+    /** The whole app in shades of grey. */
     private val _paper = MutableStateFlow(readPaper())
     val paper: StateFlow<Boolean> = _paper
-    private fun readPaper() = Edition.PERSONAL && prefs.getBoolean("paper", false)
+    private fun readPaper() = prefs.getBoolean("paper", false)
     fun setPaper(v: Boolean) {
         prefs.edit().putBoolean("paper", v).apply()
-        _paper.value = Edition.PERSONAL && v
+        _paper.value = v
     }
 
     /** Soft or matte look. */
