@@ -89,7 +89,7 @@ fun BookScreen(container: AppContainer, nav: NavController, id: Long) {
 
     Box(Modifier.fillMaxSize().background(Bam.Page)) {
         // The cover's colour fades into the page.
-        Box(Modifier.fillMaxWidth().height(470.dp).background(Brush.verticalGradient(listOf(color, color.copy(alpha = 0.55f), Color.Transparent))))
+        Box(Modifier.fillMaxWidth().height(if (isLow()) 190.dp else 470.dp).background(Brush.verticalGradient(listOf(color, color.copy(alpha = 0.55f), Color.Transparent))))
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = sideRoom()).padding(bottom = 120.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
