@@ -14,6 +14,7 @@ adb shell input tap 540 1200; shot 06-reader-buttons-paper; tap Text; shot 07-sh
 adb shell am force-stop $A; start; shot 08-restart-paper
 adb shell am start -W -n $A/.MainActivity -a android.intent.action.VIEW -d file://$D/files/t.epub -t application/epub+zip; sleep 8; adb shell input tap 540 1200; sleep 2
 tap "Back to colours"; shot 09-reader-colour; tap Text; shot 10-sheet-colour; adb shell input keyevent BACK
+sleep 2; adb shell am force-stop $A; adb shell "sed -i -e 's#name=\"lang\">[A-Z]*<#name=\"lang\">AR<#' $D/shared_prefs/app.xml; restorecon -R $D/shared_prefs"; start; shot 10b-arabic-colour; tap "وضع الورق"; shot 10c-arabic-paper
 adb install new/Store.apk; adb shell pm grant $A.store android.permission.POST_NOTIFICATIONS; adb shell am start -W -n $A.store/$A.MainActivity >/dev/null; sleep 6
 tap Start; tap Skip; tap "Start reading"; shot 11-store-home 5; echo "store:" >> shots/res.txt; tap "Paper mode"
 adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal" -A14 | grep -v UiAutomation | head -60 > shots/log.txt; exit 0

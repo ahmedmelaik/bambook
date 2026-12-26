@@ -21,3 +21,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots }
+      - run: pip install -q pillow; python3 ci/look.py; cat shots/log.txt
+        if: always()
