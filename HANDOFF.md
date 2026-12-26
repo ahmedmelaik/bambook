@@ -179,3 +179,6 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 - **First run:** six pages in `WelcomeScreen` (language, read, listen, keep reading, name, look).
 - **About:** `ui/about/`. `Publish.kt` holds the owner's name, e-mail, Play page and policy address. The privacy policy must say what the app really does: change it in `AboutPages.kt`, then run `python3 tools/policy.py` to renew `docs/privacy-policy.html`.
 - **Google Play:** target SDK 36 (AGP 8.10.1). Steps, answers and texts are in `docs/play/`. The bundle is built only when the `UPLOAD_*` secrets exist.
+
+## v0.28
+- **Paper mode** (personal edition only, `Edition.PERSONAL`): the whole app in grey. `ui/PaperMode.kt` puts a grey layer on the window's root view, and on every menu, sheet and dialog, because each is a window of its own. Found with `WindowInspector` (Android 10+) when the focus moves; before that only the main window turns grey. Buttons: Home's top bar, the lower panel of every reader, and a switch in Settings. Saved as `paper` in the `app` prefs. Pictures that are shared keep their colours.

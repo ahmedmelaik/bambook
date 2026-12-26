@@ -786,3 +786,6 @@ This file is password protected	यह फ़ाइल पासवर्ड स
 This book file is damaged or its download did not finish. Download it again, then add it.	किताब की यह फ़ाइल ख़राब है या पूरी डाउनलोड नहीं हुई। इसे फिर से डाउनलोड करें, फिर जोड़ें।
 Day and night for every look	हर रूप के लिए दिन और रात
 Every app style and every reading page has a light and a dark version.	ऐप के हर रूप और पढ़ने के हर पन्ने का एक हल्का और एक गहरा संस्करण है।
+Paper mode	पेपर मोड
+Back to colours	रंगों पर वापस जाएँ
+Paper mode: the whole app in shades of grey	पेपर मोड: पूरा ऐप धूसर रंगों में
