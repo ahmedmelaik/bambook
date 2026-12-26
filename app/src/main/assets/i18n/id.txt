@@ -789,3 +789,4 @@ Every app style and every reading page has a light and a dark version.	Setiap ga
 Paper mode	Mode kertas
 Back to colours	Kembali ke warna
 Paper mode: the whole app in shades of grey	Mode kertas: seluruh aplikasi dalam nuansa abu-abu
+One button turns the whole app grey, like ink running over the page.	Satu tombol membuat seluruh aplikasi menjadi abu-abu, seperti tinta yang menyebar di halaman.

@@ -789,3 +789,4 @@ Every app style and every reading page has a light and a dark version.	ऐप �
 Paper mode	पेपर मोड
 Back to colours	रंगों पर वापस जाएँ
 Paper mode: the whole app in shades of grey	पेपर मोड: पूरा ऐप धूसर रंगों में
+One button turns the whole app grey, like ink running over the page.	एक बटन से पूरा ऐप धूसर हो जाता है, जैसे पन्ने पर स्याही फैल रही हो।

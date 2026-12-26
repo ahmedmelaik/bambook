@@ -47,7 +47,7 @@ class MainActivity : FragmentActivity() {
             val style by container.settings.style.collectAsState()
             val dark = when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             val paper by container.settings.paper.collectAsState()
-            if (Edition.PERSONAL) LaunchedEffect(paper) { PaperMode.set(this@MainActivity, paper) }
+            LaunchedEffect(paper) { PaperMode.set(this@MainActivity, paper) }
             val welcomed by container.settings.welcomed.collectAsState()
             // Asked after the welcome pages, so the question does not cover them.
             LaunchedEffect(welcomed) {
@@ -67,7 +67,7 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (Edition.PERSONAL && ev.actionMasked == MotionEvent.ACTION_DOWN) PaperMode.touched(ev.x, ev.y)
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) PaperMode.touched(ev.x, ev.y)
         return super.dispatchTouchEvent(ev)
     }
 

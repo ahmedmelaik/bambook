@@ -94,7 +94,6 @@ import com.bambook.app.ui.i18n.currentHour
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.bambook.app.AppContainer
-import com.bambook.app.Edition
 import com.bambook.app.data.AudioBook
 import com.bambook.app.data.Words
 import com.bambook.app.data.Book
@@ -173,11 +172,9 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Pickbook", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     val dark = Bam.palette.dark
-                    if (Edition.PERSONAL) {
-                        val paper by container.settings.paper.collectAsStateWithLifecycle()
-                        RoundIcon(Modifier.padding(end = 14.dp), onClick = { container.settings.setPaper(!paper) }) {
-                            Icon(if (paper) Icons.Rounded.Palette else Icons.Rounded.Contrast, if (paper) s.t("إعادة الألوان", "Back to colours") else s.t("وضع الورق", "Paper mode"), tint = Bam.Ink)
-                        }
+                    val paper by container.settings.paper.collectAsStateWithLifecycle()
+                    RoundIcon(Modifier.padding(end = 14.dp), onClick = { container.settings.setPaper(!paper) }) {
+                        Icon(if (paper) Icons.Rounded.Palette else Icons.Rounded.Contrast, if (paper) s.t("إعادة الألوان", "Back to colours") else s.t("وضع الورق", "Paper mode"), tint = Bam.Ink)
                     }
                     RoundIcon(Modifier.padding(end = 14.dp), onClick = { picking = true }) { Icon(Icons.Rounded.Casino, s.t("كتاب عشوائي", "A random book"), tint = Bam.Ink) }
                     RoundIcon(Modifier.padding(end = 14.dp), onClick = { container.settings.setThemeMode(if (dark) "light" else "dark") }) {

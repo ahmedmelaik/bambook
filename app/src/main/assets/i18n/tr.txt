@@ -789,3 +789,4 @@ Every app style and every reading page has a light and a dark version.	Her uygul
 Paper mode	Kâğıt modu
 Back to colours	Renklere dön
 Paper mode: the whole app in shades of grey	Kâğıt modu: tüm uygulama gri tonlarında
+One button turns the whole app grey, like ink running over the page.	Tek düğme tüm uygulamayı griye çevirir, sayfaya yayılan mürekkep gibi.

@@ -789,3 +789,4 @@ Every app style and every reading page has a light and a dark version.	ایپ ک
 Paper mode	کاغذ موڈ
 Back to colours	رنگوں پر واپس
 Paper mode: the whole app in shades of grey	کاغذ موڈ: پوری ایپ سرمئی رنگوں میں
+One button turns the whole app grey, like ink running over the page.	ایک بٹن پوری ایپ کو سرمئی کر دیتا ہے، جیسے صفحے پر سیاہی پھیل رہی ہو۔

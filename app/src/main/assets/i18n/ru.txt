@@ -789,3 +789,4 @@ Every app style and every reading page has a light and a dark version.	У каж
 Paper mode	Режим бумаги
 Back to colours	Вернуть цвета
 Paper mode: the whole app in shades of grey	Режим бумаги: всё приложение в оттенках серого
+One button turns the whole app grey, like ink running over the page.	Одна кнопка делает всё приложение серым, словно чернила растекаются по странице.

@@ -88,10 +88,8 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onAbout: () -> U
             Chip(s.t("فاتح", "Light"), mode == "light") { container.settings.setThemeMode("light") }
             Chip(s.t("ليلي", "Dark"), mode == "dark") { container.settings.setThemeMode("dark") }
         }
-        if (com.bambook.app.Edition.PERSONAL) {
-            val paper by container.settings.paper.collectAsStateWithLifecycle()
-            com.bambook.app.ui.reader.Toggle(s.t("وضع الورق: التطبيق كله بدرجات الرمادي", "Paper mode: the whole app in shades of grey"), paper) { container.settings.setPaper(it) }
-        }
+        val paper by container.settings.paper.collectAsStateWithLifecycle()
+        com.bambook.app.ui.reader.Toggle(s.t("وضع الورق: التطبيق كله بدرجات الرمادي", "Paper mode: the whole app in shades of grey"), paper) { container.settings.setPaper(it) }
 
         Text(tr("شكل التطبيق", "App style"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
         val style by container.settings.style.collectAsStateWithLifecycle()
