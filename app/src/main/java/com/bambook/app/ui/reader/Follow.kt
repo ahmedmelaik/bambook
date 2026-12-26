@@ -80,7 +80,7 @@ fun FollowBar(playing: Boolean, fixing: Boolean, onPlay: () -> Unit, onFix: () -
 
 @Composable
 private fun Key(icon: ImageVector, label: String, tint: Color, onClick: () -> Unit) {
-    Box(Modifier.size(42.dp).clip(CircleShape).clickable(onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, label, tint = tint)
     }
 }

@@ -1,5 +1,6 @@
 package com.bambook.app.ui.audio
 
+import com.bambook.app.ui.components.sideRoom
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
@@ -178,10 +179,11 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
         else container.appScope.launch { PlayerConnection.play(context, b, container.audio.getTracks(b.id), if (b.finished) 0 else null) }
     }
 
+    val side = sideRoom()
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize().statusBarsPadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 80.dp else 12.dp, bottom = 260.dp),
+            contentPadding = PaddingValues(start = 20.dp + side, end = 20.dp + side, top = if (selecting) 80.dp else 12.dp, bottom = 260.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (openAuthor != null) item(key = "author") {
@@ -241,7 +243,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                                 ) {
                                     Icon(Icons.Rounded.Folder, null, tint = Bam.Muted, modifier = Modifier.size(16.dp))
                                     Text(" " + SafTree.displayName(context, Uri.parse(r.treeUri)) + (kind?.let { " • " + it.label(s) } ?: ""), style = MaterialTheme.typography.labelMedium)
-                                    Box(Modifier.size(28.dp).clip(CircleShape).clickable { scope.launch { removing = r to container.audio.booksOf(r).size } }, contentAlignment = Alignment.Center) {
+                                    Box(Modifier.size(44.dp).clip(CircleShape).clickable { scope.launch { removing = r to container.audio.booksOf(r).size } }, contentAlignment = Alignment.Center) {
                                         Icon(Icons.Rounded.Close, s.t("إزالة", "Remove"), modifier = Modifier.size(14.dp), tint = Bam.Muted)
                                     }
                                 }

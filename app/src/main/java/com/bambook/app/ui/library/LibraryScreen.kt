@@ -1,5 +1,6 @@
 package com.bambook.app.ui.library
 
+import com.bambook.app.ui.components.sideRoom
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.activity.compose.BackHandler
@@ -238,11 +239,12 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
 
     fun toggle(b: Book) { selected = if (b.id in selected) selected - b.id else selected + b.id }
 
+    val side = sideRoom(1000.dp)
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(104.dp),
             modifier = Modifier.fillMaxSize().statusBarsPadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 80.dp else 12.dp, bottom = 190.dp),
+            contentPadding = PaddingValues(start = 20.dp + side, end = 20.dp + side, top = if (selecting) 80.dp else 12.dp, bottom = 190.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
@@ -563,7 +565,7 @@ private fun BookTile(b: Book, s: Strings, selected: Boolean, selecting: Boolean,
             Cover(
                 b.coverPath, b.title,
                 Modifier.fillMaxWidth().aspectRatio(0.68f).then(if (selected) Modifier.border(3.dp, Bam.Coral, RoundedCornerShape(16.dp)) else Modifier),
-                radius = 16.dp, label = BookFormat.valueOf(b.format).label, author = b.author,
+                radius = 16.dp, author = b.author,
             )
             if (selecting) {
                 Box(
@@ -581,14 +583,18 @@ private fun BookTile(b: Book, s: Strings, selected: Boolean, selecting: Boolean,
                 )
             }
             if (b.audioId > 0 && !selecting) Box(
-                Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = 36.dp).size(26.dp).clip(CircleShape).background(Bam.Coral), contentAlignment = Alignment.Center,
+                Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp).clip(CircleShape).background(Bam.Coral), contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.Headphones, s.t("له نسخة صوتية", "Has an audiobook"), tint = Color.White, modifier = Modifier.size(16.dp)) }
-            if (narrated(b.id) && !selecting) ReadAloudBadge(Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = if (b.audioId > 0) 66.dp else 36.dp))
+            if (narrated(b.id) && !selecting) ReadAloudBadge(Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = if (b.audioId > 0) 36.dp else 6.dp))
             if (b.favorite) Icon(Icons.Rounded.Favorite, null, tint = Bam.Coral, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(18.dp))
         }
         Text(b.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
         val sub = if (!showIndex && b.series.isNotBlank()) b.series else b.author
-        if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // The format stands here and not on the cover, where it hid the title.
+        Row {
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(BookFormat.valueOf(b.format).label, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, modifier = Modifier.padding(start = 6.dp))
+        }
         if (b.progress > 0f) ProgressLine(b.progress, Modifier.fillMaxWidth().padding(top = 5.dp))
     }
 }

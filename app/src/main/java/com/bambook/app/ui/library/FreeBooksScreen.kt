@@ -202,13 +202,13 @@ fun FreeBooksScreen(container: AppContainer, nav: NavController) {
             items(FreeBooks.builtIn, key = { it.url }) { c ->
                 val cat = if (c.note == "standard" && seEmail.isNotBlank()) FreeBooks.standardFull(context) else c
                 CatalogRow(cat.name, about(s, cat), Icons.Rounded.Public, { go(Page(cat, cat.url, cat.name)) }) {
-                    if (c.note == "standard") RoundButton(Icons.Rounded.VolunteerActivism, s.t("عضوية Standard Ebooks", "Standard Ebooks membership"), size = 40.dp) { member = true }
+                    if (c.note == "standard") RoundButton(Icons.Rounded.VolunteerActivism, s.t("عضوية Standard Ebooks", "Standard Ebooks membership"), size = 44.dp) { member = true }
                 }
             }
             if (mine.isNotEmpty()) item { Text(s.t("فهارسك", "Your catalogs"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp)) }
             items(mine, key = { "m" + it.url }) { c ->
                 CatalogRow(c.name, c.url, Icons.Rounded.Folder, { go(Page(c, c.url, c.name)) }) {
-                    RoundButton(Icons.Rounded.Delete, s.t("حذف الفهرس", "Remove the catalog"), size = 40.dp) { FreeBooks.remove(context, c) }
+                    RoundButton(Icons.Rounded.Delete, s.t("حذف الفهرس", "Remove the catalog"), size = 44.dp) { FreeBooks.remove(context, c) }
                 }
             }
         } else {

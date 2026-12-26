@@ -1,5 +1,7 @@
 package com.bambook.app.ui
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -114,9 +116,9 @@ fun NavController.openTab(target: String) {
 
 private data class Tab(val route: String, val target: String, val label: String, val icon: ImageVector)
 
-/** Floating bar, as wide as the "Continue reading" button. Its selection moves differently in each style. */
+/** Floating bar, as wide as the "Continue reading" button. Its selection moves differently in each style. With [standing] it is a column at the side. */
 @Composable
-fun BottomBar(route: String, nav: NavHostController) {
+fun BottomBar(route: String, nav: NavHostController, standing: Boolean = false) {
     val tabs = listOf(
         Tab(Routes.HOME, Routes.HOME, tr("الرئيسية", "Home"), Icons.Rounded.Home),
         Tab("library", Routes.library(), tr("المكتبة", "Library"), Icons.Rounded.AutoStories),
@@ -128,6 +130,7 @@ fun BottomBar(route: String, nav: NavHostController) {
     var last by remember { mutableIntStateOf(match.coerceAtLeast(0)) }
     if (match >= 0) last = match
     val open: (Int) -> Unit = { i -> if (i != match) nav.openTab(tabs[i].target) }
+    if (standing) { StandingBar(tabs, last, open); return }
     val inset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(Modifier.padding(start = 20.dp, end = 20.dp, bottom = inset + 10.dp)) {
         when {
@@ -137,6 +140,38 @@ fun BottomBar(route: String, nav: NavHostController) {
         }
     }
 }
+
+/** The bar of a phone on its side: icons above each other, the chosen one in a circle that slides, in the style's own colour. */
+@Composable
+private fun StandingBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
+    val y by animateFloatAsState(selected.toFloat(), spring(dampingRatio = 0.75f, stiffness = 380f), label = "stand")
+    val cell = 58.dp
+    val fill = when (Bam.style) {
+        AppStyle.SOFT -> SolidColor(Bam.Coral)
+        AppStyle.MATTE -> SolidColor(Tone.NIGHT.colors.bg)
+        else -> glassFill()
+    }
+    Box(Modifier.width(60.dp).height(cell * tabs.size + 8.dp).soft(Tone.DEEP, RoundedCornerShape(50), 10.dp).padding(vertical = 4.dp)) {
+        Box(Modifier.align(Alignment.TopCenter).offset { IntOffset(0, ((cell * y) + 6.dp).roundToPx()) }.size(46.dp).clip(CircleShape).background(fill))
+        Column {
+            tabs.forEachIndexed { i, t ->
+                Box(
+                    Modifier.fillMaxWidth().height(cell).clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = t.label) { onOpen(i) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val on = i == selected
+                    Icon(t.icon, t.label, tint = if (on && Bam.style.glass) onGlassFill() else Color.White.copy(alpha = if (on) 1f else 0.75f), modifier = Modifier.size(23.dp))
+                }
+            }
+        }
+    }
+}
+
+private fun glassFill() =
+    if (Bam.style == AppStyle.AURORA) Brush.horizontalGradient(listOf(Color(0xFFFFB070), Color(0xFFFF7B2C)))
+    else Brush.horizontalGradient(listOf(Color(0xFF7FD8C8), Color(0xFFA58AD8)))
+
+private fun onGlassFill() = if (Bam.style == AppStyle.AURORA) Color(0xFF1A1030) else Color(0xFF06181C)
 
 /** A dark pill slides inside the bar to the chosen tab, like a switch. */
 @Composable
@@ -303,10 +338,8 @@ fun NavController.openBook(container: com.bambook.app.AppContainer, id: Long) {
  */
 @Composable
 private fun CapsuleBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
-    val aurora = Bam.style == AppStyle.AURORA
-    val fill = if (aurora) Brush.horizontalGradient(listOf(Color(0xFFFFB070), Color(0xFFFF7B2C)))
-    else Brush.horizontalGradient(listOf(Color(0xFF7FD8C8), Color(0xFFA58AD8)))
-    val onFill = if (aurora) Color(0xFF1A1030) else Color(0xFF06181C)
+    val fill = glassFill()
+    val onFill = onGlassFill()
     Row(
         Modifier.fillMaxWidth().height(68.dp).soft(Tone.DEEP, RoundedCornerShape(50), 12.dp).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,

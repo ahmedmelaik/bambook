@@ -404,9 +404,9 @@ fun QuoteImageSheet(q: Quote, onText: () -> Unit, onDismiss: () -> Unit) {
             Label(s.t("النص", "Text"))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FACES.forEach { f -> Chip(s.t(f.third.first, f.third.second), f.second == o.face) { set(o.copy(face = f.second)) } }
-                RoundButton(if (o.center) Icons.Rounded.FormatAlignCenter else Icons.Rounded.FormatAlignRight, s.t("المحاذاة", "Alignment"), size = 40.dp) { set(o.copy(center = !o.center)) }
-                RoundButton(Icons.Rounded.TextDecrease, s.t("أصغر", "Smaller"), size = 40.dp, enabled = o.scale > 0.71f) { set(o.copy(scale = o.scale - 0.15f)) }
-                RoundButton(Icons.Rounded.TextIncrease, s.t("أكبر", "Larger"), size = 40.dp, enabled = o.scale < 1.44f) { set(o.copy(scale = o.scale + 0.15f)) }
+                RoundButton(if (o.center) Icons.Rounded.FormatAlignCenter else Icons.Rounded.FormatAlignRight, s.t("المحاذاة", "Alignment"), size = 44.dp) { set(o.copy(center = !o.center)) }
+                RoundButton(Icons.Rounded.TextDecrease, s.t("أصغر", "Smaller"), size = 44.dp, enabled = o.scale > 0.71f) { set(o.copy(scale = o.scale - 0.15f)) }
+                RoundButton(Icons.Rounded.TextIncrease, s.t("أكبر", "Larger"), size = 44.dp, enabled = o.scale < 1.44f) { set(o.copy(scale = o.scale + 0.15f)) }
             }
             Label(s.t("الإظهار", "Show"))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

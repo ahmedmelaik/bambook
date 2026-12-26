@@ -1,19 +1,29 @@
 package com.bambook.app.ui.home
 
+import com.bambook.app.ui.components.sideRoom
+import com.bambook.app.ui.components.isLow
+import com.bambook.app.ui.components.isWide
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,9 +34,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PageSize
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -50,7 +57,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,10 +73,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
@@ -103,6 +115,7 @@ import com.bambook.app.ui.stats.minutes
 import com.bambook.app.ui.stats.perDay
 import com.bambook.app.ui.theme.Bam
 import kotlin.math.absoluteValue
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /** Mime types offered in the system file picker. */
@@ -135,79 +148,98 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
     val lastAudio = audiobooks.firstOrNull { it.id == player.bookId } ?: audiobooks.firstOrNull()
     var menu by remember { mutableStateOf(false) }
 
+    val wide = isWide()
+    val side = sideRoom(if (wide) 1000.dp else 640.dp)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(bottom = 180.dp)) {
-        // ================= greeting and two buttons
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            // The hour is read again whenever the app comes back.
-            var hour by remember { mutableIntStateOf(currentHour()) }
-            LifecycleResumeEffect(Unit) {
-                hour = currentHour()
-                onPauseOrDispose { }
-            }
-            val userName by container.settings.userName.collectAsStateWithLifecycle()
-            TypedText(s.greeting(hour, userName), style = MaterialTheme.typography.headlineSmall, color = Bam.Ink, modifier = Modifier.weight(1f).padding(end = 12.dp))
-            val dark = Bam.palette.dark
-            RoundButton(
-                if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, s.t("الوضع الليلي", "Dark mode"), Modifier.padding(end = 14.dp), size = 44.dp,
-            ) { container.settings.setThemeMode(if (dark) "light" else "dark") }
-            Box {
-                RoundButton(Icons.Rounded.MoreHoriz, "menu", size = 44.dp) { menu = true }
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text(s.t("إضافة ملفات كتب", "Add book files")) }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
-                        onClick = { menu = false; pickFiles.launch(BOOK_MIME_TYPES) })
-                    DropdownMenuItem(text = { Text(s.t("استيراد مجلد كتب", "Import a books folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
-                        onClick = { menu = false; pickFolder.launch(null) })
-                    DropdownMenuItem(text = { Text(s.t("الإعدادات واللغة", "Settings & language")) }, leadingIcon = { Icon(Icons.Rounded.Settings, null) },
-                        onClick = { menu = false; nav.navigate(Routes.SETTINGS) })
+        val top: @Composable () -> Unit = {
+            // ================= greeting and two buttons
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                // The hour is read again whenever the app comes back.
+                var hour by remember { mutableIntStateOf(currentHour()) }
+                LifecycleResumeEffect(Unit) {
+                    hour = currentHour()
+                    onPauseOrDispose { }
+                }
+                val userName by container.settings.userName.collectAsStateWithLifecycle()
+                TypedText(s.greeting(hour, userName), style = MaterialTheme.typography.headlineSmall, color = Bam.Ink, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                val dark = Bam.palette.dark
+                RoundButton(
+                    if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, s.t("الوضع الليلي", "Dark mode"), Modifier.padding(end = 14.dp), size = 44.dp,
+                ) { container.settings.setThemeMode(if (dark) "light" else "dark") }
+                Box {
+                    RoundButton(Icons.Rounded.MoreHoriz, "menu", size = 44.dp) { menu = true }
+                    DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text(s.t("إضافة ملفات كتب", "Add book files")) }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
+                            onClick = { menu = false; pickFiles.launch(BOOK_MIME_TYPES) })
+                        DropdownMenuItem(text = { Text(s.t("استيراد مجلد كتب", "Import a books folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
+                            onClick = { menu = false; pickFolder.launch(null) })
+                        DropdownMenuItem(text = { Text(s.t("الإعدادات واللغة", "Settings & language")) }, leadingIcon = { Icon(Icons.Rounded.Settings, null) },
+                            onClick = { menu = false; nav.navigate(Routes.SETTINGS) })
+                    }
                 }
             }
         }
+        val hero: @Composable () -> Unit = {
+            // ================= the books, over the card of the one in the middle
+            if (carousel.isEmpty()) EmptyHero { pickFiles.launch(BOOK_MIME_TYPES) }
+            else BookHero(carousel) { nav.navigate(Routes.reader(it.id)) }
+        }
+        val cards: @Composable () -> Unit = {
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                if (importing != null) {
+                    Text(s.t("جارٍ استيراد: $importing", "Importing: $importing"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, modifier = Modifier.padding(top = 14.dp))
+                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp), color = Bam.Coral, trackColor = Bam.Stroke)
+                }
 
-        // ================= the books, over the card of the one in the middle
-        if (carousel.isEmpty()) EmptyHero { pickFiles.launch(BOOK_MIME_TYPES) }
-        else BookHero(carousel) { nav.navigate(Routes.reader(it.id)) }
+                // ================= the last audiobook
+                NowPlayingCard(
+                    lastAudio, player.isPlaying && player.bookId == lastAudio?.id,
+                    modifier = Modifier.padding(top = 18.dp),
+                    onOpen = { lastAudio?.let { nav.navigate(Routes.player(it.id)) } ?: nav.openTab(Routes.AUDIO) },
+                    onPlay = {
+                        val b = lastAudio
+                        if (b == null) nav.openTab(Routes.AUDIO)
+                        else if (player.bookId == b.id) PlayerConnection.toggle()
+                        else container.appScope.launch { PlayerConnection.play(context, b, container.audio.getTracks(b.id)) }
+                    },
+                )
 
-        Column(Modifier.padding(horizontal = 20.dp)) {
-            if (importing != null) {
-                Text(s.t("جارٍ استيراد: $importing", "Importing: $importing"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, modifier = Modifier.padding(top = 14.dp))
-                LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp), color = Bam.Coral, trackColor = Bam.Stroke)
+                // ================= today's goal and my quotes, side by side
+                val times by remember { container.stats.observe() }.collectAsStateWithLifecycle(emptyList())
+                val goal by container.settings.goalMin.collectAsStateWithLifecycle()
+                val perDay = remember(times) { times.perDay() }
+                val today = java.time.LocalDate.now().toEpochDay()
+                // Nothing from a locked book is shown here
+                val quotes by remember { container.books.observeAllHighlights() }.collectAsStateWithLifecycle(emptyList())
+                val lockedBooks by AppLock.books.collectAsStateWithLifecycle()
+                val last = remember(quotes, lockedBooks) { quotes.filter { it.quote.isNotBlank() && "b${it.bookId}" !in lockedBooks }.maxByOrNull { it.createdAt } }
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    GoalCard(minutes(perDay[today] ?: 0), goal, StatsMath.streak(perDay, goal * 60_000L, today), Modifier.weight(1f).fillMaxHeight()) { nav.navigate(Routes.STATS) }
+                    QuoteCard(last?.quote, quotes.size, Modifier.weight(1f).fillMaxHeight()) { nav.navigate(Routes.QUOTES) }
+                }
             }
-
-            // ================= today's goal
-            val times by remember { container.stats.observe() }.collectAsStateWithLifecycle(emptyList())
-            val goal by container.settings.goalMin.collectAsStateWithLifecycle()
-            val perDay = remember(times) { times.perDay() }
-            val today = java.time.LocalDate.now().toEpochDay()
-            GoalCard(minutes(perDay[today] ?: 0), goal, StatsMath.streak(perDay, goal * 60_000L, today), Modifier.padding(top = 18.dp)) { nav.navigate(Routes.STATS) }
-
-            // ================= the last audiobook
-            NowPlayingCard(
-                lastAudio, player.isPlaying && player.bookId == lastAudio?.id,
-                modifier = Modifier.padding(top = 16.dp),
-                onOpen = { lastAudio?.let { nav.navigate(Routes.player(it.id)) } ?: nav.openTab(Routes.AUDIO) },
-                onPlay = {
-                    val b = lastAudio
-                    if (b == null) nav.openTab(Routes.AUDIO)
-                    else if (player.bookId == b.id) PlayerConnection.toggle()
-                    else container.appScope.launch { PlayerConnection.play(context, b, container.audio.getTracks(b.id)) }
-                },
-            )
-
-            // ================= my quotes; nothing from a locked book is shown here
-            val quotes by remember { container.books.observeAllHighlights() }.collectAsStateWithLifecycle(emptyList())
-            val lockedBooks by AppLock.books.collectAsStateWithLifecycle()
-            val last = remember(quotes, lockedBooks) { quotes.filter { it.quote.isNotBlank() && "b${it.bookId}" !in lockedBooks }.maxByOrNull { it.createdAt } }
-            QuoteCard(last?.quote, last?.let { q -> books.firstOrNull { it.id == q.bookId }?.title }, quotes.size, Modifier.padding(top = 16.dp)) { nav.navigate(Routes.QUOTES) }
+        }
+        // On its side the phone shows the books next to the cards, not above them.
+        if (wide) Row(Modifier.padding(horizontal = side)) {
+            Column(Modifier.weight(1f)) { hero() }
+            Column(Modifier.weight(1f)) {
+                top()
+                cards()
+            }
+        } else Column(Modifier.padding(horizontal = side)) {
+            top()
+            hero()
+            cards()
         }
 
         // ================= recently added, horizontal shelf
         if (books.size > 1) {
             SectionTitle(
-                s.t("أحدث الكتب", "Recently added"), Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 10.dp),
+                s.t("أحدث الكتب", "Recently added"), Modifier.padding(start = 20.dp + side, end = 20.dp + side, top = 24.dp, bottom = 10.dp),
                 action = s.t("الكل", "All"),
             ) { nav.openTab(Routes.library()) }
             val recent = remember(books) { books.sortedByDescending { it.addedAt }.take(12) }
-            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp + side), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(recent, key = { it.id }) { b ->
                     Column(Modifier.width(112.dp).clickable { nav.openBook(container, b.id) }) {
                         Box {
@@ -225,14 +257,18 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
 
 @Composable
 private fun GoalCard(done: Int, goal: Int, streak: Int, modifier: Modifier, onClick: () -> Unit) {
-    Row(modifier.fillMaxWidth().soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-        LitDial((done.toFloat() / goal).coerceIn(0f, 1f), Modifier.size(60.dp)) { Text("$done", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-            Text(if (done >= goal) tr("أكملت هدف اليوم", "Today's goal is done") else tr("هدف اليوم", "Today's goal"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(tr("$done من $goal ${LocalStrings.current.minAr(goal)}", "$done of $goal min"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted)
+    Column(modifier.soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable(onClick = onClick).padding(14.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            LitDial((done.toFloat() / goal).coerceIn(0f, 1f), Modifier.size(60.dp)) { Text("$done", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.Rounded.LocalFireDepartment, tr("أيام متتالية", "Day streak"), tint = if (streak > 0) Bam.Coral else Bam.Muted, modifier = Modifier.size(22.dp))
+            Text("$streak", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp))
         }
-        Icon(Icons.Rounded.LocalFireDepartment, tr("أيام متتالية", "Day streak"), tint = if (streak > 0) Bam.Coral else Bam.Muted, modifier = Modifier.size(22.dp))
-        Text("$streak", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, end = 4.dp))
+        Text(
+            if (done >= goal) tr("أكملت هدف اليوم", "Today's goal is done") else tr("هدف اليوم", "Today's goal"),
+            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp),
+        )
+        Text(tr("$done من $goal ${LocalStrings.current.minAr(goal)}", "$done of $goal min"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1)
     }
 }
 
@@ -253,19 +289,25 @@ private val CARD_TOP = 148.dp
 private fun BookHero(books: List<Book>, onOpen: (Book) -> Unit) {
     val s = LocalStrings.current
     val context = LocalContext.current
+    val k = if (isLow()) 0.52f else 1f
+    val coverW = COVER_W * k
+    val coverH = COVER_H * k
+    val cardTop = CARD_TOP * k
     // With enough books the row has no end, so there are covers on both sides from the start.
     val endless = books.size >= 5
-    val first = if (endless) books.size * 500 else 0
-    val pager = rememberPagerState(first) { if (endless) books.size * 1000 else books.size }
     val scope = rememberCoroutineScope()
+    // The place in the row: 0 is the first book, 0.5 is half way to the second.
+    val at = remember { Animatable(0f) }
+    LaunchedEffect(books.size) { if (endless) at.updateBounds(null, null) else at.updateBounds(0f, books.size - 1f) }
     // The book just read moves to the front: show it again.
-    LaunchedEffect(books.first().id, endless) { pager.scrollToPage(first) }
-    val book = books[pager.currentPage % books.size]
+    LaunchedEffect(books.first().id) { at.snapTo(0f) }
+    val middle by remember { derivedStateOf { at.value.roundToInt() } }
+    val book = books[middle.mod(books.size)]
 
-    Box(Modifier.fillMaxWidth().padding(top = 20.dp)) {
+    Box(Modifier.fillMaxWidth().padding(top = if (k < 1f) 10.dp else 20.dp)) {
         Column(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = CARD_TOP).soft(Tone.CARD, RoundedCornerShape(30.dp), 7.dp)
-                .padding(start = 20.dp, end = 20.dp, top = COVER_H - CARD_TOP + 14.dp, bottom = 18.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = cardTop).soft(Tone.CARD, RoundedCornerShape(30.dp), 7.dp)
+                .padding(start = 20.dp, end = 20.dp, top = coverH - cardTop + 14.dp, bottom = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(book.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -287,32 +329,38 @@ private fun BookHero(books: List<Book>, onOpen: (Book) -> Unit) {
             HeroButton(if (begun) s.t("تابع القراءة", "Continue reading") else s.t("ابدأ القراءة", "Start reading"), Icons.AutoMirrored.Rounded.MenuBook) { onOpen(book) }
         }
 
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            HorizontalPager(
-                pager, Modifier.fillMaxWidth().height(COVER_H), pageSize = PageSize.Fixed(PITCH),
-                contentPadding = PaddingValues(horizontal = ((maxWidth - PITCH) / 2).coerceAtLeast(0.dp)), beyondViewportPageCount = 2,
-            ) { page ->
-                val b = books[page % books.size]
-                Box(
-                    Modifier.zIndex(-(page - pager.currentPage).absoluteValue.toFloat()).fillMaxSize().graphicsLayer {
-                        val away = ((pager.currentPage - page) + pager.currentPageOffsetFraction).absoluteValue
+        // Drawn by hand, not with a pager: the covers are wider than the steps between them.
+        val pitch = with(LocalDensity.current) { (PITCH * k).toPx() } * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+        Box(
+            Modifier.fillMaxWidth().height(coverH).draggable(
+                rememberDraggableState { d -> scope.launch { at.snapTo(at.value - d / pitch) } }, Orientation.Horizontal,
+                onDragStopped = { speed ->
+                    val now = at.value.roundToInt()
+                    val end = (at.value - speed / pitch * 0.12f).roundToInt().coerceIn(now - 3, now + 3)
+                    at.animateTo((if (endless) end else end.coerceIn(0, books.size - 1)).toFloat(), spring(dampingRatio = 0.85f, stiffness = 260f))
+                },
+            ),
+            contentAlignment = Alignment.Center,
+        ) {
+            for (i in middle - 3..middle + 3) if (endless || i in books.indices) key(i) {
+                val b = books[i.mod(books.size)]
+                val shape = RoundedCornerShape(18.dp)
+                Cover(
+                    b.coverPath, b.title, author = b.author, radius = 18.dp,
+                    modifier = Modifier.zIndex(-(i - middle).absoluteValue.toFloat()).requiredSize(coverW, coverH).graphicsLayer {
+                        val away = (i - at.value).absoluteValue
                         val near = away.coerceAtMost(1f)
                         val far = (away - 1f).coerceIn(0f, 1f)
                         val sc = lerp(lerp(1f, 0.81f, near), 0.67f, far)
                         scaleX = sc
                         scaleY = sc
+                        translationX = (i - at.value) * pitch
                         translationY = -(9.5.dp.toPx() * near + 2.dp.toPx() * far)
+                        alpha = (3f - away).coerceIn(0f, 1f)
+                    }.shadow(10.dp, shape).clip(shape).clickable(onClickLabel = b.title) {
+                        if (i == middle) onOpen(b) else scope.launch { at.animateTo(i.toFloat(), spring(dampingRatio = 0.85f, stiffness = 260f)) }
                     },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val shape = RoundedCornerShape(18.dp)
-                    Cover(
-                        b.coverPath, b.title, author = b.author, radius = 18.dp,
-                        modifier = Modifier.requiredSize(COVER_W, COVER_H).shadow(10.dp, shape).clip(shape).clickable(onClickLabel = b.title) {
-                            if (page == pager.currentPage) onOpen(b) else scope.launch { pager.animateScrollToPage(page) }
-                        },
-                    )
-                }
+                )
             }
         }
     }
@@ -338,19 +386,18 @@ private fun HeroButton(text: String, icon: ImageVector, onClick: () -> Unit) {
 
 /** The last thing the reader highlighted, in their own page's words. */
 @Composable
-private fun QuoteCard(quote: String?, book: String?, count: Int, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.fillMaxWidth().soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable(onClick = onClick).padding(16.dp)) {
+private fun QuoteCard(quote: String?, count: Int, modifier: Modifier, onClick: () -> Unit) {
+    Column(modifier.soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable(onClick = onClick).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.FormatQuote, null, tint = Bam.Coral, modifier = Modifier.size(24.dp))
-            Text(tr("اقتباساتي", "My quotes"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(horizontal = 12.dp), maxLines = 1)
+            Text(tr("اقتباساتي", "My quotes"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(horizontal = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (count > 0) Text("$count", style = MaterialTheme.typography.titleSmall, color = Bam.Muted)
         }
         Text(
             quote ?: tr("اضغط مطولًا على كلمة داخل الكتاب، ثم اختر لونًا لتظليلها.", "Long-press a word in a book, then pick a colour to highlight it."),
             style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content), color = if (quote == null) Bam.Muted else Bam.Ink,
-            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         )
-        if (quote != null && !book.isNullOrBlank()) Text(book, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
     }
 }
 

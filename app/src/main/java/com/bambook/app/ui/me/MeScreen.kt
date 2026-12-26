@@ -1,5 +1,7 @@
 package com.bambook.app.ui.me
 
+import com.bambook.app.ui.components.sideRoom
+import com.bambook.app.ui.components.isWide
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -82,7 +84,7 @@ fun MeScreen(container: AppContainer, nav: NavController) {
     if (picking) RandomPickDialog(container, nav) { picking = false }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 180.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 20.dp + sideRoom(if (isWide()) 1000.dp else 640.dp)).padding(top = 12.dp, bottom = 180.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -90,26 +92,36 @@ fun MeScreen(container: AppContainer, nav: NavController) {
             RoundButton(Icons.Rounded.Settings, s.t("الإعدادات", "Settings"), size = 44.dp) { nav.navigate(Routes.SETTINGS) }
         }
 
-        WeekCard(container, nav, reading = books.count { it.progress > 0.005f && it.progress < 0.98f }, finished = books.count { it.progress >= 0.98f }, s)
-
-        Group {
-            val due = words.count { it.due <= System.currentTimeMillis() }
-            LineRow(Icons.Rounded.FormatQuote, s.t("اقتباساتي", "My quotes"), "${quotes.size}") { nav.navigate(Routes.QUOTES) }
-            Divide()
-            LineRow(Icons.Rounded.Spellcheck, s.t("كلماتي", "My words"), if (due > 0) s.t("للمراجعة: $due", "To practise: $due") else "${words.size}") { nav.navigate(Routes.WORDS) }
-            Divide()
-            LineRow(Icons.Rounded.BookmarkAdd, s.t("أريد قراءته", "Want to read"), "${wishes.size}") { nav.navigate(Routes.WISHES) }
-            Divide()
-            LineRow(Icons.Rounded.Favorite, s.t("المفضلة", "Favorites"), "${books.count { it.favorite }}") { nav.navigate(Routes.library("fav")) }
+        val week: @Composable () -> Unit = {
+            WeekCard(container, nav, reading = books.count { it.progress > 0.005f && it.progress < 0.98f }, finished = books.count { it.progress >= 0.98f }, s)
         }
+        val lists: @Composable () -> Unit = {
+            Group {
+                val due = words.count { it.due <= System.currentTimeMillis() }
+                LineRow(Icons.Rounded.FormatQuote, s.t("اقتباساتي", "My quotes"), "${quotes.size}") { nav.navigate(Routes.QUOTES) }
+                Divide()
+                LineRow(Icons.Rounded.Spellcheck, s.t("كلماتي", "My words"), if (due > 0) s.t("للمراجعة: $due", "To practise: $due") else "${words.size}") { nav.navigate(Routes.WORDS) }
+                Divide()
+                LineRow(Icons.Rounded.BookmarkAdd, s.t("أريد قراءته", "Want to read"), "${wishes.size}") { nav.navigate(Routes.WISHES) }
+                Divide()
+                LineRow(Icons.Rounded.Favorite, s.t("المفضلة", "Favorites"), "${books.count { it.favorite }}") { nav.navigate(Routes.library("fav")) }
+            }
 
-        Group {
-            LineRow(Icons.Rounded.Casino, s.t("كتاب عشوائي", "A random book"), "") { picking = true }
-            Divide()
-            val paper by container.settings.paper.collectAsStateWithLifecycle()
-            LineRow(Icons.Rounded.Contrast, s.t("وضع الورق", "Paper mode"), "", end = {
-                Switch(paper, { container.settings.setPaper(it) }, colors = SwitchDefaults.colors(checkedTrackColor = Bam.Coral), modifier = Modifier.height(24.dp))
-            }) { container.settings.setPaper(!paper) }
+            Group {
+                LineRow(Icons.Rounded.Casino, s.t("كتاب عشوائي", "A random book"), "") { picking = true }
+                Divide()
+                val paper by container.settings.paper.collectAsStateWithLifecycle()
+                LineRow(Icons.Rounded.Contrast, s.t("وضع الورق", "Paper mode"), "", end = {
+                    Switch(paper, { container.settings.setPaper(it) }, colors = SwitchDefaults.colors(checkedTrackColor = Bam.Coral), modifier = Modifier.height(24.dp))
+                }) { container.settings.setPaper(!paper) }
+            }
+        }
+        if (isWide()) Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.weight(1f)) { week() }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(20.dp)) { lists() }
+        } else {
+            week()
+            lists()
         }
     }
 }

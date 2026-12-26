@@ -149,9 +149,9 @@ fun StatsScreen(container: AppContainer, nav: NavController) {
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            RoundButton(Icons.Rounded.Remove, s.t("تقليل الهدف", "Lower the goal"), size = 40.dp) { container.settings.setGoal(goal - 5) }
+            RoundButton(Icons.Rounded.Remove, s.t("تقليل الهدف", "Lower the goal"), size = 44.dp) { container.settings.setGoal(goal - 5) }
             Text(s.t("الهدف: $goal ${s.minAr(goal)} يوميًا", "Goal: $goal min a day"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp))
-            RoundButton(Icons.Rounded.Add, s.t("زيادة الهدف", "Raise the goal"), size = 40.dp) { container.settings.setGoal(goal + 5) }
+            RoundButton(Icons.Rounded.Add, s.t("زيادة الهدف", "Raise the goal"), size = 44.dp) { container.settings.setGoal(goal + 5) }
         }
         val streak = StatsMath.streak(byDay, goalMs, today.toEpochDay())
         Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

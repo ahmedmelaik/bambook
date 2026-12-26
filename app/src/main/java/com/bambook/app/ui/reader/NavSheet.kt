@@ -84,7 +84,7 @@ fun NavSheet(
                             if (h.note.isNotBlank()) Text(h.note, style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                             Text("${h.label} • ${(h.progress * 100).toInt()}%", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                         }
-                        Box(Modifier.size(42.dp).clip(CircleShape).clickable { onEditHighlight(h) }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(44.dp).clip(CircleShape).clickable { onEditHighlight(h) }, contentAlignment = Alignment.Center) {
                             Icon(Icons.Rounded.Edit, s.t("تعديل", "Edit"), tint = Bam.Muted, modifier = Modifier.size(18.dp))
                         }
                     }
@@ -114,7 +114,7 @@ fun NavSheet(
                                 color = Bam.Muted, style = MaterialTheme.typography.labelSmall,
                             )
                         }
-                        Box(Modifier.size(34.dp).clip(CircleShape).clickable { onDeleteBookmark(b) }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(44.dp).clip(CircleShape).clickable { onDeleteBookmark(b) }, contentAlignment = Alignment.Center) {
                             Icon(Icons.Rounded.Close, s.t("حذف", "Delete"), tint = Bam.Muted, modifier = Modifier.size(18.dp))
                         }
                     }
