@@ -17,7 +17,7 @@ ID=$(adb shell "sqlite3 $D/databases/bambook.db \"select id from books where tit
 printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><long name="t%s" value="5650000" /><float name="g%s" value="0.42" /><string name="c%s">الفصل الرابع</string></map>\n' $ID $ID $ID > pace.xml
 adb push pace.xml /data/local/tmp/pace.xml; adb shell "cp /data/local/tmp/pace.xml $D/shared_prefs/pace.xml"; own "$D/shared_prefs/pace.xml $D/databases/*"
 H(){ adb shell input swipe $1 600 $2 600 $3; }
-look SOFT light; shot 01-start 5; H 700 420 400; shot 02-drag-left; H 420 700 400; shot 03-drag-back; H 420 700 400; shot 04-drag-right; H 800 200 120; shot 05-fling
+look SOFT light; shot 01-start 5; H 700 420 400; shot 02-drag-left; H 420 700 400; shot 03-drag-back; H 420 700 400; shot 04-drag-right; H 800 200 120; shot 05-fling; adb shell 'input motionevent DOWN 700 600; for x in 680 640 600 570 550; do input motionevent MOVE $x 600; done'; shot 05b-held 1; adb shell input motionevent UP 550 600; shot 05c-let-go
 adb shell input tap 250 600; shot 06-tap-side
 adb shell input swipe 540 1900 540 1300 600; shot 06b-home-down
 tap المكتبة; adb shell input swipe 540 1900 540 1100 500; shot 07-library

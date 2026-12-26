@@ -4,19 +4,23 @@ import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,9 +31,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PageSize
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -53,7 +54,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,10 +70,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
@@ -106,6 +112,7 @@ import com.bambook.app.ui.stats.minutes
 import com.bambook.app.ui.stats.perDay
 import com.bambook.app.ui.theme.Bam
 import kotlin.math.absoluteValue
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /** Mime types offered in the system file picker. */
@@ -263,12 +270,14 @@ private fun BookHero(books: List<Book>, onOpen: (Book) -> Unit) {
     val context = LocalContext.current
     // With enough books the row has no end, so there are covers on both sides from the start.
     val endless = books.size >= 5
-    val first = if (endless) books.size * 500 else 0
-    val pager = rememberPagerState(first) { if (endless) books.size * 1000 else books.size }
     val scope = rememberCoroutineScope()
+    // The place in the row: 0 is the first book, 0.5 is half way to the second.
+    val at = remember { Animatable(0f) }
+    LaunchedEffect(books.size) { if (endless) at.updateBounds(null, null) else at.updateBounds(0f, books.size - 1f) }
     // The book just read moves to the front: show it again.
-    LaunchedEffect(books.first().id, endless) { pager.scrollToPage(first) }
-    val book = books[pager.currentPage % books.size]
+    LaunchedEffect(books.first().id) { at.snapTo(0f) }
+    val middle by remember { derivedStateOf { at.value.roundToInt() } }
+    val book = books[middle.mod(books.size)]
 
     Box(Modifier.fillMaxWidth().padding(top = 20.dp)) {
         Column(
@@ -295,32 +304,38 @@ private fun BookHero(books: List<Book>, onOpen: (Book) -> Unit) {
             HeroButton(if (begun) s.t("تابع القراءة", "Continue reading") else s.t("ابدأ القراءة", "Start reading"), Icons.AutoMirrored.Rounded.MenuBook) { onOpen(book) }
         }
 
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            HorizontalPager(
-                pager, Modifier.fillMaxWidth().height(COVER_H), pageSize = PageSize.Fixed(PITCH),
-                contentPadding = PaddingValues(horizontal = ((maxWidth - PITCH) / 2).coerceAtLeast(0.dp)), beyondViewportPageCount = 2,
-            ) { page ->
-                val b = books[page % books.size]
-                Box(
-                    Modifier.zIndex(-(page - pager.currentPage).absoluteValue.toFloat()).fillMaxSize().graphicsLayer {
-                        val away = ((pager.currentPage - page) + pager.currentPageOffsetFraction).absoluteValue
+        // Drawn by hand, not with a pager: the covers are wider than the steps between them.
+        val pitch = with(LocalDensity.current) { PITCH.toPx() } * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+        Box(
+            Modifier.fillMaxWidth().height(COVER_H).draggable(
+                rememberDraggableState { d -> scope.launch { at.snapTo(at.value - d / pitch) } }, Orientation.Horizontal,
+                onDragStopped = { speed ->
+                    val now = at.value.roundToInt()
+                    val end = (at.value - speed / pitch * 0.12f).roundToInt().coerceIn(now - 3, now + 3)
+                    at.animateTo((if (endless) end else end.coerceIn(0, books.size - 1)).toFloat(), spring(dampingRatio = 0.85f, stiffness = 260f))
+                },
+            ),
+            contentAlignment = Alignment.Center,
+        ) {
+            for (i in middle - 3..middle + 3) if (endless || i in books.indices) key(i) {
+                val b = books[i.mod(books.size)]
+                val shape = RoundedCornerShape(18.dp)
+                Cover(
+                    b.coverPath, b.title, author = b.author, radius = 18.dp,
+                    modifier = Modifier.zIndex(-(i - middle).absoluteValue.toFloat()).requiredSize(COVER_W, COVER_H).graphicsLayer {
+                        val away = (i - at.value).absoluteValue
                         val near = away.coerceAtMost(1f)
                         val far = (away - 1f).coerceIn(0f, 1f)
                         val sc = lerp(lerp(1f, 0.81f, near), 0.67f, far)
                         scaleX = sc
                         scaleY = sc
+                        translationX = (i - at.value) * pitch
                         translationY = -(9.5.dp.toPx() * near + 2.dp.toPx() * far)
+                        alpha = (3f - away).coerceIn(0f, 1f)
+                    }.shadow(10.dp, shape).clip(shape).clickable(onClickLabel = b.title) {
+                        if (i == middle) onOpen(b) else scope.launch { at.animateTo(i.toFloat(), spring(dampingRatio = 0.85f, stiffness = 260f)) }
                     },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val shape = RoundedCornerShape(18.dp)
-                    Cover(
-                        b.coverPath, b.title, author = b.author, radius = 18.dp,
-                        modifier = Modifier.requiredSize(COVER_W, COVER_H).shadow(10.dp, shape).clip(shape).clickable(onClickLabel = b.title) {
-                            if (page == pager.currentPage) onOpen(b) else scope.launch { pager.animateScrollToPage(page) }
-                        },
-                    )
-                }
+                )
             }
         }
     }
