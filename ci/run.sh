@@ -29,5 +29,5 @@ tap صفحتي; shot 22-land-me; tap المكتبة; shot 23-land-library; tap �
 adb shell input keyevent BACK; sleep 1; tap صفحتي; tap "كل الإحصائيات"; shot 26-land-stats; adb shell input keyevent BACK; sleep 1; tap الإعدادات; shot 27-land-settings; adb shell input keyevent BACK
 sleep 1; tap المكتبة; tap "بيت الريح"; shot 28-land-book; tap "متابعة القراءة"; shot 29-land-reader 8; adb shell input tap 1200 540; shot 30-land-reader-buttons
 look LOTUS dark; shot 31-land-green-night
-adb shell pm clear $A >/dev/null; adb shell pm grant $A android.permission.POST_NOTIFICATIONS; start; shot 32-land-welcome; tap Start; shot 33-land-welcome2; adb shell settings put system user_rotation 0
+adb shell pm clear $A >/dev/null; adb shell pm grant $A android.permission.POST_NOTIFICATIONS; start; adb shell settings put system user_rotation 0; sleep 2; adb shell settings put system user_rotation 1; sleep 2; shot 32-land-welcome; tap Start; shot 33-land-welcome2; adb shell settings put system user_rotation 0
 adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal" -A14 | grep -v UiAutomation | head -60 > shots/log.txt; exit 0

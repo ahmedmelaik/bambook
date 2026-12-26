@@ -42,6 +42,13 @@ fun sideRoom(max: Dp = 640.dp): Dp {
 @Composable
 fun Centred(content: @Composable () -> Unit) = Box(Modifier.fillMaxSize().padding(horizontal = sideRoom())) { content() }
 
+/** Width of the tab bar when it stands at the side, with the gap next to it. */
+val RAIL = 74.dp
+
+/** A tab's screen: on a low window the tab bar stands at its side, so that it hides nothing. */
+@Composable
+fun BesideBar(content: @Composable () -> Unit) = Box(Modifier.fillMaxSize().padding(start = if (isLow()) RAIL else 0.dp)) { content() }
+
 /** Keeps panels over a book clear of the camera and the buttons at the sides. */
 @Composable
 fun Modifier.clearSides(): Modifier = windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal))

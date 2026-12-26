@@ -1,5 +1,9 @@
 package com.bambook.app.ui
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.bambook.app.ui.components.clearSides
+import com.bambook.app.ui.components.isLow
+import com.bambook.app.ui.components.BesideBar
 import androidx.compose.foundation.layout.widthIn
 import com.bambook.app.ui.components.Centred
 import androidx.compose.runtime.setValue
@@ -197,18 +201,18 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
     Surface(Modifier.fillMaxSize(), color = Bam.Cream, contentColor = Bam.Ink) { Box(Modifier.fillMaxSize()) {
         if (Bam.style.glass) com.bambook.app.ui.theme.Backdrop(Bam.style, Bam.palette.dark)
         NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.fillMaxSize()) {
-            composable(Routes.HOME) { HomeScreen(container, nav) }
+            composable(Routes.HOME) { BesideBar { HomeScreen(container, nav) } }
             composable(Routes.LIBRARY, arguments = listOf(navArgument("filter") { type = NavType.StringType; defaultValue = "" })) {
-                LibraryScreen(container, nav, it.arguments?.getString("filter").orEmpty())
+                BesideBar { LibraryScreen(container, nav, it.arguments?.getString("filter").orEmpty()) }
             }
             composable(Routes.ENRICH) { Centred { EnrichScreen(container) { nav.popBackStack() } } }
-            composable(Routes.AUDIO) { AudioLibraryScreen(container, nav) }
+            composable(Routes.AUDIO) { BesideBar { AudioLibraryScreen(container, nav) } }
             composable(Routes.SETTINGS) { Centred { SettingsScreen(container, onBack = { nav.popBackStack() }, onAbout = { nav.navigate(Routes.ABOUT) }) } }
             composable(Routes.ABOUT) { Centred { com.bambook.app.ui.about.AboutScreen(nav) } }
             composable(Routes.ABOUT_PAGE, arguments = listOf(navArgument("page") { type = NavType.StringType })) {
                 Centred { com.bambook.app.ui.about.AboutPageScreen(com.bambook.app.ui.about.AboutPage.valueOf(it.arguments!!.getString("page")!!)) { nav.popBackStack() } }
             }
-            composable(Routes.ME) { com.bambook.app.ui.me.MeScreen(container, nav) }
+            composable(Routes.ME) { BesideBar { com.bambook.app.ui.me.MeScreen(container, nav) } }
             composable(Routes.STATS) { Centred { StatsScreen(container, nav) } }
             composable(Routes.WORDS) { Centred { WordsScreen(nav) } }
             composable(Routes.WISHES) { Centred { WishScreen(container, nav) } }
@@ -250,6 +254,11 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             else androidx.compose.ui.graphics.SolidColor(Bam.Cream),
         ))
 
+        // A low window has no height to spare: the bar stands at the side there.
+        val low = isLow()
+        if (low) AnimatedVisibility(showBar, Modifier.align(Alignment.CenterStart).clearSides().padding(start = 14.dp, top = 18.dp), enter = fadeIn(), exit = fadeOut()) {
+            BottomBar(route, nav, standing = true)
+        }
         AnimatedVisibility(
             visible = showBar,
             enter = slideInVertically(spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn(),
@@ -262,7 +271,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
                         MiniPlayer(player, onOpen = { nav.navigate(Routes.player(player.bookId)) })
                     }
                 }
-                BottomBar(route, nav)
+                if (low) Box(Modifier.navigationBarsPadding().padding(bottom = 4.dp)) else BottomBar(route, nav)
             }
         }
         com.bambook.app.ui.reader.LookupHost()

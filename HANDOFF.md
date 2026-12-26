@@ -193,5 +193,5 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 - Quotes of locked books are never shown on Home.
 - No text in the app is smaller than 12 sp (`bodySmall` and `labelSmall` were 11 and 10).
 - **All Arabic is formal (fusha), never dialect** (owner's rule). Counted words: `Strings.books`, `minAr`, `left`.
-- **Landscape** (`components/Wide.kt`): `isWide()` puts Home, My page, the player and the first-run pages in two columns; `Centred` (in `BambookRoot`) keeps one-column screens at most 640 dp wide and clear of the camera; the tab bar is at most 480 dp.
+- **Landscape** (`components/Wide.kt`): `isWide()` puts Home, My page, the player and the first-run pages in two columns; `Centred` (in `BambookRoot`) keeps one-column screens at most 640 dp wide and clear of the camera; the tab bar is at most 480 dp, and stands at the side (`StandingBar`, `BesideBar`) when the window is low (`isLow()`).
 - The carousel is drawn by hand in `BookHero`: a `HorizontalPager` with covers wider than its pages did not turn on a swipe.
