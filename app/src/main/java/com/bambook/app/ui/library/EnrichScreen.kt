@@ -110,7 +110,7 @@ fun EnrichScreen(container: AppContainer, onBack: () -> Unit) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
             ProgressLine(st.done.toFloat() / st.items.size, Modifier.fillMaxWidth())
             Text(
-                s.t("تم البحث عن ${st.done} من ${st.items.size}", "Checked ${st.done} of ${st.items.size}") + (if (st.saved > 0) s.t(" • حُفظ ${st.saved}", " • saved ${st.saved}") else ""),
+                s.t("اكتمل البحث عن ${st.done} من ${st.items.size}", "Checked ${st.done} of ${st.items.size}") + (if (st.saved > 0) s.t(" • حُفظ ${st.saved}", " • saved ${st.saved}") else ""),
                 color = Bam.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp),
             )
             if (st.offline) Text(s.t("انقطع الاتصال، اضغط على التحديث وحاول مرة أخرى", "The connection dropped, refresh to try again"), color = Bam.Coral, style = MaterialTheme.typography.bodySmall)

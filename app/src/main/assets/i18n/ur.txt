@@ -790,3 +790,12 @@ Paper mode	کاغذ موڈ
 Back to colours	رنگوں پر واپس
 Paper mode: the whole app in shades of grey	کاغذ موڈ: پوری ایپ سرمئی رنگوں میں
 One button turns the whole app grey, like ink running over the page.	ایک بٹن پوری ایپ کو سرمئی کر دیتا ہے، جیسے صفحے پر سیاہی پھیل رہی ہو۔
+My page	میرا صفحہ
+Chapter {0}	باب {0}
+{0} min left	{0} منٹ باقی
+{0} h left	{0} گھنٹے باقی
+{0} h {1} min left	{0} گھنٹے {1} منٹ باقی
+All statistics	تمام اعداد و شمار
+1 day	1 دن
+A new Home	نیا ہوم
+Your books in the middle, and a page of your own for quotes, words and goals.	آپ کی کتابیں درمیان میں، اور اقتباسات، الفاظ اور اہداف کے لیے آپ کا اپنا صفحہ۔

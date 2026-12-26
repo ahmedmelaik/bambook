@@ -40,7 +40,34 @@ class Strings(val lang: AppLang) {
     }
     fun greeting(hour: Int, name: String = ""): String {
         val hello = if (hour in 4..11) t("صباح الخير", "Good morning") else if (hour in 12..16) t("مساء الخير", "Good afternoon") else t("مساء الخير", "Good evening")
-        return if (name.isBlank()) hello else hello + (if (isRtl) "، " else ", ") + name
+        return if (name.isBlank()) hello else hello + comma + name
+    }
+    val comma get() = if (isRtl) "، " else ", "
+
+    /** The Arabic word after a number of minutes: "5 دقائق", "30 دقيقة". */
+    fun minAr(n: Int) = if (n % 100 in 3..10) "دقائق" else "دقيقة"
+
+    /** Time still needed: "المتبقي ساعتان و10 دقائق". */
+    fun left(ms: Long): String {
+        val all = ((ms + 30_000) / 60_000).toInt().coerceAtLeast(1)
+        val h = all / 60
+        val m = all % 60
+        val hours = when {
+            h == 1 -> "ساعة"
+            h == 2 -> "ساعتان"
+            h % 100 in 3..10 -> "$h ساعات"
+            else -> "$h ساعة"
+        }
+        val minutes = when (m) {
+            1 -> "دقيقة"
+            2 -> "دقيقتان"
+            else -> "$m ${minAr(m)}"
+        }
+        return when {
+            h == 0 -> t("المتبقي $minutes", "$m min left")
+            m == 0 -> t("المتبقي $hours", "$h h left")
+            else -> t("المتبقي $hours و$minutes", "$h h $m min left")
+        }
     }
     fun part(i: Int) = t("الجزء $i", "Part $i")
     fun books(n: Int) = t(
@@ -48,6 +75,7 @@ class Strings(val lang: AppLang) {
             n == 1 -> "كتاب واحد"
             n == 2 -> "كتابان"
             n % 100 in 3..10 -> "$n كتب"
+            n % 100 >= 11 -> "$n كتابًا"
             else -> "$n كتاب"
         },
         if (n == 1) "1 book" else "$n books",

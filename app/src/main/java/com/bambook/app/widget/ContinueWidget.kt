@@ -92,7 +92,7 @@ open class ContinueWidget : AppWidgetProvider() {
                 val g = if (s.isAr) arabic(goal) else goal.toString()
                 v.setTextViewText(
                     R.id.widget_today,
-                    if (minutes >= goal) s.t("أتممت هدف اليوم: $n دقيقة", "Today's goal done: $n min") else s.t("اليوم: $n من $g دقيقة", "Today: $n of $g min"),
+                    if (minutes >= goal) s.t("أتممت هدف اليوم: $n ${s.minAr(minutes)}", "Today's goal done: $n min") else s.t("اليوم: $n من $g ${s.minAr(goal)}", "Today: $n of $g min"),
                 )
                 v.setTextColor(R.id.widget_today, if (dark) 0xFFECE6DC.toInt() else 0xFF1F2321.toInt())
                 v.setProgressBar(R.id.widget_goal, goal, minutes.coerceAtMost(goal), false)

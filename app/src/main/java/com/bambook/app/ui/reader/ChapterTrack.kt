@@ -34,10 +34,10 @@ internal fun leftInChapter(s: Strings, pagesLeft: Int, perPage: Float): String {
     val min = (pagesLeft * perPage / 60f).roundToInt()
     return when {
         min < 1 -> s.t("أقل من دقيقة في الفصل", "Under a minute left in the chapter")
-        min == 1 -> s.t("باقي دقيقة في الفصل", "1 minute left in the chapter")
-        min == 2 -> s.t("باقي دقيقتان في الفصل", "2 minutes left in the chapter")
-        min in 3..10 -> s.t("باقي $min دقائق في الفصل", "$min minutes left in the chapter")
-        else -> s.t("باقي $min دقيقة في الفصل", "$min minutes left in the chapter")
+        min == 1 -> s.t("بقيت دقيقة واحدة في الفصل", "1 minute left in the chapter")
+        min == 2 -> s.t("بقيت دقيقتان في الفصل", "2 minutes left in the chapter")
+        min in 3..10 -> s.t("بقيت $min دقائق في الفصل", "$min minutes left in the chapter")
+        else -> s.t("بقيت $min دقيقة في الفصل", "$min minutes left in the chapter")
     }
 }
 

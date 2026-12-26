@@ -790,3 +790,12 @@ Paper mode	حالت کاغذ
 Back to colours	بازگشت به رنگ‌ها
 Paper mode: the whole app in shades of grey	حالت کاغذ: همهٔ برنامه در سایه‌های خاکستری
 One button turns the whole app grey, like ink running over the page.	با یک دکمه همهٔ برنامه خاکستری می‌شود، مانند مرکبی که روی صفحه پخش شود.
+My page	صفحهٔ من
+Chapter {0}	فصل {0}
+{0} min left	{0} دقیقه مانده
+{0} h left	{0} ساعت مانده
+{0} h {1} min left	{0} ساعت و {1} دقیقه مانده
+All statistics	همهٔ آمار
+1 day	۱ روز
+A new Home	خانهٔ تازه
+Your books in the middle, and a page of your own for quotes, words and goals.	کتاب‌هایتان در میان صفحه، و صفحه‌ای ویژهٔ شما برای نقل‌قول‌ها، واژه‌ها و هدف‌ها.

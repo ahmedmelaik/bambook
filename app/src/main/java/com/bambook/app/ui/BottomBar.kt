@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -120,6 +121,7 @@ fun BottomBar(route: String, nav: NavHostController) {
         Tab(Routes.HOME, Routes.HOME, tr("الرئيسية", "Home"), Icons.Rounded.Home),
         Tab("library", Routes.library(), tr("المكتبة", "Library"), Icons.Rounded.AutoStories),
         Tab(Routes.AUDIO, Routes.AUDIO, tr("صوتيات", "Audio"), Icons.Rounded.Headphones),
+        Tab(Routes.ME, Routes.ME, tr("صفحتي", "My page"), Icons.Rounded.Person),
     )
     val match = tabs.indexOfFirst { route == it.route || (it.route == "library" && route.startsWith("library")) }
     // While the bar slides away (opening a book) the route is none of the tabs: stay where we are.
@@ -198,7 +200,7 @@ private fun BallBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
 
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val dip = 26.dp
-    val side = 20.dp
+    val side = 14.dp
     val barColor = Tone.DEEP.colors.bg
     BoxWithConstraints(Modifier.fillMaxWidth().height(dip + 64.dp)) {
         val density = LocalDensity.current
@@ -311,7 +313,7 @@ private fun CapsuleBar(tabs: List<Tab>, selected: Int, onOpen: (Int) -> Unit) {
     ) {
         tabs.forEachIndexed { i, t ->
             val on = i == selected
-            val grow by animateFloatAsState(if (on) 2.3f else 1f, spring(dampingRatio = 0.7f, stiffness = 420f), label = "tab")
+            val grow by animateFloatAsState(if (on) 2.1f else 1f, spring(dampingRatio = 0.7f, stiffness = 420f), label = "tab")
             val show by animateFloatAsState(if (on) 1f else 0f, tween(220), label = "fill")
             Row(
                 Modifier.weight(grow).fillMaxHeight().clip(RoundedCornerShape(50))

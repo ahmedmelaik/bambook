@@ -96,7 +96,7 @@ fun minutes(ms: Long): Int = (ms / 60_000).toInt()
 /** "45 دقيقة" or "3 س 20 د". */
 fun spell(ms: Long, s: Strings): String {
     val m = minutes(ms)
-    return if (m < 60) s.t("$m دقيقة", "$m min") else if (m % 60 == 0) s.t("${m / 60} س", "${m / 60} h") else s.t("${m / 60} س ${m % 60} د", "${m / 60} h ${m % 60} min")
+    return if (m < 60) s.t("$m ${s.minAr(m)}", "$m min") else if (m % 60 == 0) s.t("${m / 60} س", "${m / 60} h") else s.t("${m / 60} س ${m % 60} د", "${m / 60} h ${m % 60} min")
 }
 
 fun Iterable<DailyTime>.perDay(): Map<Long, Long> = groupBy { it.day }.mapValues { (_, v) -> v.sumOf { it.ms } }
@@ -144,13 +144,13 @@ fun StatsScreen(container: AppContainer, nav: NavController) {
             LitDial((now.toFloat() / goalMs).coerceIn(0f, 1f), Modifier.size(224.dp)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("${minutes(now)}", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
-                    Text(s.t("من $goal دقيقة اليوم", "of $goal min today"), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+                    Text(s.t("من $goal ${s.minAr(goal)} اليوم", "of $goal min today"), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             RoundButton(Icons.Rounded.Remove, s.t("تقليل الهدف", "Lower the goal"), size = 40.dp) { container.settings.setGoal(goal - 5) }
-            Text(s.t("الهدف: $goal دقيقة يوميًا", "Goal: $goal min a day"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp))
+            Text(s.t("الهدف: $goal ${s.minAr(goal)} يوميًا", "Goal: $goal min a day"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp))
             RoundButton(Icons.Rounded.Add, s.t("زيادة الهدف", "Raise the goal"), size = 40.dp) { container.settings.setGoal(goal + 5) }
         }
         val streak = StatsMath.streak(byDay, goalMs, today.toEpochDay())
@@ -200,7 +200,7 @@ fun StatsScreen(container: AppContainer, nav: NavController) {
     }
 }
 
-private fun short(d: DayOfWeek, locale: Locale) = if (locale.language == "ar") d.getDisplayName(TextStyle.FULL, locale).removePrefix("ال") else d.getDisplayName(TextStyle.SHORT, locale)
+internal fun short(d: DayOfWeek, locale: Locale) = if (locale.language == "ar") d.getDisplayName(TextStyle.FULL, locale).removePrefix("ال") else d.getDisplayName(TextStyle.SHORT, locale)
 
 @Composable
 private fun YearReport(all: List<DailyTime>, done: List<Finished>, year: Int, goalMs: Long, locale: Locale, s: Strings, onOpen: (Finished) -> Unit) {
@@ -221,7 +221,7 @@ private fun YearReport(all: List<DailyTime>, done: List<Finished>, year: Int, go
         val day = LocalDate.ofEpochDay(d)
         Line(s.t("أفضل يوم", "Best day"), "${day.dayOfMonth} ${day.month.getDisplayName(TextStyle.FULL, locale)} • ${spell(ms, s)}")
     }
-    done.map { it.author }.mostUsed().firstOrNull()?.let { Line(s.t("أكثر مؤلف أكملت له", "Most finished author"), it) }
+    done.map { it.author }.mostUsed().firstOrNull()?.let { Line(s.t("أكثر مؤلف أكملت كتبه", "Most finished author"), it) }
     if (done.isNotEmpty()) {
         Text(s.t("كتب أكملتها", "Books you finished"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 18.dp, bottom = 10.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

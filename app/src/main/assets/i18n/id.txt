@@ -790,3 +790,12 @@ Paper mode	Mode kertas
 Back to colours	Kembali ke warna
 Paper mode: the whole app in shades of grey	Mode kertas: seluruh aplikasi dalam nuansa abu-abu
 One button turns the whole app grey, like ink running over the page.	Satu tombol membuat seluruh aplikasi menjadi abu-abu, seperti tinta yang menyebar di halaman.
+My page	Halaman saya
+Chapter {0}	Bab {0}
+{0} min left	sisa {0} mnt
+{0} h left	sisa {0} jam
+{0} h {1} min left	sisa {0} jam {1} mnt
+All statistics	Semua statistik
+1 day	1 hari
+A new Home	Beranda baru
+Your books in the middle, and a page of your own for quotes, words and goals.	Buku Anda di tengah, dan halaman sendiri untuk kutipan, kata, dan target.

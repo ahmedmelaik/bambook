@@ -790,3 +790,12 @@ Paper mode	Режим бумаги
 Back to colours	Вернуть цвета
 Paper mode: the whole app in shades of grey	Режим бумаги: всё приложение в оттенках серого
 One button turns the whole app grey, like ink running over the page.	Одна кнопка делает всё приложение серым, словно чернила растекаются по странице.
+My page	Моя страница
+Chapter {0}	Глава {0}
+{0} min left	осталось {0} мин
+{0} h left	осталось {0} ч
+{0} h {1} min left	осталось {0} ч {1} мин
+All statistics	Вся статистика
+1 day	1 день
+A new Home	Новая главная
+Your books in the middle, and a page of your own for quotes, words and goals.	Ваши книги в центре и личная страница для цитат, слов и целей.

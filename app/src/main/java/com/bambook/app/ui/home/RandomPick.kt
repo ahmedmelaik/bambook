@@ -105,7 +105,7 @@ fun RandomPickDialog(container: AppContainer, nav: NavController, onDismiss: () 
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton(s.t("غيره", "Another"), Icons.Rounded.Casino, Modifier.weight(1f), dark = false) { if (!rolling) round++ }
+                PillButton(s.t("كتاب آخر", "Another"), Icons.Rounded.Casino, Modifier.weight(1f), dark = false) { if (!rolling) round++ }
                 PillButton(
                     if (p?.audio == true) s.t("استمع", "Listen") else s.t("اقرأه", "Read it"), if (p?.audio == true) Icons.Rounded.Headphones else Icons.AutoMirrored.Rounded.MenuBook,
                     Modifier.weight(1f),

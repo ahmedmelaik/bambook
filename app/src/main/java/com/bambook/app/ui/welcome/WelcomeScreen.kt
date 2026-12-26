@@ -128,7 +128,7 @@ fun WelcomeScreen(container: AppContainer) {
                 }
             }
             if (pager.currentPage in 1 until PAGES - 1) Text(
-                tr("تخطي", "Skip"), color = OnGreenSoft, style = MaterialTheme.typography.labelLarge,
+                tr("تخطٍّ", "Skip"), color = OnGreenSoft, style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(10.dp).clip(CircleShape).clickable { container.settings.setUserName(name); go(PAGES - 1) }.padding(14.dp, 8.dp),
             )
         }
@@ -211,7 +211,7 @@ private fun FakeCover(from: Color, to: Color, x: Dp, tilt: Float, modifier: Modi
 
 @Composable
 private fun ReadPage() = Features(tr("اقرأ\nكما تحب", "Read\nyour way")) {
-    Feature(Icons.AutoMirrored.Rounded.MenuBook, tr("كل أنواع الكتب", "Every kind of book"), tr("EPUB وPDF وKindle والكوميكس", "EPUB, PDF, Kindle and comics"))
+    Feature(Icons.AutoMirrored.Rounded.MenuBook, tr("كل أنواع الكتب", "Every kind of book"), tr("EPUB وPDF وKindle والقصص المصورة", "EPUB, PDF, Kindle and comics"))
     Feature(Icons.Rounded.TextFields, tr("صفحات كما تحبها", "Pages as you like them"), tr("الخطوط والألوان والضوء الدافئ وحركة التقليب", "Fonts, colours, warm light and page turns"))
     Feature(Icons.Rounded.EditNote, tr("ملاحظات دون أن تترك مكانك", "Notes without losing your place"), tr("الهوامش والتظليل والعلامات", "Footnotes, highlights and bookmarks"))
     Feature(Icons.Rounded.Translate, tr("المعنى والترجمة", "Meaning and translation"), tr("اضغط مطولًا على أي كلمة", "Long-press any word"))

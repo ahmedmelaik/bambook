@@ -790,3 +790,12 @@ Paper mode	Modo papel
 Back to colours	Volver a los colores
 Paper mode: the whole app in shades of grey	Modo papel: toda la app en tonos de gris
 One button turns the whole app grey, like ink running over the page.	Un botón pone toda la app en gris, como tinta que corre por la página.
+My page	Mi página
+Chapter {0}	Capítulo {0}
+{0} min left	quedan {0} min
+{0} h left	quedan {0} h
+{0} h {1} min left	quedan {0} h {1} min
+All statistics	Todas las estadísticas
+1 day	1 día
+A new Home	Un nuevo inicio
+Your books in the middle, and a page of your own for quotes, words and goals.	Tus libros en el centro y una página propia para citas, palabras y metas.

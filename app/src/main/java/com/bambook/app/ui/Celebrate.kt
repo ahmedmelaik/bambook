@@ -122,7 +122,7 @@ fun CelebrationHost(container: AppContainer) {
                 is Moment.Finished -> s.t("أنهيت «${m.title}»!", "You finished “${m.title}”!") to
                     s.t("الكتاب رقم ${m.nth} هذا العام. أحسنت!", "Book number ${m.nth} this year. Well done!")
                 is Moment.Goal -> s.t("حققت هدف اليوم!", "Today's goal reached!") to
-                    s.t("قرأت ${m.minutes} دقيقة اليوم.", "You read ${m.minutes} minutes today.")
+                    s.t("قرأت ${m.minutes} ${s.minAr(m.minutes)} اليوم.", "You read ${m.minutes} minutes today.")
                 null -> "" to ""
             }
             Column(

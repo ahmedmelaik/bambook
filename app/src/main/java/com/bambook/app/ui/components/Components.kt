@@ -124,7 +124,7 @@ fun Cover(path: String?, title: String, modifier: Modifier = Modifier, radius: D
         }
         if (label != null) {
             Text(
-                label, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(6.dp))
                     .background(Bam.Forest.copy(alpha = 0.75f)).padding(horizontal = 5.dp, vertical = 2.dp),
             )
@@ -280,7 +280,7 @@ fun formatHours(ms: Long, s: Strings): String {
     return when {
         h >= 10 -> s.t("$h ساعة", "$h hours")
         h > 0 -> s.t("$h س" + (if (m > 0) " $m د" else ""), "$h h" + (if (m > 0) " $m min" else ""))
-        else -> s.t("$m دقيقة", "$m min")
+        else -> s.t("$m ${s.minAr(m)}", "$m min")
     }
 }
 
