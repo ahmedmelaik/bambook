@@ -15,6 +15,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -162,55 +167,59 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
     BoxWithConstraints(Modifier.fillMaxSize().background(if (night) androidx.compose.ui.graphics.Color(0xFF1B1F1D) else androidx.compose.ui.graphics.Color(0xFFE9E3D8))) {
         val widthPx = with(LocalDensity.current) { maxWidth.toPx() }.toInt()
         val maxOffset = widthPx * (scale - 1f) / 2f
-        LazyColumn(
-            state = list,
-            contentPadding = PaddingValues(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxSize()
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onTap = { chrome = !chrome },
-                        onDoubleTap = { if (scale > 1f) { scale = 1f; offsetX = 0f } else scale = 2f },
-                    )
-                }
-                .pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false)
-                        do {
-                            val event = awaitPointerEvent()
-                            if (event.changes.size >= 2) {
-                                scale = (scale * event.calculateZoom()).coerceIn(1f, 4f)
-                                event.changes.forEach { it.consume() }
-                            } else if (scale > 1f) {
-                                offsetX += event.calculatePan().x
-                            }
-                            val lim = widthPx * (scale - 1f) / 2f
-                            offsetX = offsetX.coerceIn(-lim, lim)
-                        } while (event.changes.any { it.pressed })
+        val bottomBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        // Pages stay below the clock and the other icons of the phone, also while they scroll or are zoomed.
+        Box(Modifier.fillMaxSize().statusBarsPadding().clipToBounds()) {
+            LazyColumn(
+                state = list,
+                contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + bottomBar),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxSize()
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onTap = { chrome = !chrome },
+                            onDoubleTap = { if (scale > 1f) { scale = 1f; offsetX = 0f } else scale = 2f },
+                        )
                     }
-                }
-                .graphicsLayer { scaleX = scale; scaleY = scale; translationX = offsetX.coerceIn(-maxOffset, maxOffset) },
-        ) {
-            items(count, key = { it }) { i ->
-                val bmp by produceState<Bitmap?>(null, i, widthPx) {
-                    value = runCatching { doc.render(i, (widthPx * 1.5f).toInt()) }.getOrNull()
-                }
-                val aspect = doc.aspects[i].takeIf { it > 0f } ?: firstAspect
-                Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp).aspectRatio(aspect).background(androidx.compose.ui.graphics.Color.White)) {
-                    bmp?.let {
-                        Image(it.asImageBitmap(), "page ${i + 1}", Modifier.fillMaxSize(), colorFilter = if (night) INVERT else null)
-                    }
-                    boxes?.takeIf { it.first == i }?.second?.let { found ->
-                        Canvas(Modifier.fillMaxSize()) {
-                            found.forEach { r ->
-                                drawRect(Bam.Coral.copy(alpha = 0.35f), Offset(r.left * size.width, r.top * size.height), Size((r.right - r.left) * size.width, (r.bottom - r.top) * size.height))
-                            }
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            do {
+                                val event = awaitPointerEvent()
+                                if (event.changes.size >= 2) {
+                                    scale = (scale * event.calculateZoom()).coerceIn(1f, 4f)
+                                    event.changes.forEach { it.consume() }
+                                } else if (scale > 1f) {
+                                    offsetX += event.calculatePan().x
+                                }
+                                val lim = widthPx * (scale - 1f) / 2f
+                                offsetX = offsetX.coerceIn(-lim, lim)
+                            } while (event.changes.any { it.pressed })
                         }
                     }
-                    if (highlights.any { it.chapter == i }) Icon(
-                        Icons.Rounded.EditNote, s.t("ملاحظة", "Note"), tint = Bam.Coral,
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp).size(30.dp).clickable { openMark = highlights.first { it.chapter == i } },
-                    )
+                    .graphicsLayer { scaleX = scale; scaleY = scale; translationX = offsetX.coerceIn(-maxOffset, maxOffset) },
+            ) {
+                items(count, key = { it }) { i ->
+                    val bmp by produceState<Bitmap?>(null, i, widthPx) {
+                        value = runCatching { doc.render(i, (widthPx * 1.5f).toInt()) }.getOrNull()
+                    }
+                    val aspect = doc.aspects[i].takeIf { it > 0f } ?: firstAspect
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp).aspectRatio(aspect).background(androidx.compose.ui.graphics.Color.White)) {
+                        bmp?.let {
+                            Image(it.asImageBitmap(), "page ${i + 1}", Modifier.fillMaxSize(), colorFilter = if (night) INVERT else null)
+                        }
+                        boxes?.takeIf { it.first == i }?.second?.let { found ->
+                            Canvas(Modifier.fillMaxSize()) {
+                                found.forEach { r ->
+                                    drawRect(Bam.Coral.copy(alpha = 0.35f), Offset(r.left * size.width, r.top * size.height), Size((r.right - r.left) * size.width, (r.bottom - r.top) * size.height))
+                                }
+                            }
+                        }
+                        if (highlights.any { it.chapter == i }) Icon(
+                            Icons.Rounded.EditNote, s.t("ملاحظة", "Note"), tint = Bam.Coral,
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp).size(30.dp).clickable { openMark = highlights.first { it.chapter == i } },
+                        )
+                    }
                 }
             }
         }
