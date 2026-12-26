@@ -23,5 +23,11 @@ adb shell input swipe 540 1900 540 1300 600; shot 06b-home-down
 tap المكتبة; adb shell input swipe 540 1900 540 1100 500; shot 07-library
 look SOFT dark; shot 08-soft-night; tap صفحتي; shot 09-me-night
 look AURORA dark; shot 10-violet-night; tap صفحتي; shot 11-violet-me; look LOTUS dark; shot 12-green-night; look MATTE dark; shot 13-matte-night
-cat /dev/null; adb shell cat $D/shared_prefs/app.xml >> shots/res.txt
+adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3
+look SOFT light; shot 20-land-home; adb shell input swipe 1800 800 1800 300 500; shot 21-land-home-down; adb shell input swipe 1800 300 1800 900 500
+tap صفحتي; shot 22-land-me; tap المكتبة; shot 23-land-library; tap صوتيات; shot 24-land-audio; tap "أوراق الليل"; shot 25-land-player
+adb shell input keyevent BACK; sleep 1; tap صفحتي; tap "كل الإحصائيات"; shot 26-land-stats; adb shell input keyevent BACK; sleep 1; tap الإعدادات; shot 27-land-settings; adb shell input keyevent BACK
+sleep 1; tap المكتبة; tap "بيت الريح"; shot 28-land-book; tap "متابعة القراءة"; shot 29-land-reader 8; adb shell input tap 1200 540; shot 30-land-reader-buttons
+look LOTUS dark; shot 31-land-green-night
+adb shell pm clear $A >/dev/null; adb shell pm grant $A android.permission.POST_NOTIFICATIONS; start; shot 32-land-welcome; tap Start; shot 33-land-welcome2; adb shell settings put system user_rotation 0
 adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal" -A14 | grep -v UiAutomation | head -60 > shots/log.txt; exit 0

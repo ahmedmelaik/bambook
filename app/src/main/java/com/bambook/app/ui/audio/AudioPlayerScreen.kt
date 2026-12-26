@@ -1,5 +1,11 @@
 package com.bambook.app.ui.audio
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.lazy.LazyListScope
+import com.bambook.app.ui.components.sideRoom
+import com.bambook.app.ui.components.isWide
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -142,10 +148,10 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
         Modifier.fillMaxSize().background(Bam.Page)
             .background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to tint.copy(alpha = 0.55f), 0.5f to tint.copy(alpha = 0.12f), 1f to Color.Transparent)),
     )
-    LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(top = 10.dp, bottom = 40.dp),
-    ) {
+    // On its side the phone shows the cover next to the buttons, not above them.
+    val wide = isWide()
+    val dial: @Composable (Dp) -> Unit = { size -> LitDial(overall, Modifier.size(size)) { d -> Cover(b.coverPath, b.title, Modifier.size(d * 0.71f), radius = d / 2) } }
+    val list: LazyListScope.() -> Unit = {
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع", "Back")) { nav.popBackStack() }
@@ -156,10 +162,8 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
                 RoundButton(Icons.Rounded.Edit, tr("تعديل", "Edit")) { nav.navigate(Routes.audioEdit(b.id)) }
             }
         }
-        item {
-            Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
-                LitDial(overall, Modifier.size(292.dp)) { d -> Cover(b.coverPath, b.title, Modifier.size(d * 0.71f), radius = d / 2) }
-            }
+        if (!wide) item {
+            Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) { dial(292.dp) }
         }
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -288,6 +292,11 @@ fun AudioPlayerScreen(container: AppContainer, bookId: Long, nav: NavController)
         }
         item { Box(Modifier.navigationBarsPadding().width(1.dp)) }
     }
+    val around = PaddingValues(top = 10.dp, bottom = 40.dp)
+    if (wide) Row(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = sideRoom(1000.dp))) {
+        BoxWithConstraints(Modifier.weight(0.8f).fillMaxHeight().padding(16.dp), contentAlignment = Alignment.Center) { dial(minOf(maxWidth, maxHeight, 360.dp)) }
+        LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = around, content = list)
+    } else LazyColumn(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = sideRoom()), contentPadding = around, content = list)
 }
 
 @Composable

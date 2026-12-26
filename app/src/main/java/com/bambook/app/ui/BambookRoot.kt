@@ -1,5 +1,7 @@
 package com.bambook.app.ui
 
+import androidx.compose.foundation.layout.widthIn
+import com.bambook.app.ui.components.Centred
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.net.Uri
@@ -199,19 +201,19 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             composable(Routes.LIBRARY, arguments = listOf(navArgument("filter") { type = NavType.StringType; defaultValue = "" })) {
                 LibraryScreen(container, nav, it.arguments?.getString("filter").orEmpty())
             }
-            composable(Routes.ENRICH) { EnrichScreen(container) { nav.popBackStack() } }
+            composable(Routes.ENRICH) { Centred { EnrichScreen(container) { nav.popBackStack() } } }
             composable(Routes.AUDIO) { AudioLibraryScreen(container, nav) }
-            composable(Routes.SETTINGS) { SettingsScreen(container, onBack = { nav.popBackStack() }, onAbout = { nav.navigate(Routes.ABOUT) }) }
-            composable(Routes.ABOUT) { com.bambook.app.ui.about.AboutScreen(nav) }
+            composable(Routes.SETTINGS) { Centred { SettingsScreen(container, onBack = { nav.popBackStack() }, onAbout = { nav.navigate(Routes.ABOUT) }) } }
+            composable(Routes.ABOUT) { Centred { com.bambook.app.ui.about.AboutScreen(nav) } }
             composable(Routes.ABOUT_PAGE, arguments = listOf(navArgument("page") { type = NavType.StringType })) {
-                com.bambook.app.ui.about.AboutPageScreen(com.bambook.app.ui.about.AboutPage.valueOf(it.arguments!!.getString("page")!!)) { nav.popBackStack() }
+                Centred { com.bambook.app.ui.about.AboutPageScreen(com.bambook.app.ui.about.AboutPage.valueOf(it.arguments!!.getString("page")!!)) { nav.popBackStack() } }
             }
             composable(Routes.ME) { com.bambook.app.ui.me.MeScreen(container, nav) }
-            composable(Routes.STATS) { StatsScreen(container, nav) }
-            composable(Routes.WORDS) { WordsScreen(nav) }
-            composable(Routes.WISHES) { WishScreen(container, nav) }
-            composable(Routes.FREE) { com.bambook.app.ui.library.FreeBooksScreen(container, nav) }
-            composable(Routes.QUOTES) { QuotesScreen(container, nav) }
+            composable(Routes.STATS) { Centred { StatsScreen(container, nav) } }
+            composable(Routes.WORDS) { Centred { WordsScreen(nav) } }
+            composable(Routes.WISHES) { Centred { WishScreen(container, nav) } }
+            composable(Routes.FREE) { Centred { com.bambook.app.ui.library.FreeBooksScreen(container, nav) } }
+            composable(Routes.QUOTES) { Centred { QuotesScreen(container, nav) } }
             composable(Routes.READER, arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("mark") { type = NavType.LongType; defaultValue = 0L })) {
                 val id = it.arguments!!.getLong("id")
                 BookGate("b$id") {
@@ -222,20 +224,22 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
                 com.bambook.app.ui.library.BookScreen(container, nav, it.arguments!!.getLong("id"))
             }
             composable(Routes.BOOK_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                BookEditScreen(container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() })
+                Centred { BookEditScreen(container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() }) }
             }
             composable(Routes.PLAYER, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                 val id = it.arguments!!.getLong("id")
                 BookGate("a$id") { AudioPlayerScreen(container, id, nav) }
             }
             composable(Routes.AUDIO_SERIES, arguments = listOf(navArgument("name") { type = NavType.StringType })) {
-                AudioSeriesScreen(container, it.arguments?.getString("name").orEmpty(), nav)
+                Centred { AudioSeriesScreen(container, it.arguments?.getString("name").orEmpty(), nav) }
             }
             composable(Routes.AUDIO_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                AudioEditScreen(
-                    container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() },
-                    onFolderChanged = { if (!nav.popBackStack(Routes.AUDIO, inclusive = false)) nav.openTab(Routes.AUDIO) },
-                )
+                Centred {
+                    AudioEditScreen(
+                        container, it.arguments!!.getLong("id"), onBack = { nav.popBackStack() },
+                        onFolderChanged = { if (!nav.popBackStack(Routes.AUDIO, inclusive = false)) nav.openTab(Routes.AUDIO) },
+                    )
+                }
             }
         }
 
@@ -252,7 +256,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
             exit = slideOutVertically { it } + fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
-            Column {
+            Column(Modifier.widthIn(max = 480.dp)) {
                 AnimatedVisibility(player.bookId > 0 && route != Routes.HOME, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
                     Box(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp)) {
                         MiniPlayer(player, onOpen = { nav.navigate(Routes.player(player.bookId)) })

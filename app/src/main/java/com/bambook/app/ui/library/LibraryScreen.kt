@@ -1,5 +1,6 @@
 package com.bambook.app.ui.library
 
+import com.bambook.app.ui.components.sideRoom
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.activity.compose.BackHandler
@@ -238,11 +239,12 @@ fun LibraryScreen(container: AppContainer, nav: NavController, initialFilter: St
 
     fun toggle(b: Book) { selected = if (b.id in selected) selected - b.id else selected + b.id }
 
+    val side = sideRoom(1000.dp)
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(104.dp),
             modifier = Modifier.fillMaxSize().statusBarsPadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (selecting) 80.dp else 12.dp, bottom = 190.dp),
+            contentPadding = PaddingValues(start = 20.dp + side, end = 20.dp + side, top = if (selecting) 80.dp else 12.dp, bottom = 190.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {

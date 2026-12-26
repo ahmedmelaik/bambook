@@ -1,5 +1,8 @@
 package com.bambook.app.ui.home
 
+import com.bambook.app.ui.components.sideRoom
+import com.bambook.app.ui.components.isLow
+import com.bambook.app.ui.components.isWide
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -145,80 +148,98 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
     val lastAudio = audiobooks.firstOrNull { it.id == player.bookId } ?: audiobooks.firstOrNull()
     var menu by remember { mutableStateOf(false) }
 
+    val wide = isWide()
+    val side = sideRoom(if (wide) 1000.dp else 640.dp)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(bottom = 180.dp)) {
-        // ================= greeting and two buttons
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            // The hour is read again whenever the app comes back.
-            var hour by remember { mutableIntStateOf(currentHour()) }
-            LifecycleResumeEffect(Unit) {
-                hour = currentHour()
-                onPauseOrDispose { }
-            }
-            val userName by container.settings.userName.collectAsStateWithLifecycle()
-            TypedText(s.greeting(hour, userName), style = MaterialTheme.typography.headlineSmall, color = Bam.Ink, modifier = Modifier.weight(1f).padding(end = 12.dp))
-            val dark = Bam.palette.dark
-            RoundButton(
-                if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, s.t("الوضع الليلي", "Dark mode"), Modifier.padding(end = 14.dp), size = 44.dp,
-            ) { container.settings.setThemeMode(if (dark) "light" else "dark") }
-            Box {
-                RoundButton(Icons.Rounded.MoreHoriz, "menu", size = 44.dp) { menu = true }
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text(s.t("إضافة ملفات كتب", "Add book files")) }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
-                        onClick = { menu = false; pickFiles.launch(BOOK_MIME_TYPES) })
-                    DropdownMenuItem(text = { Text(s.t("استيراد مجلد كتب", "Import a books folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
-                        onClick = { menu = false; pickFolder.launch(null) })
-                    DropdownMenuItem(text = { Text(s.t("الإعدادات واللغة", "Settings & language")) }, leadingIcon = { Icon(Icons.Rounded.Settings, null) },
-                        onClick = { menu = false; nav.navigate(Routes.SETTINGS) })
+        val top: @Composable () -> Unit = {
+            // ================= greeting and two buttons
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                // The hour is read again whenever the app comes back.
+                var hour by remember { mutableIntStateOf(currentHour()) }
+                LifecycleResumeEffect(Unit) {
+                    hour = currentHour()
+                    onPauseOrDispose { }
+                }
+                val userName by container.settings.userName.collectAsStateWithLifecycle()
+                TypedText(s.greeting(hour, userName), style = MaterialTheme.typography.headlineSmall, color = Bam.Ink, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                val dark = Bam.palette.dark
+                RoundButton(
+                    if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, s.t("الوضع الليلي", "Dark mode"), Modifier.padding(end = 14.dp), size = 44.dp,
+                ) { container.settings.setThemeMode(if (dark) "light" else "dark") }
+                Box {
+                    RoundButton(Icons.Rounded.MoreHoriz, "menu", size = 44.dp) { menu = true }
+                    DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text(s.t("إضافة ملفات كتب", "Add book files")) }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
+                            onClick = { menu = false; pickFiles.launch(BOOK_MIME_TYPES) })
+                        DropdownMenuItem(text = { Text(s.t("استيراد مجلد كتب", "Import a books folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) },
+                            onClick = { menu = false; pickFolder.launch(null) })
+                        DropdownMenuItem(text = { Text(s.t("الإعدادات واللغة", "Settings & language")) }, leadingIcon = { Icon(Icons.Rounded.Settings, null) },
+                            onClick = { menu = false; nav.navigate(Routes.SETTINGS) })
+                    }
                 }
             }
         }
+        val hero: @Composable () -> Unit = {
+            // ================= the books, over the card of the one in the middle
+            if (carousel.isEmpty()) EmptyHero { pickFiles.launch(BOOK_MIME_TYPES) }
+            else BookHero(carousel) { nav.navigate(Routes.reader(it.id)) }
+        }
+        val cards: @Composable () -> Unit = {
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                if (importing != null) {
+                    Text(s.t("جارٍ استيراد: $importing", "Importing: $importing"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, modifier = Modifier.padding(top = 14.dp))
+                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp), color = Bam.Coral, trackColor = Bam.Stroke)
+                }
 
-        // ================= the books, over the card of the one in the middle
-        if (carousel.isEmpty()) EmptyHero { pickFiles.launch(BOOK_MIME_TYPES) }
-        else BookHero(carousel) { nav.navigate(Routes.reader(it.id)) }
+                // ================= the last audiobook
+                NowPlayingCard(
+                    lastAudio, player.isPlaying && player.bookId == lastAudio?.id,
+                    modifier = Modifier.padding(top = 18.dp),
+                    onOpen = { lastAudio?.let { nav.navigate(Routes.player(it.id)) } ?: nav.openTab(Routes.AUDIO) },
+                    onPlay = {
+                        val b = lastAudio
+                        if (b == null) nav.openTab(Routes.AUDIO)
+                        else if (player.bookId == b.id) PlayerConnection.toggle()
+                        else container.appScope.launch { PlayerConnection.play(context, b, container.audio.getTracks(b.id)) }
+                    },
+                )
 
-        Column(Modifier.padding(horizontal = 20.dp)) {
-            if (importing != null) {
-                Text(s.t("جارٍ استيراد: $importing", "Importing: $importing"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, modifier = Modifier.padding(top = 14.dp))
-                LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp), color = Bam.Coral, trackColor = Bam.Stroke)
+                // ================= today's goal and my quotes, side by side
+                val times by remember { container.stats.observe() }.collectAsStateWithLifecycle(emptyList())
+                val goal by container.settings.goalMin.collectAsStateWithLifecycle()
+                val perDay = remember(times) { times.perDay() }
+                val today = java.time.LocalDate.now().toEpochDay()
+                // Nothing from a locked book is shown here
+                val quotes by remember { container.books.observeAllHighlights() }.collectAsStateWithLifecycle(emptyList())
+                val lockedBooks by AppLock.books.collectAsStateWithLifecycle()
+                val last = remember(quotes, lockedBooks) { quotes.filter { it.quote.isNotBlank() && "b${it.bookId}" !in lockedBooks }.maxByOrNull { it.createdAt } }
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    GoalCard(minutes(perDay[today] ?: 0), goal, StatsMath.streak(perDay, goal * 60_000L, today), Modifier.weight(1f).fillMaxHeight()) { nav.navigate(Routes.STATS) }
+                    QuoteCard(last?.quote, quotes.size, Modifier.weight(1f).fillMaxHeight()) { nav.navigate(Routes.QUOTES) }
+                }
             }
-
-            // ================= the last audiobook
-            NowPlayingCard(
-                lastAudio, player.isPlaying && player.bookId == lastAudio?.id,
-                modifier = Modifier.padding(top = 18.dp),
-                onOpen = { lastAudio?.let { nav.navigate(Routes.player(it.id)) } ?: nav.openTab(Routes.AUDIO) },
-                onPlay = {
-                    val b = lastAudio
-                    if (b == null) nav.openTab(Routes.AUDIO)
-                    else if (player.bookId == b.id) PlayerConnection.toggle()
-                    else container.appScope.launch { PlayerConnection.play(context, b, container.audio.getTracks(b.id)) }
-                },
-            )
-
-            // ================= today's goal and my quotes, side by side
-            val times by remember { container.stats.observe() }.collectAsStateWithLifecycle(emptyList())
-            val goal by container.settings.goalMin.collectAsStateWithLifecycle()
-            val perDay = remember(times) { times.perDay() }
-            val today = java.time.LocalDate.now().toEpochDay()
-            // Nothing from a locked book is shown here
-            val quotes by remember { container.books.observeAllHighlights() }.collectAsStateWithLifecycle(emptyList())
-            val lockedBooks by AppLock.books.collectAsStateWithLifecycle()
-            val last = remember(quotes, lockedBooks) { quotes.filter { it.quote.isNotBlank() && "b${it.bookId}" !in lockedBooks }.maxByOrNull { it.createdAt } }
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                GoalCard(minutes(perDay[today] ?: 0), goal, StatsMath.streak(perDay, goal * 60_000L, today), Modifier.weight(1f).fillMaxHeight()) { nav.navigate(Routes.STATS) }
-                QuoteCard(last?.quote, quotes.size, Modifier.weight(1f).fillMaxHeight()) { nav.navigate(Routes.QUOTES) }
+        }
+        // On its side the phone shows the books next to the cards, not above them.
+        if (wide) Row(Modifier.padding(horizontal = side)) {
+            Column(Modifier.weight(1f)) { hero() }
+            Column(Modifier.weight(1f)) {
+                top()
+                cards()
             }
+        } else Column(Modifier.padding(horizontal = side)) {
+            top()
+            hero()
+            cards()
         }
 
         // ================= recently added, horizontal shelf
         if (books.size > 1) {
             SectionTitle(
-                s.t("أحدث الكتب", "Recently added"), Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 10.dp),
+                s.t("أحدث الكتب", "Recently added"), Modifier.padding(start = 20.dp + side, end = 20.dp + side, top = 24.dp, bottom = 10.dp),
                 action = s.t("الكل", "All"),
             ) { nav.openTab(Routes.library()) }
             val recent = remember(books) { books.sortedByDescending { it.addedAt }.take(12) }
-            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp + side), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(recent, key = { it.id }) { b ->
                     Column(Modifier.width(112.dp).clickable { nav.openBook(container, b.id) }) {
                         Box {
@@ -268,6 +289,10 @@ private val CARD_TOP = 148.dp
 private fun BookHero(books: List<Book>, onOpen: (Book) -> Unit) {
     val s = LocalStrings.current
     val context = LocalContext.current
+    val k = if (isLow()) 0.52f else 1f
+    val coverW = COVER_W * k
+    val coverH = COVER_H * k
+    val cardTop = CARD_TOP * k
     // With enough books the row has no end, so there are covers on both sides from the start.
     val endless = books.size >= 5
     val scope = rememberCoroutineScope()
@@ -279,10 +304,10 @@ private fun BookHero(books: List<Book>, onOpen: (Book) -> Unit) {
     val middle by remember { derivedStateOf { at.value.roundToInt() } }
     val book = books[middle.mod(books.size)]
 
-    Box(Modifier.fillMaxWidth().padding(top = 20.dp)) {
+    Box(Modifier.fillMaxWidth().padding(top = if (k < 1f) 10.dp else 20.dp)) {
         Column(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = CARD_TOP).soft(Tone.CARD, RoundedCornerShape(30.dp), 7.dp)
-                .padding(start = 20.dp, end = 20.dp, top = COVER_H - CARD_TOP + 14.dp, bottom = 18.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = cardTop).soft(Tone.CARD, RoundedCornerShape(30.dp), 7.dp)
+                .padding(start = 20.dp, end = 20.dp, top = coverH - cardTop + 14.dp, bottom = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(book.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -305,9 +330,9 @@ private fun BookHero(books: List<Book>, onOpen: (Book) -> Unit) {
         }
 
         // Drawn by hand, not with a pager: the covers are wider than the steps between them.
-        val pitch = with(LocalDensity.current) { PITCH.toPx() } * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+        val pitch = with(LocalDensity.current) { (PITCH * k).toPx() } * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
         Box(
-            Modifier.fillMaxWidth().height(COVER_H).draggable(
+            Modifier.fillMaxWidth().height(coverH).draggable(
                 rememberDraggableState { d -> scope.launch { at.snapTo(at.value - d / pitch) } }, Orientation.Horizontal,
                 onDragStopped = { speed ->
                     val now = at.value.roundToInt()
@@ -322,7 +347,7 @@ private fun BookHero(books: List<Book>, onOpen: (Book) -> Unit) {
                 val shape = RoundedCornerShape(18.dp)
                 Cover(
                     b.coverPath, b.title, author = b.author, radius = 18.dp,
-                    modifier = Modifier.zIndex(-(i - middle).absoluteValue.toFloat()).requiredSize(COVER_W, COVER_H).graphicsLayer {
+                    modifier = Modifier.zIndex(-(i - middle).absoluteValue.toFloat()).requiredSize(coverW, coverH).graphicsLayer {
                         val away = (i - at.value).absoluteValue
                         val near = away.coerceAtMost(1f)
                         val far = (away - 1f).coerceIn(0f, 1f)

@@ -1,5 +1,7 @@
 package com.bambook.app.ui.reader
 
+import androidx.compose.foundation.layout.widthIn
+import com.bambook.app.ui.components.clearSides
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -65,7 +67,7 @@ fun BoxScope.ReaderChrome(
 ) {
     AnimatedVisibility(visible, enter = fadeIn() + slideInVertically { -it / 2 }, exit = fadeOut() + slideOutVertically { -it / 2 }, modifier = Modifier.align(Alignment.TopCenter)) {
         Row(
-            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().statusBarsPadding().clearSides().padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع", "Back"), tone = Tone.FLOAT, size = 44.dp, onClick = onBack)
@@ -78,7 +80,7 @@ fun BoxScope.ReaderChrome(
     }
     AnimatedVisibility(visible, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }, modifier = Modifier.align(Alignment.BottomCenter)) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(14.dp).soft(Tone.DEEP, RoundedCornerShape(34.dp), 14.dp)
+            Modifier.widthIn(max = 640.dp).fillMaxWidth().navigationBarsPadding().padding(14.dp).soft(Tone.DEEP, RoundedCornerShape(34.dp), 14.dp)
                 // Taps between the buttons must not turn the page underneath.
                 .pointerInput(Unit) { detectTapGestures { } }.padding(14.dp),
         ) {

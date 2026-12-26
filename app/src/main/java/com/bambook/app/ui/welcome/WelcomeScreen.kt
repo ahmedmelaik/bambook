@@ -1,5 +1,10 @@
 package com.bambook.app.ui.welcome
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import com.bambook.app.ui.components.clearSides
+import com.bambook.app.ui.components.sideRoom
+import com.bambook.app.ui.components.isLow
+import com.bambook.app.ui.components.isWide
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -115,6 +120,8 @@ fun WelcomeScreen(container: AppContainer) {
     }
     BackHandler(pager.currentPage > 0) { go(pager.currentPage - 1) }
 
+    val side = sideRoom(560.dp)
+    val low = isLow()
     Column(Modifier.fillMaxSize().background(Green).imePadding()) {
         Box(Modifier.weight(1f)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !typing) { page ->
@@ -132,8 +139,8 @@ fun WelcomeScreen(container: AppContainer) {
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(10.dp).clip(CircleShape).clickable { container.settings.setUserName(name); go(PAGES - 1) }.padding(14.dp, 8.dp),
             )
         }
-        Column(Modifier.fillMaxWidth().background(Bam.Cream).navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 20.dp)) {
-            if (!typing) Row(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 22.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        Column(Modifier.fillMaxWidth().background(Bam.Cream).navigationBarsPadding().padding(start = 24.dp + side, end = 24.dp + side, top = if (low) 8.dp else 12.dp, bottom = if (low) 8.dp else 20.dp)) {
+            if (!typing) Row(Modifier.align(Alignment.CenterHorizontally).padding(bottom = if (low) 8.dp else 22.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 repeat(PAGES) { i ->
                     val on = i == pager.currentPage
                     val w by animateDpAsState(if (on) 24.dp else 7.dp, label = "dot")
@@ -147,7 +154,7 @@ fun WelcomeScreen(container: AppContainer) {
                     PAGES - 1 -> tr("ابدأ القراءة", "Start reading")
                     else -> tr("التالي", "Next")
                 },
-                null, Modifier.fillMaxWidth().height(58.dp),
+                null, Modifier.fillMaxWidth().height(if (low) 46.dp else 58.dp),
             ) { next() }
         }
     }
@@ -156,6 +163,17 @@ fun WelcomeScreen(container: AppContainer) {
 /** Green panel on top and a rounded sheet under it; [top] is the panel's share of the height. */
 @Composable
 private fun Page(top: Float, header: @Composable () -> Unit, sheet: @Composable ColumnScope.() -> Unit) {
+    if (isWide()) {
+        Row(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(0.42f).fillMaxHeight().statusBarsPadding(), contentAlignment = Alignment.Center) { header() }
+            Column(
+                Modifier.weight(0.58f).fillMaxHeight().clip(RoundedCornerShape(topStart = 40.dp)).background(Bam.Cream)
+                    .verticalScroll(rememberScrollState()).statusBarsPadding().clearSides().padding(horizontal = 24.dp, vertical = 16.dp),
+                content = sheet,
+            )
+        }
+        return
+    }
     val share by animateFloatAsState(top, label = "panel")
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().weight(share).statusBarsPadding(), contentAlignment = Alignment.Center) { header() }

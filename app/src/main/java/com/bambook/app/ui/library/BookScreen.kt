@@ -1,5 +1,6 @@
 package com.bambook.app.ui.library
 
+import com.bambook.app.ui.components.sideRoom
 import com.bambook.app.ui.components.Chip
 import com.bambook.app.data.Shelves
 import androidx.compose.runtime.LaunchedEffect
@@ -89,7 +90,7 @@ fun BookScreen(container: AppContainer, nav: NavController, id: Long) {
         // The cover's colour fades into the page.
         Box(Modifier.fillMaxWidth().height(470.dp).background(Brush.verticalGradient(listOf(color, color.copy(alpha = 0.55f), Color.Transparent))))
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(bottom = 120.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = sideRoom()).padding(bottom = 120.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -171,7 +172,7 @@ fun BookScreen(container: AppContainer, nav: NavController, id: Long) {
 
         // The main button stays at the bottom, in the cover's colour.
         Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = sideRoom()).padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
