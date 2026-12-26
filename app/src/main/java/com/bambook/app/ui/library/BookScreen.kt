@@ -1,5 +1,6 @@
 package com.bambook.app.ui.library
 
+import com.bambook.app.ui.components.isLow
 import com.bambook.app.ui.components.sideRoom
 import com.bambook.app.ui.components.Chip
 import com.bambook.app.data.Shelves
@@ -102,25 +103,38 @@ fun BookScreen(container: AppContainer, nav: NavController, id: Long) {
                 Box(Modifier.size(10.dp))
                 RoundButton(Icons.Rounded.Edit, s.t("تعديل البيانات", "Edit details")) { nav.navigate(Routes.bookEdit(b.id)) }
             }
-            Cover(
-                b.coverPath, b.title, author = b.author,
-                modifier = Modifier.padding(top = 8.dp).size(160.dp, 236.dp).shadow(22.dp, RoundedCornerShape(16.dp), spotColor = Color.Black),
-                radius = 16.dp,
-            )
-            Text(
-                b.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 18.dp),
-            )
-            val kind = runCatching { BookFormat.valueOf(b.format).label }.getOrDefault(b.format)
-            Text(
-                listOf(b.author, kind, b.year).filter { it.isNotBlank() }.joinToString(" · "),
-                color = Bam.Muted, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 24.dp),
-            )
-            if (b.series.isNotBlank()) Text(
-                s.t("من سلسلة «${b.series}»", "From the series “${b.series}”") + (b.seriesIndex?.let { " · ${fmt(it)}" } ?: ""),
-                color = if (Bam.palette.dark) Bam.Ink else color.copy(alpha = 1f), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp),
-            )
+            val low = isLow()
+            val cover: @Composable () -> Unit = {
+                Cover(
+                    b.coverPath, b.title, author = b.author,
+                    modifier = Modifier.padding(top = 8.dp).size(if (low) 104.dp else 160.dp, if (low) 153.dp else 236.dp).shadow(22.dp, RoundedCornerShape(16.dp), spotColor = Color.Black),
+                    radius = 16.dp,
+                )
+            }
+            val names: @Composable () -> Unit = {
+                Text(
+                    b.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 18.dp),
+                )
+                val kind = runCatching { BookFormat.valueOf(b.format).label }.getOrDefault(b.format)
+                Text(
+                    listOf(b.author, kind, b.year).filter { it.isNotBlank() }.joinToString(" · "),
+                    color = Bam.Muted, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                )
+                if (b.series.isNotBlank()) Text(
+                    s.t("من سلسلة «${b.series}»", "From the series “${b.series}”") + (b.seriesIndex?.let { " · ${fmt(it)}" } ?: ""),
+                    color = if (Bam.palette.dark) Bam.Ink else color.copy(alpha = 1f), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            // A low window: the names stand next to the cover, above the button.
+            if (low) Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                cover()
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { names() }
+            } else {
+                cover()
+                names()
+            }
 
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Fact("${(b.progress * 100).toInt()}٪".let { if (s.isAr) it else "${(b.progress * 100).toInt()}%" }, s.t("قرأت", "Read"), color, Modifier.weight(1f))

@@ -136,7 +136,7 @@ fun WelcomeScreen(container: AppContainer) {
             }
             if (pager.currentPage in 1 until PAGES - 1) Text(
                 tr("تخطٍّ", "Skip"), color = OnGreenSoft, style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(10.dp).clip(CircleShape).clickable { container.settings.setUserName(name); go(PAGES - 1) }.padding(14.dp, 8.dp),
+                modifier = Modifier.align(if (isWide()) Alignment.TopStart else Alignment.TopEnd).statusBarsPadding().clearSides().padding(10.dp).clip(CircleShape).clickable { container.settings.setUserName(name); go(PAGES - 1) }.padding(14.dp, 8.dp),
             )
         }
         Column(Modifier.fillMaxWidth().background(Bam.Cream).navigationBarsPadding().padding(start = 24.dp + side, end = 24.dp + side, top = if (low) 8.dp else 12.dp, bottom = if (low) 8.dp else 20.dp)) {
