@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.MotionEvent
 import androidx.fragment.app.FragmentActivity
 import com.bambook.app.security.AppLock
 import androidx.activity.compose.setContent
@@ -63,6 +64,11 @@ class MainActivity : FragmentActivity() {
                 BambookRoot(container, incomingUri, incomingTarget, lang)
             }
         }
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (Edition.PERSONAL && ev.actionMasked == MotionEvent.ACTION_DOWN) PaperMode.touched(ev.x, ev.y)
+        return super.dispatchTouchEvent(ev)
     }
 
     private var turned = false
