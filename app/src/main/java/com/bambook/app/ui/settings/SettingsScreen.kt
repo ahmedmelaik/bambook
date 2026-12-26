@@ -112,7 +112,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onAbout: () -> U
                 Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.FontDownload, null, tint = Bam.Coral)
                     Text(f.nameWithoutExtension, Modifier.weight(1f).padding(horizontal = 10.dp))
-                    Box(Modifier.size(32.dp).clip(CircleShape).clickable { container.settings.deleteFont(f) }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(44.dp).clip(CircleShape).clickable { container.settings.deleteFont(f) }, contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.Close, s.t("حذف", "Delete"), tint = Bam.Muted, modifier = Modifier.size(18.dp))
                     }
                 }

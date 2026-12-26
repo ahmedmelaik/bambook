@@ -134,7 +134,7 @@ fun QuotesScreen(container: AppContainer, nav: NavController) {
                     if (h.note.isNotBlank()) Text(h.note, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = if (h.quote.isBlank()) 2.dp else 10.dp))
                     Row(Modifier.padding(start = 6.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("${h.label} • ${(h.progress * 100).toInt()}%", color = Bam.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        RoundButton(Icons.Rounded.Edit, s.t("تعديل", "Edit"), size = 34.dp) { open = h }
+                        RoundButton(Icons.Rounded.Edit, s.t("تعديل", "Edit"), size = 44.dp) { open = h }
                     }
                 }
             }

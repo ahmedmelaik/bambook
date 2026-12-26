@@ -56,7 +56,7 @@ fun AudioMarkRow(m: AudioMark, time: String?, onPlay: () -> Unit, onEdit: () -> 
                 color = if (m.note.isBlank()) Bam.Ink else Bam.Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        Box(Modifier.size(42.dp).clip(CircleShape).clickable(onClick = onEdit), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onEdit), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.Edit, s.t("تعديل الملاحظة", "Edit the note"), tint = Bam.Muted, modifier = Modifier.size(18.dp))
         }
     }

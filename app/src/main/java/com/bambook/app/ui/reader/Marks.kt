@@ -108,7 +108,7 @@ fun SelectionBar(text: String, onColor: (Int) -> Unit, onNote: () -> Unit, onDon
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             MARK_COLORS.forEachIndexed { i, c ->
                 Box(
-                    Modifier.size(36.dp).clip(CircleShape).background(c).clickable(onClickLabel = s.t("تظليل", "Highlight")) { onColor(i) },
+                    Modifier.size(44.dp).clip(CircleShape).background(c).clickable(onClickLabel = s.t("تظليل", "Highlight")) { onColor(i) },
                 )
             }
         }
@@ -153,7 +153,7 @@ fun HighlightSheet(h: Highlight, bookTitle: String, author: String, cover: Strin
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     MARK_COLORS.forEachIndexed { i, c ->
                         Box(
-                            Modifier.size(38.dp).clip(CircleShape).background(c).border(if (i == color) 3.dp else 0.dp, if (i == color) Bam.Ink else Color.Transparent, CircleShape).clickable { color = i },
+                            Modifier.size(44.dp).clip(CircleShape).background(c).border(if (i == color) 3.dp else 0.dp, if (i == color) Bam.Ink else Color.Transparent, CircleShape).clickable { color = i },
                             contentAlignment = Alignment.Center,
                         ) { if (i == color) Icon(Icons.Rounded.Check, null, tint = Color(0xFF1F2321), modifier = Modifier.size(20.dp)) }
                     }

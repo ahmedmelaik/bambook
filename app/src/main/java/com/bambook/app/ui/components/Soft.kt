@@ -221,7 +221,7 @@ fun RoundButton(
     label: String?,
     modifier: Modifier = Modifier,
     tone: Tone = Tone.LIGHT,
-    size: Dp = 42.dp,
+    size: Dp = 44.dp,
     tint: Color = tone.colors.fg,
     enabled: Boolean = true,
     onClick: () -> Unit,

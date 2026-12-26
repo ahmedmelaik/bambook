@@ -243,7 +243,7 @@ fun AudioLibraryScreen(container: AppContainer, nav: NavController) {
                                 ) {
                                     Icon(Icons.Rounded.Folder, null, tint = Bam.Muted, modifier = Modifier.size(16.dp))
                                     Text(" " + SafTree.displayName(context, Uri.parse(r.treeUri)) + (kind?.let { " • " + it.label(s) } ?: ""), style = MaterialTheme.typography.labelMedium)
-                                    Box(Modifier.size(28.dp).clip(CircleShape).clickable { scope.launch { removing = r to container.audio.booksOf(r).size } }, contentAlignment = Alignment.Center) {
+                                    Box(Modifier.size(44.dp).clip(CircleShape).clickable { scope.launch { removing = r to container.audio.booksOf(r).size } }, contentAlignment = Alignment.Center) {
                                         Icon(Icons.Rounded.Close, s.t("إزالة", "Remove"), modifier = Modifier.size(14.dp), tint = Bam.Muted)
                                     }
                                 }

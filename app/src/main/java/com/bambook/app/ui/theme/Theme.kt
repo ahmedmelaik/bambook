@@ -45,7 +45,7 @@ enum class AppStyle {
 val LightPalette = Palette(
     cream = Color(0xFFF1EDE6), creamDeep = Color(0xFFE6E0D5), paper = Color(0xFFF1EDE6), forest = Color(0xFF1F2321),
     forestSoft = Color(0xFF3A423D), forestTint = Color(0xFFE6E0D5), coral = Color(0xFFE8714F), coralSoft = Color(0xFFF8DDD2),
-    ink = Color(0xFF232B27), muted = Color(0xFF7C827A), stroke = Color(0xFFE0D9CC), glass = Color(0xFFF1EDE6), dark = false,
+    ink = Color(0xFF232B27), muted = Color(0xFF646A62), stroke = Color(0xFFE0D9CC), glass = Color(0xFFF1EDE6), dark = false,
 )
 
 val DarkPalette = Palette(
