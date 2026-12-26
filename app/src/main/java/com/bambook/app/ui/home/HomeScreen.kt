@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -173,17 +176,10 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp), color = Bam.Coral, trackColor = Bam.Stroke)
             }
 
-            // ================= today's goal
-            val times by remember { container.stats.observe() }.collectAsStateWithLifecycle(emptyList())
-            val goal by container.settings.goalMin.collectAsStateWithLifecycle()
-            val perDay = remember(times) { times.perDay() }
-            val today = java.time.LocalDate.now().toEpochDay()
-            GoalCard(minutes(perDay[today] ?: 0), goal, StatsMath.streak(perDay, goal * 60_000L, today), Modifier.padding(top = 18.dp)) { nav.navigate(Routes.STATS) }
-
             // ================= the last audiobook
             NowPlayingCard(
                 lastAudio, player.isPlaying && player.bookId == lastAudio?.id,
-                modifier = Modifier.padding(top = 16.dp),
+                modifier = Modifier.padding(top = 18.dp),
                 onOpen = { lastAudio?.let { nav.navigate(Routes.player(it.id)) } ?: nav.openTab(Routes.AUDIO) },
                 onPlay = {
                     val b = lastAudio
@@ -193,11 +189,19 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
                 },
             )
 
-            // ================= my quotes; nothing from a locked book is shown here
+            // ================= today's goal and my quotes, side by side
+            val times by remember { container.stats.observe() }.collectAsStateWithLifecycle(emptyList())
+            val goal by container.settings.goalMin.collectAsStateWithLifecycle()
+            val perDay = remember(times) { times.perDay() }
+            val today = java.time.LocalDate.now().toEpochDay()
+            // Nothing from a locked book is shown here
             val quotes by remember { container.books.observeAllHighlights() }.collectAsStateWithLifecycle(emptyList())
             val lockedBooks by AppLock.books.collectAsStateWithLifecycle()
             val last = remember(quotes, lockedBooks) { quotes.filter { it.quote.isNotBlank() && "b${it.bookId}" !in lockedBooks }.maxByOrNull { it.createdAt } }
-            QuoteCard(last?.quote, last?.let { q -> books.firstOrNull { it.id == q.bookId }?.title }, quotes.size, Modifier.padding(top = 16.dp)) { nav.navigate(Routes.QUOTES) }
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                GoalCard(minutes(perDay[today] ?: 0), goal, StatsMath.streak(perDay, goal * 60_000L, today), Modifier.weight(1f).fillMaxHeight()) { nav.navigate(Routes.STATS) }
+                QuoteCard(last?.quote, quotes.size, Modifier.weight(1f).fillMaxHeight()) { nav.navigate(Routes.QUOTES) }
+            }
         }
 
         // ================= recently added, horizontal shelf
@@ -225,14 +229,18 @@ fun HomeScreen(container: AppContainer, nav: NavController) {
 
 @Composable
 private fun GoalCard(done: Int, goal: Int, streak: Int, modifier: Modifier, onClick: () -> Unit) {
-    Row(modifier.fillMaxWidth().soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-        LitDial((done.toFloat() / goal).coerceIn(0f, 1f), Modifier.size(60.dp)) { Text("$done", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-            Text(if (done >= goal) tr("أكملت هدف اليوم", "Today's goal is done") else tr("هدف اليوم", "Today's goal"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(tr("$done من $goal ${LocalStrings.current.minAr(goal)}", "$done of $goal min"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted)
+    Column(modifier.soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable(onClick = onClick).padding(14.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            LitDial((done.toFloat() / goal).coerceIn(0f, 1f), Modifier.size(60.dp)) { Text("$done", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.Rounded.LocalFireDepartment, tr("أيام متتالية", "Day streak"), tint = if (streak > 0) Bam.Coral else Bam.Muted, modifier = Modifier.size(22.dp))
+            Text("$streak", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp))
         }
-        Icon(Icons.Rounded.LocalFireDepartment, tr("أيام متتالية", "Day streak"), tint = if (streak > 0) Bam.Coral else Bam.Muted, modifier = Modifier.size(22.dp))
-        Text("$streak", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, end = 4.dp))
+        Text(
+            if (done >= goal) tr("أكملت هدف اليوم", "Today's goal is done") else tr("هدف اليوم", "Today's goal"),
+            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp),
+        )
+        Text(tr("$done من $goal ${LocalStrings.current.minAr(goal)}", "$done of $goal min"), style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1)
     }
 }
 
@@ -338,19 +346,18 @@ private fun HeroButton(text: String, icon: ImageVector, onClick: () -> Unit) {
 
 /** The last thing the reader highlighted, in their own page's words. */
 @Composable
-private fun QuoteCard(quote: String?, book: String?, count: Int, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.fillMaxWidth().soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable(onClick = onClick).padding(16.dp)) {
+private fun QuoteCard(quote: String?, count: Int, modifier: Modifier, onClick: () -> Unit) {
+    Column(modifier.soft(Tone.CARD, RoundedCornerShape(26.dp), 6.dp).clickable(onClick = onClick).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.FormatQuote, null, tint = Bam.Coral, modifier = Modifier.size(24.dp))
-            Text(tr("اقتباساتي", "My quotes"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(horizontal = 12.dp), maxLines = 1)
+            Text(tr("اقتباساتي", "My quotes"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(horizontal = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (count > 0) Text("$count", style = MaterialTheme.typography.titleSmall, color = Bam.Muted)
         }
         Text(
             quote ?: tr("اضغط مطولًا على كلمة داخل الكتاب، ثم اختر لونًا لتظليلها.", "Long-press a word in a book, then pick a colour to highlight it."),
             style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content), color = if (quote == null) Bam.Muted else Bam.Ink,
-            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         )
-        if (quote != null && !book.isNullOrBlank()) Text(book, style = MaterialTheme.typography.bodySmall, color = Bam.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
     }
 }
 

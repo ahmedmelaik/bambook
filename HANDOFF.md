@@ -187,7 +187,7 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 - **v0.28.4:** the same for the other readers. Books in scroll mode: `html::before` in `css()` is a fixed strip of the page's own paper as high as the status bar, so the WebView stays full size and the paper has no seam. Comics: the pager is below the bar. Page-by-page books already start below it.
 
 ## v0.29
-- **Home** (`HomeScreen.kt`, the owner's choice from drawings): greeting with two buttons, `BookHero` (covers side by side, the middle one large, over a card with its chapter, time left, progress and "Continue reading"), today's goal, the last audiobook, the last quote, recent books. Nothing turns by itself any more, so the button never changes under the finger. Five books or more make an endless row.
+- **Home** (`HomeScreen.kt`, the owner's choice from drawings): greeting with two buttons, `BookHero` (covers side by side, the middle one large, over a card with its chapter, time left, progress and "Continue reading"), the last audiobook, then today's goal and the last quote side by side, recent books. Nothing turns by itself any more, so the button never changes under the finger. Five books or more make an endless row.
 - **My page** (`ui/me/MeScreen.kt`, `Routes.ME`, fourth tab, «صفحتي»): goal, week, quotes, words, wishes, favourites, random book and paper mode. The type tiles left Home (the Library has the same filters) and free books have a card in the Library.
 - **Time left:** `data/Pace.kt` keeps, for each book, the reading time and how much of the book it covered (jumps are left out), and the name of the open chapter. It shows only after five minutes of reading.
 - Quotes of locked books are never shown on Home.

@@ -19,6 +19,7 @@ adb push pace.xml /data/local/tmp/pace.xml; adb shell "cp /data/local/tmp/pace.x
 H(){ adb shell input swipe $1 600 $2 600 $3; }
 look SOFT light; shot 01-start 5; H 700 420 400; shot 02-drag-left; H 420 700 400; shot 03-drag-back; H 420 700 400; shot 04-drag-right; H 800 200 120; shot 05-fling
 adb shell input tap 250 600; shot 06-tap-side
+adb shell input swipe 540 1900 540 1300 600; shot 06b-home-down
 tap المكتبة; adb shell input swipe 540 1900 540 1100 500; shot 07-library
 look SOFT dark; shot 08-soft-night; tap صفحتي; shot 09-me-night
 look AURORA dark; shot 10-violet-night; tap صفحتي; shot 11-violet-me; look LOTUS dark; shot 12-green-night; look MATTE dark; shot 13-matte-night
