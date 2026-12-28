@@ -799,3 +799,11 @@ All statistics	Todas las estadísticas
 1 day	1 día
 A new Home	Un nuevo inicio
 Your books in the middle, and a page of your own for quotes, words and goals.	Tus libros en el centro y una página propia para citas, palabras y metas.
+Add to my library	Añadir a mi biblioteca
+Added to my library	Añadido a mi biblioteca
+No app on your phone can open this link	Ninguna aplicación del teléfono puede abrir este enlace
+Could not open this file	No se pudo abrir este archivo
+Links that open	Enlaces que se abren
+Touch a link in any book, PDF files too, and it opens.	Toca un enlace en cualquier libro, también en los PDF, y se abre.
+Open a file without adding it	Abrir un archivo sin añadirlo
+A file you open from another app joins your library only when you say so.	Un archivo que abres desde otra aplicación solo entra en tu biblioteca si tú quieres.

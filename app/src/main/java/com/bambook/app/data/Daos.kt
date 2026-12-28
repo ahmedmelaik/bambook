@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BookDao {
-    @Query("SELECT * FROM books ORDER BY CASE WHEN lastOpenedAt = 0 THEN addedAt ELSE lastOpenedAt END DESC")
+    @Query("SELECT * FROM books WHERE guest = 0 ORDER BY CASE WHEN lastOpenedAt = 0 THEN addedAt ELSE lastOpenedAt END DESC")
     fun observeAll(): Flow<List<Book>>
 
     @Query("SELECT * FROM books WHERE id = :id")
@@ -20,7 +20,8 @@ interface BookDao {
     @Query("SELECT * FROM books WHERE id = :id")
     suspend fun get(id: Long): Book?
 
-    @Query("SELECT * FROM books")
+    /** The library; files that are only being looked at are not in it. */
+    @Query("SELECT * FROM books WHERE guest = 0")
     suspend fun getAll(): List<Book>
 
     @Query("UPDATE books SET series = :series, seriesIndex = :index WHERE id = :id")
@@ -28,6 +29,16 @@ interface BookDao {
 
     @Query("SELECT * FROM books WHERE uri = :uri")
     suspend fun getByUri(uri: String): Book?
+
+    /** Books of the library that seem to be the same file. */
+    @Query("SELECT * FROM books WHERE guest = 0 AND fileName = :name AND sizeBytes = :size")
+    suspend fun twins(name: String, size: Long): List<Book>
+
+    @Query("UPDATE books SET guest = 0, addedAt = :time WHERE id = :id")
+    suspend fun keep(id: Long, time: Long = System.currentTimeMillis())
+
+    @Query("SELECT * FROM books WHERE guest = 1 AND MAX(addedAt, lastOpenedAt) < :time")
+    suspend fun guestsBefore(time: Long): List<Book>
 
     /** The book whose audiobook this is. */
     @Query("SELECT * FROM books WHERE audioId = :audioId LIMIT 1")
@@ -154,7 +165,7 @@ interface MarkDao {
     @Query("SELECT * FROM highlights WHERE bookId = :bookId ORDER BY chapter, start")
     fun observeHighlights(bookId: Long): Flow<List<Highlight>>
 
-    @Query("SELECT * FROM highlights ORDER BY createdAt DESC")
+    @Query("SELECT * FROM highlights WHERE bookId NOT IN (SELECT id FROM books WHERE guest = 1) ORDER BY createdAt DESC")
     fun observeAllHighlights(): Flow<List<Highlight>>
 
     @Query("SELECT * FROM highlights")

@@ -799,3 +799,11 @@ All statistics	تمام اعداد و شمار
 1 day	1 دن
 A new Home	نیا ہوم
 Your books in the middle, and a page of your own for quotes, words and goals.	آپ کی کتابیں درمیان میں، اور اقتباسات، الفاظ اور اہداف کے لیے آپ کا اپنا صفحہ۔
+Add to my library	میری لائبریری میں شامل کریں
+Added to my library	میری لائبریری میں شامل ہو گئی
+No app on your phone can open this link	آپ کے فون کی کوئی ایپ یہ لنک نہیں کھول سکتی
+Could not open this file	یہ فائل نہیں کھل سکی
+Links that open	کھلنے والے لنک
+Touch a link in any book, PDF files too, and it opens.	کسی بھی کتاب میں، PDF میں بھی، لنک کو چھوئیں تو وہ کھل جائے گا۔
+Open a file without adding it	شامل کیے بغیر فائل کھولیں
+A file you open from another app joins your library only when you say so.	دوسری ایپ سے کھولی گئی فائل صرف آپ کے چاہنے پر لائبریری میں جاتی ہے۔

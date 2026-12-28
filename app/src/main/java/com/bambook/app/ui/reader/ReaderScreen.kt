@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -148,14 +149,16 @@ fun ReaderScreen(container: AppContainer, bookId: Long, markId: Long, onAudio: (
             val lifecycle = LocalLifecycleOwner.current
             LaunchedEffect(host) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { host.countTime() } }
             ReadingLight(host)
-            Box(Modifier.fillMaxSize()) {
+            val offer = if (st.book.guest) remember(st.book.id) { AddOffer { container.appScope.launch { container.books.keep(st.book.id) } } } else null
+            offer?.let { LaunchedEffect(it, it.added) { it.settle() } }
+            CompositionLocalProvider(LocalAddOffer provides offer) { Box(Modifier.fillMaxSize()) {
                 when (val p = st.prepared) {
                     is PreparedBook.Pdf -> PdfReader(host, p)
                     is PreparedBook.Reflow -> WebReader(host, p.book, p.dir)
                     is PreparedBook.Comic -> ComicReader(host, p.pages)
                 }
                 WarmLight()
-            }
+            } }
         }
     }
 }

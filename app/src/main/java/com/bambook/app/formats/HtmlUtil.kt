@@ -9,6 +9,9 @@ object HtmlUtil {
 
     fun escape(s: String): String = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
+    /** For text inside a quoted attribute. */
+    fun attribute(s: String): String = escape(s).replace("\"", "&quot;")
+
     fun decode(s: String): String = s.replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">")
         .replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&")
 

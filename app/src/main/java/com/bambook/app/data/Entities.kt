@@ -33,6 +33,8 @@ data class Book(
     @ColumnInfo(defaultValue = "0") val finishedAt: Long = 0,
     /** The same book as an audiobook ([AudioBook.id]), 0 = not linked. */
     @ColumnInfo(defaultValue = "0") val audioId: Long = 0,
+    /** Opened from another app and not added to the library: no list shows it, and it goes away after a while. */
+    @ColumnInfo(defaultValue = "0") val guest: Boolean = false,
 )
 
 @Entity(tableName = "audiobooks", indices = [Index(value = ["folderUri"], unique = true)])

@@ -144,6 +144,24 @@ const tests = {
     assert.strictEqual(await of(x('<p>x</p>'), 'missing'), '');
     await p.close();
   },
+  async 'addresses in the text become links, and the letters stay where they were'() {
+    const p = await open(page(true, '<p>زر الموقع (https://example.com/a_(b)), أو www.site.org. أو اكتب إلى me@mail.example.com، شكرًا</p><p><a href="x.html">https://old.example</a> a@b 3.5www</p>' + paras(AR, 4)), { rtl: true });
+    const r = await p.evaluate(() => ({ l: Array.from(document.querySelectorAll('a.bam-l')).map((a) => [a.textContent, a.getAttribute('href')]), t: BamR.text().slice(0, 95), n: document.querySelectorAll('a').length }));
+    assert.deepStrictEqual(r.l, [['https://example.com/a_(b)', 'https://example.com/a_(b)'], ['www.site.org', 'https://www.site.org'], ['me@mail.example.com', 'mailto:me@mail.example.com']]);
+    assert(r.t.startsWith('زر الموقع (https://example.com/a_(b)), أو www.site.org. أو اكتب إلى me@mail.example.com، شكرًا'), r.t);
+    assert.strictEqual(r.n, 4);
+    await p.close();
+  },
+  async 'a link to a place in the same file is left to the app'() {
+    const p = await open(page(true, '<p><a id="in" href="#p30">إلى الفقرة</a> <a id="none" href="#">لا شيء</a></p>' + paras(AR, 40)), { rtl: true });
+    await p.evaluate(() => { document.getElementById('none').click(); document.getElementById('in').click(); });
+    const went = await calls(p, 'go');
+    assert.strictEqual(went.length, 1);
+    assert(went[0][1].endsWith('#p30'));
+    assert.strictEqual(await p.evaluate(() => window.scrollX), 0);
+    assert.strictEqual((await calls(p, 'tap')).length, 0);
+    await p.close();
+  },
   async 'a touch at the side is told as a share of the width'() {
     const p = await open(page(false, paras(EN, 10)));
     await p.mouse.click(W * 0.9, 300);

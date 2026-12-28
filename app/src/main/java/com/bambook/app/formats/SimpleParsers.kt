@@ -38,13 +38,27 @@ object Fb2Parser {
         val bodies = doc.childElements("body")
         val sections = mutableListOf<Element>()
         for (b in bodies) {
-            if (b.attr("name") == "notes") continue
+            if (b.attr("name") == NOTES) continue
             val secs = b.childElements("section")
             if (secs.isEmpty()) sections += b else sections += secs
         }
+        // Links name a part of the book by its id: this says which file it went to. Notes get a file that is not a chapter.
+        val places = HashMap<String, String>()
+        val notes = bodies.filter { it.attr("name") == NOTES }
+        fun note(e: Element, file: String) { e.attr("id")?.let { places[it] = file }; e.childElements().forEach { note(it, file) } }
+        notes.forEach { note(it, NOTE_FILE) }
+        val noteIds = places.keys.toSet()
+        sections.forEachIndexed { i, sec -> note(sec, "chapter_$i.html") }
+        val links = Links(places, noteIds)
+        if (notes.isNotEmpty()) {
+            val sb = StringBuilder()
+            notes.forEach { render(it, sb, images, 1, links, inNotes = true) }
+            File(dir, NOTE_FILE).writeText(HtmlUtil.wrap(sb.toString(), title), Charsets.UTF_8)
+        }
         val chapters = sections.mapIndexed { i, sec ->
             val sb = StringBuilder()
-            render(sec, sb, images, 1)
+            sec.attr("id")?.let { sb.append("<a id=\"${HtmlUtil.attribute(it)}\"></a>") }
+            render(sec, sb, images, 1, links)
             val f = File(dir, "chapter_$i.html")
             val t = sec.childElements("title").firstOrNull()?.textContent?.replace(Regex("\\s+"), " ")?.trim()
             f.writeText(HtmlUtil.wrap(sb.toString(), t ?: title), Charsets.UTF_8)
@@ -57,15 +71,32 @@ object Fb2Parser {
         )
     }
 
-    private fun render(e: Element, sb: StringBuilder, images: Map<String, String>, depth: Int) {
+    private const val NOTES = "notes"
+    private const val NOTE_FILE = "notes.html"
+
+    private class Links(val places: Map<String, String>, val notes: Set<String>) {
+        /** The opening tag for a link to [href]; null when it leads nowhere. */
+        fun open(href: String): String? {
+            if (!href.startsWith("#")) return "<a href=\"${HtmlUtil.attribute(href)}\">"
+            val id = href.drop(1)
+            val file = places[id] ?: return null
+            return "<a href=\"$file#${HtmlUtil.attribute(id)}\"${if (id in notes) " role=\"doc-noteref\"" else ""}>"
+        }
+    }
+
+    private fun render(e: Element, sb: StringBuilder, images: Map<String, String>, depth: Int, links: Links, inNotes: Boolean = false) {
+        fun render(e: Element, sb: StringBuilder, images: Map<String, String>, depth: Int) = render(e, sb, images, depth, links, inNotes)
         for (i in 0 until e.childNodes.length) {
             val n = e.childNodes.item(i)
             if (n.nodeType == Node.TEXT_NODE) { sb.append(HtmlUtil.escape(n.nodeValue)); continue }
             if (n !is Element) continue
+            val id = n.attr("id")?.let { " id=\"${HtmlUtil.attribute(it)}\"" }.orEmpty()
             when (n.localName2()) {
-                "title" -> { sb.append("<h${depth.coerceAtMost(4)}>"); render(n, sb, images, depth); sb.append("</h${depth.coerceAtMost(4)}>") }
-                "section" -> { sb.append("<section>"); render(n, sb, images, depth + 1); sb.append("</section>") }
-                "p" -> { sb.append("<p>"); render(n, sb, images, depth); sb.append("</p>") }
+                "title" -> if (!inNotes) { // The number of a note is already in the text it belongs to.
+                    sb.append("<h${depth.coerceAtMost(4)}>"); render(n, sb, images, depth); sb.append("</h${depth.coerceAtMost(4)}>")
+                }
+                "section" -> { sb.append("<section$id>"); render(n, sb, images, depth + 1); sb.append("</section>") }
+                "p" -> { sb.append("<p$id>"); render(n, sb, images, depth); sb.append("</p>") }
                 "empty-line" -> sb.append("<br/>")
                 "emphasis" -> { sb.append("<em>"); render(n, sb, images, depth); sb.append("</em>") }
                 "strong" -> { sb.append("<strong>"); render(n, sb, images, depth); sb.append("</strong>") }
@@ -74,7 +105,12 @@ object Fb2Parser {
                 "v" -> { sb.append("<p class=\"v\">"); render(n, sb, images, depth); sb.append("</p>") }
                 "subtitle" -> { sb.append("<h5>"); render(n, sb, images, depth); sb.append("</h5>") }
                 "image" -> n.attr("href")?.removePrefix("#")?.let { images[it] }?.let { sb.append("<img src=\"$it\"/>") }
-                "a" -> render(n, sb, images, depth)
+                "a" -> {
+                    val open = n.attr("href")?.let { links.open(it) }
+                    if (open != null) sb.append(open)
+                    render(n, sb, images, depth)
+                    if (open != null) sb.append("</a>")
+                }
                 else -> render(n, sb, images, depth)
             }
         }

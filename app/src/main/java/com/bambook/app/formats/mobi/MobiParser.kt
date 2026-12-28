@@ -48,6 +48,9 @@ class MobiParser(private val data: ByteArray) {
         val exthFlags = if (hasMobi && rec.size > 132) u32(rec, 128) else 0
         val extraFlags = if (hasMobi && headerLen >= 0xE4 && rec.size >= 0xF4) u16(rec, 0xF2) else 0
         val fdst = if (hasMobi && headerLen >= 0xE4 && rec.size >= 0xC4) u32(rec, 0xC0) else NONE
+        /** First records of the KF8 tables that links need: fragments and skeletons. */
+        val fragments = if (hasMobi && rec.size >= 0x100) u32(rec, 0xF8) else NONE
+        val skeletons = if (hasMobi && rec.size >= 0x100) u32(rec, 0xFC) else NONE
         val exth: Map<Int, List<ByteArray>> = parseExth()
 
         private fun parseExth(): Map<Int, List<ByteArray>> {
@@ -196,15 +199,16 @@ class MobiParser(private val data: ByteArray) {
     // ---------------------------------------------------------------- MOBI 6
 
     private fun buildMobi6(raw: ByteArray, cs: Charset, dir: File, images: Map<Int, File>): List<Chapter> {
-        var html = String(raw, cs)
+        val targets = FILEPOS.findAll(String(raw, Charsets.ISO_8859_1)).mapNotNull { it.groupValues[1].toIntOrNull() }.toSet()
+        var html = String(KindleLinks.plant(raw, targets), cs)
         html = RECINDEX.replace(html) { m ->
             val idx = m.groupValues[2].toInt()
             val f = images[idx]
             if (f != null) "src=\"images/${f.name}\"" else m.value
         }
-        html = FILEPOS.replace(html, "")
+        html = FILEPOS.replace(html) { m -> m.groupValues[1].toIntOrNull()?.let { " href=\"#${KindleLinks.name(it)}\"" } ?: "" }
         val parts = PAGEBREAK.split(html).map { it.trim() }.filter { HtmlUtil.stripTags(it).isNotBlank() || it.contains("<img", true) }
-        val merged = mergeSmall(parts.ifEmpty { listOf(html) })
+        val merged = KindleLinks.resolve(mergeSmall(parts.ifEmpty { listOf(html) }))
         return merged.mapIndexed { i, body ->
             val f = File(dir, "chapter_$i.html")
             f.writeText(HtmlUtil.wrap(body, ""), Charsets.UTF_8)
@@ -244,13 +248,18 @@ class MobiParser(private val data: ByteArray) {
         }
         if (flows.isEmpty()) flows += raw
 
+        val places = runCatching {
+            if (h.fragments == NONE || h.skeletons == NONE) null else Kf8Places({ record(it) }, (h.skeletons + h.base).toInt(), (h.fragments + h.base).toInt())
+        }.getOrNull()
+        fun placeOf(m: MatchResult): Int? = places?.byteOf(base32(m.groupValues[1]), base32(m.groupValues[2]))
+
         fun fixRefs(s: String): String {
             var t = EMBED.replace(s) { m ->
                 val idx = base32(m.groupValues[1])
                 images[idx]?.let { "images/${it.name}" } ?: ""
             }
             t = FLOW.replace(t) { m -> "flow_${base32(m.groupValues[1])}.css" }
-            t = KPOS.replace(t, "#")
+            t = KPOS.replace(t) { m -> placeOf(m)?.let { "#" + KindleLinks.name(it) } ?: "#" }
             return t
         }
 
@@ -259,12 +268,13 @@ class MobiParser(private val data: ByteArray) {
             File(dir, "flow_$k.css").writeText(fixRefs(content), Charsets.UTF_8)
         }
 
-        val text = fixRefs(String(flows[0], cs))
+        val targets = KPOS.findAll(String(flows[0], Charsets.ISO_8859_1)).mapNotNull { placeOf(it) }.toSet()
+        val text = fixRefs(String(KindleLinks.plant(flows[0], targets), cs))
         val starts = SKELETON.findAll(text).map { it.range.first }.toMutableList()
         if (starts.isEmpty() || starts[0] != 0) starts.add(0, 0)
         val chunks = starts.distinct().sorted().let { st ->
             st.mapIndexed { i, s -> text.substring(s, if (i + 1 < st.size) st[i + 1] else text.length) }
-        }.filter { HtmlUtil.stripTags(it).isNotBlank() || it.contains("<img", true) || it.contains("<svg", true) }
+        }.filter { HtmlUtil.stripTags(it).isNotBlank() || it.contains("<img", true) || it.contains("<svg", true) }.let { KindleLinks.resolve(it) }
 
         return chunks.mapIndexed { i, chunk ->
             val f = File(dir, "chapter_$i.html")
@@ -281,11 +291,11 @@ class MobiParser(private val data: ByteArray) {
         const val NONE = 0xFFFFFFFFL
         private val HEAD = Regex("<head[^>]*>", RegexOption.IGNORE_CASE)
         private val RECINDEX = Regex("""(hi|low)?recindex\s*=\s*["']?0*(\d+)["']?""", RegexOption.IGNORE_CASE)
-        private val FILEPOS = Regex("""\s*filepos\s*=\s*["']?\d+["']?""", RegexOption.IGNORE_CASE)
+        private val FILEPOS = Regex("""\s*filepos\s*=\s*["']?(\d+)["']?""", RegexOption.IGNORE_CASE)
         private val PAGEBREAK = Regex("""<mbp:pagebreak\s*/?>""", RegexOption.IGNORE_CASE)
         private val EMBED = Regex("""kindle:embed:([0-9A-Va-v]{4})(\?mime=[^"')\s]*)?""")
         private val FLOW = Regex("""kindle:flow:([0-9A-Va-v]{4})(\?mime=[^"')\s]*)?""")
-        private val KPOS = Regex("""kindle:pos:fid:[0-9A-Va-v]{4}:off:[0-9A-Va-v]{10}""")
+        private val KPOS = Regex("""kindle:pos:fid:([0-9A-Va-v]{4}):off:([0-9A-Va-v]{10})""")
         private val SKELETON = Regex("""(<\?xml[^>]*>\s*)?(<!DOCTYPE[^>]*>\s*)?<html[\s>]""", RegexOption.IGNORE_CASE)
 
         fun base32(s: String): Int = s.uppercase().fold(0) { acc, c ->

@@ -36,14 +36,14 @@ data class BookNote(val text: String, val uri: Uri)
 /** The note over the page, so the reader keeps their place. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NoteSheet(note: BookNote, onGo: () -> Unit, onDismiss: () -> Unit) {
+fun NoteSheet(note: BookNote, onGo: (() -> Unit)?, onDismiss: () -> Unit) {
     val s = LocalStrings.current
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Bam.Paper) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 22.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.AutoMirrored.Rounded.Notes, null, tint = Bam.Coral, modifier = Modifier.size(22.dp))
                 Text(s.t("هامش", "Note"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                TextButton(onGo) { Text(s.t("اذهب إلى موضعه", "Go to its place"), color = Bam.Coral) }
+                if (onGo != null) TextButton(onGo) { Text(s.t("اذهب إلى موضعه", "Go to its place"), color = Bam.Coral) }
             }
             SelectionContainer(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 Text(

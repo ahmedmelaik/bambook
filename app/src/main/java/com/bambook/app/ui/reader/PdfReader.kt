@@ -3,7 +3,18 @@ package com.bambook.app.ui.reader
 import android.graphics.Bitmap
 import android.graphics.Color as AColor
 import android.graphics.pdf.PdfRenderer
+import android.graphics.RectF
+import android.os.Build
 import android.os.ParcelFileDescriptor
+import androidx.activity.compose.BackHandler
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -112,6 +123,18 @@ private class PdfDoc(pfd: ParcelFileDescriptor) {
         }
     }
 
+    /** Links of page [i]; Android finds them itself from version 15 on. */
+    suspend fun links(pdf: PreparedBook.Pdf, i: Int): List<PdfLink> =
+        if (Build.VERSION.SDK_INT >= 35) mutex.withLock { withContext(Dispatchers.IO) { renderer.openPage(i).use { linksOf(it) } } }
+        else withContext(Dispatchers.IO) { PdfText.links(pdf, i) }
+
+    @RequiresApi(35)
+    private fun linksOf(p: PdfRenderer.Page): List<PdfLink> {
+        fun share(r: RectF) = RectF(r.left / p.width, r.top / p.height, r.right / p.width, r.bottom / p.height)
+        return p.gotoLinks.flatMap { l -> l.bounds.map { PdfLink(share(it), page = l.destination.pageNumber) } } +
+            p.linkContents.flatMap { l -> l.bounds.map { PdfLink(share(it), address = l.uri.toString()) } }
+    }
+
     /** Waits for the page being drawn: closing under it throws, and the file would stay open. */
     fun close() { CoroutineScope(Dispatchers.IO).launch { mutex.withLock { runCatching { renderer.close() } } } }
 }
@@ -119,6 +142,24 @@ private class PdfDoc(pfd: ParcelFileDescriptor) {
 private val INVERT = ColorFilter.colorMatrix(
     ColorMatrix(floatArrayOf(-1f, 0f, 0f, 0f, 255f, 0f, -1f, 0f, 0f, 255f, 0f, 0f, -1f, 0f, 255f, 0f, 0f, 0f, 1f, 0f)),
 )
+
+/** Lies over a page: a touch on a link opens it, anywhere else it goes on to the page. */
+@Composable
+private fun PageLinks(links: List<PdfLink>, onOpen: (PdfLink) -> Unit) {
+    if (links.isEmpty()) return
+    val s = com.bambook.app.ui.i18n.LocalStrings.current
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
+        links.forEach { l ->
+            // A little larger than the words, for the finger.
+            Box(
+                Modifier.absoluteOffset(maxWidth * l.box.left - 3.dp, maxHeight * l.box.top - 3.dp)
+                    .size(maxWidth * l.box.width() + 6.dp, maxHeight * l.box.height() + 6.dp)
+                    .semantics { contentDescription = l.address ?: s.t("صفحة ${l.page + 1}", "Page ${l.page + 1}") }
+                    .clickable(role = Role.Button) { onOpen(l) },
+            )
+        }
+    }
+}
 
 @OptIn(FlowPreview::class)
 @Composable
@@ -156,6 +197,10 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
             host.save(if (count <= 1) 1f else i.toFloat() / (count - 1), i.toString())
         }
     }
+
+    // Where the reader was before each link inside the book; the phone's back button returns there.
+    val trail = remember { mutableStateListOf<Pair<Int, Int>>() }
+    BackHandler(trail.isNotEmpty()) { val (page, offset) = trail.removeAt(trail.lastIndex); scope.launch { list.scrollToItem(page, offset) } }
 
     var comfort by remember { mutableStateOf(false) }
     if (comfort) ComfortSheet { comfort = false }
@@ -207,6 +252,15 @@ fun PdfReader(host: ReaderHost, pdf: PreparedBook.Pdf) {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp).aspectRatio(aspect).background(androidx.compose.ui.graphics.Color.White)) {
                         bmp?.let {
                             Image(it.asImageBitmap(), "page ${i + 1}", Modifier.fillMaxSize(), colorFilter = if (night) INVERT else null)
+                        }
+                        // A page that only flies past is not searched for links.
+                        val links by produceState(emptyList<PdfLink>(), i) { delay(300); value = runCatching { doc.links(pdf, i) }.getOrDefault(emptyList()) }
+                        PageLinks(links) { l ->
+                            if (l.address != null) openLink(context, s, l.address)
+                            else if (l.page in 0 until count) {
+                                trail += list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset
+                                scope.launch { list.scrollToItem(l.page) }
+                            }
                         }
                         boxes?.takeIf { it.first == i }?.second?.let { found ->
                             Canvas(Modifier.fillMaxSize()) {

@@ -195,3 +195,11 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 - **All Arabic is formal (fusha), never dialect** (owner's rule). Counted words: `Strings.books`, `minAr`, `left`.
 - **Landscape** (`components/Wide.kt`): `isWide()` puts Home, My page, the player and the first-run pages in two columns; `Centred` (in `BambookRoot`) keeps one-column screens at most 640 dp wide and clear of the camera; the tab bar is at most 480 dp, and stands at the side (`StandingBar`, `BesideBar`) when the window is low (`isLow()`).
 - The carousel is drawn by hand in `BookHero`: a `HorizontalPager` with covers wider than its pages did not turn on a swipe.
+
+## v0.30
+- **Links** open in every text format and in PDF. `openLink` (`ui/reader/Links.kt`) is the only way out: http, https, mailto and tel. After a link inside the book the phone's back button returns to the place before it (`trail` in both readers).
+  - PDF: Android's own `gotoLinks`/`linkContents` from version 15, PdfBox before (`PdfText.links`, files up to 150 MB because PdfBox copies the file first). `PageLinks` lays touch boxes over the page.
+  - Written-out addresses: `BamR.linkify` in the page engine, `WebLinks` in Kotlin for PDF. Keep the two rules in step. The text stays letter for letter the same, so saved places hold.
+  - Links to a place in the same file go through `BamApp.go`; left to the WebView they stopped between two pages.
+  - Kindle: `formats/mobi/KindleLinks.kt` plants a named place at every byte a link points at (`filepos` in MOBI, `kindle:pos:fid` through the KF8 fragment and skeleton tables). FB2: notes go to `notes.html`, which is not a chapter. The marker file `v3` has old books prepared again.
+- **Files opened from another app are guests** (`Book.guest`, database version 7): `BookRepository.openGuest`. `observeAll`/`getAll` leave them out, so no list, widget, statistic or backup shows them. The reader offers «إضافة إلى مكتبتي» (`AddOffer`): over the page for 12 seconds, then with the menu. Adding only clears the flag, so place, bookmarks and notes stay. A guest not opened for 30 days is deleted at the start of the app. The same file already in the library (name and size) opens as the library's book. Several files shared at once are still imported.

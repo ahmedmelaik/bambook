@@ -55,6 +55,7 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
             }
         }
 
+        const val GUEST_MS = 30 * 24 * 3_600_000L
         val NUMBER = Regex("\\d+(\\.\\d+)?")
         /** Arabic-Indic digits → ASCII so "٦٣" sorts as 63. */
         fun ascii(s: String) = buildString {
@@ -80,21 +81,38 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
     suspend fun get(id: Long) = dao.get(id)
 
     suspend fun importUris(uris: List<Uri>): List<Long> = withContext(Dispatchers.IO) {
-        uris.mapNotNull { uri ->
-            val persisted = runCatching {
-                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                true
-            }.getOrDefault(false) || uri.scheme == "file"
-            if (persisted) importOne(uri, null, null)
-            else {
-                // Opened from a file manager or shared: access is temporary, so keep our own copy.
-                val (name, size) = queryNameSize(uri)
-                val local = runCatching {
-                    context.contentResolver.openInputStream(uri)!!.use { keepCopy(it, File(context.filesDir, "imported"), name) }
-                }.getOrNull()
-                if (local != null) importOne(Uri.fromFile(local), local.name, local.length()) else importOne(uri, name, size)
-            }
-        }.also { _importing.value = null; onAdded() }
+        uris.mapNotNull { bring(it, guest = false) }.also { _importing.value = null; onAdded() }
+    }
+
+    /** A file another app handed over, to be read without adding it to the library. A book that is already there opens as it is. */
+    suspend fun openGuest(uri: Uri): Long? = withContext(Dispatchers.IO) {
+        val (name, size) = queryNameSize(uri)
+        val twin = if (size <= 0) null else dao.twins(name, size).firstOrNull { b ->
+            runCatching { context.contentResolver.openInputStream(Uri.parse(b.uri))!!.close() }.isSuccess
+        }
+        try { twin?.id ?: bring(uri, guest = true) } finally { _importing.value = null }
+    }
+
+    /** "Add to my library" for a file that was only opened. Its place, bookmarks and notes stay. */
+    suspend fun keep(id: Long) = withContext(Dispatchers.IO) { dao.keep(id); onAdded() }
+
+    /** Files that were only opened, and not for a month, take no more room. */
+    suspend fun dropOldGuests() = withContext(Dispatchers.IO) { dao.guestsBefore(System.currentTimeMillis() - GUEST_MS).forEach { delete(it) } }
+
+    private suspend fun bring(uri: Uri, guest: Boolean): Long? {
+        val persisted = runCatching {
+            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            true
+        }.getOrDefault(false) || uri.scheme == "file"
+        return if (persisted) importOne(uri, null, null, guest)
+        else {
+            // Opened from a file manager or shared: access is temporary, so keep our own copy.
+            val (name, size) = queryNameSize(uri)
+            val local = runCatching {
+                context.contentResolver.openInputStream(uri)!!.use { keepCopy(it, File(context.filesDir, "imported"), name) }
+            }.getOrNull()
+            if (local != null) importOne(Uri.fromFile(local), local.name, local.length(), guest) else importOne(uri, name, size, guest)
+        }
     }
 
     /** Import every supported book inside a folder the user picked. */
@@ -113,8 +131,8 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
         n
     }
 
-    private suspend fun importOne(uri: Uri, knownName: String?, knownSize: Long?): Long? {
-        dao.getByUri(uri.toString())?.let { return it.id }
+    private suspend fun importOne(uri: Uri, knownName: String?, knownSize: Long?, guest: Boolean = false): Long? {
+        dao.getByUri(uri.toString())?.let { if (it.guest && !guest) dao.keep(it.id); return it.id }
         val (name, size) = if (knownName != null) knownName to (knownSize ?: 0) else queryNameSize(uri)
         _importing.value = name
         val head = runCatching { context.contentResolver.openInputStream(uri)?.use { s -> ByteArray(80).also { s.read(it) } } }.getOrNull()
@@ -122,7 +140,7 @@ class BookRepository(private val context: Context, private val dao: BookDao, pri
         val format = BookFormat.sniff(head, BookFormat.fromFileName(name))
         if (format == BookFormat.UNKNOWN) return null
         val id = dao.insert(
-            Book(uri = uri.toString(), fileName = name, title = name.substringBeforeLast('.'), format = format.name, sizeBytes = size),
+            Book(uri = uri.toString(), fileName = name, title = name.substringBeforeLast('.'), format = format.name, sizeBytes = size, guest = guest),
         )
         if (id <= 0) return null
         refreshMetadata(id)

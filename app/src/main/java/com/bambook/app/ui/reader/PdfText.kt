@@ -16,13 +16,23 @@ import android.os.ParcelFileDescriptor
 import androidx.annotation.RequiresApi
 import com.bambook.app.formats.PreparedBook
 import com.bambook.app.formats.WordSearch
+import com.bambook.app.formats.PdfPlace
+import com.bambook.app.formats.WebLinks
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.interactive.action.PDActionGoTo
+import com.tom_roush.pdfbox.pdmodel.interactive.action.PDActionURI
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink
+import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.destination.PDNamedDestination
+import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageDestination
 import com.tom_roush.pdfbox.text.PDFTextStripper
 import com.tom_roush.pdfbox.text.TextPosition
 import java.io.File
 import java.text.Normalizer
+
+/** A link on a PDF page. [box] is in shares of the page; it leads to a web [address] or to another [page]. */
+class PdfLink(val box: RectF, val address: String? = null, val page: Int = -1)
 
 /** Text of PDF pages; scanned pages have none. Android reads it itself from version 15 on, PdfBox does it on older phones. */
 object PdfText {
@@ -47,6 +57,38 @@ object PdfText {
         }
     }.orEmpty()
 
+    /** Links of a page on phones before Android 15: those of the file, and addresses that are only written out. */
+    fun links(pdf: PreparedBook.Pdf, page: Int): List<PdfLink> = box(pdf, MOST_BYTES) { doc ->
+        val p = doc.getPage(page)
+        val crop = p.cropBox
+        fun place(x0: Float, y0: Float, x1: Float, y1: Float) = PdfPlace.shares(x0, y0, x1, y1, crop.lowerLeftX, crop.lowerLeftY, crop.width, crop.height, p.rotation).let { RectF(it[0], it[1], it[2], it[3]) }
+        val marked = p.annotations.filterIsInstance<PDAnnotationLink>().mapNotNull { a ->
+            runCatching {
+                val r = a.rectangle
+                val at = place(r.lowerLeftX, r.lowerLeftY, r.upperRightX, r.upperRightY)
+                when (val action = a.action) {
+                    is PDActionURI -> PdfLink(at, address = action.uri)
+                    else -> {
+                        val to = when (val d = (action as? PDActionGoTo)?.destination ?: a.destination) {
+                            is PDPageDestination -> d
+                            is PDNamedDestination -> doc.documentCatalog.findNamedDestinationPage(d)
+                            else -> null
+                        }?.retrievePageNumber() ?: -1
+                        if (to >= 0) PdfLink(at, page = to) else null
+                    }
+                }
+            }.getOrNull()
+        }
+        val text = Page(doc, page)
+        val written = text.lines.flatten().mapNotNull { w ->
+            WebLinks.of(w.text)?.let { PdfLink(RectF(w.left / text.width, (w.base - w.size * 0.85f) / text.height, w.right / text.width, (w.base + w.size * 0.3f) / text.height), address = it) }
+        }
+        marked + written.filter { w -> marked.none { RectF.intersects(it.box, w.box) } }
+    }.orEmpty()
+
+    /** Older phones copy the whole file before they can look for links; larger books are left alone. */
+    private const val MOST_BYTES = 150_000_000L
+
     /** The reader was closed: lets go of the open file. Reading aloud opens it again if it needs to. */
     fun close(pdf: PreparedBook.Pdf) { Thread { synchronized(this) { if (open?.first === pdf) shut() } }.start() }
 
@@ -59,9 +101,10 @@ object PdfText {
     private fun shut() { runCatching { open?.second?.close() }; open = null }
 
     /** The file stays open between pages: opening a large one takes a while. Null when it cannot be read. */
-    private fun <T> box(pdf: PreparedBook.Pdf, use: (PDDocument) -> T): T? = synchronized(this) {
+    private fun <T> box(pdf: PreparedBook.Pdf, most: Long = Long.MAX_VALUE, use: (PDDocument) -> T): T? = synchronized(this) {
         try {
             val doc = open?.takeIf { it.first === pdf }?.second ?: run {
+                if (most < Long.MAX_VALUE && pdf.file.open().use { it.statSize } > most) return@synchronized null
                 shut()
                 // In a temporary file, not in memory: books of hundreds of megabytes are common.
                 val memory = MemoryUsageSetting.setupTempFileOnly().setTempDir(temp)
