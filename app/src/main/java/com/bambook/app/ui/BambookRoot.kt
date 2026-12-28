@@ -145,6 +145,7 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
         runCatching { PlayerConnection.connect(context) }
         com.bambook.app.data.ReadAloud.load(context)
         container.appScope.launch { container.books.detectSeries() }
+        container.appScope.launch { runCatching { container.books.dropOldGuests() } }
         container.appScope.launch { container.audio.addChaptersOnce() }
     }
 
@@ -160,6 +161,13 @@ private fun RootContent(container: AppContainer, incomingUri: MutableState<List<
         if (incoming.isNotEmpty()) {
             incomingUri.value = emptyList()
             scope.launch {
+                // One file is opened to be read, and the reader offers to add it. Several sent together are meant for the library.
+                if (incoming.size == 1) {
+                    val id = container.books.openGuest(incoming[0])
+                    if (id != null) nav.navigate(Routes.reader(id))
+                    else Toast.makeText(context, strings.t("تعذر فتح هذا الملف", "Could not open this file"), Toast.LENGTH_LONG).show()
+                    return@launch
+                }
                 val ids = container.books.importUris(incoming)
                 if (ids.size == 1) nav.navigate(Routes.reader(ids.first())) else if (ids.isNotEmpty()) nav.navigate(Routes.library())
             }

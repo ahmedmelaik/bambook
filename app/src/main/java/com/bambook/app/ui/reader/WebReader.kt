@@ -5,7 +5,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import android.view.ViewGroup
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.net.Uri
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -59,6 +58,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -115,6 +115,7 @@ import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.settings.rememberFontPicker
 import com.bambook.app.ui.theme.Bam
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -275,6 +276,28 @@ R.tocAt=function(ids){
   }
   return last;
 };
+/* Web and e-mail addresses written in the text without a link get one. The letters stay as they were, so places in the text do not move. WebLinks.kt has the same rule. */
+R.linkify=function(){
+  if(!document.body)return;
+  var ADDRESS=/(?:https?:\/\/|www\.)[^\s<>"'\u00AB\u00BB\u201C\u201D]+|[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/gi,w=walk(),x,all=[];
+  while((x=w.nextNode())){if(/www\.|:\/\/|@/i.test(x.data)&&!x.parentElement.closest('a[href],button,svg,math,textarea'))all.push(x);}
+  all.forEach(function(x){
+    var m,found=[];ADDRESS.lastIndex=0;
+    while((m=ADDRESS.exec(x.data))){
+      var a=m[0];
+      while(/[.,;:!?\u060C\u061B\u061F\u2026]$/.test(a)||/\)$/.test(a)&&a.split(')').length>a.split('(').length||/\]$/.test(a)&&a.split(']').length>a.split('[').length)a=a.slice(0,-1);
+      if(/^www\./i.test(a)?a.length>6:!/:\/\/$/.test(a))found.push([m.index,a]);
+    }
+    for(var i=found.length-1;i>=0;i--){
+      var at=found[i][0],s=found[i][1],y=x;
+      if(at+s.length<y.length)y.splitText(at+s.length);
+      if(at>0)y=y.splitText(at);
+      var l=document.createElement('a');l.className='bam-l';l.setAttribute('dir','ltr');
+      l.href=/^www\./i.test(s)?'https://'+s:s.indexOf('://')>0?s:'mailto:'+s;
+      y.parentNode.insertBefore(l,y);l.appendChild(y);
+    }
+  });
+};
 /* A link that points at a note: marked so by the book, or a short number or sign in the middle of the text. */
 R.isNote=function(a){
   var h=a.getAttribute('href')||'';if(h.indexOf('#')<0||/^(https?|mailto):/i.test(h))return false;
@@ -393,7 +416,13 @@ window.addEventListener('scroll',function(){
 window.addEventListener('scroll',function(){if(R.paged||t)return;t=setTimeout(function(){t=null;BamApp.onScroll(R.frac());},250);});
 document.addEventListener('click',function(e){
   var a=e.target.closest?e.target.closest('a[href],button'):null;
-  if(a){if(a.hasAttribute('href')&&R.isNote(a)){e.preventDefault();BamApp.note(a.href);}return;}
+  if(a){
+    if(!a.hasAttribute('href'))return;
+    if(R.isNote(a)){e.preventDefault();BamApp.note(a.href);return;}
+    // A place in this same file: the page engine turns there. The browser would stop between two pages.
+    if(a.href.split('#')[0]===location.href.split('#')[0]){e.preventDefault();if(a.hash.length>1)BamApp.go(a.href);}
+    return;
+  }
   // A tap that only closes a selection must not turn the page.
   var g=window.getSelection();if((g&&!g.isCollapsed)||selOn||Date.now()-selOff<350)return;
   var h=e.target.closest?e.target.closest('mark.bam-h'):null;if(h){BamApp.mark(h.getAttribute('data-id'));return;}
@@ -404,6 +433,7 @@ document.addEventListener('click',function(e){
   BamApp.tap(e.clientX/W());
 });
 window.addEventListener('resize',function(){if(R.paged){var f=(R.want!=null)?R.want:R.frac();R.restore(f,R.wantAt||null);}});
+R.linkify();
 })();
 """
 
@@ -480,7 +510,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
         append("p,div,span,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,font,em,strong,section,article,i,b{color:inherit !important;background-color:transparent !important}")
         append("p{line-height:inherit !important}")
         if (justify) append("p{text-align:justify !important}")
-        append("a{color:#F06A4A !important}")
+        append("a[href]{color:#F06A4A !important}a.bam-l{text-decoration:underline;overflow-wrap:anywhere;unicode-bidi:isolate}")
         append("mark.bam{background:transparent;color:inherit !important;padding:0;margin:0;border-radius:4px}")
         MARK_COLORS.forEachIndexed { i, c ->
             val rgb = c.toArgb()
@@ -563,6 +593,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
                 @JavascriptInterface fun tap(x: Float) { post { bridge.tap(x) } }
                 @JavascriptInterface fun next() { post { bridge.next() } }
                 @JavascriptInterface fun along(id: String) { post { bridge.along(id) } }
+                // Places in the book only: a script inside a book must not open web pages.
+                @JavascriptInterface fun go(href: String) { post { Uri.parse(href).takeIf { it.scheme == "file" }?.let { bridge.link(it) } } }
                 @JavascriptInterface fun note(href: String) { post { bridge.note(Uri.parse(href)) } }
                 @JavascriptInterface fun mark(id: String) { post { id.toLongOrNull()?.let { bridge.mark(it) } } }
                 @JavascriptInterface fun select(text: String, start: Int, end: Int, middle: Float) {
@@ -827,17 +859,20 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
         pendingAnchor = null
         loads++
     }
+    // Where the reader was before each link inside the book; the phone's back button returns there.
+    val trail = remember { mutableStateListOf<Pair<Int, Float>>() }
+    BackHandler(trail.isNotEmpty()) { val (c, f) = trail.removeAt(trail.lastIndex); goChapter(c, f) }
     bridge.link = { uri ->
-        when (uri.scheme) {
-            "file" -> {
-                val path = File(uri.path ?: "").canonicalPath
-                val idx = reflow.chapters.indexOfFirst { it.file.canonicalPath == path }
-                if (idx >= 0) goChapter(idx, 0f, uri.fragment)
-                true
-            }
-            "http", "https", "mailto" -> { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }; true }
-            else -> true
-        }
+        if (uri.scheme == "file") {
+            val path = File(uri.path ?: "").canonicalPath
+            val idx = reflow.chapters.indexOfFirst { it.file.canonicalPath == path }
+            val anchor = uri.fragment?.takeIf { it.isNotEmpty() }
+            if (idx >= 0) {
+                trail += chapter to (if (paged) (if (pages > 1) page.toFloat() / (pages - 1) else 0f) else fraction)
+                if (idx == chapter && anchor != null) runJs("BamR.restore(0,${JSONObject.quote(anchor)})") else goChapter(idx, 0f, anchor)
+            } else webAddress(uri.lastPathSegment)?.let { openLink(context, s, it) }
+        } else openLink(context, s, uri.toString())
+        true
     }
 
     // ---- notes open over the page instead of leaving it
@@ -858,7 +893,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
             }
         }
     }
-    note?.let { x -> NoteSheet(x, onGo = { note = null; chrome = false; bridge.link(x.uri) }, onDismiss = { note = null }) }
+    note?.let { x -> NoteSheet(x, onGo = if (reflow.chapters.none { it.file.canonicalPath == File(x.uri.path ?: "").canonicalPath }) null else ({ note = null; chrome = false; bridge.link(x.uri) }), onDismiss = { note = null }) }
 
     LaunchedEffect(chapter, webView) { webView.loadUrl(Uri.fromFile(reflow.chapters[chapter].file).toString()) }
     LaunchedEffect(webView, fontSize, themeId, pageMode, pageDark, lineHeight, fontId, paged, justify, userFonts, viewport, clock, speaking, following, along != null) {

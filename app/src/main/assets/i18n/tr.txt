@@ -799,3 +799,11 @@ All statistics	Tüm istatistikler
 1 day	1 gün
 A new Home	Yeni ana sayfa
 Your books in the middle, and a page of your own for quotes, words and goals.	Kitaplarınız ortada; alıntılar, kelimeler ve hedefler için size ait bir sayfa.
+Add to my library	Kitaplığıma ekle
+Added to my library	Kitaplığıma eklendi
+No app on your phone can open this link	Telefonunuzdaki hiçbir uygulama bu bağlantıyı açamıyor
+Could not open this file	Bu dosya açılamadı
+Links that open	Açılan bağlantılar
+Touch a link in any book, PDF files too, and it opens.	Herhangi bir kitapta, PDF dosyalarında da, bağlantıya dokunun, açılsın.
+Open a file without adding it	Dosyayı eklemeden açın
+A file you open from another app joins your library only when you say so.	Başka bir uygulamadan açtığınız dosya, yalnızca siz isterseniz kitaplığınıza girer.

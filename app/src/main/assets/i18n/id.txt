@@ -799,3 +799,11 @@ All statistics	Semua statistik
 1 day	1 hari
 A new Home	Beranda baru
 Your books in the middle, and a page of your own for quotes, words and goals.	Buku Anda di tengah, dan halaman sendiri untuk kutipan, kata, dan target.
+Add to my library	Tambahkan ke pustaka saya
+Added to my library	Ditambahkan ke pustaka saya
+No app on your phone can open this link	Tidak ada aplikasi di ponsel yang dapat membuka tautan ini
+Could not open this file	Tidak dapat membuka file ini
+Links that open	Tautan yang terbuka
+Touch a link in any book, PDF files too, and it opens.	Sentuh tautan di buku mana pun, juga di file PDF, dan tautan itu terbuka.
+Open a file without adding it	Buka file tanpa menambahkannya
+A file you open from another app joins your library only when you say so.	File yang Anda buka dari aplikasi lain masuk ke pustaka hanya jika Anda memilihnya.

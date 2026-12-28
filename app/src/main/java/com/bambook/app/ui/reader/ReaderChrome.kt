@@ -65,6 +65,10 @@ fun BoxScope.ReaderChrome(
     tools: @Composable RowScope.() -> Unit = {},
     more: (@Composable RowScope.() -> Unit)? = null,
 ) {
+    val offer = LocalAddOffer.current
+    if (offer != null) AnimatedVisibility(!visible && offer.open && offer.fresh, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomCenter)) {
+        AddButton(offer, Modifier.navigationBarsPadding().padding(bottom = 18.dp))
+    }
     AnimatedVisibility(visible, enter = fadeIn() + slideInVertically { -it / 2 }, exit = fadeOut() + slideOutVertically { -it / 2 }, modifier = Modifier.align(Alignment.TopCenter)) {
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().clearSides().padding(horizontal = 14.dp, vertical = 12.dp),
@@ -79,34 +83,37 @@ fun BoxScope.ReaderChrome(
         }
     }
     AnimatedVisibility(visible, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }, modifier = Modifier.align(Alignment.BottomCenter)) {
-        Column(
-            Modifier.widthIn(max = 640.dp).fillMaxWidth().navigationBarsPadding().padding(14.dp).soft(Tone.DEEP, RoundedCornerShape(34.dp), 14.dp)
-                // Taps between the buttons must not turn the page underneath.
-                .pointerInput(Unit) { detectTapGestures { } }.padding(14.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                LitDial(progress, Modifier.size(84.dp), night = true) {
-                    Text("${(progress * 100).toInt()}%", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Normal)
-                }
-                Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(heading, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(subtitle, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        PaperButton()
+        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().navigationBarsPadding().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (offer?.open == true) AddButton(offer, Modifier.padding(bottom = 12.dp))
+            Column(
+                Modifier.fillMaxWidth().soft(Tone.DEEP, RoundedCornerShape(34.dp), 14.dp)
+                    // Taps between the buttons must not turn the page underneath.
+                    .pointerInput(Unit) { detectTapGestures { } }.padding(14.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LitDial(progress, Modifier.size(84.dp), night = true) {
+                        Text("${(progress * 100).toInt()}%", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Normal)
                     }
-                    detail()
+                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(heading, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(subtitle, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            PaperButton()
+                        }
+                        detail()
+                    }
                 }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
+                ) { tools() }
+                if (more != null) Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
+                ) { more() }
             }
-            Row(
-                Modifier.fillMaxWidth().padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
-            ) { tools() }
-            if (more != null) Row(
-                Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
-            ) { more() }
         }
     }
 }

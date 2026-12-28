@@ -67,6 +67,8 @@ fun AboutPageScreen(page: AboutPage, onBack: () -> Unit) {
 
 /** The newest things first. Kept short: one line for each. */
 private fun news(s: Strings): List<Pair<String, String>> = listOf(
+    s.t("روابط تفتح", "Links that open") to s.t("المس رابطًا في أي كتاب، حتى في ملفات PDF، فيفتح.", "Touch a link in any book, PDF files too, and it opens."),
+    s.t("افتح ملفًا دون إضافته", "Open a file without adding it") to s.t("الملف الذي تفتحه من تطبيق آخر لا يدخل مكتبتك إلا حين تختار ذلك.", "A file you open from another app joins your library only when you say so."),
     s.t("رئيسية جديدة", "A new Home") to s.t("كتبك في منتصف الشاشة، وصفحة خاصة بك تجمع اقتباساتك وكلماتك وأهدافك.", "Your books in the middle, and a page of your own for quotes, words and goals."),
     s.t("وضع الورق", "Paper mode") to s.t("زر واحد يحوّل التطبيق كله إلى درجات الرمادي، كأن حبرًا انتشر على الصفحة.", "One button turns the whole app grey, like ink running over the page."),
     s.t("نهار وليل لكل شكل", "Day and night for every look") to s.t("لكل شكل للتطبيق ولكل صفحة قراءة نسخة نهارية وأخرى ليلية.", "Every app style and every reading page has a light and a dark version."),

@@ -799,3 +799,11 @@ All statistics	Вся статистика
 1 day	1 день
 A new Home	Новая главная
 Your books in the middle, and a page of your own for quotes, words and goals.	Ваши книги в центре и личная страница для цитат, слов и целей.
+Add to my library	Добавить в мою библиотеку
+Added to my library	Добавлено в мою библиотеку
+No app on your phone can open this link	На телефоне нет приложения, чтобы открыть эту ссылку
+Could not open this file	Не удалось открыть этот файл
+Links that open	Ссылки открываются
+Touch a link in any book, PDF files too, and it opens.	Коснитесь ссылки в любой книге, даже в PDF, и она откроется.
+Open a file without adding it	Открыть файл, не добавляя его
+A file you open from another app joins your library only when you say so.	Файл, открытый из другого приложения, попадает в библиотеку, только если вы этого хотите.

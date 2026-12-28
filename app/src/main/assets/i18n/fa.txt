@@ -799,3 +799,11 @@ All statistics	همهٔ آمار
 1 day	۱ روز
 A new Home	خانهٔ تازه
 Your books in the middle, and a page of your own for quotes, words and goals.	کتاب‌هایتان در میان صفحه، و صفحه‌ای ویژهٔ شما برای نقل‌قول‌ها، واژه‌ها و هدف‌ها.
+Add to my library	افزودن به کتابخانهٔ من
+Added to my library	به کتابخانهٔ من افزوده شد
+No app on your phone can open this link	هیچ برنامه‌ای در تلفن شما نمی‌تواند این پیوند را باز کند
+Could not open this file	این فایل باز نشد
+Links that open	پیوندهایی که باز می‌شوند
+Touch a link in any book, PDF files too, and it opens.	در هر کتابی، حتی در فایل‌های PDF، پیوند را لمس کنید تا باز شود.
+Open a file without adding it	باز کردن فایل بدون افزودن آن
+A file you open from another app joins your library only when you say so.	فایلی که از برنامه‌ای دیگر باز می‌کنید فقط با انتخاب شما به کتابخانه می‌رود.

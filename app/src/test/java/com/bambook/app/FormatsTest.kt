@@ -6,7 +6,12 @@ import com.bambook.app.formats.ComicExtractor
 import com.bambook.app.formats.Glyph
 import com.bambook.app.formats.Opds
 import com.bambook.app.formats.OpdsLink
+import com.bambook.app.formats.Fb2Parser
+import com.bambook.app.formats.HtmlUtil
 import com.bambook.app.formats.PdfLines
+import com.bambook.app.formats.PdfPlace
+import com.bambook.app.formats.WebLinks
+import com.bambook.app.formats.mobi.MobiParser
 import com.bambook.app.formats.TextParser
 import com.bambook.app.formats.TxtChapters
 import com.bambook.app.formats.UnsupportedBookException
@@ -180,6 +185,50 @@ class FormatsTest {
         assertEquals(2, hits.size)
         assertEquals(3, hits[0].chapter)
         assertEquals(1, hits[1].nth)
+    }
+
+    @Test fun addressesInPlainText() {
+        assertEquals("https://example.com/a_(b)", WebLinks.of("(https://example.com/a_(b)),"))
+        assertEquals("https://www.site.org", WebLinks.of("www.site.org."))
+        assertEquals("mailto:me@mail.example.com", WebLinks.of("me@mail.example.com،"))
+        for (w in listOf("www.", "https://", "a@b", "3.5", "كتاب")) assertNull(w, WebLinks.of(w))
+    }
+
+    @Test fun pdfBoxesOnTurnedPages() {
+        // A box at the top left of a page 100 wide and 200 high, whose crop box starts at 10, 20.
+        fun at(turn: Int) = PdfPlace.shares(10f, 200f, 60f, 220f, 10f, 20f, 100f, 200f, turn).map { Math.round(it * 100) }
+        assertEquals(listOf(0, 0, 50, 10), at(0))
+        assertEquals(listOf(90, 0, 100, 50), at(90))
+        assertEquals(listOf(50, 90, 100, 100), at(180))
+        assertEquals(listOf(0, 50, 10, 100), at(-90))
+    }
+
+    @Test fun linksInKindleBooks() {
+        // Made by Calibre from one page: the first chapter links to a heading and to a note further on.
+        for (name in listOf("links.mobi", "links.azw3")) {
+            val b = MobiParser(javaClass.getResourceAsStream("/$name")!!.readBytes()).extractTo(File(dir, name))
+            val first = b.chapters[0].file.readText()
+            assertTrue(name, "href=\"https://example.com/a\"" in first)
+            for ((label, target) in listOf("Go to two" to "Chapter Two TARGET", "1" to "NOTE one words")) {
+                val (file, id) = Regex("""href="([^"#]*)#([^"]+)"[^>]*>$label</a>""").find(first)!!.destructured
+                val text = File(b.chapters[0].file.parentFile, file.ifEmpty { b.chapters[0].file.name }).readText()
+                val after = HtmlUtil.stripTags(text.substringAfter("<a id=\"$id\"></a>", ""))
+                assertTrue("$name $label: ${after.take(40)}", after.startsWith(target))
+            }
+        }
+    }
+
+    @Test fun linksInFb2() {
+        val book = """<?xml version="1.0" encoding="utf-8"?><FictionBook xmlns:l="http://www.w3.org/1999/xlink"><description><title-info><book-title>T</book-title></title-info></description>
+            <body><section id="one"><title><p>One</p></title><p>See <a l:href="#n1" type="note">[1]</a>, <a l:href="#two">two</a>, <a l:href="https://example.com/?a=1&amp;b=2">web</a> and <a l:href="#lost">lost</a></p></section>
+            <section id="two"><title><p>Two</p></title><p>End</p></section></body>
+            <body name="notes"><section id="n1"><title><p>1</p></title><p>The note.</p></section></body></FictionBook>"""
+        val b = Fb2Parser.parse(book.toByteArray(), File(dir, "fb2"))
+        assertEquals(2, b.chapters.size)
+        val first = b.chapters[0].file.readText()
+        assertTrue(first, """<a href="notes.html#n1" role="doc-noteref">[1]</a>, <a href="chapter_1.html#two">two</a>, <a href="https://example.com/?a=1&amp;b=2">web</a> and lost""" in first)
+        assertTrue("""<a id="two"></a>""" in b.chapters[1].file.readText())
+        assertTrue("""<section id="n1"><p>The note.</p></section>""" in File(dir, "fb2/notes.html").readText())
     }
 
     @Test fun phraseInPdfWords() {

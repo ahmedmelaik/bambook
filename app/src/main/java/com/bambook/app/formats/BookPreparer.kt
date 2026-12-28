@@ -57,6 +57,9 @@ class BookPreparer(private val context: Context) {
                 // v0.23: plain text books now find their chapter headings; prepare old ones again.
                 val version = File(dir, "v2")
                 if (format == BookFormat.TXT && !version.exists()) ready.delete()
+                // v0.30: links inside Kindle and FB2 books lead somewhere; prepare old ones again.
+                val linked = File(dir, "v3")
+                if (format in setOf(BookFormat.MOBI, BookFormat.AZW3, BookFormat.FB2) && !linked.exists()) ready.delete()
                 if (ready.exists() && index.exists()) {
                     runCatching { return PreparedBook.Reflow(BookIndex.read(index), dir) }
                 }
@@ -80,6 +83,7 @@ class BookPreparer(private val context: Context) {
                 BookIndex.write(book, index)
                 ready.createNewFile()
                 version.createNewFile()
+                linked.createNewFile()
                 PreparedBook.Reflow(book, dir)
             }
         }
