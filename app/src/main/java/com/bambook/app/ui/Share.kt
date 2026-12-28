@@ -7,6 +7,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.bambook.app.data.Book
+import com.bambook.app.formats.BookFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -16,7 +17,7 @@ suspend fun shareBook(context: Context, book: Book, chooserTitle: String, failTe
     val uri: Uri? = withContext(Dispatchers.IO) {
         runCatching {
             val dir = File(context.cacheDir, "share").apply { deleteRecursively(); mkdirs() }
-            val out = File(dir, book.fileName.replace('/', '_'))
+            val out = File(dir, BookFormat.shareName(book.fileName, BookFormat.valueOf(book.format)))
             context.contentResolver.openInputStream(Uri.parse(book.uri))!!.use { i -> out.outputStream().use { i.copyTo(it) } }
             FileProvider.getUriForFile(context, context.packageName + ".files", out)
         }.getOrNull()
