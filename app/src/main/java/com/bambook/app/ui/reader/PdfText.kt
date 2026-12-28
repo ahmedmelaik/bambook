@@ -39,7 +39,7 @@ object PdfText {
     private var temp: File? = null
 
     fun load(context: Context) {
-        if (Build.VERSION.SDK_INT >= 35 || temp != null) return
+        if (temp != null) return
         PDFBoxResourceLoader.init(context.applicationContext)
         temp = File(context.cacheDir, "pdf").apply { deleteRecursively(); mkdirs() }
     }
@@ -57,8 +57,8 @@ object PdfText {
         }
     }.orEmpty()
 
-    /** Links of a page on phones before Android 15: those of the file, and addresses that are only written out. */
-    fun links(pdf: PreparedBook.Pdf, page: Int): List<PdfLink> = box(pdf, MOST_BYTES) { doc ->
+    /** Links of a page: those of the file, and addresses that are only written out. Null when PdfBox cannot read the file. */
+    fun links(pdf: PreparedBook.Pdf, page: Int): List<PdfLink>? = box(pdf, MOST_BYTES) { doc ->
         val p = doc.getPage(page)
         val crop = p.cropBox
         fun place(x0: Float, y0: Float, x1: Float, y1: Float) = PdfPlace.shares(x0, y0, x1, y1, crop.lowerLeftX, crop.lowerLeftY, crop.width, crop.height, p.rotation).let { RectF(it[0], it[1], it[2], it[3]) }
@@ -84,9 +84,9 @@ object PdfText {
             WebLinks.of(w.text)?.let { PdfLink(RectF(w.left / text.width, (w.base - w.size * 0.85f) / text.height, w.right / text.width, (w.base + w.size * 0.3f) / text.height), address = it) }
         }
         marked + written.filter { w -> marked.none { RectF.intersects(it.box, w.box) } }
-    }.orEmpty()
+    }
 
-    /** Older phones copy the whole file before they can look for links; larger books are left alone. */
+    /** PdfBox copies the whole file before it can look for links; larger books are left alone. */
     private const val MOST_BYTES = 150_000_000L
 
     /** The reader was closed: lets go of the open file. Reading aloud opens it again if it needs to. */

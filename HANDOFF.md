@@ -198,7 +198,7 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 
 ## v0.30
 - **Links** open in every text format and in PDF. `openLink` (`ui/reader/Links.kt`) is the only way out: http, https, mailto and tel. After a link inside the book the phone's back button returns to the place before it (`trail` in both readers).
-  - PDF: Android's own `gotoLinks`/`linkContents` from version 15, PdfBox before (`PdfText.links`, files up to 150 MB because PdfBox copies the file first). `PageLinks` lays touch boxes over the page.
+  - PDF: PdfBox on every phone (`PdfText.links`, files up to 150 MB because it copies the file first). Android 15's own `gotoLinks`/`linkContents` missed links by name and written-out addresses on an Android 16 emulator, so they are only the fallback. `PageLinks` lays touch boxes over the page.
   - Written-out addresses: `BamR.linkify` in the page engine, `WebLinks` in Kotlin for PDF. Keep the two rules in step. The text stays letter for letter the same, so saved places hold.
   - Links to a place in the same file go through `BamApp.go`; left to the WebView they stopped between two pages.
   - Kindle: `formats/mobi/KindleLinks.kt` plants a named place at every byte a link points at (`filepos` in MOBI, `kindle:pos:fid` through the KF8 fragment and skeleton tables). FB2: notes go to `notes.html`, which is not a chapter. The marker file `v3` has old books prepared again.

@@ -123,10 +123,9 @@ private class PdfDoc(pfd: ParcelFileDescriptor) {
         }
     }
 
-    /** Links of page [i]; Android finds them itself from version 15 on. */
-    suspend fun links(pdf: PreparedBook.Pdf, i: Int): List<PdfLink> =
-        if (Build.VERSION.SDK_INT >= 35) mutex.withLock { withContext(Dispatchers.IO) { renderer.openPage(i).use { linksOf(it) } } }
-        else withContext(Dispatchers.IO) { PdfText.links(pdf, i) }
+    /** Links of page [i]. Android 15 can find them itself but misses links by name and written-out addresses, so it only helps when PdfBox cannot. */
+    suspend fun links(pdf: PreparedBook.Pdf, i: Int): List<PdfLink> = withContext(Dispatchers.IO) { PdfText.links(pdf, i) }
+        ?: if (Build.VERSION.SDK_INT >= 35) mutex.withLock { withContext(Dispatchers.IO) { renderer.openPage(i).use { linksOf(it) } } } else emptyList()
 
     @RequiresApi(35)
     private fun linksOf(p: PdfRenderer.Page): List<PdfLink> {
