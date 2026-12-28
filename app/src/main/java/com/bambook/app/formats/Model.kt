@@ -29,6 +29,22 @@ enum class BookFormat(val label: String, val extensions: List<String>) {
             return entries.firstOrNull { ext in it.extensions } ?: UNKNOWN
         }
 
+        /**
+         * The name to give a file to other apps. Some links hand a book over as "Reportpdf", "Report.bin" or only
+         * "Report"; without a known ending the receiving app calls it ".bin", so it gets the one of its [format].
+         */
+        fun shareName(name: String, format: BookFormat): String {
+            val clean = name.replace('/', '_').trim().ifEmpty { "book" }
+            if (format == UNKNOWN || fromFileName(clean) != UNKNOWN) return clean
+            val ext = format.extensions.first()
+            val bare = clean.replace(Regex("(?<=.)\\.bin$", RegexOption.IGNORE_CASE), "")
+            if (fromFileName(bare) != UNKNOWN) return bare
+            // The ending is there but lost its dot, or "(2)" came after it.
+            val lost = Regex("(.*?[^\\s._-])[\\s._-]*$ext[\\s.]*(\\(\\d+\\))?[\\s.]*", RegexOption.IGNORE_CASE).matchEntire(bare)
+            val stem = lost?.let { m -> m.groupValues[1] + m.groupValues[2].let { if (it.isEmpty()) "" else " $it" } } ?: bare.trimEnd('.', ' ').ifEmpty { "book" }
+            return "$stem.$ext"
+        }
+
         /** Refine using the first bytes of the file (many books have wrong extensions). */
         fun sniff(head: ByteArray, fallback: BookFormat): BookFormat {
             fun startsWith(s: String) = head.size >= s.length && s.indices.all { head[it] == s[it].code.toByte() }

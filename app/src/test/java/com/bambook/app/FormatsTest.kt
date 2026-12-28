@@ -37,6 +37,28 @@ class FormatsTest {
 
     @After fun clean() { dir.deleteRecursively() }
 
+    @Test fun `a shared book always has its ending`() {
+        fun pdf(name: String) = BookFormat.shareName(name, BookFormat.PDF)
+        assertEquals("Report.pdf", pdf("Reportpdf"))
+        assertEquals("تقرير السنة.pdf", pdf("تقرير السنةpdf"))
+        assertEquals("Report.pdf", pdf("Report_pdf"))
+        assertEquals("Report.pdf", pdf("Report"))
+        assertEquals("Report.pdf", pdf("Report.bin"))
+        assertEquals("Report.pdf", pdf("Report.pdf.bin"))
+        assertEquals("Report.pdf", pdf("Reportpdf.bin"))
+        assertEquals("Report (2).pdf", pdf("Reportpdf (2)"))
+        assertEquals("Report (1).pdf", pdf("Report.pdf (1)"))
+        assertEquals("v1.5 notes.pdf", pdf("v1.5 notes"))
+        assertEquals("pdf.pdf", pdf("pdf"))
+        assertEquals("book.pdf", pdf(" "))
+        assertEquals("a_b.pdf", pdf("a/b.pdf"))
+        assertEquals("Novel.epub", BookFormat.shareName("Novelepub", BookFormat.EPUB))
+        // Names that are right already stay letter for letter.
+        for (n in listOf("Report.pdf", "Report.PDF", "my.old.book.pdf")) assertEquals(n, pdf(n))
+        assertEquals("comic.zip", BookFormat.shareName("comic.zip", BookFormat.CBZ))
+        assertEquals("Book.azw", BookFormat.shareName("Book.azw", BookFormat.KFX))
+    }
+
     private fun zip(vararg files: Pair<String, String>) = ByteArrayOutputStream().also { out ->
         ZipOutputStream(out).use { z -> files.forEach { (n, t) -> z.putNextEntry(ZipEntry(n)); z.write(t.toByteArray()); z.closeEntry() } }
     }.toByteArray()
