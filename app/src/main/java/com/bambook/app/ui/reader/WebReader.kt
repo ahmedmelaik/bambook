@@ -68,6 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -500,6 +501,8 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
     val pickFont = rememberFontPicker(container)
 
     val spread = remember { ReaderPrefs(context).spread }
+    // Two pages side by side on a wide screen.
+    val two = paged && spread && viewport.width > viewport.height && viewport.width >= 600
     fun css(): String = buildString {
         // Real viewport size in CSS px. "100vh" is unreliable inside an embedded WebView and collapsed pages to one line.
         val vh = if (viewport.height > 0) "${viewport.height}px" else "100vh"
@@ -519,8 +522,7 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
         append("mark.bam-n{border-bottom:2px dotted #F06A4A}mark.bam-f{background:rgba(240,106,74,0.5) !important}mark.bam-s{background:rgba(240,106,74,0.22) !important}")
         if (font.css.isNotEmpty()) append("body,p,div,span,li,td,blockquote,h1,h2,h3,h4,h5,h6{font-family:${font.css} !important}")
         if (paged) {
-            // Two pages side by side on a wide screen. Side padding P and gap 2P keep one turn exactly one screen wide.
-            val two = spread && viewport.width > viewport.height && viewport.width >= 600
+            // Side padding P and gap 2P keep one turn exactly one screen wide.
             val side = if (two) 48 else 22
             append("html{height:$vh !important;min-height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important}")
             append("body{box-sizing:border-box !important;width:auto !important;height:$vh !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:${maxOf(54, clock + 10)}px ${side}px ${if (speaking || along != null) 88 else if (following) 120 else 54}px !important;")
@@ -974,10 +976,14 @@ fun WebReader(host: ReaderHost, reflow: ReflowBook, dir: File? = null) {
             )
         }
         flip?.let { f -> PageFlip(f, pageRtl) { if (flip === f) flip = null } }
+        if (two) Spine(theme, Modifier.align(Alignment.Center))
         if (paged && !chrome && !speaking && !following) {
-            Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 10.dp, start = 24.dp, end = 24.dp).fillMaxWidth()) {
+            Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 10.dp, start = 24.dp, end = 24.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (two) 48.dp else 0.dp)) {
                 Text(chTitle, color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f))
-                Text("${leftInChapter(s, pages - 1 - page, perPage)}  •  ${pct(s, overall())}", color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
+                Text("${leftInChapter(s, pages - 1 - page, perPage)}  •  ${pct(s, overall())}", color = theme.fg.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall,
+                    // Each line stays under its own page.
+                    textAlign = if (two) TextAlign.End else null, modifier = if (two) Modifier.weight(1f) else Modifier,
+                )
             }
         }
         if (along != null && !chrome && selected == null) ReadAlongBar(
