@@ -14,10 +14,12 @@ pref app lang 'string name="lang">AR</string>'
 adb push b1.epub /data/local/tmp/; adb shell "cp /data/local/tmp/b1.epub $D/files/"; own $D/files/b1.epub
 open 10; adb shell am force-stop $A
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3
+land(){ for i in 1 2 3; do adb shell cmd window user-rotation lock 1; sleep 3; adb shell dumpsys window displays | grep -q 'mCurrentRotation=ROTATION_90\|rotation 1' && break; done; }
+land
 case $1 in
-a) page paper day; open; shot 01-paper-day; adb shell input tap 200 540; shot 02-next-page 2; adb shell input tap 200 540; shot 03-mid-slide 0; adb shell input tap 1200 540; shot 04-menu
-   adb shell settings put system user_rotation 0; shot 08-back-to-portrait 5;;
-b) page paper night; open; shot 05-paper-night;;
-c) page black day; open; shot 06-white; page black night; open; shot 07-black;;
+a) page paper day; open; land; shot 01-paper-day; adb shell input tap 200 540; shot 02-next-page 2;;
+b) page paper night; open; land; shot 05-paper-night; adb shell input tap 1200 540; shot 04-menu;;
+c) page black day; open; land; shot 06-white;;
+d) page black night; open; land; shot 07-black; adb shell cmd window user-rotation lock 0; shot 08-back-to-portrait 5;;
 esac
 adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" -A14 | grep -v UiAutomation | head -60 > shots/log.txt; exit 0
