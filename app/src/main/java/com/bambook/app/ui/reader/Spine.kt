@@ -21,7 +21,7 @@ import kotlin.math.pow
 fun Spine(look: PageLook, modifier: Modifier = Modifier) {
     val deep = if (look.dark) 0.55f else 0.2f
     // On a black page a shadow cannot be seen, so the crease takes the colour of the letters.
-    val crease = look.fg.copy(alpha = if (look.dark) 0.3f else 0.28f)
+    val crease = look.fg.copy(alpha = if (look.dark) 0.42f else 0.28f)
     Box(
         modifier.fillMaxHeight().width(80.dp).drawWithCache {
             // One plain strip for each pixel: a gradient brush left a stray line at its edge on an emulator.
