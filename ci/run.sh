@@ -16,19 +16,16 @@ open 10; adb shell am force-stop $A
 adb push photo.jpg /sdcard/Pictures/photo.jpg
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/photo.jpg >/dev/null
 adb shell content call --method scan_volume --uri content://media --arg external_primary >/dev/null
-up(){ adb shell input swipe 540 1900 540 $1 700; sleep 2; }
-down(){ adb shell input swipe 540 1000 540 2200 300; sleep 2; }
-desc(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE '(text|content-desc)="[^"]+"' | tr '\n' ' ' | sed 's/^/SCREEN: /' >> shots/res.txt; echo >> shots/res.txt; }
-open 14; adb shell input swipe 540 1100 540 1100 1200; shot 01-selected 2
-tap مشاركة; shot 02-sheet 4; up 1200
-tap "صورة من هاتفك"; shot 03-picker 5; desc
-python3 ci/pick.py | tee -a shots/res.txt; sleep 6; down; shot 04-photo-plain; desc
+up(){ adb shell input swipe 540 2150 540 ${1:-1650} 700; sleep 2; }
+sheet(){ open 14; adb shell input swipe 540 1100 540 1100 1200; sleep 2; adb shell input swipe 486 1145 150 1630 900; sleep 2; tap مشاركة; sleep 4; }
+set1(){ pref reader $1 "string name=\"$1\">$2</string>"; }
+sheet; shot 01-sheet; tap "صورة من هاتفك"; sleep 4
+python3 ci/pick.py | tee -a shots/res.txt; sleep 6; shot 02-photo-plain
 case $1 in
-a) up 700; shot 05-options; desc; tap مربع; shot 06-box-options; tap "لون الخلفية: أصفر"; shot 07-yellow; down; down; shot 08-box-yellow
-   up 700; tap "شبه شفاف"; tap "لون النص: أحمر"; down; down; shot 09-red-on-yellow; tap "مشاركة الصورة"; shot 10-share 4;;
-b) up 700; tap "خلف كل سطر"; down; down; shot 05-lines; up 700; tap "لون النص: أسود"; down; down; shot 06-lines-black
-   up 1300; tap "علامة كبيرة"; down; shot 07-big; up 1300; tap "صفحة من الكتاب"; down; shot 08-page
-   up 700; tap بلا; tap "لون النص: أصفر"; down; down; up 1300; tap "صورة من هاتفك"; down; shot 09-photo-yellow
-   adb shell am force-stop $A; open 14; adb shell input swipe 540 1100 540 1100 1200; sleep 2; tap مشاركة; shot 10-remembered 4;;
+a) up; up; shot 03-options; tap "مربع تظليل"; shot 04-box; up; tap "لون الخلفية: أصفر"; shot 05-yellow; tap "شبه شفاف"; tap "لون النص: أحمر"; shot 06-red-solid
+   tap "مشاركة الصورة"; shot 07-share 4; adb shell input keyevent BACK; sleep 1
+   adb shell cmd window user-rotation lock 1; shot 08-land 5;;
+b) set1 quotePlate LINES; sheet; shot 03-photo-lines; set1 quoteDesign PAGE; sheet; shot 04-page-lines
+   set1 quoteDesign CLASSIC; set1 quotePlate BOX; set1 quotePlateDye cream; sheet; shot 05-classic-box; set1 quoteDesign COVER; sheet; shot 06-cover-box; set1 quoteDesign FRAME; set1 quoteInk yellow; sheet; shot 07-frame-box;;
 esac
 adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal|ANR in" -A14 | grep -v UiAutomation | head -60 > shots/log.txt; exit 0

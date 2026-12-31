@@ -209,3 +209,4 @@ webView.loadUrl(chapters[i].fileUri)        // the reader injects its ENGINE aft
 ## v0.31
 - **Quotes on the reader's own photo** (`ui/reader/QuoteImage.kt`, design `PHOTO`): the system photo picker, no permission. The last picture is kept, upright and at most 2400 px, in `filesDir/quote-photo.jpg`. Title and author stand right under the words there, in their colour.
 - For every design: the words' colour (`ink`), and a box or a strip behind each line (`Plate`) with its own colour, see-through or solid. "Automatic" picks white or black against the other colour. Without a plate, words on a photo get a soft shadow.
+- The picture stays in sight at the top of the sheet while the choices scroll under it (not in a low window).

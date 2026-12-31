@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -75,6 +76,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.bambook.app.formats.HtmlUtil
@@ -83,6 +85,7 @@ import com.bambook.app.ui.sharePicture
 import com.bambook.app.ui.components.Chip
 import com.bambook.app.ui.components.PillButton
 import com.bambook.app.ui.components.RoundButton
+import com.bambook.app.ui.components.isLow
 import com.bambook.app.ui.i18n.LocalStrings
 import com.bambook.app.ui.theme.Bam
 import kotlinx.coroutines.Dispatchers
@@ -120,7 +123,7 @@ private enum class Design(val ar: String, val en: String, val coloured: Boolean)
 /** What lies behind the words, so that they stand out. */
 private enum class Plate(val ar: String, val en: String) {
     NONE("بلا", "Nothing"),
-    BOX("مربع", "Box"),
+    BOX("مربع تظليل", "Box"),
     LINES("خلف كل سطر", "Behind each line"),
 }
 
@@ -506,61 +509,70 @@ fun QuoteImageSheet(q: Quote, onText: () -> Unit, onDismiss: () -> Unit) {
         }
     }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Bam.Paper, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        // The picture stays in sight while the choices under it scroll; in a low window everything scrolls together.
+        val low = isLow()
+        val scroll = rememberScrollState()
+        val tall = if (low) 300.dp else (LocalConfiguration.current.screenHeightDp * 0.4f).dp
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp),
+            Modifier.fillMaxWidth().then(if (low) Modifier.verticalScroll(scroll) else Modifier).padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(Modifier.fillMaxWidth().heightIn(min = 300.dp), contentAlignment = Alignment.Center) {
-                picture?.let { Image(it.asImageBitmap(), q.text, Modifier.heightIn(max = 420.dp).clip(RoundedCornerShape(22.dp)), contentScale = ContentScale.Fit) }
+            Box(Modifier.fillMaxWidth().height(tall), contentAlignment = Alignment.Center) {
+                picture?.let { Image(it.asImageBitmap(), q.text, Modifier.heightIn(max = tall).clip(RoundedCornerShape(22.dp)), contentScale = ContentScale.Fit) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 PillButton(s.t("مشاركة الصورة", "Share picture"), Icons.Rounded.Share, Modifier.weight(1f)) { share() }
                 if (Build.VERSION.SDK_INT >= 29) RoundButton(Icons.Rounded.SaveAlt, s.t("حفظ في الصور", "Save to pictures"), size = 48.dp) { save() }
                 RoundButton(Icons.Rounded.TextFields, s.t("مشاركة نصًا", "Share as text"), size = 48.dp, onClick = onText)
             }
-            Label(s.t("التصميم", "Design"))
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Design.entries.forEach { d -> Chip(s.t(d.ar, d.en), o.design == d, icon = if (d == Design.PHOTO) Icons.Rounded.Image else null) { if (d == Design.PHOTO && photo == null) choosePhoto() else set(o.copy(design = d)) } }
-            }
-            if (o.design == Design.PHOTO) PillButton(s.t("اختيار صورة أخرى", "Choose another picture"), Icons.Rounded.Image, Modifier.fillMaxWidth(), dark = false) { choosePhoto() }
-            if (o.design.coloured) {
-                Label(s.t("الألوان", "Colours"))
-                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LOOKS.forEach { l ->
-                        val on = l.id == o.look.id && o.coverTint == null
-                        Box(
-                            Modifier.size(38.dp).clip(CircleShape).background(Color(l.back)).border(if (on) 3.dp else 1.dp, if (on) Bam.Coral else Bam.Stroke, CircleShape)
-                                .clickable(onClickLabel = s.t(l.ar, l.en)) { set(o.copy(look = l, coverTint = null)) },
-                        )
-                    }
-                    tint?.let { tc ->
-                        Chip(s.t("من الغلاف", "From the cover"), o.coverTint != null) { set(o.copy(coverTint = if (o.coverTint == null) tc else null)) }
+            Column(
+                Modifier.fillMaxWidth().then(if (low) Modifier else Modifier.weight(1f, fill = false).verticalScroll(scroll)).navigationBarsPadding().padding(bottom = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Label(s.t("التصميم", "Design"))
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Design.entries.forEach { d -> Chip(s.t(d.ar, d.en), o.design == d, icon = if (d == Design.PHOTO) Icons.Rounded.Image else null) { if (d == Design.PHOTO && photo == null) choosePhoto() else set(o.copy(design = d)) } }
+                }
+                if (o.design == Design.PHOTO) PillButton(s.t("اختيار صورة أخرى", "Choose another picture"), Icons.Rounded.Image, Modifier.fillMaxWidth(), dark = false) { choosePhoto() }
+                if (o.design.coloured) {
+                    Label(s.t("الألوان", "Colours"))
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        LOOKS.forEach { l ->
+                            val on = l.id == o.look.id && o.coverTint == null
+                            Box(
+                                Modifier.size(38.dp).clip(CircleShape).background(Color(l.back)).border(if (on) 3.dp else 1.dp, if (on) Bam.Coral else Bam.Stroke, CircleShape)
+                                    .clickable(onClickLabel = s.t(l.ar, l.en)) { set(o.copy(look = l, coverTint = null)) },
+                            )
+                        }
+                        tint?.let { tc ->
+                            Chip(s.t("من الغلاف", "From the cover"), o.coverTint != null) { set(o.copy(coverTint = if (o.coverTint == null) tc else null)) }
+                        }
                     }
                 }
-            }
-            Label(s.t("المقاس", "Size"))
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Shape.entries.forEach { sh -> Chip(s.t(sh.ar, sh.en), o.shape == sh) { set(o.copy(shape = sh)) } }
-            }
-            Label(s.t("النص", "Text"))
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FACES.forEach { f -> Chip(s.t(f.third.first, f.third.second), f.second == o.face) { set(o.copy(face = f.second)) } }
-                RoundButton(if (o.center) Icons.Rounded.FormatAlignCenter else Icons.Rounded.FormatAlignRight, s.t("المحاذاة", "Alignment"), size = 44.dp) { set(o.copy(center = !o.center)) }
-                RoundButton(Icons.Rounded.TextDecrease, s.t("أصغر", "Smaller"), size = 44.dp, enabled = o.scale > 0.71f) { set(o.copy(scale = o.scale - 0.15f)) }
-                RoundButton(Icons.Rounded.TextIncrease, s.t("أكبر", "Larger"), size = 44.dp, enabled = o.scale < 1.44f) { set(o.copy(scale = o.scale + 0.15f)) }
-            }
-            Dyes(s.t("لون النص", "Text colour"), o.ink) { set(o.copy(ink = it)) }
-            Label(s.t("خلفية النص", "Behind the text"))
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Plate.entries.forEach { p -> Chip(s.t(p.ar, p.en), o.plate == p) { set(o.copy(plate = p)) } }
-                if (o.plate != Plate.NONE) Chip(s.t("شبه شفاف", "See-through"), o.sheer) { set(o.copy(sheer = !o.sheer)) }
-            }
-            if (o.plate != Plate.NONE) Dyes(s.t("لون الخلفية", "Background colour"), o.plateDye) { set(o.copy(plateDye = it)) }
-            Label(s.t("الإظهار", "Show"))
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (q.cover != null && o.design != Design.PHOTO) Chip(s.t("الغلاف", "Cover"), o.cover) { set(o.copy(cover = !o.cover)) }
-                Chip(s.t("العنوان والمؤلف", "Title and author"), o.credit) { set(o.copy(credit = !o.credit)) }
-                Chip(s.t("اسم Pickbook", "Pickbook name"), o.logo) { set(o.copy(logo = !o.logo)) }
+                Label(s.t("المقاس", "Size"))
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Shape.entries.forEach { sh -> Chip(s.t(sh.ar, sh.en), o.shape == sh) { set(o.copy(shape = sh)) } }
+                }
+                Label(s.t("النص", "Text"))
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FACES.forEach { f -> Chip(s.t(f.third.first, f.third.second), f.second == o.face) { set(o.copy(face = f.second)) } }
+                    RoundButton(if (o.center) Icons.Rounded.FormatAlignCenter else Icons.Rounded.FormatAlignRight, s.t("المحاذاة", "Alignment"), size = 44.dp) { set(o.copy(center = !o.center)) }
+                    RoundButton(Icons.Rounded.TextDecrease, s.t("أصغر", "Smaller"), size = 44.dp, enabled = o.scale > 0.71f) { set(o.copy(scale = o.scale - 0.15f)) }
+                    RoundButton(Icons.Rounded.TextIncrease, s.t("أكبر", "Larger"), size = 44.dp, enabled = o.scale < 1.44f) { set(o.copy(scale = o.scale + 0.15f)) }
+                }
+                Dyes(s.t("لون النص", "Text colour"), o.ink) { set(o.copy(ink = it)) }
+                Label(s.t("خلفية النص", "Behind the text"))
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Plate.entries.forEach { p -> Chip(s.t(p.ar, p.en), o.plate == p) { set(o.copy(plate = p)) } }
+                    if (o.plate != Plate.NONE) Chip(s.t("شبه شفاف", "See-through"), o.sheer) { set(o.copy(sheer = !o.sheer)) }
+                }
+                if (o.plate != Plate.NONE) Dyes(s.t("لون الخلفية", "Background colour"), o.plateDye) { set(o.copy(plateDye = it)) }
+                Label(s.t("الإظهار", "Show"))
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (q.cover != null && o.design != Design.PHOTO) Chip(s.t("الغلاف", "Cover"), o.cover) { set(o.copy(cover = !o.cover)) }
+                    Chip(s.t("العنوان والمؤلف", "Title and author"), o.credit) { set(o.copy(credit = !o.credit)) }
+                    Chip(s.t("اسم Pickbook", "Pickbook name"), o.logo) { set(o.copy(logo = !o.logo)) }
+                }
             }
         }
     }
