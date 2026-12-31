@@ -807,3 +807,19 @@ Links that open	Links, die sich öffnen
 Touch a link in any book, PDF files too, and it opens.	Tippe in einem Buch auf einen Link, auch in PDF-Dateien, und er öffnet sich.
 Open a file without adding it	Datei öffnen, ohne sie hinzuzufügen
 A file you open from another app joins your library only when you say so.	Eine Datei aus einer anderen App kommt nur in deine Bibliothek, wenn du es möchtest.
+Your quote on your photo	Ihr Zitat auf Ihrem Foto
+Put a quote on a picture from your phone, choose the colour of the words, and a box behind them.	Setzen Sie ein Zitat auf ein Bild von Ihrem Telefon, wählen Sie die Textfarbe und ein Feld dahinter.
+Your photo	Ihr Foto
+Nothing	Nichts
+Box	Feld
+Behind each line	Hinter jeder Zeile
+White	Weiß
+Yellow	Gelb
+Red	Rot
+Blue	Blau
+Could not open this picture	Dieses Bild konnte nicht geöffnet werden
+Choose another picture	Anderes Bild wählen
+Text colour	Textfarbe
+Behind the text	Hinter dem Text
+See-through	Durchscheinend
+Background colour	Hintergrundfarbe

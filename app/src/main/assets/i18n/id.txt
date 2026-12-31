@@ -807,3 +807,19 @@ Links that open	Tautan yang terbuka
 Touch a link in any book, PDF files too, and it opens.	Sentuh tautan di buku mana pun, juga di file PDF, dan tautan itu terbuka.
 Open a file without adding it	Buka file tanpa menambahkannya
 A file you open from another app joins your library only when you say so.	File yang Anda buka dari aplikasi lain masuk ke pustaka hanya jika Anda memilihnya.
+Your quote on your photo	Kutipan di foto Anda
+Put a quote on a picture from your phone, choose the colour of the words, and a box behind them.	Taruh kutipan di atas gambar dari ponsel, pilih warna teks dan kotak di belakangnya.
+Your photo	Foto Anda
+Nothing	Tidak ada
+Box	Kotak
+Behind each line	Di belakang tiap baris
+White	Putih
+Yellow	Kuning
+Red	Merah
+Blue	Biru
+Could not open this picture	Gambar ini tidak dapat dibuka
+Choose another picture	Pilih gambar lain
+Text colour	Warna teks
+Behind the text	Di belakang teks
+See-through	Tembus pandang
+Background colour	Warna latar

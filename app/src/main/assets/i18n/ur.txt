@@ -807,3 +807,19 @@ Links that open	کھلنے والے لنک
 Touch a link in any book, PDF files too, and it opens.	کسی بھی کتاب میں، PDF میں بھی، لنک کو چھوئیں تو وہ کھل جائے گا۔
 Open a file without adding it	شامل کیے بغیر فائل کھولیں
 A file you open from another app joins your library only when you say so.	دوسری ایپ سے کھولی گئی فائل صرف آپ کے چاہنے پر لائبریری میں جاتی ہے۔
+Your quote on your photo	آپ کی تصویر پر آپ کا اقتباس
+Put a quote on a picture from your phone, choose the colour of the words, and a box behind them.	اپنے فون کی کسی تصویر پر اقتباس لگائیں، متن کا رنگ اور اس کے پیچھے خانہ چنیں۔
+Your photo	آپ کی تصویر
+Nothing	کچھ نہیں
+Box	خانہ
+Behind each line	ہر سطر کے پیچھے
+White	سفید
+Yellow	پیلا
+Red	سرخ
+Blue	نیلا
+Could not open this picture	یہ تصویر نہیں کھل سکی
+Choose another picture	دوسری تصویر چنیں
+Text colour	متن کا رنگ
+Behind the text	متن کے پیچھے
+See-through	نیم شفاف
+Background colour	پس منظر کا رنگ

@@ -807,3 +807,19 @@ Links that open	پیوندهایی که باز می‌شوند
 Touch a link in any book, PDF files too, and it opens.	در هر کتابی، حتی در فایل‌های PDF، پیوند را لمس کنید تا باز شود.
 Open a file without adding it	باز کردن فایل بدون افزودن آن
 A file you open from another app joins your library only when you say so.	فایلی که از برنامه‌ای دیگر باز می‌کنید فقط با انتخاب شما به کتابخانه می‌رود.
+Your quote on your photo	نقل‌قول روی عکس شما
+Put a quote on a picture from your phone, choose the colour of the words, and a box behind them.	نقل‌قول را روی تصویری از تلفن خود بگذارید، رنگ متن و کادری پشت آن را انتخاب کنید.
+Your photo	عکس شما
+Nothing	هیچ
+Box	کادر
+Behind each line	پشت هر سطر
+White	سفید
+Yellow	زرد
+Red	قرمز
+Blue	آبی
+Could not open this picture	این تصویر باز نشد
+Choose another picture	انتخاب تصویر دیگر
+Text colour	رنگ متن
+Behind the text	پشت متن
+See-through	نیمه‌شفاف
+Background colour	رنگ پس‌زمینه

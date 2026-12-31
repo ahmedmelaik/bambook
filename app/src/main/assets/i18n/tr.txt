@@ -807,3 +807,19 @@ Links that open	Açılan bağlantılar
 Touch a link in any book, PDF files too, and it opens.	Herhangi bir kitapta, PDF dosyalarında da, bağlantıya dokunun, açılsın.
 Open a file without adding it	Dosyayı eklemeden açın
 A file you open from another app joins your library only when you say so.	Başka bir uygulamadan açtığınız dosya, yalnızca siz isterseniz kitaplığınıza girer.
+Your quote on your photo	Alıntınız fotoğrafınızda
+Put a quote on a picture from your phone, choose the colour of the words, and a box behind them.	Telefonunuzdaki bir resme alıntı koyun, yazının rengini ve arkasındaki kutuyu seçin.
+Your photo	Fotoğrafınız
+Nothing	Hiçbiri
+Box	Kutu
+Behind each line	Her satırın arkasında
+White	Beyaz
+Yellow	Sarı
+Red	Kırmızı
+Blue	Mavi
+Could not open this picture	Bu resim açılamadı
+Choose another picture	Başka resim seç
+Text colour	Metin rengi
+Behind the text	Metnin arkası
+See-through	Yarı saydam
+Background colour	Arka plan rengi

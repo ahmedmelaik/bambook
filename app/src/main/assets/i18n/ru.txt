@@ -807,3 +807,19 @@ Links that open	Ссылки открываются
 Touch a link in any book, PDF files too, and it opens.	Коснитесь ссылки в любой книге, даже в PDF, и она откроется.
 Open a file without adding it	Открыть файл, не добавляя его
 A file you open from another app joins your library only when you say so.	Файл, открытый из другого приложения, попадает в библиотеку, только если вы этого хотите.
+Your quote on your photo	Цитата на вашем фото
+Put a quote on a picture from your phone, choose the colour of the words, and a box behind them.	Поместите цитату на снимок с телефона, выберите цвет текста и рамку за ним.
+Your photo	Ваше фото
+Nothing	Ничего
+Box	Рамка
+Behind each line	За каждой строкой
+White	Белый
+Yellow	Жёлтый
+Red	Красный
+Blue	Синий
+Could not open this picture	Не удалось открыть это изображение
+Choose another picture	Выбрать другое изображение
+Text colour	Цвет текста
+Behind the text	За текстом
+See-through	Полупрозрачный
+Background colour	Цвет фона
