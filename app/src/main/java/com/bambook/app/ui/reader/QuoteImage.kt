@@ -1,6 +1,19 @@
 package com.bambook.app.ui.reader
 
 import android.content.Context
+import android.graphics.ImageDecoder
+import android.graphics.Matrix
+import android.media.ExifInterface
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import java.io.File
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -101,7 +114,35 @@ private enum class Design(val ar: String, val en: String, val coloured: Boolean)
     PAGE("صفحة من الكتاب", "Book page", false),
     FRAME("إطار زخرفي", "Ornate frame", true),
     BIG("علامة كبيرة", "Big mark", true),
+    PHOTO("صورة من هاتفك", "Your photo", false),
 }
+
+/** What lies behind the words, so that they stand out. */
+private enum class Plate(val ar: String, val en: String) {
+    NONE("بلا", "Nothing"),
+    BOX("مربع", "Box"),
+    LINES("خلف كل سطر", "Behind each line"),
+}
+
+/** Colours for the words and for what lies behind them. */
+private class Dye(val id: String, val ar: String, val en: String, val rgb: Int)
+
+private val DYES = listOf(
+    Dye("white", "أبيض", "White", 0xFFFFFFFF.toInt()),
+    Dye("black", "أسود", "Black", 0xFF141614.toInt()),
+    Dye("cream", "كريمي", "Cream", 0xFFF1E6CF.toInt()),
+    Dye("yellow", "أصفر", "Yellow", 0xFFF6CF5B.toInt()),
+    Dye("coral", "مرجاني", "Coral", 0xFFE8734F.toInt()),
+    Dye("red", "أحمر", "Red", 0xFFA3262B.toInt()),
+    Dye("green", "أخضر", "Green", 0xFF17352B.toInt()),
+    Dye("blue", "أزرق", "Blue", 0xFF1D3F72.toInt()),
+    Dye("violet", "بنفسجي", "Violet", 0xFF3B2A63.toInt()),
+)
+
+private fun isLight(c: Int) = androidx.core.graphics.ColorUtils.calculateLuminance(c or 0xFF000000.toInt()) > 0.4
+
+/** White on a dark colour, black on a light one. */
+private fun against(c: Int) = if (isLight(c)) DYES[1].rgb else DYES[0].rgb
 
 private enum class Shape(val ar: String, val en: String, val w: Int, val h: Int) {
     SQUARE("مربع", "Square", 1080, 1080),
@@ -116,12 +157,17 @@ private data class Opts(
     val cover: Boolean = true, val credit: Boolean = true, val logo: Boolean = true, val center: Boolean = false, val scale: Float = 1f,
     /** A colour taken from the book's cover, used instead of [look]'s background. */
     val coverTint: Int? = null,
+    val plate: Plate = Plate.NONE,
+    /** null: the design's own colour, or one that stands out from the other. */
+    val ink: Dye? = null, val plateDye: Dye? = null,
+    /** The picture shows a little through the plate. */
+    val sheer: Boolean = true,
 )
 
 private fun argb(a: Int, c: Int) = (a shl 24) or (c and 0xFFFFFF)
 
 /** Draws the quote as a picture in the chosen design, shape and options. Long quotes get smaller letters. */
-private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
+private fun draw(context: Context, q: Quote, o: Opts, photo: Bitmap?): Bitmap {
     val w = o.shape.w
     val h = o.shape.h
     val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -209,7 +255,25 @@ private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
             paint.shader = RadialGradient(w / 2f, h / 2f, maxOf(w, h) * 0.75f, intArrayOf(0x00000000, 0x00000000, 0x40B8955A), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
             c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint); paint.shader = null
         }
+        Design.PHOTO -> {
+            ink = DYES[0].rgb
+            c.drawColor(o.look.back)
+            if (photo != null) {
+                val scale = maxOf(w.toFloat() / photo.width, h.toFloat() / photo.height)
+                val dw = photo.width * scale; val dh = photo.height * scale
+                c.drawBitmap(photo, null, RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2), Paint(Paint.FILTER_BITMAP_FLAG))
+            }
+        }
     }
+    val onPhoto = o.design == Design.PHOTO
+    val plated = o.plate != Plate.NONE
+    // On a photo the title stands with the words and has their colour; elsewhere it keeps the design's.
+    val plain = ink
+    ink = o.ink?.rgb ?: if (plated && o.plateDye != null) against(o.plateDye.rgb) else ink
+    if (onPhoto) accent = ink
+    val plateColor = argb(if (o.sheer) 0xA6 else 0xFF, o.plateDye?.rgb ?: against(ink))
+    /** Words straight on a photo get a soft shadow, light ones a dark one and the other way round. */
+    fun TextPaint.lift(on: Boolean) = apply { if (on) setShadowLayer(14f, 0f, 2f, argb(0xB0, against(color))) }
 
     // ---- the text block
     val side = if (o.design == Design.FRAME) 170 else (w * 0.1f).toInt()
@@ -217,7 +281,7 @@ private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
     val center = o.center || o.design == Design.COVER || o.design == Design.AURORA || o.design == Design.LOTUS || o.design == Design.FRAME
     val align = if (center) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL
     fun lay(text: String, size: Float, color: Int, f: Typeface, lines: Float = 1f, max: Int = Int.MAX_VALUE, a: Layout.Alignment = align) = StaticLayout.Builder
-        .obtain(text, 0, text.length, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; this.color = color; typeface = f }, textW)
+        .obtain(text, 0, text.length, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; this.color = color; typeface = f }.lift(onPhoto && !plated), textW)
         .setAlignment(a).setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR).setLineSpacing(0f, lines)
         .setIncludePad(true).setMaxLines(max).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
 
@@ -226,7 +290,7 @@ private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
     val creditText = listOf(q.author, if (q.title.isBlank()) "" else if (creditRtl) "«${q.title}»" else "“${q.title}”").filter { it.isNotBlank() }
         .joinToString(if (creditRtl) "، " else ", ")
     val credit = if (!o.credit || creditText.isBlank()) null else StaticLayout.Builder
-        .obtain("— $creditText", 0, creditText.length + 2, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 34f * (w / 1080f).coerceAtMost(1.2f); color = argb(0xE0, accent); typeface = kufi }, textW)
+        .obtain("— $creditText", 0, creditText.length + 2, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 34f * (w / 1080f).coerceAtMost(1.2f); color = argb(if (onPhoto) 0xFF else 0xE0, accent); typeface = kufi }.lift(onPhoto && !plated), textW)
         .setAlignment(if (center) Layout.Alignment.ALIGN_CENTER else if (creditRtl == rtl) Layout.Alignment.ALIGN_NORMAL else Layout.Alignment.ALIGN_OPPOSITE)
         .setTextDirection(if (creditRtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR).setIncludePad(true).setMaxLines(2)
         .setEllipsize(android.text.TextUtils.TruncateAt.END).build()
@@ -234,7 +298,9 @@ private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
     val coverH = if (showCoverTop) h * (if (o.shape == Shape.WIDE) 0.26f else 0.2f) else 0f
     val topPad = if (o.design == Design.CLASSIC || o.design == Design.BIG) h * 0.2f else h * 0.12f
     val footH = (credit?.height ?: 0) + 140
-    val room = h - topPad - coverH - footH - 60
+    // A box needs some air above and below the words.
+    val air = if (plated) 40f else 0f
+    val room = h - topPad - coverH - footH - 60 - air * 2
     var size = (if (o.design == Design.BIG) 84f else 72f) * o.scale * (w / 1080f).coerceAtMost(1.15f)
     val bodyFace = if (o.design == Design.BIG) Typeface.create(font, Typeface.BOLD) else font
     var body = lay(q.text, size, ink, bodyFace, 1.2f)
@@ -243,7 +309,7 @@ private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
     if (o.design == Design.CLASSIC || o.design == Design.BIG) {
         // The opening mark, on the side where reading starts.
         paint.typeface = amiri; paint.textSize = if (o.design == Design.BIG) 340f else 230f
-        paint.color = if (o.design == Design.BIG) argb(0x55, ink) else accent
+        paint.color = if (o.design == Design.BIG) argb(0x55, plain) else accent
         val mark = if (rtl) "”" else "“"
         val mx = if (center) (w - paint.measureText(mark)) / 2 else if (rtl) w - side - paint.measureText(mark) else side.toFloat()
         c.drawText(mark, mx, topPad + 40f, paint)
@@ -257,37 +323,53 @@ private fun draw(context: Context, q: Quote, o: Opts): Bitmap {
         c.save(); val clip = Path().apply { addRoundRect(RectF(x, y, x + cw, y + ch), 14f, 14f, Path.Direction.CW) }; c.clipPath(clip)
         c.drawBitmap(coverBmp, null, RectF(x, y, x + cw, y + ch), Paint(Paint.FILTER_BITMAP_FLAG)); c.restore()
     }
-    val bodyTop = topPad + coverH + ((room - body.height) / 2f).coerceAtLeast(0f) + (if (showCoverTop) h * 0.04f else 0f)
+    val bodyTop = topPad + coverH + ((room - body.height) / 2f).coerceAtLeast(0f) + (if (showCoverTop) h * 0.04f else 0f) + air
+    val base = if (onPhoto) bodyTop + body.height + 30f else h - 90f - (if (o.design == Design.FRAME) 120f else 0f) - (credit?.height ?: 0)
+    if (plated) {
+        // One path for all of it, so nothing is painted twice where two pieces meet.
+        val shape = Path()
+        fun add(t: StaticLayout, top: Float) {
+            for (i in 0 until t.lineCount) if (t.getLineWidth(i) > 0f) {
+                shape.addRoundRect(RectF(side + t.getLineLeft(i) - 22f, top + t.getLineTop(i), side + t.getLineRight(i) + 22f, top + t.getLineBottom(i)), 14f, 14f, Path.Direction.CW)
+            }
+        }
+        add(body, bodyTop)
+        if (onPhoto && credit != null) add(credit, base)
+        paint.color = plateColor
+        if (o.plate == Plate.BOX) {
+            val b = RectF().also { shape.computeBounds(it, true) }
+            c.drawRoundRect(RectF(b.left - 22f, b.top - 26f, b.right + 22f, b.bottom + 26f), 34f, 34f, paint)
+        } else c.drawPath(shape, paint)
+    }
     if (o.design == Design.PAGE) {
         // A highlighter stroke behind each line, like a marked page.
         paint.color = 0x88E8B86A.toInt()
-        for (i in 0 until body.lineCount) {
+        if (!plated) for (i in 0 until body.lineCount) {
             val l = body.getLineLeft(i) + side; val r = body.getLineRight(i) + side
             c.drawRoundRect(RectF(l - 8, bodyTop + body.getLineTop(i) + size * 0.18f, r + 8, bodyTop + body.getLineBottom(i) - size * 0.05f), 8f, 8f, paint)
         }
-        val name = lay(q.title, 30f, argb(0x99, ink), kufi, max = 1, a = Layout.Alignment.ALIGN_CENTER)
+        val name = lay(q.title, 30f, argb(0x99, plain), kufi, max = 1, a = Layout.Alignment.ALIGN_CENTER)
         c.save(); c.translate(side.toFloat(), 60f); name.draw(c); c.restore()
     }
     c.save(); c.translate(side.toFloat(), bodyTop); body.draw(c); c.restore()
 
     // ---- the credit, a small cover beside it (classic designs), the name of the app
     // In the frame everything stays inside the band of diamonds.
-    val inner = if (o.design == Design.FRAME) 120f else 0f
-    val base = h - 90f - inner - (credit?.height ?: 0)
     if (credit != null) {
-        if (!center) {
+        if (!center && !onPhoto) {
             paint.color = accent
             c.drawRoundRect(RectF(if (rtl) w - side - 90f else side.toFloat(), base - 40f, if (rtl) (w - side).toFloat() else side + 90f, base - 32f), 4f, 4f, paint)
         }
         c.save(); c.translate(side.toFloat(), base); credit.draw(c); c.restore()
     }
-    if (o.cover && coverBmp != null && !showCoverTop && o.design != Design.PAGE && !center && credit != null && credit.lineCount == 1) {
+    if (o.cover && coverBmp != null && !showCoverTop && o.design != Design.PAGE && !onPhoto && !center && credit != null && credit.lineCount == 1) {
         val ch = 170f; val cw = (ch * coverBmp.width / coverBmp.height).coerceAtMost(150f)
         val x = if (rtl) side.toFloat() else w - side - cw
         c.drawBitmap(coverBmp, null, RectF(x, h - 70f - ch, x + cw, h - 70f), Paint(Paint.FILTER_BITMAP_FLAG))
     }
     if (o.logo) {
-        paint.typeface = Typeface.create(kufi, Typeface.BOLD); paint.textSize = 26f; paint.color = argb(0x80, ink)
+        paint.typeface = Typeface.create(kufi, Typeface.BOLD); paint.textSize = 26f; paint.color = if (onPhoto) DYES[0].rgb else argb(0x80, plain)
+        if (onPhoto) paint.setShadowLayer(12f, 0f, 1f, 0xB0000000.toInt())
         val tw = paint.measureText("Pickbook")
         val edge = if (o.design == Design.FRAME) 130f else 48f
         c.drawText("Pickbook", if (rtl) edge else w - edge - tw, h - (if (o.design == Design.FRAME) 120f else 36f), paint)
@@ -318,6 +400,34 @@ private fun wave(c: Canvas, w: Int, h: Int, top: Float, amp: Float, shift: Float
     p.shader = null
 }
 
+/** The picture chosen last stays in the app's own files, so it is there for the next quote. */
+private fun photoFile(context: Context) = File(context.filesDir, "quote-photo.jpg")
+
+/** Copies the chosen picture, upright and no larger than the quote needs. False when it cannot be read. */
+private fun keepPhoto(context: Context, uri: Uri): Boolean = runCatching {
+    val most = 2400
+    val cr = context.contentResolver
+    val b = if (Build.VERSION.SDK_INT >= 28) {
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(cr, uri)) { d, info, _ ->
+            d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            val k = most.toFloat() / maxOf(info.size.width, info.size.height)
+            if (k < 1f) d.setTargetSize((info.size.width * k).toInt().coerceAtLeast(1), (info.size.height * k).toInt().coerceAtLeast(1))
+        }
+    } else {
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        cr.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, size) }
+        val o = BitmapFactory.Options().apply { inSampleSize = 1 }
+        while (maxOf(size.outWidth, size.outHeight) / (o.inSampleSize * 2) >= most / 2) o.inSampleSize *= 2
+        val raw = cr.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }!!
+        val turn = cr.openInputStream(uri)!!.use { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }
+        val degrees = when (turn) { ExifInterface.ORIENTATION_ROTATE_90 -> 90f; ExifInterface.ORIENTATION_ROTATE_180 -> 180f; ExifInterface.ORIENTATION_ROTATE_270 -> 270f; else -> 0f }
+        if (degrees == 0f) raw else Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, Matrix().apply { postRotate(degrees) }, true)
+    }
+    val part = File(context.filesDir, "quote-photo.part")
+    part.outputStream().use { check(b.compress(Bitmap.CompressFormat.JPEG, 92, it)) }
+    part.renameTo(photoFile(context))
+}.getOrDefault(false)
+
 /** The main colour of the book's cover, for "colours from the cover". */
 private fun coverTint(path: String?): Int? = path?.let {
     runCatching {
@@ -344,17 +454,32 @@ fun QuoteImageSheet(q: Quote, onText: () -> Unit, onDismiss: () -> Unit) {
                 shape = runCatching { Shape.valueOf(prefs.getString("quoteShape", "POST")!!) }.getOrDefault(Shape.POST),
                 cover = prefs.getBoolean("quoteCover", true), credit = prefs.getBoolean("quoteCredit", true), logo = prefs.getBoolean("quoteLogo", true),
                 center = prefs.getBoolean("quoteCenter", false), scale = prefs.getFloat("quoteScale", 1f),
-            ),
+                plate = runCatching { Plate.valueOf(prefs.getString("quotePlate", "NONE")!!) }.getOrDefault(Plate.NONE),
+                ink = DYES.firstOrNull { it.id == prefs.getString("quoteInk", null) }, plateDye = DYES.firstOrNull { it.id == prefs.getString("quotePlateDye", null) },
+                sheer = prefs.getBoolean("quoteSheer", true),
+            ).let { if (it.design == Design.PHOTO && !photoFile(context).exists()) it.copy(design = Design.CLASSIC) else it },
         )
     }
     fun set(n: Opts) {
         o = n
         prefs.edit().putString("quoteDesign", n.design.name).putString("quoteLook", n.look.id).putString("quoteFace", FACES.first { it.second == n.face }.first)
             .putString("quoteShape", n.shape.name).putBoolean("quoteCover", n.cover).putBoolean("quoteCredit", n.credit).putBoolean("quoteLogo", n.logo)
-            .putBoolean("quoteCenter", n.center).putFloat("quoteScale", n.scale).apply()
+            .putBoolean("quoteCenter", n.center).putFloat("quoteScale", n.scale)
+            .putString("quotePlate", n.plate.name).putString("quoteInk", n.ink?.id).putString("quotePlateDye", n.plateDye?.id).putBoolean("quoteSheer", n.sheer).apply()
     }
+    /** Goes up with every new picture, so that it is read again. */
+    var photoTurn by remember { mutableIntStateOf(0) }
+    val photo by produceState<Bitmap?>(null, photoTurn) { value = withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(photoFile(context).path) }.getOrNull() } }
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch {
+            if (withContext(Dispatchers.IO) { keepPhoto(context, uri) }) { photoTurn++; set(o.copy(design = Design.PHOTO)) } else {
+                Toast.makeText(context, s.t("تعذّر فتح هذه الصورة", "Could not open this picture"), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    fun choosePhoto() = pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     val tint by produceState<Int?>(null, q.cover) { value = withContext(Dispatchers.IO) { coverTint(q.cover) } }
-    val picture by produceState<Bitmap?>(null, q, o) { value = withContext(Dispatchers.Default) { runCatching { draw(context, q, o) }.getOrNull() } }
+    val picture by produceState<Bitmap?>(null, q, o, photo) { value = withContext(Dispatchers.Default) { runCatching { draw(context, q, o, photo) }.getOrNull() } }
     fun share() { val b = picture ?: return; scope.launch { sharePicture(context, b, "Pickbook-quote") } }
     fun save() {
         val b = picture ?: return
@@ -365,6 +490,21 @@ fun QuoteImageSheet(q: Quote, onText: () -> Unit, onDismiss: () -> Unit) {
     }
     @Composable
     fun Label(t: String) = Text(t, color = Bam.Muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.fillMaxWidth())
+    /** A row of colours; the first choice leaves the colour to the app. */
+    @Composable
+    fun Dyes(what: String, now: Dye?, choose: (Dye?) -> Unit) {
+        Label(what)
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Chip(s.t("تلقائي", "Automatic"), now == null) { choose(null) }
+            DYES.forEach { d ->
+                val on = d === now
+                Box(
+                    Modifier.size(38.dp).clip(CircleShape).background(Color(d.rgb)).border(if (on) 3.dp else 1.dp, if (on) Bam.Coral else Bam.Stroke, CircleShape)
+                        .semantics { contentDescription = "$what: ${s.t(d.ar, d.en)}"; selected = on }.clickable { choose(d) },
+                )
+            }
+        }
+    }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Bam.Paper, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp),
@@ -380,8 +520,9 @@ fun QuoteImageSheet(q: Quote, onText: () -> Unit, onDismiss: () -> Unit) {
             }
             Label(s.t("التصميم", "Design"))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Design.entries.forEach { d -> Chip(s.t(d.ar, d.en), o.design == d) { set(o.copy(design = d)) } }
+                Design.entries.forEach { d -> Chip(s.t(d.ar, d.en), o.design == d, icon = if (d == Design.PHOTO) Icons.Rounded.Image else null) { if (d == Design.PHOTO && photo == null) choosePhoto() else set(o.copy(design = d)) } }
             }
+            if (o.design == Design.PHOTO) PillButton(s.t("اختيار صورة أخرى", "Choose another picture"), Icons.Rounded.Image, Modifier.fillMaxWidth(), dark = false) { choosePhoto() }
             if (o.design.coloured) {
                 Label(s.t("الألوان", "Colours"))
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -408,9 +549,16 @@ fun QuoteImageSheet(q: Quote, onText: () -> Unit, onDismiss: () -> Unit) {
                 RoundButton(Icons.Rounded.TextDecrease, s.t("أصغر", "Smaller"), size = 44.dp, enabled = o.scale > 0.71f) { set(o.copy(scale = o.scale - 0.15f)) }
                 RoundButton(Icons.Rounded.TextIncrease, s.t("أكبر", "Larger"), size = 44.dp, enabled = o.scale < 1.44f) { set(o.copy(scale = o.scale + 0.15f)) }
             }
+            Dyes(s.t("لون النص", "Text colour"), o.ink) { set(o.copy(ink = it)) }
+            Label(s.t("خلفية النص", "Behind the text"))
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Plate.entries.forEach { p -> Chip(s.t(p.ar, p.en), o.plate == p) { set(o.copy(plate = p)) } }
+                if (o.plate != Plate.NONE) Chip(s.t("شبه شفاف", "See-through"), o.sheer) { set(o.copy(sheer = !o.sheer)) }
+            }
+            if (o.plate != Plate.NONE) Dyes(s.t("لون الخلفية", "Background colour"), o.plateDye) { set(o.copy(plateDye = it)) }
             Label(s.t("الإظهار", "Show"))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (q.cover != null) Chip(s.t("الغلاف", "Cover"), o.cover) { set(o.copy(cover = !o.cover)) }
+                if (q.cover != null && o.design != Design.PHOTO) Chip(s.t("الغلاف", "Cover"), o.cover) { set(o.copy(cover = !o.cover)) }
                 Chip(s.t("العنوان والمؤلف", "Title and author"), o.credit) { set(o.copy(credit = !o.credit)) }
                 Chip(s.t("اسم Pickbook", "Pickbook name"), o.logo) { set(o.copy(logo = !o.logo)) }
             }

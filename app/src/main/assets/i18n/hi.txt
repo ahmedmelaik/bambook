@@ -807,3 +807,19 @@ Links that open	खुलने वाले लिंक
 Touch a link in any book, PDF files too, and it opens.	किसी भी किताब में, PDF में भी, लिंक छुएँ और वह खुल जाएगा।
 Open a file without adding it	बिना जोड़े फ़ाइल खोलें
 A file you open from another app joins your library only when you say so.	दूसरे ऐप से खोली गई फ़ाइल आपकी लाइब्रेरी में तभी जाती है जब आप चाहें।
+Your quote on your photo	आपकी फ़ोटो पर आपका उद्धरण
+Put a quote on a picture from your phone, choose the colour of the words, and a box behind them.	अपने फ़ोन की किसी तस्वीर पर उद्धरण लगाएँ, शब्दों का रंग और उनके पीछे का बॉक्स चुनें।
+Your photo	आपकी फ़ोटो
+Nothing	कुछ नहीं
+Box	बॉक्स
+Behind each line	हर पंक्ति के पीछे
+White	सफ़ेद
+Yellow	पीला
+Red	लाल
+Blue	नीला
+Could not open this picture	यह तस्वीर नहीं खुल सकी
+Choose another picture	दूसरी तस्वीर चुनें
+Text colour	पाठ का रंग
+Behind the text	पाठ के पीछे
+See-through	अर्ध-पारदर्शी
+Background colour	पृष्ठभूमि का रंग
